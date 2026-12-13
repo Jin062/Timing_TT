@@ -1,0 +1,29 @@
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["public/**", ".github/workflows/deploy.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check game files
+        id: files
+        run: |
+          if [ -f public/index.html ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::public/index.html missing, skipping deploy"; echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Deploy to timing-tabletennis.pages.dev
+        if: steps.files.outputs.ok == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy public --project-name=timing-tabletennis --branch=main --commit-dirty=true
