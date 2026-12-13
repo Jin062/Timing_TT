@@ -1,0 +1,4 @@
+MapleStory font (메이플스토리 Bold) — (c) NEXON Korea Corp. All Rights Reserved.
+Font: "Maplestory_Bold.woff2", included unmodified under the NEXON font license
+(commercial use and embedding allowed; modification and resale of the font are not).
+Official page: https://maplestory.nexon.com/Media/Font

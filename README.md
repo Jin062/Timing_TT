@@ -8,4 +8,4 @@ The source and build scripts live elsewhere (ttrepo, `bash rk/build.sh <ver>`).
   `timing-tabletennis` (GitHub Actions, `.github/workflows/deploy.yml`).
 - Needs repo secrets `CLOUDFLARE_API_TOKEN` (Cloudflare Pages: Edit) and `CLOUDFLARE_ACCOUNT_ID`.
 
-Release: replace `public/` with the new `rel<N>/` files, commit "1.4.<ver>", push.
+Release: replace `public/` with the contents of `timing-tabletennis-<ver>.zip`, commit "<ver>", push.
