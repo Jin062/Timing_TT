@@ -2786,7 +2786,7 @@ body.firstrun.frhit .pad[data-kind="drive"]{animation:none}
     </div>
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.241 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.4.242 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -5879,7 +5879,7 @@ class Athlete{
   startSwing(kind,stroke,contactPos,t,tc=CONTACT_LAG,pre=false){
     const P=this.prep;
     this.swing={kind,stroke,t0:t,tc,pre,lagB:P&&P.bpos?this.hand.distanceTo(P.bpos):null,p0:this.hand.clone(),c:contactPos.clone(),serve:!!this.serve,
-      v0:this.handV.clone().multiplyScalar(tc).clampLength(0,.12),short:!!(P&&P.short),deep:!!(P&&P.deep),q:(P&&P.q)||0};
+      v0:(!this.serve&&this.hv&&this.hv.lengthSq()>this.handV.lengthSq()?this.hv:this.handV).clone().multiplyScalar(tc).clampLength(0,.12),short:!!(P&&P.short),deep:!!(P&&P.deep),q:(P&&P.q)||0};
     if(this.jump&&t<this.jump.t0&&contactPos.y<1.4) this.jump=null;     // hit early on the rise: no jump
     this.prep=null; this.serve=null; this.ballInHand=null;
   }
@@ -5972,6 +5972,7 @@ class Athlete{
     return p;
   }
   update(t,dt){
+    { const F=this._inr; if(F&&F.raw&&F.shown&&this.hand.equals(F.shown)) this.hand.copy(F.raw); }   // (patch_snap) the rules work on the raw hand
     if(this.pendMove&&t>=this.pendMove.at){ const m=this.pendMove; this.moveTo(m.p,t,m.dur); }
     // ---- planned footwork (quintic, minimum jerk) ----
     const prev=this.pos.clone();
@@ -6065,10 +6066,10 @@ class Athlete{
       // a fast ball leaves little time: the backswing is more compact and the arm gets there quicker (stiffer), so the
       // forward swing still starts from a wound-up racket instead of from halfway (at the top levels the hand was ~18 cm
       // short of its backswing when the stroke began, against ~10 cm on slower balls)
-      const hurry=clamp((.62-(P.at-P.t0))/.3,0,1); P.hurry=hurry; this.fastK=hurry; if(hurry>0) bOff.multiplyScalar(1-(P.high?.42:.3)*hurry); if(P.q>0&&!P.high) bOff.multiplyScalar(1-.55*P.q);
+      const hurry=clamp((.62-(P.at-P.t0))/.3,0,1); P.hurry=hurry; this.fastK=hurry; if(hurry>0) bOff.multiplyScalar(1-(P.high?.42:.3)*hurry); if(P.q>0&&!P.high) bOff.multiplyScalar(1-.68*P.q);
       let bpos=P.contact.clone().add(bOff); const fhB=s==='fh'&&(!P.high||P.contact.y<1.5)&&!P.short&&!P.chopper&&!P.cb&&!(P.cutK>.5)&&!!this.shR;
       let rel=null; if(fhB){ const rT=this.ry(this.r,this.yaw), fT=this.ry(this.f,this.yaw), c=this.charge||0; rel=(x,y,z)=>this.shR.clone().addScaledVector(rT,x).addScaledVector(fT,y).addScaledVector(UP,z);
-        const e=BK_EXT*(1-.12*hurry), n=.5, bs=(1-(P.q||0))*(G.inInfo&&spinOf(G.inInfo).top<-.3?.16:.02); bpos=rel(.36*e/n,-.2*e/n-.04*(1-hurry),-.31*e/n-.06*c-bs*(1-.5*hurry)); if(P.high) bpos=rel(.37,-.18,.08);   /* (patch_smash) head high, behind the shoulder */ else if(P.q>0) bpos.lerp(rel(.32,-.06,-.22),.65*P.q); }   // smash: back at shoulder height like a big forehand; fast ball: racket just off to the side   // (patch_drivemo: dropped lower, by the knee against backspin)
+        const e=BK_EXT*(1-.12*hurry), n=.5, bs=(1-(P.q||0))*(G.inInfo&&spinOf(G.inInfo).top<-.3?.16:.02); bpos=rel(.36*e/n,-.2*e/n-.04*(1-hurry),-.31*e/n-.06*c-bs*(1-.5*hurry)); if(P.high) bpos=rel(.37,-.18,.08);   /* (patch_smash) head high, behind the shoulder */ else if(P.q>0) bpos.lerp(rel(.32,-.06,-.22),.82*P.q); }   // smash: back at shoulder height like a big forehand; fast ball: racket just off to the side   // (patch_drivemo: dropped lower, by the knee against backspin)
       if(s==='bh'&&!P.high&&!P.short&&!P.chopper&&!P.cb&&!(P.cutK>.5)) { const bc=this.local(BHD.cx,0,BHD.cz); bpos.x+=(bc.x-bpos.x)*BHD.k*(1-.6*(P.q||0)); bpos.z+=(bc.z-bpos.z)*BHD.k*(1-.6*(P.q||0)); bpos.y=Math.min(bpos.y,this.h+BHD.belly);
         if(this.shR){ const rT=this.ry(this.r,this.yaw), fT=this.ry(this.f,this.yaw), B=BHD.b, bb=this.shR.clone().addScaledVector(rT,B[0]).addScaledVector(fT,B[1]).addScaledVector(UP,B[2]); bpos.copy(bb.lerp(bpos,.55*(P.q||0))); } }   // (patch_bhmo) in front of the belly, carried with the trunk
       P.bpos=bpos;
@@ -6126,11 +6127,11 @@ class Athlete{
         else { fol.y+=.26*pw; fol.addScaledVector(this.f,-.06*pw); } }
       if(S.tz==='heavy'&&(S.kind==='drive'||S.kind==='hookIn'||S.kind==='hookOut')){ const z=S.tzZ||.7; fol.y+=.14*z; fol.addScaledVector(this.f,-.08*z); }   // late: a loop brushes up and over, finishing by the forehead
       if(S.tz==='rise'&&(S.kind==='drive'||S.kind==='hookIn'||S.kind==='hookOut')){ fol.lerp(handAtHit,.45); fol.y-=.04; }   // early: a short counter, the bat stops in front at eye level
-      if(S.q>0&&!S.serve&&S.kind!=='smash'&&S.kind!=='chop') fol.lerp(handAtHit,.5*S.q);   // fast exchange: the bat stops short in front (patch_fastmo)   // spin: up and over, finishing high by the forehead   // a power stroke finishes higher (forehead)
+      if(S.q>0&&!S.serve&&S.kind!=='smash'&&S.kind!=='chop') fol.lerp(handAtHit,.7*S.q);   // fast exchange: the bat stops short in front (patch_fastmo)   // spin: up and over, finishing high by the forehead   // a power stroke finishes higher (forehead)
       if(!S.serve&&S.kind==='drive'&&S.stroke==='bh'&&this.shR) fol.y=Math.min(fol.y,this.shR.y-.02);   // (patch_bhmo) a backhand drive finishes at chest-to-shoulder height, not over the head
       if(!S.serve&&S.kind==='drive') tf=clamp(fol.distanceTo(handAtHit)/3.4,.24,.32);
       if(!S.serve&&S.tz==='rise'&&S.kind==='drive') tf=.17; if(!S.serve&&S.tz==='heavy'&&S.kind==='drive') tf=.36;
-      if(S.q>0&&!S.serve) tf=Math.max(.14,tf*(1-.35*S.q));   // a long finish across the body takes a little longer
+      if(S.q>0&&!S.serve) tf=Math.max(.13,tf*(1-.45*S.q));   // a long finish across the body takes a little longer
       if(!S.serve&&(S.kind==='cut'||S.kind==='push')) tf=.18;
       if(!S.serve&&S.kind==='chop') tf=.32;   // a chop is a long stroke from shoulder height down past the knee, not a snap                        // a cut stops short: a snap, not a sweep
       const atk=S.kind==='drive'||S.kind==='hookIn'||S.kind==='hookOut'||S.kind==='smash';
@@ -6217,15 +6218,15 @@ class Athlete{
     // ---- springs (hips faster than shoulders = kinetic chain) ----
     const spring=(x,v,tg,w)=>{v+=(w*w*(tg-x)-2*w*v)*dt;return[x+v*dt,v]};
     const fast=!!this.swing;
-    [this.hip,this.hipV]=spring(this.hip,this.hipV,hipT,fast?30:8);
-    [this.yaw,this.yawV]=spring(this.yaw,this.yawV,yawT,fast?20:7.5);
+    [this.hip,this.hipV]=spring(this.hip,this.hipV,hipT,fast?30:this.serve?8:12);
+    [this.yaw,this.yawV]=spring(this.yaw,this.yawV,yawT,fast?20:this.serve?7.5:11);   /* (patch_snap) set up quicker */
     // athletic stance: knees bent ~50 deg rather than a deep squat, and the bend taken more at the hips (chest over the knees)
     { const S_=this.swing&&!this.swing.serve?this.swing:null, P_=S_?null:this.prep, st_=S_?S_.stroke:P_?P_.stroke:null, sh_=S_?(/^(push|banana|strawberry|flick)$/.test(S_.kind)||!!S_.short):!!(P_&&P_.short);
       if(st_==='bh'&&sh_&&!this.serve){ const C_=S_?S_.c:P_.contact, d_=C_?C_.clone().sub(this.pos).dot(this.f):.6; leanT=Math.min(leanT,.26-.16*clamp((.5-d_)/.3,0,1)); } }   /* (patch_bhshort) head up and behind the racket */
     if(!this.serve&&!(this.swing&&this.swing.serve&&this.swing.kind==='yg')) leanT=Math.min(leanT,.44);   /* (patch_svbody) not the YG serve */                      // never folded over further than ~50 degrees (no hunched-over look)
-    [this.lean,this.leanV]=spring(this.lean,this.leanV,leanT+LEAN_ADD,7);
-    [this.shift,this.shiftV]=spring(this.shift,this.shiftV,shiftT,fast?15:9);   // the weight crosses quickly once the legs drive
-    this.fwd=this.fwd||0; this.fwdV=this.fwdV||0; [this.fwd,this.fwdV]=spring(this.fwd,this.fwdV,fwdT,fast?14:8);
+    [this.lean,this.leanV]=spring(this.lean,this.leanV,leanT+LEAN_ADD,this.swing||this.serve?7:10);
+    [this.shift,this.shiftV]=spring(this.shift,this.shiftV,shiftT,fast?15:this.serve?9:13);   // the weight crosses quickly once the legs drive
+    this.fwd=this.fwd||0; this.fwdV=this.fwdV||0; [this.fwd,this.fwdV]=spring(this.fwd,this.fwdV,fwdT,fast?14:this.serve?8:12);
     const stepping=this.feet.some(f=>f.step);
     [this.h,this.hV]=spring(this.h,this.hV,hT+STAND_UP-this.dip-Math.min(.04,speed*.012),12);
     this.dip*=Math.pow(.015,dt);
@@ -6262,7 +6263,7 @@ class Athlete{
       // sweeping back - is followed, not trailed by a spring lag of 2v/w), plus a spring for the rest. A target that jumps
       // (a new pose) is not fed forward: the spring takes it smoothly
       const dT=this.prevHT?handTarget.clone().sub(this.prevHT):this.pos.clone().sub(prev);
-      if(dT.length()<.07) this.hand.addScaledVector(dT,.7); else this.hand.add(this.pos.clone().sub(prev).multiplyScalar(.85));
+      if(dT.length()<.07) this.hand.addScaledVector(dT,this.serve?.7:.85); else this.hand.add(this.pos.clone().sub(prev).multiplyScalar(this.serve?.85:1));   /* (patch_snap) */
       // exact critically damped step (the old explicit step, with its damping applied after the push, settled at about a
       // third of the speed it should at these stiffnesses: the hand crawled ~2.8 m/s toward targets a metre away)
       { const e=this.hand.clone().sub(handTarget), ex=Math.exp(-hw*dt), tmp=this.handV.clone().addScaledVector(e,hw).multiplyScalar(dt);
@@ -6288,7 +6289,10 @@ class Athlete{
     else if(this.celeO&&this.celeO.tip&&!this.swing&&!this.serve){ const w=this.celeO.k; dirs=[dirs[0].clone().lerp(this.dirL(...this.celeO.tip),w).normalize(),dirs[1].clone().lerp(this.dirL(...this.celeO.face),w).normalize()]; }   // a score celebration (1.4.108)   // a portrait pose sets the racket's direction
     const dk=handDirect?Math.min(1,dt*32):Math.min(1,dt*10);
     { const ph=this._ph; if(ph&&dt>0) this.hv=this.hand.clone().sub(ph).multiplyScalar(1/dt).clampLength(0,8); this._ph=this.hand.clone(); }
-    this.headDir.lerp(dirs[0],dk).normalize(); this.normal.lerp(dirs[1],dk).normalize();
+    { const sw=this.swing, inSw=sw&&!sw.serve&&t-sw.t0<(sw.tc||CONTACT_LAG)+.04;   // (patch_snap) critically damped, so a new target pose does not jolt the racket
+      if(inSw||this.serve||(sw&&sw.serve)||!this._hdV){ const h0=this.headDir.clone(), n0=this.normal.clone(); this.headDir.lerp(dirs[0],dk).normalize(); this.normal.lerp(dirs[1],dk).normalize(); const id=dt>0?1/dt:0; this._hdV=this.headDir.clone().sub(h0).multiplyScalar(id).clampLength(0,30); this._nmV=this.normal.clone().sub(n0).multiplyScalar(id).clampLength(0,30); }
+      else { const w=handDirect?26:17, st=(x,v,g)=>{ const e=x.clone().sub(g), ex=Math.exp(-w*dt), tmp=v.clone().addScaledVector(e,w).multiplyScalar(dt); v.addScaledVector(tmp,-w).multiplyScalar(ex); x.copy(g).add(e.add(tmp).multiplyScalar(ex)).normalize(); };
+        st(this.headDir,this._hdV,dirs[0]); st(this.normal,this._nmV,dirs[1]); } }
     // reaching: if the coming contact is further than a comfortable arm's length from the racket shoulder, the
     // whole body leans/shifts toward it (up to 28 cm) instead of the arm stretching past what it can do
     { const c=this.swing&&(t-this.swing.t0)<(this.swing.tc||CONTACT_LAG)+.08?this.swing.c:this.prep&&(this.prep.at-t)<.35?this.prep.contact:null;
@@ -6529,11 +6533,11 @@ class Athlete{
           // the pivot sits where the ball can be reached: if the hand at contact would be beyond the forearm, the elbow is set that much toward it for the whole stroke (not thrown out at contact)
           { const c=S?S.c:P.contact; if(c){ const hc=c.clone().lerp(sh[1],.2), dc=hc.distanceTo(E); if(dc>L) E.addScaledVector(hc.sub(E).normalize(),Math.min(.22,dc-L)*(S?smooth(clamp(ts/Math.max(.05,tc),0,1)):0)); } }
           const near=S?Math.exp(-Math.pow((ts-tc)/.07,2)):0, d=this.hand.clone().sub(E), dl=d.length();
-          if(dl>L&&dl>1e-4){ const ex=dl-L, tg=E.clone().addScaledVector(d,(L+ex*(1-(1-near)))/dl); this.hand.lerp(tg,w*Math.min(1,dt*40)); }   // eased in, never a jump
+          if(dl>L&&dl>1e-4){ const ex=dl-L, tg=E.clone().addScaledVector(d,(L+ex*(1-(1-near)))/dl); this.hand.lerp(tg,S?w:w*Math.min(1,dt*40)); }   // eased in, never a jump (patch_snap: whole in the swing)
           const mid=sh[1].clone().lerp(this.hand,.5), out=E.clone().sub(mid); poleR.lerp(E.clone().add(out.multiplyScalar(1.5)).addScaledVector(UP,-.35),w); } } }
     { const S=this.swing, P=this.prep, fhD=!this.serve&&!this.vpose&&!window.__NOARC&&((S&&!S.serve&&S.stroke==='fh'&&/^(drive|hookIn|hookOut)$/.test(S.kind))||(!S&&P&&P.stroke==='fh'&&!P.high&&!P.short&&!P.chopper&&!P.cb&&!(P.cutK>.5)));
       if(fhD){ const ts=S?t-S.t0:-1, tc=S?(S.tc||CONTACT_LAG):0, g=this.hand.clone();   // (patch_fharc) round the body, never folded onto the shoulder
-        if(S&&ts>tc){ const k=smooth(clamp((ts-tc)/.22,0,1)), F=sh[1].clone().addScaledVector(rT,-.3).addScaledVector(fT,.3).addScaledVector(UP,.1); g.lerp(F,.8*k); }   // finish: in front of the forehead
+        if(S&&ts>tc){ const k=smooth(clamp((ts-tc)/.22,0,1)), F=sh[1].clone().addScaledVector(rT,-.3).addScaledVector(fT,.3).addScaledVector(UP,.1); g.lerp(F,.8*k*(1-.75*(S.q||0))); }   // finish: in front of the forehead (patch_snap: a fast exchange stops short)
         const d=g.clone().sub(sh[1]), dl=d.length(), rmin=S&&ts>tc?.44:.51;   /* (patch_fharc2) elbow ~115 deg through the backswing and contact, ~95 at the finish */
         if(dl<rmin&&dl>1e-4){ const df=d.dot(fT); if(df<.05) d.addScaledVector(fT,.05-df); g.copy(sh[1]).addScaledVector(d.normalize(),dl+(rmin-dl)*smooth(clamp((rmin-dl)/.12,0,1))); }
         { const o=g.sub(this.hand), key=S||this.prep; if(!this._arcO||this._arcS!==key){ this._arcO=this._arcO&&S&&this._arcS===this.prep?this._arcO:V(); this._arcS=key; }   /* (patch_arcease) prep and swing alike: eased, never a jump */
@@ -6542,6 +6546,24 @@ class Athlete{
     if(this.polarSh){ this.hand.addScaledVector(sh[1].clone().sub(this.polarSh[0]),this.polarSh[1]); this.polarSh=null; }
     if(this.vpose){ const P=this.vpose, rel=(o,v)=>o.clone().addScaledVector(rT,v[0]).addScaledVector(UP,v[1]).addScaledVector(fT,v[2]); this.hand.copy(rel(sh[1],P.R)); poleR.copy(rel(sh[1],P.pR)); }
     { const S=this.swing, ts_=S?t-S.t0-(S.tc||CONTACT_LAG):0, near=S&&!S.serve&&ts_>-.1&&ts_<.03; if(!near) armOut(this,sh[1],this.hand,.06*(this.armK||1)); }   // (patch_armfree)
+    { // (patch_snap) inertialization: acceleration beyond what an arm does becomes an offset that dies away
+      const F=this._inr||(this._inr={raw:null,rv:V(),off:V(),ov:V(),shown:V()}), raw=this.hand.clone(), sw=this.swing;
+      { const w=26, ex=Math.exp(-w*dt), tmp=F.ov.clone().addScaledVector(F.off,w).multiplyScalar(dt);   // last frame's offset dies away (critically damped)
+        F.ov.addScaledVector(tmp,-w).multiplyScalar(ex); F.off.add(tmp).multiplyScalar(ex); }
+      if(F.raw&&dt>0&&dt<.1&&raw.distanceTo(F.raw)<.6){
+        const rv=raw.clone().sub(F.raw).divideScalar(dt), ra=rv.clone().sub(F.rv).divideScalar(dt), al=ra.length();
+        const aS=sw?t-sw.t0:0, tcS=sw?(sw.tc||CONTACT_LAG):0, nearHit=sw&&!sw.serve&&Math.abs(aS-tcS)<.035;
+        const AMAX=this.serve||(sw&&sw.serve)?220:sw&&aS<tcS?380:260;
+        const rev=F.rv.lengthSq()>.09&&rv.lengthSq()>.09&&rv.dot(F.rv)<-.3*rv.length()*F.rv.length();   // the hand turning back on itself from one frame to the next: chatter, not a movement
+        if(!nearHit&&!this.serve&&!(sw&&sw.serve)&&(al>AMAX||rev)){   /* serves keep their own hand-placed path */ const dv=ra.multiplyScalar((rev?1:(al-AMAX)/al)*dt);   // the velocity change this frame that is not kept
+          F.off.addScaledVector(dv,-dt); F.ov.sub(dv); }   // the drawn hand carries on as it was moving
+        F.rv.copy(rv);
+      }else{ F.rv.set(0,0,0); F.off.set(0,0,0); F.ov.set(0,0,0); }
+      F.raw=raw.clone();
+      if(F.off.length()>.2){ F.off.setLength(.2); }
+      let fade=1; if(sw&&!sw.serve){ const a_=t-sw.t0, tc_=sw.tc||CONTACT_LAG; if(a_<tc_+.03) fade=smooth(clamp((tc_-a_)/.09,0,1)); }   // gone by contact
+      this.hand.add(F.off.clone().multiplyScalar(fade));
+      F.shown.copy(this.hand); }
     const elR=this.smoothIK('R',sh[1],this.hand,.29,.28,poleR,dt); this.shR=sh[1].clone();
     // the elbow can't flick round faster than the arm moves: when the arm folds tight near the shoulder (a high finish),
     // the IK elbow can jump 15-20 m/s for a frame or two. Cap its speed at a little over the hand's (min 8 m/s); the
@@ -6712,6 +6734,12 @@ class Athlete{
     const x=y.clone().cross(z);
     this.paddle.position.copy(elR.end).addScaledVector(y,-(this.gripIn||GRIP_IN));
     this.paddle.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));
+    { const Q=this._qin||(this._qin={q:null}), sw=this.swing, raw=this.paddle.quaternion.clone();   // (patch_snap) speed-adaptive smoothing (1-euro style)
+      if(Q.q&&dt>0&&dt<.1){ const an=Q.q.angleTo(raw), om=an/dt, aS=sw?t-sw.t0:0, tcS=sw?(sw.tc||CONTACT_LAG):0;
+        const fc=an>1.2||this.serve||(sw&&sw.serve)?1e9:sw&&!sw.serve&&aS<tcS+.05&&aS>tcS-.12?1e9:16+1.4*om;   // slow turns are smoothed, fast ones (and the stroke into the ball) pass through
+        Q.q.slerp(raw,1-Math.exp(-fc*dt)); this.paddle.quaternion.copy(Q.q);
+        y.set(0,1,0).applyQuaternion(Q.q); z.set(0,0,1).applyQuaternion(Q.q); x.set(1,0,0).applyQuaternion(Q.q); }
+      else Q.q=raw; }
     { const q=this.paddle.quaternion, P=this._qT1, sw=this.swing, dc=sw?Math.abs(t-sw.t0-(sw.tc||CONTACT_LAG)):9, k=this.serve?0:clamp((dc-.04)/.08,0,1);   /* (patch_facesm) no shimmer */
       this._qT1=q.clone();
       if(P&&dt>0&&k>0&&q.angleTo(P)<1.2){ q.slerp(P,.5*k); x.set(1,0,0).applyQuaternion(q); y.set(0,1,0).applyQuaternion(q); z.set(0,0,1).applyQuaternion(q);
