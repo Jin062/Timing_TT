@@ -2786,7 +2786,7 @@ body.firstrun.frhit .pad[data-kind="drive"]{animation:none}
     </div>
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.239 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.4.240 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -5598,7 +5598,7 @@ function gripFree(a){ const g=a.gr, G=GRIP, k=a.armK||1, sk=g.sk, H=a.hand3&&a.h
 const ELB={fh:[.2,-.04,-.21,.29],bh:[.12,.22,-.17,.28]};   // (patch_elbowpiv) drive elbow pivot from the racket shoulder in the trunk's frame [right, forward, up, forearm reach]
 const BHD={belly:.18,cx:-.04,cz:.24,k:.66,pole:[.38,.6,-.55],b:[-.27,.22,-.3],fin:[.06,.52,-.1]};   // (patch_bhmo) b: backswing, fin: finish, from the racket shoulder in the trunk's frame
 // 1.4.160 (patch_motion2): backhand drive contact (JSSM 2020) and the penhold forehand's racket tilt (Son 2008)
-const M2={bhStand:.66,bhR:.63,bhOver:.52,uncock:3,penFh:.52,penR:.08};
+const M2={bhStand:.66,bhR:.63,bhOver:.62/* (patch_bhpushst) was .52 */,uncock:3,penFh:.52,penR:.08};
 const ATH_ALL=[];   // 1.4.182: every athlete, for small-part culling
 class Athlete{
   constructor(side,color,num,sc=scene){
@@ -6712,6 +6712,10 @@ class Athlete{
     const x=y.clone().cross(z);
     this.paddle.position.copy(elR.end).addScaledVector(y,-(this.gripIn||GRIP_IN));
     this.paddle.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));
+    { const q=this.paddle.quaternion, P=this._qT1, sw=this.swing, dc=sw?Math.abs(t-sw.t0-(sw.tc||CONTACT_LAG)):9, k=this.serve?0:clamp((dc-.04)/.08,0,1);   /* (patch_facesm) no shimmer */
+      this._qT1=q.clone();
+      if(P&&dt>0&&k>0&&q.angleTo(P)<1.2){ q.slerp(P,.5*k); x.set(1,0,0).applyQuaternion(q); y.set(0,1,0).applyQuaternion(q); z.set(0,0,1).applyQuaternion(q);
+        this.paddle.position.copy(elR.end).addScaledVector(y,-(this.gripIn||GRIP_IN)); } }
     // ---- hands (1.4.86): a fist on the handle in the racket's frame, a shaped free hand ----
     { const H=this.hand3, k=this.armK||1; if(H){
       const put=(o,c,sx,sy,sz,qq)=>{ o.position.copy(c); o.quaternion.copy(qq); o.scale.set(sx*k,sy*k,sz*k); };
@@ -7035,8 +7039,10 @@ function armFree(a,key,S0,mid,end,dt){ if(!a._tf) return; const k=a.armK||1;
   const u=end.clone().sub(S0); const L=u.length(); if(L<1e-4) return; u.divideScalar(L); const c=S0.clone().addScaledVector(u,mid.clone().sub(S0).dot(u)), v0=mid.clone().sub(c); if(v0.lengthSq()<1e-8) return;
   const at=ph=>c.clone().add(v0.clone().applyAxisAngle(u,ph));
   a._af=a._af||{}; const cur=a._af[key]||0, pc=Math.abs(cur)>1e-4?pen(at(cur)):pen(mid);   /* (patch_pen2) nearest clear angle to the current one; faster when deep */
-  let want=0; if(pen(mid)>.003){ let best=cur, bs=1e9, bp=pc; for(let j=-12;j<=12;j++){ const ph=j*Math.PI/12, q=j?pen(at(ph)):pen(mid), sc=Math.abs(ph-cur)+.3*Math.abs(ph); if(q<.003){ if(bp>0||sc<bs){ bs=sc; best=ph; bp=0; } } else if(bp>0&&q<bp-.002){ bp=q; best=ph; } } want=best; }
-  const step=Math.min(1,(dt||.016)*(14+400*pc)), mx=18*(dt||.016), ph=cur+clamp((want-cur)*step,-mx,mx); a._af[key]=ph;
+  a._afw=a._afw||{}; const pw_=a._afw[key]; let want=0; if(pen(mid)>.003&&pw_!=null&&Math.abs(pw_)>1e-3&&pen(at(pw_))<.003) want=pw_;   /* (patch_armpath) keep a clear choice */
+  else if(pen(mid)>.003){ let best=cur, bs=1e9, bp=pc; for(let j=-12;j<=12;j++){ const ph=j*Math.PI/12, q=j?pen(at(ph)):pen(mid), sc=Math.abs(ph-cur)+.3*Math.abs(ph); if(q<.003){ if(bp>0||sc<bs){ bs=sc; best=ph; bp=0; } } else if(bp>0&&q<bp-.002){ bp=q; best=ph; } } want=best; }
+  a._afw[key]=want; let dd=want-cur; if(Math.abs(dd)>.4){ const alt=dd-Math.sign(dd)*2*Math.PI, pp=x=>{ let w=0; for(let i=1;i<=4;i++) w=Math.max(w,pen(at(cur+x*i/4))); return w; }; if(pp(alt)+.004<pp(dd)) dd=alt; }   /* (patch_armpath) the clear way round */
+  const step=Math.min(.6,(dt||.016)*(14+400*pc)), mx=Math.min(30,18+320*pc)*(dt||.016); let ph=cur+clamp(dd*step,-mx,mx); ph=((ph+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; a._af[key]=ph;
   if(Math.abs(ph)>1e-4) mid.copy(at(ph)); }
 function armFreeHold(a,key,S0,mid,end){ const ph=a._af&&a._af[key]; if(!ph||Math.abs(ph)<1e-4) return; const u=end.clone().sub(S0), L=u.length(); if(L<1e-4) return; u.divideScalar(L);   /* (patch_pen2) */
   const c=S0.clone().addScaledVector(u,mid.clone().sub(S0).dot(u)), v0=mid.clone().sub(c); if(v0.lengthSq()<1e-8) return; mid.copy(c.add(v0.applyAxisAngle(u,ph))); }
@@ -10916,7 +10922,7 @@ function renderMe(){
 // and writes only their own row). Guests keep playing exactly as before, saved on this device. The Claude artifact
 // builds never load this (no OAuth redirects there). The publishable key below is public by design.
 const SUPA={url:'https://ooekmmxsdmofkupmrgyr.supabase.co',key:'sb_publishable_IPJ87BfTQ6OmyYvlPiWHBA_EstE0AI9',lib:'vendor/supabase-2.116.0.min.js'};
-const ACC_KEYS=['tt3d-story','tt3d-story-gear','tt3d-gear','tt3d-settings','tt3d-tut','tt3d-guide','tt3d-best','tt3d-welcome','tt3d-rec','tt3d-prof','tt3d-ping','tt3d-prog','tt3d-tour'];
+const ACC_KEYS=['tt3d-story','tt3d-story-gear','tt3d-gear','tt3d-settings','tt3d-tut','tt3d-guide','tt3d-guideSeen','tt3d-best','tt3d-welcome','tt3d-rec','tt3d-prof','tt3d-ping','tt3d-prog','tt3d-tour'];
 const ACC={on:false,sb:null,user:null,google:null,timer:0,quiet:false,pulled:null,err:''};
 // 1.4.160: the portal this page runs on ('' = none): ?portal= wins (crazygames|poki|gd, anything else = none); otherwise the
 // portal's domain in the referrer, frame ancestors or host, never on our own site.
@@ -14416,6 +14422,9 @@ function gdClipTick(){ const v=document.querySelector('#gdSlides .gdslide.on vid
   const cap=v.parentNode.querySelector('figcaption'); if(cap.dataset.k!==txt){ cap.dataset.k=txt; cap.textContent=txt; cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in'); }
   GUIDE.raf=requestAnimationFrame(gdClipTick); }
 function openGuide(forced,after){
+  /* patch_guideonce: any opening marks the guide as seen */
+  try{ localStorage.setItem('tt3d-guideSeen','1'); }catch(e){} document.body.classList.remove('czNew');
+
   let src=[...document.querySelectorAll('.hscreen[data-screen="howto"] section.ht')];
   if(forced) src=GD_MUST.map(id=>src.find(e=>e.id===id)).filter(Boolean);
   if($('gdTour')) $('gdTour').hidden=!!forced||$('home').hidden; $('gdTitle').textContent=forced?'꼭 알아 둘 세 가지':'게임 설명';
@@ -16766,4 +16775,7 @@ html[lang="ja"]:root body #home#home#home#home .hpanel #guideOpen .rdtag::before
 html[lang="zh"]:root body #home#home#home#home .hpanel #guideOpen .rdtag::before{content:'推荐阅读'}
 html[lang="zht"]:root body #home#home#home#home .hpanel #guideOpen .rdtag::before,html[lang="zh-Hant"]:root body #home#home#home#home .hpanel #guideOpen .rdtag::before{content:'推薦閱讀'}
 html[lang="zht"] #home .mtile.shoptile::after,html[lang="zh-Hant"] #home .mtile.shoptile::after{content:'特價'}   /* the in-game lang is "zht"; the shop tag showed simplified 特价 there */
+</style><style id="guideOnce">
+/* patch_guideonce: the read-me tag only for players who have not opened the guide yet */
+html:root body:not(.czNew) #home#home#home#home .hpanel #guideOpen .rdtag{display:none!important}
 </style></body></html>
