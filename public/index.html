@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<!-- build 1.4.252 20261215T175049Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
+<!-- build 1.4.253 20261215T181002Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
 <meta name="description" content="타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요. 설치 없이 브라우저에서 바로.">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://timing-tabletennis.pages.dev/">
 <link rel="canonical" href="https://timing-tabletennis.pages.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='28' fill='%23161d44'/%3E%3Cg transform='rotate(-38 50 70)'%3E%3Crect x='44' y='80' width='13' height='30' rx='4' fill='%23d6b07a'/%3E%3Cellipse cx='50' cy='58' rx='27' ry='29' fill='%23ef4b3f'/%3E%3C/g%3E%3Ccircle cx='86' cy='34' r='18' fill='none' stroke='%23ffd25c' stroke-width='4'/%3E%3Ccircle cx='86' cy='34' r='9' fill='%23ff9b3d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=1.4.252">
+<link rel="stylesheet" href="fonts/fonts.css?v=1.4.253">
 <style>#csPv{position:relative}
 #csPv>.p3c{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:2;display:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #csPv.case>.p3c{display:block}
@@ -1905,6 +1905,9 @@ body.home .swipe,body.boot .swipe,body.home #pops,body.home .spintag{display:non
 .cslogo{display:flex;align-items:center;gap:8px;flex:none}.cslogo svg{width:34px;height:34px;padding:6px;border-radius:12px;background:#fff;color:#ff5f8f;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .cslogo span{display:flex;flex-direction:column;line-height:1}.cslogo b{font-family:var(--hd,inherit);font-size:22px;color:#fff;text-shadow:0 2px 0 rgba(120,20,60,.45);letter-spacing:.02em}.cslogo small{font-size:9px;font-weight:800;letter-spacing:.28em;color:rgba(255,255,255,.85)}
 .cstabs{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none;padding:2px}.cstabs::-webkit-scrollbar{display:none}
+.cstabs.mr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.cstabs.ml{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}
+.cstabs.ml.mr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}   /* (patch_shoptabs) */
 .cstab{flex:none;padding:8px 14px;border-radius:999px;border:0;background:rgba(255,255,255,.28);color:#fff;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}
 .cstab:hover{background:rgba(255,255,255,.42)}.cstab.on{background:#fff;color:#3a1d6e;box-shadow:0 3px 0 rgba(0,0,0,.2),inset 0 -3px 0 var(--cc)}
 .csright{display:flex;align-items:center;gap:8px;flex:none}.csbal{padding:7px 12px;border-radius:999px;background:#2a1a5e;color:#ffd25c;font-weight:900;font-size:15px;box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
@@ -5227,6 +5230,7 @@ const ballTexs={};
 function ballTexOf(id){ if(!ballTexs[id]){ const c=document.createElement('canvas'); c.width=128; c.height=64; drawBall(c,BALL_BY[id]||BALLS[0]); ballTexs[id]=new T.CanvasTexture(c); } return ballTexs[id]; }
 const ballTex=ballTexOf('orange');
 const ball=new T.Mesh(new T.SphereGeometry(BALL_R*1.6,20,14),new T.MeshStandardMaterial({map:ballTex,emissive:0x5a2800,roughness:.35}));
+{ const xr=new T.Mesh(new T.SphereGeometry(BALL_R*1.6*1.08,16,12),new T.MeshBasicMaterial({color:0xffb050,transparent:true,opacity:.7,depthWrite:false,depthFunc:T.GreaterDepth})); xr.renderOrder=5; xr.raycast=()=>{}; xr.castShadow=false; ball.add(xr); ball.userData.xray=xr; }   /* (patch_xrayball) ball seen through your own player */
 let ballSkin='orange';
 function applyBallLook(side){
   const id=(typeof G!=='undefined'&&G.story&&G.mode==='cpu')?stageBall(G.story.i):(GEAR[side]&&BALL_BY[GEAR[side].ball])?GEAR[side].ball:'orange'; if(id===ballSkin) return; ballSkin=id;   // story mode: the stage's ball
@@ -11992,6 +11996,7 @@ function ambTick(t,dt){
   }
 }
 const MENU30={t:0,skip:false,on:false};
+{ const tb=document.getElementById('csTabs'); if(tb){ const up=()=>{ const m=tb.scrollWidth-tb.clientWidth; tb.classList.toggle('ml',tb.scrollLeft>2); tb.classList.toggle('mr',m>2&&tb.scrollLeft<m-2); }; tb.addEventListener('scroll',up,{passive:true}); if(window.ResizeObserver) new ResizeObserver(up).observe(tb); addEventListener('resize',up); } }   /* (patch_shoptabs) fade where more shop tabs are */
 function tick(){
   MENU30.skip=false; MENU30.on=G.mode==='demo'&&CLOCK==null&&document.body.classList.contains('home')&&!document.hidden; if(MENU30.on){ const n=performance.now(); if(n-MENU30.t<30){ MENU30.skip=true; return; } MENU30.t=n; }   /* (patch_menu30) menu backdrop at ~30 fps */
   if(CLOCK==null&&document.body.classList.contains('boot')&&!document.getElementById('boot').classList.contains('ready')) return;   /* (patch_bootidle) nothing to simulate under the loading screen until it is ready */
