@@ -3,7 +3,7 @@ name: Deploy to Cloudflare Pages
 on:
   push:
     branches: [main]
-    paths: ["public/**", ".github/workflows/deploy.yml"]
+    paths: ["public/**", "tools/**", ".github/workflows/deploy.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -25,10 +25,15 @@ jobs:
       - name: Warn if Cloudflare secrets are missing
         if: env.HAS_TOKEN != 'true'
         run: echo "::warning::CLOUDFLARE_API_TOKEN secret not set, skipping deploy"
+      - name: Move the game script out of index.html (cached, compiled while downloading)
+        if: steps.files.outputs.ok == 'true'
+        run: |
+          python3 tools/split.py public dist
+          grep -q '<script src="js/app\.' dist/index.html
       - name: Deploy to timing-tabletennis.pages.dev
         if: steps.files.outputs.ok == 'true' && env.HAS_TOKEN == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy public --project-name=timing-tabletennis --branch=main --commit-dirty=true
+          command: pages deploy dist --project-name=timing-tabletennis --branch=main --commit-dirty=true
