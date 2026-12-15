@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<!-- build 1.4.248 20261215T164821Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
+<!-- build 1.4.249 20261215T170107Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
 <meta name="description" content="타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요. 설치 없이 브라우저에서 바로.">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://timing-tabletennis.pages.dev/">
 <link rel="canonical" href="https://timing-tabletennis.pages.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='28' fill='%23161d44'/%3E%3Cg transform='rotate(-38 50 70)'%3E%3Crect x='44' y='80' width='13' height='30' rx='4' fill='%23d6b07a'/%3E%3Cellipse cx='50' cy='58' rx='27' ry='29' fill='%23ef4b3f'/%3E%3C/g%3E%3Ccircle cx='86' cy='34' r='18' fill='none' stroke='%23ffd25c' stroke-width='4'/%3E%3Ccircle cx='86' cy='34' r='9' fill='%23ff9b3d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=1.4.248">
+<link rel="stylesheet" href="fonts/fonts.css?v=1.4.249">
 <style>#csPv{position:relative}
 #csPv>.p3c{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:2;display:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #csPv.case>.p3c{display:block}
@@ -2786,7 +2786,7 @@ body.firstrun.frhit .pad[data-kind="drive"]{animation:none}
     </div>
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.248 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.4.249 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -3633,7 +3633,7 @@ const SET=Object.assign({sound:true,vol:70,scoreFx:'big',bgm:true,bgmVol:50,bgmT
 SET.scoreFx='big'; SET.pops=true; SET.spin=true;
 function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))}catch(e){}}
 SET.lang=LANG;
-const APP_VERSION='1.4.248';
+const APP_VERSION='1.4.249';
 // saves: settings, gear, story progress, best rally, tutorial flag (all localStorage 'tt3d-*'). A patch that changes
 // their shape adds a step here keyed on the version that wrote them; never drop or rename a key without migrating.
 (()=>{ let from=null; try{ from=localStorage.getItem('tt3d-ver'); localStorage.setItem('tt3d-ver',APP_VERSION); }catch(e){} })();
@@ -11792,6 +11792,85 @@ function venMerge(){ if(VMG.off) return; const name=VEN.cur; if(!name||!VEN.grou
   const full=(V.f=(V.f||0)+1)%15===0;   // colour/map/version of the materials: every 15th frame (strings); position, visibility, vertices: every frame
   for(const b of V.batches){ if(b.dead) continue; for(const st of b.list){ if(!vmgSame(st,full)){ vmgUndo(b); V.undone++; V.saved-=b.list.length-1; break; } } } }
 
+// ---- (patch_atb) athlete batching: one skinned draw per material instead of one draw per body part ----
+const ATB={off:/[?&]atb=0/.test(location.search),dyn:new Set(),mats:[],cgroups:[],rendering:false,batches:[],members:[],sig:'',dirtyT:0,stableN:0,builds:0,t0:0,n:0,cnt:-1,_m:new T.Matrix4(),_z:new T.Matrix4().set(1e-6,0,0,0,0,1e-6,0,-1e4,0,0,1e-6,0,0,0,0,1)};
+// part normals: the inverse transpose of the part's matrix (parts are scaled unevenly: ears, joints, soles)
+T.ShaderChunk.skinnormal_vertex=T.ShaderChunk.skinnormal_vertex.replace('mat4 skinMatrix = mat4( 0.0 );','mat4 skinMatrix = mat4( 0.0 );').replace('objectNormal = vec4( skinMatrix * vec4( objectNormal, 0.0 ) ).xyz;','objectNormal = transpose( inverse( mat3( skinMatrix ) ) ) * objectNormal;');
+const ATB_OL=new T.ShaderMaterial({side:T.BackSide,uniforms:CEL_U,
+  vertexShader:`uniform float olW; uniform float asp;
+#include <common>
+#include <skinning_pars_vertex>
+void main(){ vec3 objectNormal=normal; vec3 transformed=position;
+#include <skinbase_vertex>
+#include <skinnormal_vertex>
+#include <skinning_vertex>
+  vec4 p=projectionMatrix*modelViewMatrix*vec4(transformed,1.); vec3 n=normalize(normalMatrix*objectNormal);
+  vec2 d=(projectionMatrix*vec4(n,0.)).xy; float l=length(d); if(l>1e-5) d/=l; d.x/=asp; p.xy+=d*olW*p.w; gl_Position=p; }`,
+  fragmentShader:CEL_OL.fragmentShader});
+function atbRoots(){ return ATH_ALL.filter(a=>{ let r=a.root||a.own()[0]; while(r&&r.parent) r=r.parent; return r===scene; }); }
+function atbVis(o){ return o.__atb?o.__v:o.visible; }
+function atbOk(o){ const m=o.material, g=o.geometry;
+  if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||!m||Array.isArray(m)||!g||!g.isBufferGeometry||ATB.dyn.has(g.id)) return false;
+  if(!g.attributes.position||!g.attributes.normal||g.morphAttributes.position||g.drawRange.start||g.drawRange.count!==Infinity) return false;
+  if(m.isShaderMaterial&&m!==CEL_OL) return false; if(m.isPointsMaterial||m.isLineBasicMaterial||(m.vertexColors&&(!g.attributes.color||g.attributes.color.itemSize!==3))) return false;
+  for(const k in g.attributes) if(g.attributes[k].isInterleavedBufferAttribute) return false;
+  return true; }
+function atbCollect(){ const all=[];
+  for(const a of atbRoots()) for(const r of (a.root?[a.root]:a.own())) r.traverse(o=>{ if(o.isMesh||o.isLine||o.isPoints||o.isSprite) all.push(o); });
+  const ok=new Set(all.filter(atbOk));
+  // a part whose children are not all batched stays as it is (hiding it would hide them)
+  let ch=true; while(ch){ ch=false; for(const o of ok){ let bad=false; o.traverse(c=>{ if(c!==o&&(c.isMesh||c.isLine||c.isPoints||c.isSprite)&&!ok.has(c)) bad=true; }); if(bad){ ok.delete(o); ch=true; } } }
+  return {all,list:[...ok]}; }
+function atbMergeable(m){ return m.isMeshStandardMaterial&&!m.isMeshPhysicalMaterial&&!m.vertexColors; }
+function atbMKey(m){ const e=m.emissive; return 'C|'+m.side+'|'+m.transparent+'|'+m.opacity+'|'+m.visible+'|'+m.roughness+'|'+m.metalness+'|'+(e?e.getHex():0)+'|'+m.emissiveIntensity+'|'+m.flatShading+'|'+(m.envMap?m.envMap.uuid:'')+'|'+m.envMapIntensity+'|'+(m.map?m.map.uuid:'')+'|'+(m.normalMap?m.normalMap.uuid:'')+'|'+(m.emissiveMap?m.emissiveMap.uuid:'')+'|'+(m.alphaMap?m.alphaMap.uuid:'')+'|'+m.alphaTest+'|'+m.depthWrite+'|'+m.depthTest+'|'+m.fog+'|'+m.wireframe+'|'+(CEL_SEEN.has(m)?1:0)+'|'+m.polygonOffset+'|'+m.toneMapped; }
+function atbKey(o){ const m=o.material; return (atbMergeable(m)?atbMKey(m):m.uuid)+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+'|'+o.renderOrder; }
+function atbSig(L){ let s=''; for(const o of L){ o.updateWorldMatrix(true,false); s+=o.id+':'+o.geometry.id+':'+o.geometry.attributes.position.version+':'+o.material.id+':'+(o.matrixWorld.determinant()<0?1:0)+':'+(o.parent&&o.parent.id)+';'; } return s; }
+function atbUndo(why){ ATB.undos=(ATB.undos||0)+1; if(why) (ATB.why=ATB.why||{})[why]=(ATB.why[why]||0)+1; for(const b of ATB.batches){ scene.remove(b); b.geometry.dispose(); }
+  if(ATB.skel){ ATB.skel.dispose(); ATB.skel=null; } ATB.mats.forEach(m=>m.dispose()); ATB.mats=[]; ATB.cgroups=[]; ATB.batches=[]; for(const o of ATB.members){ if(o.__atb){ const v=o.__v; delete o.visible; o.visible=v; delete o.__atb; delete o.__v; } } ATB.members=[]; ATB.sig=''; }
+function atbBuild(L){
+  // one skeleton for every batch: the parts' matrices go to the GPU in one texture upload a frame
+  const skel=new T.Skeleton(L,L.map(()=>new T.Matrix4())), up=skel.update.bind(skel), bi=new Map(L.map((o,i)=>[o,i]));
+  skel.update=function(){ up(); const bm=this.boneMatrices; for(let j=0;j<L.length;j++){ let x=L[j], show=!!(x.layers.mask&1); for(;show&&x&&x!==scene;x=x.parent) if(!atbVis(x)) show=false; if(!show) ATB._z.toArray(bm,j*16); } };
+  const groups=new Map(); for(const o of L){ const k=atbKey(o); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(o); }
+  for(const [k,arr] of groups){ const m0=arr[0].material, mats=[...new Set(arr.map(o=>o.material))], merged=mats.length>1, useUv=!!(m0.map||m0.normalMap||m0.roughnessMap||m0.emissiveMap||m0.alphaMap||m0.bumpMap);
+    let nv=0, ni=0; for(const o of arr){ const g=o.geometry, c=g.attributes.position.count; nv+=c; ni+=g.index?g.index.count:c; }
+    const P=new Float32Array(nv*3), N=new Float32Array(nv*3), U=useUv?new Float32Array(nv*2):null, SI=new Uint16Array(nv*4), SW=new Float32Array(nv*4), VC=(m0.vertexColors||merged)?new Float32Array(nv*3):null, rng=[], I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
+    let v0=0, i0=0;
+    arr.forEach(o=>{ const g=o.geometry, pa=g.attributes.position, na=g.attributes.normal, ua=g.attributes.uv, c=pa.count, b=bi.get(o);
+      for(let i=0;i<c;i++){ P[(v0+i)*3]=pa.getX(i); P[(v0+i)*3+1]=pa.getY(i); P[(v0+i)*3+2]=pa.getZ(i); N[(v0+i)*3]=na.getX(i); N[(v0+i)*3+1]=na.getY(i); N[(v0+i)*3+2]=na.getZ(i);
+        if(U&&ua){ U[(v0+i)*2]=ua.getX(i); U[(v0+i)*2+1]=ua.getY(i); } if(VC&&!merged){ const ca=g.attributes.color; VC[(v0+i)*3]=ca.getX(i); VC[(v0+i)*3+1]=ca.getY(i); VC[(v0+i)*3+2]=ca.getZ(i); } SI[(v0+i)*4]=b; SW[(v0+i)*4]=1; }
+      if(g.index){ const ix=g.index; for(let i=0;i<ix.count;i++) I[i0+i]=ix.getX(i)+v0; i0+=ix.count; } else { for(let i=0;i<c;i++) I[i0+i]=v0+i; i0+=c; }
+      if(merged) rng.push([o,v0,c,-1]); v0+=c; });
+    const geo=new T.BufferGeometry(); geo.setAttribute('position',new T.BufferAttribute(P,3)); geo.setAttribute('normal',new T.BufferAttribute(N,3)); if(U) geo.setAttribute('uv',new T.BufferAttribute(U,2)); if(VC) geo.setAttribute('color',new T.BufferAttribute(VC,3));
+    geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(SI,4)); geo.setAttribute('skinWeight',new T.BufferAttribute(SW,4)); geo.setIndex(new T.BufferAttribute(I,1));
+    let mm=m0===CEL_OL?ATB_OL:m0;
+    if(merged){ mm=m0.clone(); mm.color.setRGB(1,1,1); mm.vertexColors=true; if(CEL_SEEN.has(m0)){ CEL_SEEN.delete(mm); celHook(mm); } ATB.mats.push(mm); ATB.cgroups.push({rng,attr:geo.attributes.color}); }
+    const mesh=new T.SkinnedMesh(geo,mm); mesh.bindMode='detached'; mesh.bind(skel,new T.Matrix4()); mesh.frustumCulled=false; mesh.raycast=()=>{};
+    mesh.castShadow=arr[0].castShadow; mesh.receiveShadow=arr[0].receiveShadow; mesh.renderOrder=arr[0].renderOrder; mesh.userData.atb=true;
+    const obr=arr.filter(o=>o.onBeforeRender!==T.Object3D.prototype.onBeforeRender); if(obr.length) mesh.onBeforeRender=function(...a){ for(const o of obr) o.onBeforeRender(...a); };
+    let bv=true; Object.defineProperty(mesh,'visible',{configurable:true,get(){ return bv&&ATB.rendering; },set(v){ bv=v; }});
+    scene.add(mesh); ATB.batches.push(mesh); }
+  ATB.skel=skel;
+  for(const o of L){ o.__v=o.visible; o.__atb=true; Object.defineProperty(o,'visible',{configurable:true,get(){ return ATB.rendering?false:this.__v; },set(v){ this.__v=v; }}); }
+  ATB.members=L; ATB.builds++; }
+// colour of each part (its own material's colour, changed by kits/skin tones) copied into the batch's colour attribute
+function atbColors(){ for(const g of ATB.cgroups){ let ch=false; for(const r of g.rng){ const c=r[0].material.color, h=c.getHex(); if(h===r[3]) continue; r[3]=h; ch=true;
+      const a=g.attr.array; for(let i=r[1];i<r[1]+r[2];i++){ a[i*3]=c.r; a[i*3+1]=c.g; a[i*3+2]=c.b; } } if(ch) g.attr.needsUpdate=true; } }
+function atbTick(){ if(ATB.off) return;
+  // the mesh count is checked every 10th frame (cheap), the full signature of the batched set every frame
+  if(ATB.n++%10===0){ let c=0; for(const a of atbRoots()) for(const r of (a.root?[a.root]:a.own())) r.traverse(o=>{ if(o.isMesh) c++; }); if(c!==ATB.cnt){ ATB.cnt=c; if(ATB.members.length) atbUndo('count'); ATB.pend=null; } }
+  if(ATB.members.length){ const sg=atbSig(ATB.members); if(sg!==ATB.sig){ atbUndo(atbDyn(ATB.sig,sg)?'dyn':'sig'); ATB.pend=null; return; }
+    if(ATB.n%10===1){ const k=ATB.members.map(atbKey).join(';'); if(ATB.keys&&k!==ATB.keys){ atbUndo('key'); ATB.pend=null; return; } ATB.keys=k; }
+    atbColors(); return; }
+  if(!ATB.pend){ ATB.pend=atbCollect().list; ATB.psig=atbSig(ATB.pend); ATB.pt=performance.now(); return; }
+  const sg=atbSig(ATB.pend); if(sg!==ATB.psig){ if(atbDyn(ATB.psig,sg)){ ATB.pend=null; return; } ATB.psig=sg; ATB.pt=performance.now(); return; }
+  if(performance.now()-ATB.pt<400||ATB.pend.length<8) return;
+  if(ATB.builds>40){ ATB.off=true; console.warn('[atb] too many rebuilds, off'); return; }
+  atbBuild(ATB.pend); ATB.sig=sg; ATB.keys=null; ATB.pend=null; atbColors(); }
+// a geometry whose vertices the game rewrites every frame (cloth, the bent torso) is left out of the batches for good
+function atbDyn(a,b){ const A=a.split(';'), B=b.split(';'); let n=0; if(A.length!==B.length) return 0;
+  for(let i=0;i<A.length;i++) if(A[i]!==B[i]){ const x=A[i].split(':'), y=B[i].split(':'); if(x[0]===y[0]&&x[1]===y[1]&&x[2]!==y[2]){ ATB.dyn.add(+x[1]); n++; } } return n; }
+
 // ---------- camera ----------
 let camBase={y:3.2,z:5.0,fov:40,ly:.5,lz:-.45};
 function layout(){
@@ -12078,7 +12157,7 @@ function tick(){
   if(G.shake){ const a=(performance.now()/1000-G.shake.t0)/G.shake.dur;
     if(a<1&&SET.fx){ const k=(1-a)*(1-a)*G.shake.amp, w=performance.now()*.09; camera.position.x+=Math.sin(w*1.7)*k; camera.position.y+=Math.sin(w*2.3+1)*k*.7; camera.lookAt(zLook); } else G.shake=null; }
 
-  if(!document.body.classList.contains('boot')&&!(UNL.on&&!$('unlockFx').hidden)&&!(SK.on&&!$('secretFx').hidden)&&!(VS.on&&!VS.slim&&performance.now()-VS.t0>500)){ try{ perfCull(); }catch(e){} try{ venMerge(); }catch(e){ console.warn('[venMerge]',e); VMG.off=true; } renderer.render(scene,camera); } vswTick();   // nothing to draw under an opaque overlay: all the GPU goes to its animation
+  if(!document.body.classList.contains('boot')&&!(UNL.on&&!$('unlockFx').hidden)&&!(SK.on&&!$('secretFx').hidden)&&!(VS.on&&!VS.slim&&performance.now()-VS.t0>500)){ try{ perfCull(); }catch(e){} try{ venMerge(); }catch(e){ console.warn('[venMerge]',e); VMG.off=true; } try{ atbTick(); }catch(e){ console.warn('[atb]',e); ATB.off=true; try{ atbUndo(); }catch(e2){} } ATB.rendering=true; try{ renderer.render(scene,camera); } finally { ATB.rendering=false; } }   /* (patch_atb) */ vswTick();   // nothing to draw under an opaque overlay: all the GPU goes to its animation
 
   const w=stage.clientWidth,h=stage.clientHeight;
   // several messages over the same player at once (a shot name, a spin-chain milestone, a shout...) stack upward:
