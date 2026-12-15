@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<!-- build 1.4.244 20261214T102216Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
+<!-- build 1.4.245 20261214T102216Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
 <meta name="description" content="타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요. 설치 없이 브라우저에서 바로.">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://timing-tabletennis.pages.dev/">
 <link rel="canonical" href="https://timing-tabletennis.pages.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='28' fill='%23161d44'/%3E%3Cg transform='rotate(-38 50 70)'%3E%3Crect x='44' y='80' width='13' height='30' rx='4' fill='%23d6b07a'/%3E%3Cellipse cx='50' cy='58' rx='27' ry='29' fill='%23ef4b3f'/%3E%3C/g%3E%3Ccircle cx='86' cy='34' r='18' fill='none' stroke='%23ffd25c' stroke-width='4'/%3E%3Ccircle cx='86' cy='34' r='9' fill='%23ff9b3d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=1.4.244">
+<link rel="stylesheet" href="fonts/fonts.css?v=1.4.245">
 <style>#csPv{position:relative}
 #csPv>.p3c{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:2;display:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #csPv.case>.p3c{display:block}
@@ -2786,7 +2786,7 @@ body.firstrun.frhit .pad[data-kind="drive"]{animation:none}
     </div>
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.244 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.4.245 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -3633,7 +3633,7 @@ const SET=Object.assign({sound:true,vol:70,scoreFx:'big',bgm:true,bgmVol:50,bgmT
 SET.scoreFx='big'; SET.pops=true; SET.spin=true;
 function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))}catch(e){}}
 SET.lang=LANG;
-const APP_VERSION='1.4.244';
+const APP_VERSION='1.4.245';
 // saves: settings, gear, story progress, best rally, tutorial flag (all localStorage 'tt3d-*'). A patch that changes
 // their shape adds a step here keyed on the version that wrote them; never drop or rename a key without migrating.
 (()=>{ let from=null; try{ from=localStorage.getItem('tt3d-ver'); localStorage.setItem('tt3d-ver',APP_VERSION); }catch(e){} })();
@@ -5638,6 +5638,9 @@ const BHD={belly:.18,cx:-.04,cz:.24,k:.66,pole:[.38,.6,-.55],b:[-.27,.22,-.3],fi
 // 1.4.160 (patch_motion2): backhand drive contact (JSSM 2020) and the penhold forehand's racket tilt (Son 2008)
 const M2={bhStand:.66,bhR:.63,bhOver:.62/* (patch_bhpushst) was .52 */,uncock:3,penFh:.52,penR:.08};
 const ATH_ALL=[];   // 1.4.182: every athlete, for small-part culling
+function walkT(L){ const A=2.4,Dd=2,vC=1.2; if(L>=vC*vC/(2*A)+vC*vC/(2*Dd)) return vC/A+vC/Dd+(L-vC*vC/(2*A)-vC*vC/(2*Dd))/vC; const vp=Math.sqrt(2*L*A*Dd/(A+Dd)); return vp/A+vp/Dd; }   /* (patch_btw) */
+function walkD(L,u){ const A=2.4,Dd=2,vC=1.2, T=walkT(L); u=Math.max(0,Math.min(T,u)); if(L>=vC*vC/(2*A)+vC*vC/(2*Dd)){ const ta=vC/A; if(u<ta) return .5*A*u*u; const rem=T-u; if(rem<vC/Dd) return L-.5*Dd*rem*rem; return .5*A*ta*ta+vC*(u-ta); }
+  const vp=Math.sqrt(2*L*A*Dd/(A+Dd)), ta=vp/A; return u<ta?.5*A*u*u:L-.5*Dd*(T-u)*(T-u); }
 class Athlete{
   constructor(side,color,num,sc=scene){
     const n0=sc.children.length;   // everything this athlete adds to the scene (for a portrait shot)
@@ -5899,7 +5902,7 @@ class Athlete{
     // never faster than a real player covers ground: peak about 3.6 m/s (a smooth move peaks at ~1.9x its mean speed);
     // whatever is left over at contact is taken by the lean, the lunge and the arm
     const Lm=p1.distanceTo(this.pos.clone().setY(0));
-    this.move={p0:this.pos.clone(),v0:this.vel.clone(),p1,t0:Math.min(t,now()),D:Math.max(.24,dur,Lm*.47,walk?Lm/.9:0),walk:!!walk};   // (patch_bodyfix) between points: a walk
+    this.move={p0:this.pos.clone(),v0:this.vel.clone(),p1,t0:Math.min(t,now()),D:walk?Math.max(.3,walkT(Lm)):Math.max(.24,dur,Lm*.47),walk:!!walk,gait:!!walk&&Lm>.45};   /* (patch_btw) */   // (patch_bodyfix) between points: a walk
   }
   startPrep(contact,stroke,at,t){
     const dz=Math.abs(contact.z);
@@ -6010,6 +6013,14 @@ class Athlete{
     return p;
   }
   update(t,dt){
+    if(typeof G!=='undefined'&&typeof players!=='undefined'){ const ph=G.phase; if(ph!==this._gph){ this._gph=ph; this._phT=t; this._arrT=null; this._wb=0; }   /* (patch_btw) between points */
+      const free_=!this.prep&&!this.swing&&!(this.serve&&this.serve.kind), on_=free_&&!G.tut&&(ph==='fail'||ph==='pause'||ph==='serveWait'); let rt=0;
+      if(on_){ if(ph==='fail') rt=t-this._phT>.6?1:0; else if(ph==='pause') rt=1;
+        else if(this.side===G.server){ if(this.move) this._arrT=null; else if(this._arrT==null) this._arrT=t; rt=this._arrT==null||t-this._arrT<.15?1:0; }
+        else { const S_=players[G.server]; rt=(this.move&&this.move.walk)||(S_&&(S_._rx||0)>.4)?1:0; } }
+      if(ph==='fail'&&on_&&!this._wb&&t-this._phT>.95&&this.vel.length()<.4){ this._wb=1; const tg=V(this.pos.x*.35,0,HOME_Z[this.side]); if(tg.distanceTo(this.pos.clone().setY(0))>.45) this.moveTo(tg,t,0,true); }
+      const r0=this._rx||0; this._rx=r0+(rt-r0)*Math.min(1,dt*(rt>r0?3:4.5)); if(!on_&&!free_) this._rx=0;
+      if(ph==='serveWait'&&this.side===G.server&&this._rx<.1){ if(this._setT==null) this._setT=t; } else this._setT=null; this._svReady=this._setT!=null&&t-this._setT>.35; }   /* the stance has to have settled (body turned, feet set) before the toss */
     { const P_=this.prep; if(P_&&P_.short&&!P_.high&&P_.contact&&!this.swing&&typeof G!=='undefined'){ try{ const dz=Math.abs(P_.contact.z), pl_=G.cpuPlan&&G.receiver===this.side?G.cpuPlan:null, atk_=pl_&&/^(drive|hookIn|hookOut|smash|loop)$/.test(pl_.kind), top_=G.inInfo?spinOf(G.inInfo).top:0;
       if((atk_&&((P_.contact.y>.86&&dz>HALF-.05)||(P_.contact.y>.95&&dz>HALF-.15)))||(!pl_&&top_>.15&&P_.contact.y>.9&&dz>HALF+.05)) P_.short=false; }catch(e_){} } }   /* (patch_probody) a rally drive near the table is a drive */
     { const F=this._inr; if(F&&F.raw&&F.shown&&this.hand.equals(F.shown)) this.hand.copy(F.raw); }   // (patch_snap) the rules work on the raw hand
@@ -6019,7 +6030,8 @@ class Athlete{
     if(this.move){
       const m=this.move, s=clamp((t-m.t0)/m.D,0,1), s3=s*s*s, s4=s3*s, s5=s4*s;
       const H0=1-10*s3+15*s4-6*s5, H1=s-6*s3+8*s4-3*s5, H5=10*s3-15*s4+6*s5;
-      this.pos.set(0,0,0).addScaledVector(m.p0,H0).addScaledVector(m.v0,H1*m.D).addScaledVector(m.p1,H5);
+      if(m.walk){ const d_=m.p1.clone().sub(m.p0).setY(0), L_=d_.length(), w_=L_>1e-4?walkD(L_,t-m.t0)/L_:1; this.pos.copy(m.p0).addScaledVector(d_,w_).addScaledVector(m.v0,H1*m.D); }   /* (patch_btw) walking pace, not a dash */
+      else this.pos.set(0,0,0).addScaledVector(m.p0,H0).addScaledVector(m.v0,H1*m.D).addScaledVector(m.p1,H5);
       if(s>=1) this.move=null;
     }
     { const d_=this.pos.clone().sub(prev); d_.y=0; const m_=4.3*Math.max(dt,1e-3); if(d_.length()>m_){ d_.setLength(m_); this.pos.x=prev.x+d_.x; this.pos.z=prev.z+d_.z; } }   /* (patch_probody) */
@@ -6151,6 +6163,14 @@ class Athlete{
     if(this.receiving&&!this.swing&&!this.prep&&!this.serve&&!(this.react&&t-this.react.t0<1.1)){
       const k=this.move?.4:1; hT-=.045*k; leanT+=.12*k; shiftT+=.025*Math.sin(t*2.4+this.side)*k;
       handTarget=handTarget.clone().lerp(this.local(.1,.9,.56),k); }
+    { const k=this._rx||0; if(k>.001&&!this.prep&&!this.swing){ const m=this.move, h=m&&m.walk?m.p1.clone().sub(this.pos).setY(0):null, Lr=h?h.length():0;   /* (patch_btw) */
+        hT+=(.81-hT)*k; leanT+=(.06-leanT)*k; shiftT*=1-k; fwdT*=1-k;
+        let yh=0; if(m&&m.gait&&Lr>.05){ h.divideScalar(Lr); let a1=Math.atan2(this.f.x*h.z-this.f.z*h.x,this.f.dot(h)); a1=-a1; if(this.ry(this.f,a1).dot(h)<this.ry(this.f,-a1).dot(h)) a1=-a1; yh=clamp(a1,-.95,.95)*smooth(clamp((Lr-.12)/.45,0,1)); }   /* half-turned at most: still facing the table */
+        yawT+=(yh-yawT)*k; hipT+=(yh-hipT)*k;
+        this._wph=(this._wph||0)+speed*dt/.62*Math.PI; const sw=Math.sin(this._wph)*Math.min(1,speed/.9); this._wsw=sw; hT+=.008*Math.cos(2*this._wph)*Math.min(1,speed/.9)*k;
+        const rTy=this.ry(this.r,this.yaw), fTy=this.ry(this.f,this.yaw), rh=this.pos.clone().setY(.86).addScaledVector(rTy,.23).addScaledVector(fTy,.1+.11*sw);
+        handTarget=handTarget.clone().lerp(rh,k);
+        const dR=[this.dirL(.08,-.5,.86,this.yaw),this.dirL(-.95,-.05,.2,this.yaw)]; dirs=[dirs[0].clone().lerp(dR[0],k).normalize(),dirs[1].clone().lerp(dR[1],k).normalize()]; } }
     if(this.react&&t-this.react.t0>1.1) this.react=null; this.celeO=null;
     if(this.react&&!this.swing&&!this.prep&&!this.serve){
       const R=this.react, k=smooth(clamp((t-R.t0)/.22,0,1))*smooth(clamp((R.t0+1.1-t)/.35,0,1));
@@ -6421,6 +6441,7 @@ class Athlete{
     // the feet never swap sides: the racket-side foot stays at least a narrow stance out on its own side of the other one
     // (table tennis footwork is side steps and shuffles; a crossover is a last resort, and here it only ever looked like
     // tangled legs). Lateral = along the body's own right.
+    if((this._rx||0)>.5&&!this.prep&&!this.swing&&!(this.move&&this.move.gait)){ const k_=1-.35*this._rx; want.forEach(w=>{ const d=w.clone().sub(this.pos).setY(0); w.copy(this.pos).setY(w.y).addScaledVector(d,k_); }); }   /* (patch_btw) standing at ease: feet about shoulder width */
     const LAT=v=>v.clone().sub(this.pos).dot(this.r), MINSEP=lungeC?.2:.26;
     { const d=LAT(want[1])-LAT(want[0]); if(d<MINSEP){ const push=(MINSEP-d)/2; want[1].addScaledVector(this.r,push); want[0].addScaledVector(this.r,-push); } }
     // each foot keeps the yaw it landed with while planted (no skating); a big body turn makes it pivot-step
@@ -6452,7 +6473,7 @@ class Athlete{
     if(land[order[0]]>land[order[1]]&&t-land[order[0]]<.4) order.reverse();
     // how far a foot may drift from its ideal place before it steps: the axis foot (non-racket side) holds its ground
     // much longer, the racket foot moves for the course; a lunge or a last reach is taken at once
-    const axisTol=(this.prep||this.swing)?.3:.22, tol=[axisTol,(lungeC||farStep)?.06:.13]; if(this.move&&this.move.walk&&!this.prep&&!this.swing){ tol[0]=tol[1]=.07; }
+    const axisTol=(this.prep||this.swing)?.3:.22, tol=[axisTol,(lungeC||farStep)?.06:.13]; if(this.move&&this.move.walk&&!this.prep&&!this.swing){ tol[0]=tol[1]=.16; }   /* (patch_btw) relaxed steps, not a shuffle */
     // in a fast exchange the feet don't wait for a big error: small quick adjusting steps (잔발), the axis foot too
     // a fast ball that is almost on him (or the body already moving quickly): the feet hurry - steps overlap, shorter and
     // quicker, without waiting a beat between them - so they arrive under the body by contact instead of being left
@@ -6466,7 +6487,17 @@ class Athlete{
     // (or while it does); only a foot that is well out of place may still go
     const sw_=this.swing&&!this.swing.serve?this.swing:null, toC=sw_?(sw_.t0+(sw_.tc||CONTACT_LAG))-t:this.prep?this.prep.at+CONTACT_LAG-t:9;
     const setNow=toC<.13&&toC>-.06;
-    for(const i of (air>0?[]:order)){
+    let WALK_=false;
+    { const m=this.move; if(m&&m.gait&&!this.prep&&!this.swing&&air<=0){ WALK_=true;   /* (patch_btw) walking: alternate feet, each landing ahead of where the body will be */
+        const d_=m.p1.clone().sub(m.p0).setY(0), Lt=d_.length(), h=Lt>1e-4?d_.clone().divideScalar(Lt):this.ry(this.f,this.yaw), hr=V(-h.z,0,h.x);
+        const Pat=tt=>m.p0.clone().setY(0).addScaledVector(h,walkD(Lt,tt-m.t0));
+        if(!this.feet[0].step&&!this.feet[1].step&&t-Math.max(land[0],land[1])>=.05){
+          const rb=this.ry(this.r,this.yaw), lat=h.dot(rb), bk=[0,1].map(i=>this.feet[i].p.clone().sub(this.pos).dot(h));
+          const i=Math.abs(lat)>.5?(lat>0?1:0):(bk[0]<bk[1]?0:1), o=1-i, ft=this.feet[i], dur=.36;   /* sideways: the foot on the side of travel leads, the other closes up */
+          const pN=Pat(t+dur+.24), sg=i?1:-1, to=pN.clone().addScaledVector(rb,sg*.11);   /* each foot stays on its own side of the body */
+          { const oth=this.feet[o].p, gap=(to.clone().sub(oth).dot(rb))*sg; if(gap<.16) to.addScaledVector(rb,(.16-gap)*sg); }   /* and never lands across the other one */
+          if(ft.p.distanceTo(to)>.1) ft.step={from:ft.p.clone(),to,t0:t,dur,lift:.045,y0:ft.yaw,y1:ft.yaw+angD(ft.yaw,wy[i])}; } } }
+    for(const i of (air>0||WALK_?[]:order)){
       const ft=this.feet[i], o=1-i;
       if(ft.step||errs[i]<tol[i]) continue;
       if(setNow&&errs[i]<.24&&!lungeC&&!farStep) continue;
@@ -6481,7 +6512,7 @@ class Athlete{
         if(gap<MINSEP) to.addScaledVector(this.r,(MINSEP-gap)*(i?1:-1)); }
       const sl=ft.p.distanceTo(to); if(sl<.035) continue;                 // nothing worth a step
       const quick=hot&&sl<.3;                                          // a small adjusting step: fast and barely off the floor
-      ft.step={from:ft.p.clone(),to,t0:t,dur:clamp((.11+sl*.2+Math.max(0,sl-.45)*.2)*(urgent?.72:1)*(quick?.8:1),quick?.07:urgent?.09:.12,.32),lift:quick?.012+.02*sl:.018+.035*Math.min(1,sl/.5),y0:ft.yaw,y1:ft.yaw+angD(ft.yaw,wy[i])};   // low, gliding steps
+      ft.step={from:ft.p.clone(),to,t0:t,dur:(this.move&&this.move.walk&&!this.prep&&!this.swing?1.5:1)*clamp((.11+sl*.2+Math.max(0,sl-.45)*.2)*(urgent?.72:1)*(quick?.8:1),quick?.07:urgent?.09:.12,.32),lift:quick?.012+.02*sl:.018+.035*Math.min(1,sl/.5),y0:ft.yaw,y1:ft.yaw+angD(ft.yaw,wy[i])};   // low, gliding steps
       busy[i]=0; break;
     }
     let bob=0; const footYaw=[0,0], footPitch=[0,0];
@@ -6530,8 +6561,9 @@ class Athlete{
       // a foot in the middle of a long step can't be further away than the leg is long: it trails in along the leg
       const e2=hips[i].distanceTo(ankles[i])-.85;
       if(e2>0&&(this.feet[i].step||e2>.015)){ const d=hips[i].clone().sub(ankles[i]).setLength(e2); ankles[i].add(d); footPos[i].add(d); } }   // a planted foot the body has run away from slides in too, rather than the leg stretching off the shoe
-    { const g=LAT(footPos[1])-LAT(footPos[0]), m=.16; if(g<m){ const k=this.feet[1].step?1:this.feet[0].step?0:1, sh=(m-g)*(k?1:-1);
-        footPos[k].addScaledVector(this.r,sh); ankles[k].addScaledVector(this.r,sh); } }
+    { const g=LAT(footPos[1])-LAT(footPos[0]), m=.16; if(g<m&&!(this.move&&this.move.gait&&!this.prep&&!this.swing)){   /* (patch_btw) */ const wt=this.feet[1].step?1:this.feet[0].step?0:.5, w=this._sepW==null?wt:this._sepW+(wt-this._sepW)*Math.min(1,dt*12); this._sepW=w; const sh=m-g;
+        footPos[1].addScaledVector(this.r,sh*w); ankles[1].addScaledVector(this.r,sh*w); footPos[0].addScaledVector(this.r,-sh*(1-w)); ankles[0].addScaledVector(this.r,-sh*(1-w)); }
+      else if(this._sepW!=null) this._sepW+=((this.feet[1].step?1:this.feet[0].step?0:.5)-this._sepW)*Math.min(1,dt*12); }
     // knees point where the toes point (a touch inward, like an athletic stance), not where the hips face
     const knees=[0,1].map(i=>{ const td=V(Math.sin(footYaw[i]),0,Math.cos(footYaw[i]));
       const pole=hips[i].clone().addScaledVector(td,.75).addScaledVector(fH,.45).addScaledVector(rH,(i?1:-1)*-.06);
@@ -6596,6 +6628,11 @@ class Athlete{
       if(pq&&jh&&this._tf&&!this.serve&&!(this.swing&&this.swing.serve)){ pq.updateMatrixWorld(true); const hw=jh.position;
         for(const [x_,y_] of [[0,.165],[0,.235],[.07,.165],[-.07,.165],[0,.1]]){ const q_=this.hand.clone().add(pq.localToWorld(V(x_,y_,0)).sub(hw)); g_=Math.max(g_,torsoDepth(this,q_,.012)); } }
       const o_=this._pgO||0, tg_=g_>0?Math.min(.18,g_+.01):0, st_=Math.min(.025,dt*(tg_>o_?2.5:1.2)); this._pgO=o_+Math.max(-st_,Math.min(st_,tg_-o_)); if(this._pgO>1e-4) this.hand.addScaledVector(fT,this._pgO); }
+    { const pq=this.paddle, jh=this.joints&&this.joints.haR, hd=this.m&&this.m.head; let best=0, dir=null;   /* (patch_btw) racket clear of the head */
+      if(pq&&jh&&hd){ pq.updateMatrixWorld(true); const hc=hd.getWorldPosition(V()), hr=.11*hd.scale.x+.015, hw=jh.position;
+        for(const [x_,y_] of [[0,.165],[0,.235],[.07,.165],[-.07,.165],[0,.1]]){ const q_=this.hand.clone().add(pq.localToWorld(V(x_,y_,0)).sub(hw)), d_=hr-q_.distanceTo(hc); if(d_>best){ best=d_; dir=q_.clone().sub(hc); } } }
+      const o_=this._hgO||(this._hgO=V()), tg_=best>0&&dir&&dir.lengthSq()>1e-8?dir.setY(dir.y*.3).normalize().multiplyScalar(Math.min(.12,best+.012)):V(), dd_=tg_.sub(o_), st_=dt*.6;
+      if(dd_.length()>st_) dd_.setLength(st_); o_.add(dd_); if(o_.lengthSq()>1e-8) this.hand.add(o_); }
     { // (patch_snap) inertialization: acceleration beyond what an arm does becomes an offset that dies away
       const F=this._inr||(this._inr={raw:null,rv:V(),off:V(),ov:V(),shown:V()}), raw=this.hand.clone(), sw=this.swing;
       { const w=26, ex=Math.exp(-w*dt), tmp=F.ov.clone().addScaledVector(F.off,w).multiplyScalar(dt);   // last frame's offset dies away (critically damped)
@@ -6665,7 +6702,8 @@ class Athlete{
         handL=at(this.hL.x,this.hL.y,this.hL.z); }
       const v=handL.clone().sub(sh[0]), L=v.length(); if(L>reachL) handL.copy(sh[0]).addScaledVector(v,reachL/L); handL.y=Math.min(handL.y,sh[0].y-.05); }
     this.palm.copy(palm);
-    const PL=this.vpose, relL=v=>sh[0].clone().addScaledVector(rT,v[0]).addScaledVector(UP,v[1]).addScaledVector(fT,v[2]); if(PL) handL=relL(PL.L); else if(this.celeO&&this.celeO.L&&!this.serve) handL=handL.clone().lerp(this.celeO.L,this.celeO.k);
+    const PL=this.vpose, relL=v=>sh[0].clone().addScaledVector(rT,v[0]).addScaledVector(UP,v[1]).addScaledVector(fT,v[2]); if(PL) handL=relL(PL.L); else if((this._rx||0)>.001&&!this.prep&&!this.swing){ const sw=this._wsw||0, rl=sh[0].clone().addScaledVector(rT,-.03).addScaledVector(UP,-.5).addScaledVector(fT,.08-.11*sw); handL=handL.clone().lerp(rl,this._rx); }   /* (patch_btw) */
+    if(this.celeO&&this.celeO.L&&!this.serve) handL=handL.clone().lerp(this.celeO.L,this.celeO.k);
     armOut(this,sh[0],handL,.06*(this.armK||1));   // (patch_armfree)
     const elL=this.smoothIK('L',sh[0],handL,.29,.28,PL?relL(PL.pL):sh[0].clone().addScaledVector(rT,this.serve?-.6:-.7).addScaledVector(UP,this.serve?-.8:-.7).addScaledVector(fT,this.serve?-.2:-.3),dt);   // elbow down and a little out, behind the hand
     // ---- meshes ----
@@ -9546,7 +9584,7 @@ function setupServe(){
     if(i===G.server){ pl.serve={kind:null,t0:0}; if(isCPU(i)) G.servePos[i]=Math.floor(Math.random()*3)-1; moveServer(i,t); }
     else { pl.serve=null; pl.receiving=true; pl.moveTo(V(-pl.r.x*.1,0,HOME_Z[i]),t,.7,true); }
   });
-  if(isCPU(G.server)) G.serveAt=t+(G.tut?(TUT.fresh?(TUT.prac||TUT.first?1.6:2.8):TUT.prac?PRAC_SPD[PRAC.spd].gap:.9):Math.max(rand(1.3,1.8),...players.map(pl=>pl.move?pl.move.D+.45:0)));   // tutorial: time to read a new drill first
+  if(isCPU(G.server)) G.serveAt=t+(G.tut?(TUT.fresh?(TUT.prac||TUT.first?1.6:2.8):TUT.prac?PRAC_SPD[PRAC.spd].gap:.9):Math.max(rand(1.3,1.8),...players.map(pl=>pl.move?pl.move.D+(pl.serve?1.05:.6):0)));   // tutorial: time to read a new drill first
   updateBoard();
   // the how-to on the serve only while it is new (first matches, first serves of a match)
   { const mine=!(isCPU(G.server)||isRemote(G.server)); G.svTips=(G.svTips||0)+(mine?1:0);
@@ -9673,7 +9711,7 @@ const SERVE_MOTION_NAME={pend:'펜듈럼',rpend:'역펜듈럼',tomahawk:'토마�
 function serve(side,kind,aim,depth,power=0,focus='spin'){
   const t=now(), pl=players[side];
   // still walking to the serving spot: the toss waits until the server has arrived (tossing on the move missed the ball)
-  if(pl.move&&pl.move.p1.distanceTo(pl.pos)>.06){ G.queuedServe=[side,kind,aim,depth,power,focus]; return; }
+  if((pl.move&&pl.move.p1.distanceTo(pl.pos)>.06)||(!G.tut&&!pl._svReady)){ G.queuedServe=[side,kind,aim,depth,power,focus]; return; }   /* (patch_btw) */
   G.queuedServe=null;
   let curl=kind==='side'?(aim||1):0;                         // hitter-relative: +1 curls to the server's right
   // a styled player serves every spin from his own motions (same-looking swing, different spin)
@@ -11872,10 +11910,10 @@ function tick(){
   let t=now(); if(CLOCK==null&&lastT&&t-lastT>.25){ HID.total+=t-lastT-1/60; t=now(); }   // a long stall (no frames): skip it
   const dt=Math.min(.05,Math.max(0,t-lastT)); lastT=t;
   if(TUT.demo&&G.tut) tutDemoTick(t);
-  if(G.phase==='serveWait'&&G.queuedServe){ const q=G.queuedServe, sv=players[q[0]]; if(!sv.move||sv.move.p1.distanceTo(sv.pos)<=.06) serve(...q); }
+  if(G.phase==='serveWait'&&G.queuedServe){ const q=G.queuedServe, sv=players[q[0]]; if((!sv.move||sv.move.p1.distanceTo(sv.pos)<=.06)&&(G.tut||sv._svReady)) serve(...q); }
   if(G.tut&&TUT.prac&&TUT.prac.robot) robotTick(t);
   if(G.phase==='serveWait'&&isCPU(G.server)&&t>=G.serveAt&&G.tut){ G.serveAt=1e9; TUT.fresh=false; tutFeed(t); }
-  else if(G.phase==='serveWait'&&isCPU(G.server)&&t>=G.serveAt){ const P=G.ai||AI_LV[G.lv]||AI_LV[1], k=wpick(['drive','cut','side','knuckle'],P.serve);
+  else if(G.phase==='serveWait'&&isCPU(G.server)&&t>=G.serveAt&&players[G.server]._svReady&&(players[G.receiver]._rx||0)<.3){ const P=G.ai||AI_LV[G.lv]||AI_LV[1], k=wpick(['drive','cut','side','knuckle'],P.serve);
     const st=players[G.server].style;
     const pw=Math.random()<.45?clamp((P.power??.22)*rand(1.2,3),0,1):0;
     serve(G.server,k,[-1,0,1][Math.floor(Math.random()*3)],st&&st.half&&Math.random()<st.half?'normal':Math.random()<P.sShort?'short':Math.random()<.5?null:'long',pw,Math.random()<.5?'spin':'speed'); }
