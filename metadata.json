@@ -1,0 +1,5 @@
+{
+  "name": "타이밍 탁구 3D",
+  "description": "타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요.",
+  "requestFramePermissions": []
+}
