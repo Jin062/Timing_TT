@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<!-- build 1.4.257 20261216T025814Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
+<!-- build 1.4.258 20261216T031605Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
 <meta name="description" content="타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요. 설치 없이 브라우저에서 바로.">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://timing-tabletennis.pages.dev/">
 <link rel="canonical" href="https://timing-tabletennis.pages.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='28' fill='%23161d44'/%3E%3Cg transform='rotate(-38 50 70)'%3E%3Crect x='44' y='80' width='13' height='30' rx='4' fill='%23d6b07a'/%3E%3Cellipse cx='50' cy='58' rx='27' ry='29' fill='%23ef4b3f'/%3E%3C/g%3E%3Ccircle cx='86' cy='34' r='18' fill='none' stroke='%23ffd25c' stroke-width='4'/%3E%3Ccircle cx='86' cy='34' r='9' fill='%23ff9b3d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=1.4.257">
+<link rel="stylesheet" href="fonts/fonts.css?v=1.4.258">
 <style>#csPv{position:relative}
 #csPv>.p3c{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:2;display:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #csPv.case>.p3c{display:block}
@@ -2790,7 +2790,7 @@ body.firstrun.frhit .pad[data-kind="drive"]{animation:none}
     </div>
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.257 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.4.258 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -3637,7 +3637,7 @@ const SET=Object.assign({sound:true,vol:70,scoreFx:'big',bgm:true,bgmVol:50,bgmT
 SET.scoreFx='big'; SET.pops=true; SET.spin=true;
 function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))}catch(e){}}
 SET.lang=LANG;
-const APP_VERSION='1.4.257';
+const APP_VERSION='1.4.258';
 // saves: settings, gear, story progress, best rally, tutorial flag (all localStorage 'tt3d-*'). A patch that changes
 // their shape adds a step here keyed on the version that wrote them; never drop or rename a key without migrating.
 (()=>{ let from=null; try{ from=localStorage.getItem('tt3d-ver'); localStorage.setItem('tt3d-ver',APP_VERSION); }catch(e){} })();
@@ -6173,12 +6173,12 @@ class Athlete{
         let yh=0; if(m&&m.gait&&Lr>.05){ h.divideScalar(Lr); let a1=Math.atan2(this.f.x*h.z-this.f.z*h.x,this.f.dot(h)); a1=-a1; if(this.ry(this.f,a1).dot(h)<this.ry(this.f,-a1).dot(h)) a1=-a1; yh=clamp(a1,-.95,.95)*smooth(clamp((Lr-.12)/.45,0,1)); }   /* half-turned at most: still facing the table */
         yawT+=(yh-yawT)*k; hipT+=(yh-hipT)*k;
         this._wph=(this._wph||0)+speed*dt/.62*Math.PI; const sw=Math.sin(this._wph)*Math.min(1,speed/.9); this._wsw=sw; hT+=.008*Math.cos(2*this._wph)*Math.min(1,speed/.9)*k;
-        const rTy=this.ry(this.r,this.yaw), fTy=this.ry(this.f,this.yaw), rh=this.pos.clone().setY((this.shR?this.shR.y:1.33)-.545).addScaledVector(rTy,.29).addScaledVector(fTy,.05+.09*sw);   /* from the body itself, not last frame's shoulder (stale after a reset) */   /* (patch_btw2) arm hangs */
+        const rTy=this.ry(this.r,this.yaw), fTy=this.ry(this.f,this.yaw), rh=this.pos.clone().setY((this.shR?this.shR.y:1.33)-.63).addScaledVector(rTy,.29).addScaledVector(fTy,.05+.09*sw);   /* from the body itself, not last frame's shoulder (stale after a reset) */   /* (patch_btw2) arm hangs */
         handTarget=handTarget.clone().lerp(rh,k);
         const dR=[this.dirL(.1,-.88,.45,this.yaw),this.dirL(-.97,-.05,.12,this.yaw)]; dirs=[dirs[0].clone().lerp(dR[0],k).normalize(),dirs[1].clone().lerp(dR[1],k).normalize()]; } }
     if(this.react&&t-this.react.t0>1.1) this.react=null; this.celeO=null;
     if(this.react&&!this.swing&&!this.prep&&!this.serve){
-      const R=this.react, k=smooth(clamp((t-R.t0)/.22,0,1))*smooth(clamp((R.t0+1.1-t)/.35,0,1));
+      const R=this.react; if(this.move&&this.move.walk&&R.cut==null) R.cut=t; const k=smooth(clamp((t-R.t0)/.22,0,1))*smooth(clamp((R.t0+1.1-t)/.35,0,1))*(R.cut==null?1:smooth(clamp(1-(t-R.cut)/.25,0,1)));   /* (patch_btw3) walking ends it */
       if(R.kind==='cele'&&CELE[R.id]){ const o=CELE[R.id].f(t-R.t0); handTarget=handTarget.clone().lerp(this.local(...o.R),k); yawT+=(o.yaw||0)*k; leanT+=(o.lean||0)*k; hT+=(o.h||0)*k; this.celeO={k,T:this.local(...o.R),L:o.L&&this.local(...o.L),tip:o.tip,face:o.face,Lh:k>.35?CELE[R.id].Lh:null}; }
       else if(R.kind==='win'){ const pump=Math.sin(clamp((t-R.t0-.15)/.5,0,1)*Math.PI)*.08;
         handTarget=handTarget.clone().lerp(this.local(.24,1.32+pump,.18),k); yawT+=-.25*k; leanT-=.05*k; }
@@ -6318,7 +6318,7 @@ class Athlete{
     // between strokes the racket arm stays bent (elbow ~100-115 deg), never reaching out straight: a straight arm held
     // across the chest (the way back from a backhand, setting up a forehand) leaves the elbow nowhere to point but in
     // at the body. The target is pulled in toward the shoulder, so the hand eases there on its spring, never snaps
-    if(!handDirect&&!this.serve&&this.shR){ const d=handTarget.clone().sub(this.shR), L=d.length(), lim=.53;
+    if(!handDirect&&!this.serve&&this.shR){ const d=handTarget.clone().sub(this.shR), L=d.length(), lim=.53+.11*((!this.prep&&!this.swing)?(this._rx||0):0);   /* (patch_btw3) relaxed: the arm hangs straight-ish */
       if(L>lim){ handTarget=this.shR.clone().addScaledVector(d,(lim+(L-lim)*.1)/L); }
       // nor folded right onto the shoulder (a racket brought up high, the hand crossing the chest at shoulder height):
       // there the elbow whips round in a frame or two. The hand goes round in front of the shoulder instead
@@ -6344,7 +6344,7 @@ class Athlete{
     // (eased in over a quarter second after a stroke, so a stretched follow-through isn't yanked in at once); the
     // shoulder turning away during a set-up can outrun the spring, so past 54 cm the hand is simply carried along
     this.armEase=(this.armEase||0)+((handDirect||this.serve?0:1)-(this.armEase||0))*Math.min(1,dt*(handDirect||this.serve?30:5));
-    if(!handDirect&&!this.serve&&this.shR){ const d=this.hand.clone().sub(this.shR), L=d.length(), lim=.49, lim2=.54+(1-this.armEase)*.2;
+    if(!handDirect&&!this.serve&&this.shR){ const rk_=(!this.prep&&!this.swing)?(this._rx||0):0, d=this.hand.clone().sub(this.shR), L=d.length(), lim=.49+.15*rk_, lim2=.54+.1*rk_+(1-this.armEase)*.2;   /* (patch_btw3) */
       if(L>lim){ const k=this.armEase*Math.min(1,dt*25), L2=Math.min(lim2,L-(L-lim)*k); this.hand.copy(this.shR).addScaledVector(d,L2/L); }
       else if(L<.25){ const fw=this.prep?V(0,-1,0).addScaledVector(this.ry(this.r,this.yaw),.5):this.ry(this.f,this.yaw), q=d.clone().addScaledVector(fw,(.25-L)*1.2).normalize(), k=this.armEase*Math.min(1,dt*20);
         this.hand.copy(this.shR).addScaledVector(q,L+(.25-L)*k); } }
@@ -6708,7 +6708,8 @@ class Athlete{
         handL=at(this.hL.x,this.hL.y,this.hL.z); }
       const v=handL.clone().sub(sh[0]), L=v.length(); if(L>reachL) handL.copy(sh[0]).addScaledVector(v,reachL/L); handL.y=Math.min(handL.y,sh[0].y-.05); }
     this.palm.copy(palm);
-    const PL=this.vpose, relL=v=>sh[0].clone().addScaledVector(rT,v[0]).addScaledVector(UP,v[1]).addScaledVector(fT,v[2]); if(PL) handL=relL(PL.L); else if((this._rx||0)>.001&&!this.prep&&!this.swing){ const sw=this._wsw||0, rl=sh[0].clone().addScaledVector(rT,-.09).addScaledVector(UP,-.54).addScaledVector(fT,.04-.09*sw); handL=handL.clone().lerp(rl,this._rx); }   /* (patch_btw) */
+    { const rx_=(!this.prep&&!this.swing)?(this._rx||0):0; if(rx_>.001){ const sw=this._wsw||0, rl=sh[0].clone().addScaledVector(rT,-.09).addScaledVector(UP,-.54+.035).addScaledVector(fT,.04-.09*sw); this.palmHold=palm.clone().lerp(rl,rx_); } else this.palmHold=null; }   /* (patch_btw3) the ball rides in the relaxed hand */
+    const PL=this.vpose, relL=v=>sh[0].clone().addScaledVector(rT,v[0]).addScaledVector(UP,v[1]).addScaledVector(fT,v[2]); if(PL) handL=relL(PL.L); else if((this._rx||0)>.001&&!this.prep&&!this.swing&&!(this.serve&&this.ballInHand)){ const sw=this._wsw||0, rl=sh[0].clone().addScaledVector(rT,-.09).addScaledVector(UP,-.54).addScaledVector(fT,.04-.09*sw); handL=handL.clone().lerp(rl,this._rx); }   /* (patch_btw) */
     if(this.celeO&&this.celeO.L&&!this.serve) handL=handL.clone().lerp(this.celeO.L,this.celeO.k);
     armOut(this,sh[0],handL,.06*(this.armK||1));   // (patch_armfree)
     const elL=this.smoothIK('L',sh[0],handL,.29,.28,PL?relL(PL.pL):sh[0].clone().addScaledVector(rT,this.serve?-.6:-.7).addScaledVector(UP,this.serve?-.8:-.7).addScaledVector(fT,this.serve?-.2:-.3).lerp(sh[0].clone().addScaledVector(rT,-.15).addScaledVector(UP,-.5).addScaledVector(fT,-.85),(!this.prep&&!this.swing&&!PL)?(this._rx||0):0),dt);   // (patch_btw2) relaxed: elbow back. elbow down and a little out, behind the hand
@@ -6826,7 +6827,8 @@ class Athlete{
     // on the other side, not flipped back to the forehand face every time the player waits)
     if(this.face<0) z.applyAxisAngle(y,Math.PI);
     const x=y.clone().cross(z);
-    this.paddle.position.copy(elR.end).addScaledVector(y,-(this.gripIn||GRIP_IN));
+    const rkG_=(!this.prep&&!this.swing&&!(this.serve&&this.serve.kind))?(this._rx||0):0; let gEnd_=elR.end; if(rkG_>.001){ const hv=this.hand.clone().sub(sh[1]), hl=hv.length(); gEnd_=elR.end.clone().lerp(sh[1].clone().addScaledVector(hv,Math.min(hl,.64)/Math.max(hl,1e-6)),rkG_); }   /* (patch_btw3) */
+    this.paddle.position.copy(gEnd_).addScaledVector(y,-(this.gripIn||GRIP_IN));
     this.paddle.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));
     { const Q=this._qin||(this._qin={q:null}), sw=this.swing, raw=this.paddle.quaternion.clone();   // (patch_snap) speed-adaptive smoothing (1-euro style)
       if(Q.q&&dt>0&&dt<.1){ const an=Q.q.angleTo(raw), om=an/dt, aS=sw?t-sw.t0:0, tcS=sw?(sw.tc||CONTACT_LAG):0;
@@ -6837,7 +6839,7 @@ class Athlete{
     { const q=this.paddle.quaternion, P=this._qT1, sw=this.swing, dc=sw?Math.abs(t-sw.t0-(sw.tc||CONTACT_LAG)):9, k=this.serve?0:clamp((dc-.04)/.08,0,1);   /* (patch_facesm) no shimmer */
       this._qT1=q.clone();
       if(P&&dt>0&&k>0&&q.angleTo(P)<1.2){ q.slerp(P,.5*k); x.set(1,0,0).applyQuaternion(q); y.set(0,1,0).applyQuaternion(q); z.set(0,0,1).applyQuaternion(q);
-        this.paddle.position.copy(elR.end).addScaledVector(y,-(this.gripIn||GRIP_IN)); } }
+        this.paddle.position.copy(gEnd_).addScaledVector(y,-(this.gripIn||GRIP_IN)); } }
     // ---- hands (1.4.86): a fist on the handle in the racket's frame, a shaped free hand ----
     { const H=this.hand3, k=this.armK||1; if(H){
       const put=(o,c,sx,sy,sz,qq)=>{ o.position.copy(c); o.quaternion.copy(qq); o.scale.set(sx*k,sy*k,sz*k); };
@@ -12045,7 +12047,7 @@ function tick(){
 
   // ball position
   let bp=null;
-  if(G.phase==='serveWait'){ const pl=players[G.server]; bp=pl.palm.clone().addScaledVector(UP,.03); pl.ballInHand=bp.clone(); }
+  if(G.phase==='serveWait'){ const pl=players[G.server]; bp=(pl.palmHold||pl.palm).clone().addScaledVector(UP,.03); pl.ballInHand=bp.clone(); }   /* (patch_btw3) */
   else if(G.phase==='toss'){ bp=tossPos(G.toss,G.toss.remote?Math.min(G.toss.hk||TOSS_HIT,clamp((t-G.toss.t0)/(G.toss.T||TOSS_T),0,1)):undefined); const pl=players[G.toss.side]; pl.ballInHand=(t-G.toss.t0)<.12?bp.clone():null; }
   else if(G.path&&G.phase!=='menu'&&G.phase!=='over'){
     bp=posAt(G.path,Math.min(G.path.total,(G.phase==='flight'&&isRemote(G.receiver))?Math.min(t-G.pathStart,G.path.tHit):t-G.pathStart));
