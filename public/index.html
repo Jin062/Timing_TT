@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<!-- build 1.4.263 20261216T122053Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
+<!-- build 1.4.264 20261216T122053Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
 <meta name="description" content="타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요. 설치 없이 브라우저에서 바로.">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://timing-tabletennis.pages.dev/">
 <link rel="canonical" href="https://timing-tabletennis.pages.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='28' fill='%23161d44'/%3E%3Cg transform='rotate(-38 50 70)'%3E%3Crect x='44' y='80' width='13' height='30' rx='4' fill='%23d6b07a'/%3E%3Cellipse cx='50' cy='58' rx='27' ry='29' fill='%23ef4b3f'/%3E%3C/g%3E%3Ccircle cx='86' cy='34' r='18' fill='none' stroke='%23ffd25c' stroke-width='4'/%3E%3Ccircle cx='86' cy='34' r='9' fill='%23ff9b3d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=1.4.263">
+<link rel="stylesheet" href="fonts/fonts.css?v=1.4.264">
 <style>#csPv{position:relative}
 #csPv>.p3c{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:2;display:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #csPv.case>.p3c{display:block}
@@ -3054,7 +3054,7 @@ body.pracmode .techtoast,body.tutmode .techtoast{top:calc(var(--hudTop,56px) + 5
     </div>
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.263 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.4.264 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -4995,7 +4995,7 @@ SET.scoreFx='big'; SET.pops=true;
 function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))}catch(e){}}
 try{ if(!localStorage.getItem('tt3d-mig-hud1')){ if(!COARSE&&SET.pads==='on'){ SET.pads='auto'; saveSet(); } localStorage.setItem('tt3d-mig-hud1','1'); } }catch(e){}
 SET.lang=LANG;
-const APP_VERSION='1.4.263';
+const APP_VERSION='1.4.264';
 // saves: settings, gear, story progress, best rally, tutorial flag (all localStorage 'tt3d-*'). A patch that changes
 // their shape adds a step here keyed on the version that wrote them; never drop or rename a key without migrating.
 (()=>{ let from=null; try{ from=localStorage.getItem('tt3d-ver'); localStorage.setItem('tt3d-ver',APP_VERSION); }catch(e){} })();
@@ -5821,7 +5821,7 @@ function buildSubway(){
     x.font=BGL(700,22); x.fillStyle='#fff'; x.fillText('HANGANG · 漢江',w/2,h-13); });
   vSign(g,3.6,1.12,nameT,-5.18,2.6,-2,Math.PI/2); vSign(g,3.6,1.12,nameT,-5.18,2.6,8,Math.PI/2);
   // a bench and a drinks machine along the wall
-  vBox(g,.5,.45,2.4,mat(0x3a7ad0,{roughness:.5}),-4.6,.23,-6); const vm=vBox(g,.9,1.9,.8,mat(0xe8e8ec),-4.75,.95,-1.5); vSign(g,.7,1.1,canvasTex(64,96,(x,w,h)=>{ x.fillStyle='#1a1d2a'; x.fillRect(0,0,w,h); for(let r=0;r<4;r++) for(let c=0;c<3;c++){ x.fillStyle=['#e8402a','#2a7ad8','#f2b42a','#3ac06a'][(r+c)%4]; x.fillRect(6+c*19,8+r*21,13,15); } }),-4.3,1.15,-1.5,Math.PI/2);
+  vBox(g,.5,.45,2.4,mat(0x3a7ad0,{roughness:.5}),-4.6,.23,-6); const vm=vBox(g,.9,1.9,.8,mat(0xe8e8ec),-4.75,.95,-1.5); vSign(g,.74,1.5,canvasTex(256,512,(x,w,h)=>{ /* (vendfix) front panel 2 cm off the box face: it used to sit exactly on it and z-fought (shimmer) */ x.fillStyle='#d8dbe2'; x.fillRect(0,0,w,h); x.fillStyle='#14182a'; x.fillRect(14,14,w-28,300); x.fillStyle='rgba(255,255,255,.10)'; x.fillRect(14,14,w-28,8); for(let r=0;r<4;r++){ x.fillStyle='#2a3048'; x.fillRect(20,86+r*70,w-40,6); for(let c=0;c<5;c++){ const cx=34+c*40; x.fillStyle=['#e8402a','#2a7ad8','#f2b42a','#3ac06a','#f07ab0'][(r*2+c)%5]; x.fillRect(cx,38+r*70,26,46); x.fillStyle='rgba(255,255,255,.35)'; x.fillRect(cx+3,42+r*70,5,38); x.fillStyle='#ffe27a'; x.fillRect(cx+4,96+r*70-4,18,3); } } x.fillStyle='#e8402a'; x.fillRect(14,330,w-28,34); x.fillStyle='#fff'; x.font='bold 22px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('DRINK  음료',w/2,348); x.fillStyle='#9aa0aa'; x.fillRect(w-70,380,40,60); x.fillStyle='#2a2f38'; x.fillRect(w-62,392,24,6); x.fillRect(w-62,410,24,20); x.fillStyle='#1a1d24'; x.fillRect(30,450,w-110,44); x.fillStyle='#3a404c'; x.fillRect(34,454,w-118,8); }),-4.27,1.12,-1.5,Math.PI/2);
   const ex=vSign(g,1.6,.5,vText(200,64,'#1c9a4a','#fff','출구 EXIT',34),-2,3.6,-14.8);
   for(let i=0;i<8;i++) vBox(g,4,.25,.6,mat(0x9c988f),-2,.12+i*.25,-13.9-i*.3);
   vBox(g,10.4,5,.3,mat(0xffffff,{map:wallT}),0,2.5,-15.2);
@@ -5831,7 +5831,7 @@ function buildSubway(){
   train.position.set(7,.6,-120); g.add(train);
   // subway detail: posters, a bin, commuters
   { const posT=(a,b,c)=>canvasTex(128,192,(x,w,h)=>{ x.fillStyle=a; x.fillRect(0,0,w,h); x.fillStyle=b; x.beginPath(); x.arc(w*.5,h*.38,34,0,7); x.fill(); x.fillStyle=c; x.fillRect(14,h*.68,w-28,10); x.fillRect(14,h*.76,w*.6,8); x.fillRect(14,h*.83,w*.4,8); });
-    [[-9.2,'#ffe27a','#e8402a','#1b2430'],[1.6,'#9fe0ff','#2a7ad8','#ffffff'],[12.2,'#ffc2d8','#d8408a','#3a2a4a']].forEach(([z,a,b,c])=>{ vBox(g,.05,1.9,1.3,mat(0x2a2f38),-5.17,2.15,z,0); vSign(g,1.2,1.75,posT(a,b,c),-5.13,2.15,z,Math.PI/2); });
+    [[-9.2,'#ffe27a','#e8402a','#1b2430'],[1.6,'#9fe0ff','#2a7ad8','#ffffff'],[12.2,'#ffc2d8','#d8408a','#3a2a4a']].forEach(([z,a,b,c])=>{ vBox(g,.05,1.9,1.3,mat(0x2a2f38),-5.17,2.15,z,0); vSign(g,1.2,1.75,posT(a,b,c),-5.115,2.15,z,Math.PI/2); });
     vBox(g,.45,.7,.45,mat(0x3a4a42,{roughness:.6}),-4.8,.35,2.2); vBox(g,.5,.06,.5,mat(0x20262a),-4.8,.72,2.2);
      
      
@@ -6391,9 +6391,50 @@ function vfPress(g,hx,z){
     const body=new T.Mesh(new T.BoxGeometry(.14,.11,.09),camM); body.position.set(x+(x<0?.05:-.05),.72,z+.2); g.add(body);
     const lens=new T.Mesh(new T.CylinderGeometry(.045,.05,.32,10),mat(0xe8e8e2,{roughness:.4})); lens.rotation.x=Math.PI/2; lens.position.set(x+(x<0?.1:-.1),.72,z+.4); g.add(lens);
     const bag=new T.Mesh(new T.BoxGeometry(.4,.22,.26),mat(0x2a2a2a,{roughness:.8})); bag.position.set(x+(x<0?-.45:.45),.11,z); g.add(bag); }
-  const tc=new T.Group(); for(let i=0;i<3;i++){ const a=i/3*Math.PI*2, l=new T.Mesh(new T.CylinderGeometry(.015,.02,1.45,5),camM); l.position.set(Math.cos(a)*.22,.7,Math.sin(a)*.22); l.rotation.set(Math.sin(a)*.16,0,-Math.cos(a)*.16); tc.add(l); }
-  const cb=new T.Mesh(new T.BoxGeometry(.24,.26,.5),camM); cb.position.y=1.55; const cl=new T.Mesh(new T.CylinderGeometry(.08,.09,.28,10),camM); cl.rotation.x=Math.PI/2; cl.position.set(0,1.55,.36);
-  const tl=new T.Mesh(new T.BoxGeometry(.03,.03,.03),glow(0xff3030)); tl.position.set(0,1.7,.2); tc.add(cb,cl,tl); tc.position.set(-hx+1.6,0,z-.4); tc.rotation.y=.25; g.add(tc);
+  const tc=broadcastCam(); tc.position.set(-hx+1.6,0,z-.4); tc.rotation.y=.25; g.add(tc);
+}
+// (camfix 2026-12-20) a proper broadcast camera on a tripod: three legs that meet under the head, spreader at the feet,
+// centre column, fluid head with a pan bar, a shaped camera body, a long zoom lens with a hood, viewfinder and tally light.
+// Faces +z (the lens end).
+function broadcastCam(){
+  const g=new T.Group(), up=new T.Vector3(0,1,0);
+  const blk=mat(0x15161a,{roughness:.45,metalness:.35}), alu=mat(0x6a6e76,{roughness:.35,metalness:.75}), gry=mat(0x2c2f36,{roughness:.5,metalness:.3}), rub=mat(0x0c0c0e,{roughness:.9});
+  const seg=(a,b,r0,r1,m,n=8)=>{ const d=b.clone().sub(a), L=d.length(), c=new T.Mesh(new T.CylinderGeometry(r1,r0,L,n),m); c.position.copy(a).addScaledVector(d,.5); c.quaternion.setFromUnitVectors(up,d.normalize()); g.add(c); return c; };
+  const V3=(x,y,z)=>new T.Vector3(x,y,z), top=V3(0,1.16,0);
+  for(let i=0;i<3;i++){ const an=i/3*Math.PI*2+Math.PI/6, ft=V3(Math.cos(an)*.5,0,Math.sin(an)*.5), knee=top.clone().lerp(ft,.52);
+    const hip=V3(Math.cos(an)*.07,1.12,Math.sin(an)*.07);
+    seg(hip,knee,.019,.022,blk); seg(knee,ft.clone().setY(.03),.014,.016,alu);   // two-stage leg: black upper, alloy lower
+    const clamp_=new T.Mesh(new T.CylinderGeometry(.027,.027,.05,8),gry); clamp_.position.copy(knee); clamp_.quaternion.setFromUnitVectors(up,knee.clone().sub(hip).normalize()); g.add(clamp_);
+    const foot=new T.Mesh(new T.CylinderGeometry(.03,.035,.03,8),rub); foot.position.copy(ft).setY(.015); g.add(foot);
+    seg(V3(0,.2,0),V3(Math.cos(an)*.42,.06,Math.sin(an)*.42),.008,.008,alu,6); }   // ground spreader arms
+  const hub=new T.Mesh(new T.CylinderGeometry(.03,.03,.06,10),gry); hub.position.y=.2; g.add(hub);
+  const bowl=new T.Mesh(new T.CylinderGeometry(.1,.08,.07,16),blk); bowl.position.y=1.15; g.add(bowl);
+  seg(V3(0,.2,0),V3(0,1.12,0),.012,.012,alu,8);   // centre column
+  const head=new T.Mesh(new T.BoxGeometry(.16,.1,.18),gry); head.position.y=1.24; g.add(head);
+  const plate=new T.Mesh(new T.BoxGeometry(.2,.025,.34),blk); plate.position.set(0,1.3,.02); g.add(plate);
+  seg(V3(.05,1.25,-.08),V3(.16,1.12,-.58),.012,.012,alu,8);   // pan bar, back and down, rubber grip at the end
+  seg(V3(.15,1.13,-.52),V3(.165,1.11,-.64),.018,.018,rub,8);
+  // camera body: main block, a bevelled top handle, side panel and battery at the back
+  const body=new T.Mesh(new T.BoxGeometry(.17,.21,.42),blk); body.position.set(0,1.42,0); g.add(body);
+  const shoulder=new T.Mesh(new T.BoxGeometry(.15,.04,.3),gry); shoulder.position.set(0,1.545,-.02); g.add(shoulder);
+  seg(V3(0,1.6,-.13),V3(0,1.6,.12),.013,.013,blk,8); seg(V3(0,1.55,-.13),V3(0,1.6,-.13),.011,.011,blk,6); seg(V3(0,1.55,.12),V3(0,1.6,.12),.011,.011,blk,6);
+  const side=new T.Mesh(new T.BoxGeometry(.012,.12,.22),gry); side.position.set(-.09,1.41,-.02); g.add(side);
+  const batt=new T.Mesh(new T.BoxGeometry(.15,.17,.09),mat(0x24262c,{roughness:.6})); batt.position.set(0,1.41,-.255); g.add(batt);
+  // zoom lens: mount ring, barrel with zoom/focus rings, flared hood, front glass; zoom servo grip on the right
+  seg(V3(0,1.42,.2),V3(0,1.42,.25),.075,.075,gry,16);
+  seg(V3(0,1.42,.25),V3(0,1.42,.62),.062,.07,blk,16);
+  for(const zz of [.33,.46]) seg(V3(0,1.42,zz),V3(0,1.42,zz+.05),.074,.074,rub,16);
+  const hood=new T.Mesh(new T.CylinderGeometry(.1,.075,.1,16,1,true),blk); hood.material.side=T.DoubleSide; hood.position.set(0,1.42,.67); hood.rotation.x=Math.PI/2; g.add(hood);
+  const glassM=new T.MeshStandardMaterial({color:0x1a2a44,roughness:.08,metalness:.9}); const gl=new T.Mesh(new T.CircleGeometry(.064,18),glassM); gl.position.set(0,1.42,.623); g.add(gl);
+  const servo=new T.Mesh(new T.BoxGeometry(.05,.11,.16),gry); servo.position.set(.085,1.4,.42); g.add(servo);
+  // viewfinder on an arm at the front-left, its eyecup toward the operator; tally light on top, cable down the leg
+  seg(V3(-.05,1.55,.08),V3(-.13,1.6,.08),.01,.01,blk,6);
+  const vf=new T.Mesh(new T.BoxGeometry(.1,.08,.16),blk); vf.position.set(-.15,1.62,.04); g.add(vf);
+  const cup=new T.Mesh(new T.CylinderGeometry(.03,.035,.05,10),rub); cup.rotation.x=Math.PI/2; cup.position.set(-.15,1.62,-.06); g.add(cup);
+  const tally=new T.Mesh(new T.BoxGeometry(.04,.025,.025),glow(0xff2a2a)); tally.position.set(0,1.565,.16); g.add(tally);
+  const lamp=new T.Mesh(new T.SphereGeometry(.012,8,6),glow(0xff4040)); lamp.position.set(-.15,1.67,.12); g.add(lamp);
+  { const pts=[V3(0,1.33,-.28),V3(.04,1.0,-.24),V3(.18,.4,-.24),V3(.32,0,-.4),V3(.9,0,-.6)], cv=new T.CatmullRomCurve3(pts); g.add(new T.Mesh(new T.TubeGeometry(cv,24,.008,5,false),rub)); }
+  return g;
 }
 function venFill(name){
   const g=VEN.groups[name]; if(!g) return; const R=seeded(919);
@@ -7795,7 +7836,7 @@ class Athlete{
     const dz=Math.abs(contact.z);
     if(this.swing&&this.hv) this.handV.copy(this.hv).multiplyScalar(.6);   // (a follow-through cut by the next ball carries on a little instead of stopping dead)
     const inTop=(typeof G!=='undefined'&&G.inInfo&&typeof spinOf==='function')?clamp(spinOf(G.inInfo).top,-1,1):0;
-    this.prep={contact,stroke,at,t0:t,inTop,high:contact.y>1.5||(typeof G!=='undefined'&&G.inInfo&&G.inInfo.chance&&!G.inInfo.lob&&contact.y>1.06),short:dz<HALF+.45&&contact.y<1.12,deep:dz>HALF+.75&&contact.y<1.3};this.swing=null;
+    this.prep={contact,stroke,at,t0:t,inTop,high:contact.y>1.5,   /* chance balls below head height: full drive set-up, no early raised arm (user 2026-12-20) */short:dz<HALF+.45&&contact.y<1.12,deep:dz>HALF+.75&&contact.y<1.3};this.swing=null;
     // a defender who is chopping stays a defender: far back, the next topspin is chopped again (not met in an attacking posture)
     this.prep.chopper=!!(typeof G!=='undefined'&&G.chop&&G.chop[this.side]&&this.prep.deep);
     this.prep.q=window.__NOFAST?0:clamp((.54-(at-t))/.22,0,1)*clamp((.42-(Math.abs(contact.z)-HALF))/.28,0,1);   /* compact only on truly lightning close-table counter duels, never damping normal rallies */
@@ -7975,7 +8016,7 @@ class Athlete{
     // ---- what the body wants this frame ----
     let yawT=0, hipT=0, hT=.76, leanT=.17, shiftT=0, fwdT=0, shTiltT=0;   // fwd: pelvis toward/away from table; shTiltT: shoulder drop (+) on racket side
     let handTarget=this.local(.15,.92,.5),   // ready: forearm out in front, elbow off the body
-        dirs=[this.dirL(-.05,.6,.8),this.dirL(-.3,-.72,.62)];   // shakehand ready: the same angle as the penhold (forehand side, face closed, blade angled down);    // racket continues the forearm, tip up a little, face square-ish
+        dirs=this.pen?[this.dirL(-.05,.6,.8),this.dirL(-.3,-.72,.62)]:[this.dirL(-.25,.15,.96),this.dirL(.96,-.03,.25)];   /* receive/ready: blade upright, edge toward the opponent, forehand rubber facing right-forward (user photo 2026-12-20) */   // shakehand ready: the same angle as the penhold (forehand side, face closed, blade angled down);    // racket continues the forearm, tip up a little, face square-ish
     let handDirect=null, hw=11;
     if(this.pen) dirs=[this.dirL(-.05,.6,.8),this.dirL(-.3,-.72,.62)];   // penhold ready: blade up and forward, the rubber face toward the opponent (face normal perpendicular to the blade)
     if(this.shR&&!this.serve) handTarget=((x,y,z)=>this.shR.clone().addScaledVector(this.ry(this.r,this.yaw),x).addScaledVector(this.ry(this.f,this.yaw),y).addScaledVector(UP,z))(.07,.43,-.19);
@@ -8126,7 +8167,7 @@ class Athlete{
         // racket hand held naturally bent (~105 deg) close in front of right waist/stomach — zero sideways scarecrow gap
         const rh=shBase.clone().addScaledVector(rTy,.03).addScaledVector(fTy,.24+.045*sw).addScaledVector(UP,-.32);
         handTarget=handTarget.clone().lerp(rh,k);
-        const dR=[this.dirL(-.12,-.25,.95,this.yaw),this.dirL(-.35,.72,.58,this.yaw)]; dirs=[dirs[0].clone().lerp(dR[0],k).normalize(),dirs[1].clone().lerp(dR[1],k).normalize()]; } }
+        const dR=[this.dirL(-.12,-.25,.95,this.yaw),this.dirL(.95,0,.12,this.yaw)]; dirs=[dirs[0].clone().lerp(dR[0],k).normalize(),dirs[1].clone().lerp(dR[1],k).normalize()]; } }
     if(this.react&&t-this.react.t0>(this.react.kind==='cele'?1.1:1.25)) this.react=null; this.celeO=null;
     if(this.react&&!this.swing&&!this.prep&&!(this.serve&&this.serve.kind)){
       const R=this.react, dur=R.kind==='cele'?1.1:1.25, age=t-R.t0;
@@ -8840,19 +8881,19 @@ class Athlete{
       // free arm, after the pros (WTT footage): compact bent ready in front of left waist; on FH reaches forward-inward
       // on backswing and pulls neatly into left ribs at contact; on lunges/stretches drops low beside hip (zero wide-left wing flare)
       const at=(x,y,z,o=sh[0])=>o.clone().addScaledVector(rT,x).addScaledVector(UP,y).addScaledVector(fT,z);
-      handL=at(-.06-roll*.02,-.31+Math.abs(roll)*.015,.28).addScaledVector(accL,-.12).addScaledVector(this.lag,-.10);   // ready: compact & calm in front of waist
-      if(this.receiving&&!this.swing&&!this.prep) handL=at(-.08,-.28,.32);
+      handL=at(-.01-roll*.02,-.33+Math.abs(roll)*.015,.36).addScaledVector(accL,-.12).addScaledVector(this.lag,-.10);   // ready: compact & calm in front of waist
+      if(this.receiving&&!this.swing&&!this.prep) handL=at(-.02,-.33,.37);
       let reachL=.45;
       const S=this.swing, P=this.prep;
       if(S&&S.serve){
         // serve strike: free arm stays tucked cleanly beside left hip, then smoothly returns to ready during reset
         const a=t-S.t0, tc=S.tc||CONTACT_LAG, kRec=smooth(clamp((a-tc-.06)/.28,0,1));
-        handL=at(-.12,-.29,.08).lerp(handL,kRec);
+        handL=at(-.11,-.38,.15).lerp(handL,kRec);
       }else if(S&&!S.serve){ const a=t-S.t0, tc=S.tc||CONTACT_LAG, atk=S.kind==='drive'||S.kind==='hookIn'||S.kind==='hookOut'||S.kind==='smash', fp=S.stroke==='fh'?this.fhPower(S,null):0, pk=1+.45*fp, strS=S.stretch||0;
         const kIn=smooth(clamp(a/Math.max(.045,tc*.68),0,1)), kFin=smooth(clamp((a-tc)/.20,0,1)), kOut=smooth(clamp((tc+.75-a)/.3,0,1));
         if(strS>.28&&!S.short){
           // wide lunge counterbalance: drops low beside left hip instead of flaring wide & high
-          const w=handL.clone(); handL=at(-.15-.03*strS,-.28+.02*strS,.02-.06*strS).lerp(w,1-kOut); reachL=.44;
+          const w=handL.clone(); handL=at(-.13-.03*strS,-.38+.02*strS,.14-.04*strS).lerp(w,1-kOut); reachL=.44;
         }else if(S.stroke==='fh'&&!S.short){
           // FH counter-torque: reaches forward across chest on coil, pulls compactly into left ribs as hips fire
           const reach=at(.14+.06*fp,-.18+.02*fp,.44+.06*fp), pull=at(-.06-.03*fp,-.21,.20-.03*fp), fin=atk?at(-.09-.03*fp,-.20,.18-.03*fp):at(-.07,-.23,.24);
@@ -8861,9 +8902,9 @@ class Athlete{
           // compact pro BH balance: quiet left forearm in front of left waist
           const open=at(-.08,-.27,.26), fin=at(-.11-(atk?.02:0),-.26,.16-(atk?.02:0));
           const w=handL.clone(); handL=open.clone().lerp(fin,kIn*.6+kFin*.4).lerp(w,1-kOut); }
-        else { const w=handL.clone(); handL=at(-.14,-.30,.02).lerp(w,1-kOut); reachL=.44; } }   // short-ball lunge: low compact counterbalance beside left hip
+        else { const w=handL.clone(); handL=at(-.12,-.38,.14).lerp(w,1-kOut); reachL=.46; } }   // short-ball lunge: low compact counterbalance beside left hip
       else if(P){ const b=this.backK||0, cc=1+.4*(this.coil||0), fp=P.stroke==='fh'?this.fhPower(null,P):0, strP=P.stretch||0;
-        if(P.short||strP>.35){ handL.lerp(at(-.14-.03*strP,-.30+.02*strP,.02-.05*strP),b*.9); reachL=.44; }
+        if(P.short||strP>.35){ handL.lerp(at(-.12-.03*strP,-.38+.02*strP,.14-.04*strP),b*.9); reachL=.46; }
         else if(P.stroke==='fh'){ handL.lerp(at(.14+.06*fp,-.18+.02*fp,.44+.06*fp),clamp(b*.95*cc,0,1)); reachL=.45+.07*b*(.8+.25*fp); }
         else handL.lerp(at(-.09,-.27,.26),b*.85); }
       // a spring (no jitter from every step), in the chest's own frame so the turning body carries the arm with it
@@ -8878,7 +8919,7 @@ class Athlete{
         handL=at(hx,hy,hz); }
       const v=handL.clone().sub(sh[0]), L=v.length(); if(L>reachL) handL.copy(sh[0]).addScaledVector(v,reachL/L); }
     this.palm.copy(palm); this.palmHold=null;
-    const PL=this.vpose, relL=v=>sh[0].clone().addScaledVector(rT,v[0]).addScaledVector(UP,v[1]).addScaledVector(fT,v[2]); if(PL) handL=relL(PL.L); else if((this._rx||0)>.001&&!this.prep&&!this.swing&&!(this.serve&&this.serve.kind)){ const sw=this._wsw||0, rl=sh[0].clone().addScaledVector(rT,-.03).addScaledVector(UP,-.32).addScaledVector(fT,.22-.045*sw); handL=handL.clone().lerp(rl,this._rx); }   /* Togami/Calderano between-point free arm: comfortably bent close in front of left waist, zero scarecrow gap */
+    const PL=this.vpose, relL=v=>sh[0].clone().addScaledVector(rT,v[0]).addScaledVector(UP,v[1]).addScaledVector(fT,v[2]); if(PL) handL=relL(PL.L); else if((this._rx||0)>.001&&!this.prep&&!this.swing&&!(this.serve&&this.serve.kind)){ const sw=this._wsw||0, rl=sh[0].clone().addScaledVector(rT,.0).addScaledVector(UP,-.39).addScaledVector(fT,.34-.045*sw); handL=handL.clone().lerp(rl,this._rx); }   /* Togami/Calderano between-point free arm: comfortably bent close in front of left waist, zero scarecrow gap */
     if(this.celeO&&!(this.serve&&this.serve.kind)){
       const ck=this.serve?this.celeO.k*(this._rx||0):this.celeO.k;
       if(this.celeO.L) handL=handL.clone().lerp(this.celeO.L,ck);
@@ -8888,9 +8929,9 @@ class Athlete{
     // Re-clamp non-racket lateral flare after torso clearance so armOut never kicks the left forearm out wide
     if(!this.serve&&!PL&&!this.celeO){ const d=handL.clone().sub(sh[0]), hx=d.dot(rT);
       if(hx<-.165){ const push=-.165-hx; handL.addScaledVector(rT,push).addScaledVector(fT,push*.65); } }
-    const poleLBase=sh[0].clone().addScaledVector(rT,this.serve?-.32:-.24).addScaledVector(UP,-.86).addScaledVector(fT,-.30);
+    const poleLBase=sh[0].clone().addScaledVector(rT,this.serve?-.2:-.12).addScaledVector(UP,-.86).addScaledVector(fT,this.serve?-.3:-.04);
     const poleLCele=this.celeO&&this.celeO.Lrel?sh[0].clone().addScaledVector(rT,-.16).addScaledVector(UP,-.82).addScaledVector(fT,-.18):null;
-    const poleL=PL?relL(PL.pL):poleLCele?poleLBase.clone().lerp(poleLCele,this.celeO.k):poleLBase.lerp(sh[0].clone().addScaledVector(rT,-.10).addScaledVector(UP,-.82).addScaledVector(fT,-.45),(!this.prep&&!this.swing&&!PL)?(this._rx||0):0);
+    const poleL=PL?relL(PL.pL):poleLCele?poleLBase.clone().lerp(poleLCele,this.celeO.k):poleLBase.lerp(sh[0].clone().addScaledVector(rT,-.08).addScaledVector(UP,-.86).addScaledVector(fT,-.02),(!this.prep&&!this.swing&&!PL)?(this._rx||0):0);
     const elL=this.smoothIK('L',sh[0],handL,.29,.28,poleL,dt);   // elbow down and slightly behind the hand
     // Guarantee non-racket elbow stays underneath forearm during rallies/idle (no upper-hemisphere inversion)
     if(!this.serve&&!PL&&!this.celeO){
@@ -8898,7 +8939,7 @@ class Athlete{
       if(elL.mid.y>midYL+.01){
         const u=elL.end.clone().sub(sh[0]), L=u.length();
         if(L>1e-3){ u.divideScalar(L); const c=sh[0].clone().addScaledVector(u,elL.mid.clone().sub(sh[0]).dot(u)), rad=elL.mid.distanceTo(c);
-          const dn=UP.clone().negate().addScaledVector(rT,-.28).addScaledVector(fT,-.18); dn.addScaledVector(u,-dn.dot(u));
+          const dn=UP.clone().negate().addScaledVector(rT,-.14).addScaledVector(fT,-.18); dn.addScaledVector(u,-dn.dot(u));
           if(dn.lengthSq()>1e-6){ dn.normalize(); elL.mid.copy(c).addScaledVector(dn,rad); if(this.bends&&this.bends.L) this.bends.L.copy(dn); } }
       }
     }
@@ -12585,14 +12626,14 @@ function pressUp(side,kind){
 function animFor(kind,aim,cp,defend,sig){
   let anim=kind;
   if(kind==='side'){ const c=aim||(G.stroke==='fh'?-1:1); anim=(G.stroke==='fh')===(c<0)?'hookIn':'hookOut'; }
-  if(kind!=='cut'&&(cp.y>1.4||(G.inInfo&&G.inInfo.chance&&!G.inInfo.lob&&cp.y>1.06))) anim='smash';   // a pop-up is put away flat and hard from above
+  if(kind!=='cut'&&cp.y>1.5) anim='smash';   /* only a real overhead ball; a chance ball is a full drive */   // a pop-up is put away flat and hard from above
   else if(defend) anim=kind==='cut'?'cut':'drive';
   if(anim==='cut'){ const dz=Math.abs(cp.z); if(dz>HALF+.7&&cp.y<1.3) anim='chop'; else if(dz<HALF+.45&&cp.y<1.12) anim='push';
     const i=G.inInfo||{}; if(!defend&&i.kind==='drive'&&!i.chance&&!i.smash&&dz<HALF+.62&&cp.y<1.25) anim='chopBlock'; }   // cutting down on topspin at the table
   if(sig&&!defend&&anim!=='smash') anim=sig.anim;
   // an attack on a short ball over the table is a flick: forehand flick; backhand banana flick, or with the side key the
   // strawberry flick (the opposite sidespin)
-  if(!defend&&!sig&&kind!=='cut'&&anim!=='smash'&&cp.y<1.12&&(Math.abs(cp.z)<HALF+.22||(Math.abs(cp.z)<HALF+.4&&G.inInfo&&G.inInfo.depth==='short'))) anim=G.stroke==='bh'?(kind==='side'?'strawberry':'banana'):'flick';
+  if(!defend&&!sig&&kind!=='cut'&&anim!=='smash'&&!(G.inInfo&&G.inInfo.chance)&&cp.y<1.12&&(Math.abs(cp.z)<HALF+.22||(Math.abs(cp.z)<HALF+.4&&G.inInfo&&G.inInfo.depth==='short'))) anim=G.stroke==='bh'?(kind==='side'?'strawberry':'banana'):'flick';
   return anim;
 }
 // When the bat meets the ball. The judgement uses the raw press time, but the stroke itself lands much closer to the
