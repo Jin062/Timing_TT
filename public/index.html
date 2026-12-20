@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<!-- build 1.4.269 20261220T101923Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
+<!-- build 1.4.270 20261220T103523Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
 <meta name="description" content="타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요. 설치 없이 브라우저에서 바로.">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://timing-tabletennis.pages.dev/">
 <link rel="canonical" href="https://timing-tabletennis.pages.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='28' fill='%23161d44'/%3E%3Cg transform='rotate(-38 50 70)'%3E%3Crect x='44' y='80' width='13' height='30' rx='4' fill='%23d6b07a'/%3E%3Cellipse cx='50' cy='58' rx='27' ry='29' fill='%23ef4b3f'/%3E%3C/g%3E%3Ccircle cx='86' cy='34' r='18' fill='none' stroke='%23ffd25c' stroke-width='4'/%3E%3Ccircle cx='86' cy='34' r='9' fill='%23ff9b3d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=1.4.269">
+<link rel="stylesheet" href="fonts/fonts.css?v=1.4.270">
 <style>#csPv{position:relative}
 #csPv>.p3c{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:2;display:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #csPv.case>.p3c{display:block}
@@ -3158,7 +3158,7 @@ body.pracmode .techtoast,body.tutmode .techtoast{top:calc(var(--hudTop,56px) + 5
     </div>
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.269 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.4.270 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -5100,7 +5100,7 @@ SET.scoreFx='big'; SET.pops=true;
 function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))}catch(e){}}
 try{ if(!localStorage.getItem('tt3d-mig-hud1')){ if(!COARSE&&SET.pads==='on'){ SET.pads='auto'; saveSet(); } localStorage.setItem('tt3d-mig-hud1','1'); } }catch(e){}
 SET.lang=LANG;
-const APP_VERSION='1.4.269';
+const APP_VERSION='1.4.270';
 // saves: settings, gear, story progress, best rally, tutorial flag (all localStorage 'tt3d-*'). A patch that changes
 // their shape adds a step here keyed on the version that wrote them; never drop or rename a key without migrating.
 (()=>{ let from=null; try{ from=localStorage.getItem('tt3d-ver'); localStorage.setItem('tt3d-ver',APP_VERSION); }catch(e){} })();
@@ -8051,7 +8051,7 @@ class Athlete{
   followPoint(S,hit){
     const fh=S.stroke==='fh', inTop=S.inTop!=null?S.inTop:0, topK=clamp(inTop,0,1), bsK=clamp(-inTop,0,1);
     const sk=(S.kind==='shovel'||S.kind==='yg')?'hook':S.kind;
-    const FOL={tomahawk:[-.28,-.08,.16],rtomahawk:[.34,-.12,.26],bhserve:S.svKind==='drive'?[.46,.3,.24]:[.4,-.1,.24],hook:[-.28,.04,.28],kicker:[-.26,.46,.4],flick:[-.12,.2,.18],banana:this.pen?[.10,.36,.10]:[.32,.14,.14],strawberry:this.pen?[.14,.32,.14]:[.34,.10,.18],hookIn:fh?[-.42,.28,.32]:[.4,.44,.25],hookOut:fh?[.34,.42,.12]:[-.16,.46,.4],pend:[-.48,-.02,.18],rpend:[.36,.04,.24],chopdown:[-.06,-.4,.28],smash:[-.42,-.95,.3],chop:fh?[-.1,-.6,.38]:[.1-.02*topK,-.54-.14*topK+.2*bsK,.38-.15*topK+.24*bsK],chopBlock:fh?[-.13,-.12,.14]:[.13,-.12,.14],push:fh?[-.04,-.04,.2]:[.04,-.04,.2]};
+    const FOL={tomahawk:[-.28,-.08,.16],rtomahawk:[.34,-.12,.26],bhserve:S.svKind==='drive'?[.46,.14,.26]/* (patch_bhsvfin) finished beside the ear */:[.4,-.1,.24],hook:[-.28,.04,.28],kicker:[-.26,.46,.4],flick:[-.12,.2,.18],banana:this.pen?[.10,.36,.10]:[.32,.14,.14],strawberry:this.pen?[.14,.32,.14]:[.34,.10,.18],hookIn:fh?[-.42,.28,.32]:[.4,.44,.25],hookOut:fh?[.34,.42,.12]:[-.16,.46,.4],pend:[-.48,-.02,.18],rpend:[.36,.04,.24],chopdown:[-.06,-.4,.28],smash:[-.42,-.95,.3],chop:fh?[-.1,-.6,.38]:[.1-.02*topK,-.54-.14*topK+.2*bsK,.38-.15*topK+.24*bsK],chopBlock:fh?[-.13,-.12,.14]:[.13,-.12,.14],push:fh?[-.04,-.04,.2]:[.04,-.04,.2]};
     const o=FOL[sk]||(S.serve?(sk==='drive'?[-.25,.22,.3]:[-.1,-.05,.32])
       :sk==='drive'?(fh?[-.32,.55,.22]:[.32,.22-.06*topK+.16*bsK,.22+.08*topK-.06*bsK]):(fh?[-.14,-.2,.2]:[.14,-.18-.08*topK+.06*bsK,.2-.05*topK+.14*bsK]));
     const p=hit.clone().addScaledVector(this.r,o[0]).addScaledVector(UP,o[1]).addScaledVector(this.f,o[2]);
@@ -8535,6 +8535,7 @@ class Athlete{
       const tg=c&&this.shR?Math.min(.2,Math.max(0,sy-c.y-.48)):0; this.crouch=(this.crouch||0)+(tg-(this.crouch||0))*Math.min(1,dt*14);
       hT-=this.crouch*.55; leanT+=this.crouch*.8; }
     if(!this.serve&&!(this.swing&&this.swing.serve)&&(this.prep||this.swing||G.phase==='flight'||G.phase==='contact')){ const hi_=(this.prep&&this.prep.high)||(this.swing&&this.swing.kind==='smash'), bh_=(this.swing&&this.swing.stroke==='bh')||(!this.swing&&this.prep&&this.prep.stroke==='bh'); hT-=.035; leanT+=hi_||bh_?0:.05; }
+    /* (patch_lowfloor) chop + full stretch + crouch + rally sink stacked hT to ~.25: the player knelt or sat in wide chops; soft floor (serve squat .51 is untouched) */ if(hT<.6&&!this.serve&&!(this.swing&&this.swing.serve)) hT=.6-(.6-hT)*.25;
     { const S_=this.swing; if(S_&&!S_.serve&&S_.c&&(t-S_.t0)<(S_.tc||CONTACT_LAG)+.25){ const cf=S_.c.clone().sub(this.pos).dot(this.f); if(cf<.45) fwdT-=Math.min(.2,(.45-cf)*.9); } }
     // ---- springs (fast athletic response during swings + crisp elastic recoil on attacks & serves) ----
     const spring=(x,v,tg,w,z=1)=>{v+=(w*w*(tg-x)-2*z*w*v)*dt;return[x+v*dt,v]};
@@ -8720,6 +8721,7 @@ class Athlete{
     const crossSprint=!this.serve&&!(this.swing&&this.swing.serve)&&!lungeC&&Math.abs(this.vel.dot(this.r))>1.75&&speed>1.85;
     const LAT=v=>v.clone().sub(this.pos).dot(this.r), MINSEP=crossSprint?-.04:lungeC?.2:.26-.08*((!this.prep&&!this.swing)?(this._rx||0):0);
     { const d=LAT(want[1])-LAT(want[0]); if(d<MINSEP){ const push=(MINSEP-d)/2; want[1].addScaledVector(this.r,push); want[0].addScaledVector(this.r,-push); } }
+    /* (patch_maxsep) far step + chop widening + crossed targets stacked to 1.2-1.6 m between the feet and the player sat on the floor in wide chops; the trailing foot comes in */ { const MAXS=lungeC||strNow>.55?1.02:.92, gp=want[0].distanceTo(want[1]); if(gp>MAXS){ const tr=farStep?1-farFoot:lungeC?0:(want[0].distanceTo(this.pos)>want[1].distanceTo(this.pos)?0:1); want[tr].lerp(want[1-tr],(gp-MAXS)/gp).setY(0); } }
     // each foot keeps the yaw it landed with while planted (no skating); a big body turn makes it pivot-step
     const mir=this.lefty?-1:1, wy=[0,1].map(i=>Math.atan2(fF.x,fF.z)+(i?-.3:.3)*mir);
     // forehand attack: as the racket goes back the racket-side foot opens out (toes turned to the side, about square to
@@ -13283,7 +13285,8 @@ function bigScore(w){
   const b=$('bigScore'), [a,c]=G.score, tg=G.target||11; $('bsL').textContent=a; $('bsR').textContent=c;
   $('bsL').classList.toggle('win',w===0); $('bsR').classList.toggle('win',w===1);
   const over=(a>=tg||c>=tg)&&Math.abs(a-c)>=2, deuce=a>=tg-1&&c>=tg-1&&a===c, gp=!over&&Math.max(a,c)>=tg-1&&Math.abs(a-c)>=1;
-  $('bsTag').textContent=over?'':deuce?'듀스':gp?'게임 포인트':'';
+  const need_=Math.ceil((G.bestOf||1)/2), gm_=G.games||[0,0], mp_=gp&&gm_[a>c?0:1]===need_-1;   /* (patch_mpdup) a 1-game match showed 매치 포인트 (banner) and 게임 포인트 (this tag) at once */
+  $('bsTag').textContent=over?'':deuce?'듀스':mp_?'':gp?'게임 포인트':'';
   if(over) return;                                                     // the end-of-game card says it already
   b.hidden=false; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
   clearTimeout(bigScore.t); bigScore.t=setTimeout(()=>{ b.hidden=true; b.classList.remove('show'); },1300);
@@ -15071,7 +15074,7 @@ function layout(){
   const d=play?Math.round(Math.min(h*.25,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hudBot'))||0)*.5)):0;
   camera.aspect=w/(h+d);
   // WTT broadcast baseline (~19 deg desktop, ~21 deg tablet, ~23.5 deg portrait mobile): table fills frame, net & spin arcs pop
-  camBase=camera.aspect<.9?{y:2.72,z:4.45,fov:54,ly:.78,lz:-.46}:camera.aspect<1.4?{y:2.72,z:4.68,fov:39,ly:.78,lz:-.34}:{y:2.46,z:4.42,fov:33,ly:.82,lz:-.32};
+  camBase=camera.aspect<.9?{y:3.0,z:4.85,fov:56,ly:.74,lz:-.6}/* (patch_portcam) higher and further back: the near player filled the lower half */:camera.aspect<1.4?{y:2.72,z:4.68,fov:39,ly:.78,lz:-.34}:{y:2.46,z:4.42,fov:33,ly:.82,lz:-.32};
   if(SET.cam==='near') camBase={...camBase,y:camBase.y*.90,z:camBase.z*.88,fov:camBase.fov+2,ly:camBase.ly+.02,lz:camBase.lz+.04};
   else if(SET.cam==='high') camBase={...camBase,y:camBase.y*1.38,z:camBase.z*1.08,fov:camBase.fov+6,ly:.56,lz:-.42};   // classic tactical overhead (~31 deg)
   camera.fov=camBase.fov; if(d>0) camera.setViewOffset(w,h+d,0,d,w,h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); if(typeof G!=='undefined') G.vOff=0;
@@ -15377,7 +15380,7 @@ function tick(){
     peekTg=away*.22*(1-Math.abs(p0x-bx)/.46);
   }
   G.camPeek=(G.camPeek||0)+(peekTg-(G.camPeek||0))*(1-Math.exp(-dt*4.5));
-  const panTg=G.phase==='serveWait'||G.phase==='toss'?(players[G.server||0]?players[G.server||0].pos.x*.28:0):(bx*.46+G.camPeek);
+  const panTg=G.phase==='serveWait'||G.phase==='toss'?(players[G.server||0]?players[G.server||0].pos.x*.28:0):(bx*.46+G.camPeek)*(camera.aspect<.9?.45:1);   /* (patch_portcam) an upright phone is ~1.6 m wide at the table: the full pan pushed half the table off screen */
   G.camX+=(panTg-G.camX)*(1-Math.exp(-dt*4.4));
   const rdt=Math.min(.05,Math.max(0,performance.now()/1000-(G.lastReal||0))); G.lastReal=performance.now()/1000;
   G.orbit=clamp((G.orbit||0)+((G.mode==='demo'?1:0)-(G.orbit||0))*Math.min(1,rdt*1.6),0,1);
@@ -20709,6 +20712,10 @@ html body:has(#menu.isover:not([hidden])) :is(#condChip,#cueBar,#scoutPop,#techT
 /* story: the list opens scrolled to stage 1 at the bottom, so the back button was 2,500 px up; keep the header pinned */
 html:root body #home .hscreen[data-screen="story"] .hhead{position:sticky;top:0;z-index:8;margin-left:-4px;margin-right:-4px;padding:6px 4px;background:rgb(9,12,26);border-radius:12px}
 html:root body #home .hscreen[data-screen="story"] #storyList .srtop{top:50px!important}
+/* story narration band sat across both characters' faces (top 30%); it now runs low like a subtitle */
+html body #stx.tk .tknarr{top:auto!important;bottom:12%}
+/* challenges on upright phones: three tiles a row left only the badge visible (name and goal cut); one row each, smaller badge */
+@media (max-width:520px){ html:root body #recs #recAch .axs ul,html:root body #recs #recAch .axopen ul{grid-template-columns:1fr!important} html:root body #recs #recAch li.ax{grid-template-columns:minmax(0,1fr) 150px!important;height:auto!important;min-height:64px;gap:8px!important} html body #recs li.ax .axt b,html body #recs li.ax .axt small{white-space:normal!important} html body #recs .rechead button,html body #recs .rechead h3,html body #recs .rechead h2{white-space:nowrap} html:root body #recs .rechead h3{font-size:15px!important;min-width:0;overflow:hidden;text-overflow:ellipsis} html:root body #recs .rechead button:not(.mclose){padding:6px 10px!important;font-size:13px!important} html:root body #recs .rechead{gap:6px!important} }
 /* narrow phones: three result buttons in one row wrapped to 3 lines each; replay gets its own row */
 @media (max-width:520px){ html body #menu.isover>.card>.cardbtns{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important} html body #menu.isover>.card>.cardbtns #again{grid-column:1/-1} html body #menu.isover>.card>.cardbtns .go{white-space:nowrap;margin:0!important;min-width:0} }
 </style><script>
