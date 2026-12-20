@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<!-- build 1.4.265 20261216T122053Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
+<!-- build 1.4.266 20261216T122053Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
 <meta name="description" content="타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요. 설치 없이 브라우저에서 바로.">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://timing-tabletennis.pages.dev/">
 <link rel="canonical" href="https://timing-tabletennis.pages.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='28' fill='%23161d44'/%3E%3Cg transform='rotate(-38 50 70)'%3E%3Crect x='44' y='80' width='13' height='30' rx='4' fill='%23d6b07a'/%3E%3Cellipse cx='50' cy='58' rx='27' ry='29' fill='%23ef4b3f'/%3E%3C/g%3E%3Ccircle cx='86' cy='34' r='18' fill='none' stroke='%23ffd25c' stroke-width='4'/%3E%3Ccircle cx='86' cy='34' r='9' fill='%23ff9b3d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=1.4.265">
+<link rel="stylesheet" href="fonts/fonts.css?v=1.4.266">
 <style>#csPv{position:relative}
 #csPv>.p3c{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:2;display:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #csPv.case>.p3c{display:block}
@@ -3158,7 +3158,7 @@ body.pracmode .techtoast,body.tutmode .techtoast{top:calc(var(--hudTop,56px) + 5
     </div>
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.265 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.4.266 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -5100,7 +5100,7 @@ SET.scoreFx='big'; SET.pops=true;
 function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))}catch(e){}}
 try{ if(!localStorage.getItem('tt3d-mig-hud1')){ if(!COARSE&&SET.pads==='on'){ SET.pads='auto'; saveSet(); } localStorage.setItem('tt3d-mig-hud1','1'); } }catch(e){}
 SET.lang=LANG;
-const APP_VERSION='1.4.265';
+const APP_VERSION='1.4.266';
 // saves: settings, gear, story progress, best rally, tutorial flag (all localStorage 'tt3d-*'). A patch that changes
 // their shape adds a step here keyed on the version that wrote them; never drop or rename a key without migrating.
 (()=>{ let from=null; try{ from=localStorage.getItem('tt3d-ver'); localStorage.setItem('tt3d-ver',APP_VERSION); }catch(e){} })();
@@ -9160,7 +9160,18 @@ class Athlete{
     if(this.zPrev){ const zp=this.zPrev.clone().addScaledVector(y,-this.zPrev.dot(y)); if(zp.lengthSq()<1e-8) zp.copy(zc); zp.normalize();
       const want=zl>1e-6?zp.clone().lerp(zc.clone().divideScalar(zl),clamp(zl/.45,0,1)).normalize():zp.clone();
       const ang=Math.acos(clamp(zp.dot(want),-1,1)), cap=(this.swing?30:this.prep||this.serve?7:3.5)*dt;   // (waiting: barely turns; setting up: a calm turn; the stroke itself: the wrist's speed)
-      if(ang>cap){ const sgn=Math.sign(zp.clone().cross(want).dot(y))||1; z=zp.applyAxisAngle(y,sgn*cap); } else z=want;
+      let sgn=Math.sign(zp.clone().cross(want).dot(y))||1;
+      /* (patch_roll) the racket turns round its handle only the way a forearm can: the drawn palm never rolls through the
+         dead zone past full supination (palm up) into the backhand side. Going to the backhand from the forehand ready
+         used to take the short way, through palm-up, and the wrist looked to spin half a turn; it now turns palm-down */
+      if(ang>.25&&this._palmL&&!this.lefty&&!window.__NOROLL){   /* right-handers (checked on the drawn hand); a left-hander's backhand set-up is not a mirror of it yet */ const ref=elR.mid.clone().sub(sh[1]); ref.addScaledVector(fa,-ref.dot(fa));
+        if(ref.lengthSq()>.004){ ref.normalize(); const pL=this._palmL, fsg=this.face<0?-1:1, lf=this.lefty;
+          const rho=zv=>{ const zr=zv.clone().multiplyScalar(fsg), xr=y.clone().cross(zr), pw=xr.multiplyScalar(pL.x).addScaledVector(y,pL.y).addScaledVector(zr,pL.z); pw.addScaledVector(fa,-pw.dot(fa));
+            let a_=Math.atan2(ref.clone().cross(pw).dot(fa),ref.dot(pw))*(lf?-1:1)+(lf?Math.PI:0); return Math.atan2(Math.sin(a_),Math.cos(a_)); };
+          const CUT=-.8, crosses=(dir,len)=>{ let r0=rho(zp); for(let i=1;i<=10;i++){ const r1=rho(zp.clone().applyAxisAngle(y,dir*len*i/10)); const d0=Math.atan2(Math.sin(r0-CUT),Math.cos(r0-CUT)), d1=Math.atan2(Math.sin(r1-CUT),Math.cos(r1-CUT)); if(d0*d1<0&&Math.abs(d0-d1)<Math.PI) return true; r0=r1; } return false; };
+          if(crosses(sgn,ang)&&!crosses(-sgn,2*Math.PI-ang)) sgn=-sgn; } }
+      if(sgn!==(Math.sign(zp.clone().cross(want).dot(y))||1)){ z=zp.applyAxisAngle(y,sgn*cap); }   /* the long way round: keep turning till there */
+      else if(ang>cap){ z=zp.applyAxisAngle(y,sgn*cap); } else z=want;
     } else z=zl>1e-6?zc.divideScalar(zl):this.dirL(0,0,1);
     this.zPrev=z.clone();
     // backhand: the wrist turns the racket over so the backhand rubber meets the ball (shakehand and Chinese penhold);
@@ -9234,7 +9245,8 @@ class Athlete{
       else { const d0=dL.clone().multiplyScalar(.8).addScaledVector(xL,-.42).addScaledVector(nL,.32+.35*curl);
         chain(H.L.thumb,atL(-.027,.02,.006),d0,dL,.25,[.03,.024]); }
       [...H.R.thumb,...H.R.idx,...H.R.wrap,...H.L.thumb,...H.L.f.flat()].forEach(o=>{ o.scale.setScalar(1e-5); if(o.userData.ol) o.userData.ol.visible=false; });   /* mittens: no separate fingers */
-      if(GRIP.on) gripHand(this,sh[1],elR,x,y,z,0,t,dt); } }
+      if(GRIP.on) gripHand(this,sh[1],elR,x,y,z,0,t,dt);
+      if(!this._palmL&&this.gr&&this.gr.palm){ try{ const qi=this.paddle.getWorldQuaternion(new T.Quaternion()).invert(); this._palmL=new T.Vector3(0,0,1).applyQuaternion(this.gr.palm.getWorldQuaternion(new T.Quaternion())).applyQuaternion(qi); }catch(e){} }   /* (patch_roll) the palm's normal in the racket's frame (fixed by the grip) */ } }
     // ---- pooled racket motion-blur smear ribbon (zero per-frame allocations) ----
     if(this.smear){
       const sm=this.smear, sw=this.swing;
@@ -18749,6 +18761,8 @@ window.addEventListener('keydown',e=>{
       const isMotKey=keyOf(MOTKEYS,e)===0||e.code==='KeyR';
       if(isMotKey){ e.preventDefault(); svCardMot(!SVC.pop); return; }
       if(SVC.pop&&e.key==='Enter'){ e.preventDefault(); svCardMot(false); return; }
+      if(SVC.pop&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); svCardMotStep(e.key==='ArrowRight'?1:-1); return; }   /* motion view: arrows pick the motion */
+      if(SVC.pop&&(e.key==='ArrowUp'||e.key==='ArrowDown')){ e.preventDefault(); svCardTossStep(e.key==='ArrowUp'?-1:1); return; }       /* and up/down the toss height */
       if(/^[1-4]$/.test(e.key)&&!kb0.includes(e.key)){ e.preventDefault(); svCardKind(SVC_KINDS[+e.key-1]); return; }
       if(e.key===' '&&!kb0.includes(' ')){ e.preventDefault(); svCardFire(); return; }
     } else if(G.phase==='toss'&&G.toss&&G.toss.side===0&&!G.toss.q&&e.key===' '&&!kb0.includes(' ')){
@@ -19292,10 +19306,13 @@ function svCardDraw(show){
   }
   el.innerHTML=h; el.hidden=false;
 }
-function svCardKind(k){ if(!SVC_KINDS.includes(k)) return; SVC.kind=k; svcSave(); svCardDraw(true); try{ sUI('tap'); }catch(e){} }
-function svCardSet(a,d){ SVC.aim=clamp(a,-1,1); SVC.dep=clamp(d,-1,1); svcSave(); svCardDraw(true); try{ sUI('tap'); }catch(e){} }
+function svCardKind(k){ if(!SVC_KINDS.includes(k)) return; SVC.kind=k; svcSave(); svCardDraw(true); if(!SVC._q) try{ sUI('tap'); }catch(e){} }
+function svCardSet(a,d){ SVC.aim=clamp(a,-1,1); SVC.dep=clamp(d,-1,1); svcSave(); svCardDraw(true); if(!SVC._q) try{ sUI('tap'); }catch(e){} }
 function svCardStep(da,dd){ svCardSet(SVC.aim+Math.sign(da||0),SVC.dep+Math.sign(dd||0)); }
-function svCardMot(open){ SVC.pop=!!open; svCardDraw(true); try{ sUI('tap'); }catch(e){} }
+function svCardPick(key,v){ const def=key==='svMot'?'auto':'mid', a=Array.isArray(SET[key])?SET[key].slice():[def,def]; a[0]=v; SET[key]=a; saveSet(); svCardDraw(true); try{ sUI('tap'); }catch(e){} }
+function svCardMotStep(d){ const L=SV_MOTS, i=Math.max(0,L.indexOf(svMotOf(0))); svCardPick('svMot',L[(i+d+L.length)%L.length]); }
+function svCardTossStep(d){ const L=['high','mid','low'], i=Math.max(0,L.indexOf(svTossOf(0))); svCardPick('svToss',L[clamp(i+d,0,2)]); }
+function svCardMot(open){ SVC.pop=!!open; svCardDraw(true); if(!SVC._q) try{ sUI('tap'); }catch(e){} }
 function svCardFire(){
   if(!svCardOn()) return;
   SVC.pop=false; AIM.latched[0]=0; DEP.latched[0]=0;
@@ -19308,15 +19325,18 @@ if($('svCard')){
   el.addEventListener('click',e=>{
     e.stopPropagation(); if(!svCardOn()) return;
     const t=e.target.closest('[data-kind],[data-a],[data-svpos],[data-motopen],[data-motclose],[data-mot],[data-toss],[data-fire]'); if(!t) return;
+    /* a pressed <button> already clicks from the global press sound; only the SVG map cells need their own tap */
+    SVC._q=t.closest('button')?1:0; try{ svCardClick(t); } finally { SVC._q=0; } });
+  function svCardClick(t){
     if(t.dataset.fire){ svCardFire(); return; }
     if(t.dataset.kind){ svCardKind(t.dataset.kind); return; }
     if(t.dataset.a!=null){ svCardSet(+t.dataset.a,+t.dataset.d); return; }
-    if(t.dataset.svpos!=null){ const want=+t.dataset.svpos; let n=0; while(G.servePos[0]!==want&&n++<2) shiftServe(0,Math.sign(want-G.servePos[0])); svCardDraw(true); try{ sUI('tap'); }catch(err){} return; }
+    if(t.dataset.svpos!=null){ const want=+t.dataset.svpos; let n=0; while(G.servePos[0]!==want&&n++<2) shiftServe(0,Math.sign(want-G.servePos[0])); svCardDraw(true); if(!SVC._q) try{ sUI('tap'); }catch(err){} return; }
     if(t.dataset.motopen){ svCardMot(!SVC.pop); return; }
     if(t.dataset.motclose){ svCardMot(false); return; }
     const key=t.dataset.mot?'svMot':'svToss', def=t.dataset.mot?'auto':'mid', a=Array.isArray(SET[key])?SET[key].slice():[def,def];
-    a[0]=t.dataset.mot||t.dataset.toss; SET[key]=a; saveSet(); svCardDraw(true); try{ sUI('tap'); }catch(err){}
-  });
+    a[0]=t.dataset.mot||t.dataset.toss; SET[key]=a; saveSet(); svCardDraw(true); if(!SVC._q) try{ sUI('tap'); }catch(err){}
+  }
   document.addEventListener('pointerdown',e=>{ if(SVC.pop&&!e.target.closest('#svCard')){ SVC.pop=false; svCardDraw(true); } },true);
 }
 
@@ -20368,12 +20388,11 @@ const SVI={sw:[]};
 function svImpact(tt,b,q,pw){
   const side=tt.side, perfect=q==='perfect', good=q==='good', hum=!isCPU(side)&&!isRemote(side);
   const kind=tt.kind, fast=kind==='knuckle'||kind==='drive'||tt.depth==='long';
-  sound('racket',{side,kind:kind==='drive'?'drive':'cut',p:b,power:Math.max(pw,fast?.3:0),focus:kind==='knuckle'?'speed':(tt.focus||'spin'),spin:perfect?1.35:good?1.15:1,perfect,stroke:tt.motion==='bhserve'?'bh':'fh',atk:fast?1:0});
+  sound('racket',{side,kind:kind==='drive'?'drive':'cut',p:b,power:pw});   /* plain serve sound (user: no extra serve sounds) */
   flashAt(b,perfect,FWD[side]);
   if(SET.fx===false||G.mode==='demo'||q==='poor') return;
   const big=perfect?1:hum?.62:.45;
   juiceRing(b,perfect?1.15:.62);
-  if(perfect||(hum&&fast)) sound('impact',{p:b,v:perfect?.42:.16});
   if(G.mode!=='online'&&!HSTOP.to){ const r=rawT(); HSTOP.from=r; HSTOP.to=r+(perfect?(hum?.07:.045):hum?.032:.018); }
   if(hum){ const kx=(tt.curl||0)*(side?-1:1); G.shake={t0:performance.now()/1000,dur:perfect?.11:.06,amp:perfect?.024:.01,kx:kx*(perfect?.012:.005),ky:-(perfect?.01:.004)}; }
   // spin swirl: a bright arc spinning round the ball the way the ball spins
