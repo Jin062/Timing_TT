@@ -30,6 +30,10 @@ jobs:
         run: |
           python3 tools/split.py public dist
           grep -q '<script src="js/app\.' dist/index.html
+          # AI Studio drops reference videos into public/assets/aistudio (not used by the game);
+          # Cloudflare Pages rejects any file over 25 MiB, so never ship those.
+          rm -rf dist/assets/aistudio
+          find dist -type f -size +24M -print -delete
       - name: Deploy to timing-tabletennis.pages.dev
         if: steps.files.outputs.ok == 'true' && env.HAS_TOKEN == 'true'
         uses: cloudflare/wrangler-action@v3
