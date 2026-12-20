@@ -10466,11 +10466,20 @@ const KITS=[
   {id:'canarinho',name:'카나리아',ref:'노랑 바탕에 초록 옆선, 파랑 번호예요.',base:'#f5cf1a',trim:'#129a46',num:'#1d3f8f',sl:['#129a46','#129a46'],shorts:'#1d3f8f',band:'#129a46',pat:'sides',pc:'#129a46'}];
 KITS.push(
   {id:'ger',name:'슈바르츠',ref:'독일 국기 배색. 검정 바탕에 빨강·금색 포인트예요.',base:'#1b1c22',trim:'#dd1f26',num:'#ffce00',sl:['#1b1c22','#1b1c22'],shorts:'#1b1c22',band:'#ffce00',pat:'sides',pc:'#2c2d36',acc:'#ffce00'},
-  {id:'kor',name:'태극',ref:'태극기 배색. 흰 바탕에 빨강·파랑 포인트예요.',base:'#f2f4f8',trim:'#cd2e3a',num:'#0047a0',sl:['#f2f4f8','#f2f4f8'],shorts:'#0f2a5c',band:'#cd2e3a',pat:'iris',acc:'#0047a0'},
+  {id:'kor',name:'태극',ref:'태극기 배색. 흰 바탕에 빨강·파랑 포인트예요.',base:'#f2f4f8',trim:'#cd2e3a',num:'#0047a0',sl:['#f2f4f8','#f2f4f8'],shorts:'#0f2a5c',band:'#cd2e3a',pat:'kor',pc:['#cd2e3a','#0047a0','#1b1b1b'],acc:'#0047a0'},
   {id:'tpe',name:'포모사',ref:'파랑 바탕에 빨강 포인트예요.',base:'#1f3f99',trim:'#e2343c',num:'#fff',sl:['#1f3f99','#1f3f99'],shorts:'#14275e',band:'#e2343c',pat:'lines',pc:'#2a4fb0'});
+KITS.push(   /* (patch_natkits) national kits drawn from each team's colours and motifs: flag colours, no federation or maker logos */
+  {id:'ngr',name:'그린 이글',ref:'나이지리아 초록 바탕에 가슴을 가르는 흰 띠, 띠 안에 전통 직물 같은 기하 무늬가 들어가요.',base:'#0a8a4f',trim:'#ffffff',num:'#ffffff',sl:['#0a8a4f','#0a8a4f'],shorts:'#0a5c36',band:'#ffffff',pat:'ngr',pc:['#ffffff','#0a5c36'],acc:'#ffffff'},
+  {id:'usa',name:'스타 앤 스트라이프',ref:'미국 남색 바탕에 어깨의 흰 별, 아래쪽에 빨강·흰 줄무늬가 깔려요.',base:'#1c2a5a',trim:'#c8102e',num:'#ffffff',sl:['#1c2a5a','#1c2a5a'],shorts:'#141d3f',band:'#c8102e',pat:'usa',pc:['#c8102e','#ffffff'],acc:'#c8102e'},
+  {id:'ind',name:'삼색 물결',ref:'인도 파랑 바탕에 사프란에서 초록으로 이어지는 띠가 가슴을 휘감아요.',base:'#1d4fa3',trim:'#ff9933',num:'#ffffff',sl:['#1d4fa3','#1d4fa3'],shorts:'#11316b',band:'#ff9933',pat:'ind',pc:['#ff9933','#ffffff','#138808'],acc:'#ff9933'},
+  {id:'egy',name:'파라오',ref:'이집트 빨강 바탕에 검정 밑단, 금색 삼각 기하 무늬가 띠처럼 둘러요.',base:'#c8102e',trim:'#111111',num:'#ffffff',sl:['#c8102e','#c8102e'],shorts:'#111111',band:'#d4af37',pat:'egy',pc:['#d4af37','#111111'],acc:'#d4af37'},
+  {id:'por',name:'나비가토르',ref:'포르투갈 진홍 바탕에 왼쪽 가슴을 내려오는 초록 띠와 금색 선이에요.',base:'#a3122a',trim:'#0b6b3a',num:'#f2c94c',sl:['#0b6b3a','#a3122a'],shorts:'#0b6b3a',band:'#f2c94c',pat:'por',pc:['#0b6b3a','#f2c94c'],acc:'#f2c94c'},
+  {id:'eng',name:'세인트 조지',ref:'잉글랜드 흰 바탕에 가는 빨강 십자선, 남색 옆판이에요.',base:'#f4f5f8',trim:'#1b2a5c',num:'#1b2a5c',sl:['#f4f5f8','#f4f5f8'],shorts:'#1b2a5c',band:'#ce1124',pat:'eng',pc:['#ce1124','#1b2a5c'],acc:'#ce1124'},
+  {id:'slo',name:'알프스',ref:'슬로베니아 흰색에서 파랑으로 물드는 바탕에 산봉우리 실루엣이 가슴에 걸려요.',base:'#f2f5fa',trim:'#005ce6',num:'#0b3a8c',sl:['#005ce6','#005ce6'],shorts:'#0b3a8c',band:'#ed1c24',pat:'slo',pc:['#005ce6','#0b3a8c','#ed1c24'],acc:'#ed1c24'},
+  {id:'hkg',name:'바우히니아',ref:'홍콩 빨강 바탕에 흰 꽃잎 다섯 장짜리 꽃무늬가 흩날려요.',base:'#d7192a',trim:'#ffffff',num:'#ffffff',sl:['#d7192a','#d7192a'],shorts:'#8f0f1b',band:'#ffffff',pat:'hkg',pc:'#ffffff',acc:'#ffffff'});
 KITS.forEach(k=>{ const N={'star-red':['CHINA',['#de2910','#de2910','#ffde00']],'star-black':['CHINA',['#de2910','#de2910','#ffde00']],'grotto':['CHINA',['#de2910','#de2910','#ffde00']],'dragon':['CHINA',['#de2910','#de2910','#ffde00']],
   venus:['JAPAN',['#fff','#bc002d','#fff']],bleu:['FRANCE',['#0055a4','#fff','#ef4135']],nordic:['SWEDEN',['#006aa7','#fecc00','#006aa7']],canarinho:['BRASIL',['#009c3b','#ffdf00','#002776']],
-  ger:['GERMANY',['#000','#dd0000','#ffce00']],kor:['KOREA',['#fff','#cd2e3a','#0047a0']],tpe:['TAIPEI',['#fe0000','#fff','#000095']]}[k.id]; if(N){ k.natTxt=N[0]; k.flag=N[1]; k.code={CHINA:'CHN',JAPAN:'JPN',FRANCE:'FRA',SWEDEN:'SWE',BRASIL:'BRA',GERMANY:'GER',KOREA:'KOR',TAIPEI:'TPE'}[N[0]]; } });
+  ger:['GERMANY',['#000','#dd0000','#ffce00']],kor:['KOREA',['#fff','#cd2e3a','#0047a0']],tpe:['TAIPEI',['#fe0000','#fff','#000095']],ngr:['NIGERIA',['#008751','#fff','#008751']],usa:['USA',['#b22234','#fff','#3c3b6e']],ind:['INDIA',['#ff9933','#fff','#138808']],egy:['EGYPT',['#ce1126','#fff','#000']],por:['PORTUGAL',['#006600','#ff0000','#ff0000']],eng:['ENGLAND',['#fff','#ce1124','#fff']],slo:['SLOVENIA',['#fff','#005ce6','#ed1c24']],hkg:['HONG KONG',['#de2910','#fff','#de2910']]}[k.id]; if(N){ k.natTxt=N[0]; k.flag=N[1]; k.code={CHINA:'CHN',JAPAN:'JPN',FRANCE:'FRA',SWEDEN:'SWE',BRASIL:'BRA',GERMANY:'GER',KOREA:'KOR',TAIPEI:'TPE',NIGERIA:'NGR',USA:'USA',INDIA:'IND',EGYPT:'EGY',PORTUGAL:'POR',ENGLAND:'ENG',SLOVENIA:'SLO','HONG KONG':'HKG'}[N[0]]; } });
 KITS.forEach(k=>{k.grp=k.id.startsWith('basic')?'basic':'nat'});
 // WTT tour shirts: what players wear from their own sponsors on the tour. Colourways come from product listings;
 // the layout of each shirt was not visible in the sources, so placement here is a best guess (noted per shirt).
@@ -10737,6 +10746,33 @@ function knitBump(){ if(KNIT_BUMP) return KNIT_BUMP; const c=document.createElem
   for(let v=0;v<512;v+=4){ x.fillStyle='rgba(0,0,0,.12)'; x.fillRect(0,v,1024,1); }
   KNIT_BUMP=new T.CanvasTexture(c); return KNIT_BUMP; }
 function drawKit(c,k,num,name,cl){ if(k.v2){ drawKit2(c,k,num,name,cl); return; } drawKit0(c,k,num,name,cl); if(!k.casual) kitFinish(c,k); }
+function natPat(x,k,W,H){   /* (patch_natkits) */
+  const P=k.pat, pc=k.pc; if(!/^(ngr|usa|ind|egy|por|eng|slo|hkg|kor)$/.test(P)) return; x.save();
+  const both=f=>{ for(const u0 of [0,512]){ x.save(); x.translate(u0,0); f(u0?-1:1); x.restore(); } };
+  if(P==='ngr'){ both(d=>{ x.fillStyle=pc[0]; x.beginPath(); x.moveTo(-40,170); x.lineTo(150*d,40); x.lineTo(150*d,96); x.lineTo(-40,226); x.closePath(); x.fill();
+      x.save(); x.clip(); x.fillStyle=pc[1]; for(let i=-4;i<12;i++){ const u=i*22*d, v=200-i*15; x.beginPath(); x.moveTo(u,v); x.lineTo(u+10*d,v-14); x.lineTo(u+20*d,v); x.lineTo(u+10*d,v+14); x.closePath(); x.fill(); }
+      x.restore(); }); }
+  if(P==='usa'){ for(let i=0;i<5;i++){ x.fillStyle=pc[i%2]; x.fillRect(0,170+i*14,W,7); }
+    x.fillStyle=pc[1]; const st=(cx,cy,r)=>{ x.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*.42:r; x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr); } x.closePath(); x.fill(); };
+    for(let i=0;i<26;i++){ const cx=(i*41)%512, cy=34+((i*29)%40); st(cx,cy,4.5); } }
+  if(P==='ind'){ both(d=>{ const g=x.createLinearGradient(0,60,170*d,200); pc.forEach((c,i)=>g.addColorStop(i/(pc.length-1),c)); x.fillStyle=g;
+      x.beginPath(); x.moveTo(-30,210); x.bezierCurveTo(40*d,150,90*d,110,180*d,70); x.lineTo(180*d,100); x.bezierCurveTo(100*d,140,50*d,180,-30,240); x.closePath(); x.fill(); });
+    x.strokeStyle='rgba(255,255,255,.18)'; x.lineWidth=1.4; for(let a=0;a<24;a++){ const t=a/24*Math.PI*2; x.beginPath(); x.moveTo(256,150); x.lineTo(256+Math.cos(t)*52,150+Math.sin(t)*52); x.stroke(); }
+    x.beginPath(); x.arc(256,150,52,0,7); x.stroke(); }
+  if(P==='egy'){ x.fillStyle=pc[1]; x.fillRect(0,206,W,34); x.fillStyle=pc[0]; for(let u=0;u<W;u+=24){ x.beginPath(); x.moveTo(u,206); x.lineTo(u+12,190); x.lineTo(u+24,206); x.closePath(); x.fill(); }
+    x.globalAlpha=.25; for(let u=0;u<W;u+=24){ x.beginPath(); x.moveTo(u+6,226); x.lineTo(u+12,214); x.lineTo(u+18,226); x.closePath(); x.fill(); } x.globalAlpha=1; }
+  if(P==='por'){ for(const u0 of [60,452]){ x.fillStyle=pc[0]; x.fillRect(u0-18,0,36,H); x.fillStyle=pc[1]; x.fillRect(u0+18,0,3,H); x.fillRect(u0-21,0,3,H); }
+    x.strokeStyle=pc[1]; x.globalAlpha=.35; x.lineWidth=1.5; for(let r=20;r<70;r+=12){ x.beginPath(); x.arc(256,150,r,0,7); x.stroke(); } x.globalAlpha=1; }
+  if(P==='eng'){ x.fillStyle=pc[1]; x.fillRect(100,0,56,H); x.fillRect(356,0,56,H); x.fillStyle=pc[0]; for(const u of [0,256,512]){ x.fillRect(u-3,40,6,200); } x.fillRect(0,168,W,6); }
+  if(P==='slo'){ const g=x.createLinearGradient(0,170,0,H); g.addColorStop(0,'rgba(0,92,230,0)'); g.addColorStop(1,'rgba(0,92,230,.55)'); x.fillStyle=g; x.fillRect(0,170,W,H-170);
+    x.fillStyle=pc[0]; x.beginPath(); x.moveTo(0,232); const pk=[[40,190],[70,205],[110,165],[150,198],[190,180],[256,150],[300,185],[340,172],[390,200],[430,168],[470,192],[512,182]]; pk.forEach(([u,v])=>x.lineTo(u,v)); x.lineTo(512,232); x.lineTo(0,232); x.closePath(); x.fill();
+    x.strokeStyle='#ffffff'; x.lineWidth=2; x.beginPath(); pk.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v)); x.stroke(); x.fillStyle=pc[2]; x.fillRect(0,232,W,4); }
+  if(P==='hkg'){ x.fillStyle=pc; const fl=(cx,cy,r,a0)=>{ for(let i=0;i<5;i++){ const a=a0+i*Math.PI*2/5; x.save(); x.translate(cx,cy); x.rotate(a); x.beginPath(); x.moveTo(0,0); x.bezierCurveTo(r*.5,-r*.35,r*1.05,-r*.2,r,r*.15); x.bezierCurveTo(r*.7,r*.25,r*.3,r*.15,0,0); x.fill(); x.restore(); } };
+    for(let i=0;i<22;i++){ const cx=(i*83)%512, cy=50+((i*47)%190); x.globalAlpha=i%3?.35:.9; fl(cx,cy,i%3?9:13,i*.7); } x.globalAlpha=1; }
+  if(P==='kor'){ both(d=>{ x.lineWidth=16; x.strokeStyle=pc[0]; x.beginPath(); x.moveTo(-20,190); x.bezierCurveTo(50*d,130,100*d,200,170*d,120); x.stroke();
+      x.strokeStyle=pc[1]; x.beginPath(); x.moveTo(-20,212); x.bezierCurveTo(50*d,152,100*d,222,170*d,142); x.stroke(); });
+    x.fillStyle=pc[2]; x.globalAlpha=.55; for(const [u,v] of [[200,60],[312,60],[200,200],[312,200]]){ for(let i=0;i<3;i++) x.fillRect(u-12,v-8+i*6,24,3.5); } x.globalAlpha=1; }
+  x.restore(); }
 function drawKit0(c,k,num,name,cl){
   const x=c.getContext('2d'), W=512, H=256; x.setTransform(c.width/512,0,0,c.height/256,0,0);
   if(k.casual){ drawCasual(x,k,W,H); return; }
@@ -10802,6 +10838,7 @@ function drawKit0(c,k,num,name,cl){
   if(k.pat==='film'){ for(const v0 of [0,H-34]){ x.fillStyle='#000'; x.fillRect(0,v0,W,34); x.fillStyle=k.pc; x.globalAlpha=.9; for(let u=6;u<W;u+=26) x.fillRect(u,v0+9,14,16); x.globalAlpha=1; }
     x.strokeStyle='rgba(242,193,78,.35)'; x.lineWidth=2; for(let u=0;u<W;u+=128){ x.strokeRect(u+8,44,112,H-88); } }
   kitPat2(x,k,W,H);   // 1.4.103 patterns
+  natPat(x,k,W,H);
   if(k.pat==='laurel'){ const g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,'rgba(232,195,90,0)'); g.addColorStop(.5,'rgba(232,195,90,.14)'); g.addColorStop(1,'rgba(232,195,90,0)'); x.fillStyle=g; x.fillRect(0,0,W,H);
     x.fillStyle=k.pc; x.fillRect(108,0,10,H); x.fillRect(394,0,10,H);
     for(const u of [0,512]){ x.save(); x.translate(u,128); x.strokeStyle=k.pc; x.fillStyle=k.pc; x.lineWidth=2.4;
@@ -13447,14 +13484,14 @@ const STORY=[
    ai:lv(17,{depthVar:.65}),
    tip:'하프롱 서브와 찹 블록으로 박자를 빼앗아요. 프로 무대의 마지막 상대예요.'}];
 const TEAMS=[ // world team rank, name, kit, ace (1.4.159: one ace per country, 16 countries)
-  [16,'나이지리아','u-lagoon',['Emeka Adeyinka']],
-  [15,'미국','u-royal',['Jordan Whitlock']],
-  [14,'인도','u-solar',['Rohan Varadkar']],
-  [13,'이집트','u-crimson',['Karim Elsawy']],
-  [12,'포르투갈','u-ember',['Tiago Morais']],
-  [11,'잉글랜드','u-clean',['Oliver Hartwell']],
-  [10,'슬로베니아','u-harbor',['Luka Zorman']],
-  [9,'홍콩','basic-red',['Ho Ka Lok']],
+  [16,'나이지리아','ngr',['Emeka Adeyinka']],
+  [15,'미국','usa',['Jordan Whitlock']],
+  [14,'인도','ind',['Rohan Varadkar']],
+  [13,'이집트','egy',['Karim Elsawy']],
+  [12,'포르투갈','por',['Tiago Morais']],
+  [11,'잉글랜드','eng',['Oliver Hartwell']],
+  [10,'슬로베니아','slo',['Luka Zorman']],
+  [9,'홍콩','hkg',['Ho Ka Lok']],
   [8,'브라질','canarinho',['Rafael Monteiro']],
   [7,'대한민국','kor',['Han Seo-jun']],
   [6,'독일','ger',['Jonas Weidmann']],
