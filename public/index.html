@@ -13851,7 +13851,7 @@ function playUnlock(u){
   $('unOpp').textContent=nx.lineup?nx.lineup[0]:nx.opp!==nx.title?nx.opp:'';   // a team's later players stay hidden until reached, as in the list
   const chips=[]; if(u.challenge) chips.push('🏆 숨겨진 도전이 열렸어요!'); if(u.tier>=0) chips.push(`🔓 ${TIER_NAME[u.tier]} 장비가 열렸어요!`);
   $('unChips').innerHTML=chips.map(c=>`<span>${c}</span>`).join(''); $('unChips').hidden=!chips.length;
-  { const url=stagePortrait(u.next,'normal'); for(const id of ['unPic','unSil']){ const im=$(id); im.classList.remove('art','sil'); if(url){ im.src=url; im.hidden=false; } else im.hidden=true; } }
+  { const a=artSrc(artOf(u.next),'normal'), url=a||stagePortrait(u.next,'normal'); for(const id of ['unPic','unSil']){ const im=$(id); im.classList.toggle('art',!!a); im.classList.toggle('sil',!a&&id==='unPic'); if(url){ im.src=url; im.hidden=false; } else im.hidden=true; } }
   UNL.on=true; UNL.next=u.next; UNL.t0=performance.now()+1e4;
   // the portrait is rendered first (a heavy frame); the animation starts on the next frame so it doesn't stutter at the start
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(!UNL.on) return;
@@ -13935,7 +13935,7 @@ function renderStory(){   // 1.4.206 the climb (patch_storyroad.py); the 1.4.111
     html+=`</div></div></section>`; }
   html+=`</div>`;
   box.innerHTML=html;
-  box.querySelectorAll('img[data-pic]').forEach(im=>{ storyPic(+im.dataset.pic,u=>{ if(u){ im.src=u; im.classList.remove('sil','art'); im.classList.add('on'); } },'normal'); });
+  box.querySelectorAll('img[data-pic]').forEach(im=>{ const a=artSrc(artOf(+im.dataset.pic),'normal'); if(a){ im.src=a; im.classList.add('on','art'); } else storyPic(+im.dataset.pic,u=>{ if(u){ im.src=u; im.classList.add('on','sil'); } },'normal'); });
   if(STORY_FRESH.i>=0) setTimeout(()=>{ STORY_FRESH.i=-1; },100);
   const c=box.querySelector('.smn.cur')||box.querySelector('.src.reach'); if(c) setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),60);
   const vis=open?STORY.length:LAST_AMATEUR+1;
@@ -13961,7 +13961,7 @@ function renderStoryMap(){
         <span class="smlab"><small>STAGE ${String(i+1).padStart(2,'0')}${st.target?` · ${st.target}${trS('점')}`:''}</small><b>${lock?'???':E2(st.title)}</b><em>${E2(opp)}</em>${dn?(hard?`<span class="smst hd${HD[st.id]?' on':''}">${HD[st.id]?'◆ '+trS('강화 클리어'):'◇'}</span>`:`<span class="smst">${starStr((SS[st.id]||0)|1)}</span>`):''}</span>${cu?`<span class="smnow">NOW</span>`:''}</button>`; });
     html+=`</div></section>`; });
   box.innerHTML=html;
-  box.querySelectorAll('img[data-pic]').forEach(im=>{ storyPic(+im.dataset.pic,u=>{ if(u){ im.src=u; im.classList.remove('sil','art'); im.classList.add('on'); } },'normal'); });
+  box.querySelectorAll('img[data-pic]').forEach(im=>{ const a=artSrc(artOf(+im.dataset.pic),'normal'); if(a){ im.src=a; im.classList.add('on','art'); } else storyPic(+im.dataset.pic,u=>{ if(u){ im.src=u; im.classList.add('on','sil'); } },'normal'); });
   if(STORY_FRESH.i>=0) setTimeout(()=>{ STORY_FRESH.i=-1; },100);
   const c=box.querySelector('.smn.cur'); if(c) setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),60);
   const vis=open?STORY.length:LAST_AMATEUR+1;
@@ -14004,7 +14004,7 @@ function storyScene(i,kind,done){ const st=STORY[i], lines=storyLines(i,kind); i
   let cid=oid, ci=i;   // who stands on the right now
   artWarm(mid); artWarm(oid); const meFb={};
   const put=(w,ex)=>{ if(w==='m'){ const e=ex||dex[0], pz=kind==='win'?'point':kind==='lose'?'arms':undefined; artPut(pm,mid,e,()=>meFb[e]||(meFb[e]=storyMePic(pz,e))); }
-    else { const e=ex||dex[1]; storyPic(ci,u=>{ if(u){ po.classList.remove('sil'); po.src=u; po.classList.add('in','on'); } },e); } };
+    else { const e=ex||dex[1]; if(artSrc(cid,e)) artPut(po,cid,e); else storyPic(ci,u=>{ if(u){ po.classList.add('sil'); po.src=u; po.classList.add('in','on'); } },e); } };
   setTimeout(()=>{ put('m'); put('o'); },20);
   let n=-1, k=0, full='';
   const show=()=>{ n++; if(n>=lines.length){ SPX.next=null; el.classList.add('out'); setTimeout(()=>{ storyHide(); done(); },420); return; }
@@ -14054,11 +14054,12 @@ const ART_ALIAS={"pro2_happy":"pro1_happy","pro2_normal":"pro1_normal","pro2_ups
 const ART={have:new Set(STORY_ART),img:{}};
 function artMe(){ return (GEAR[0]&&GEAR[0].body==='F')?'me_f':'me_m'; }
 function artOf(i){ const st=STORY[i]; return st?(st.lineup&&!/^team\d+c$/.test(st.id||'')?'nat':st.id):null; }
-function artSrc(id,ex){ return null; }
-function artWarm(id){}
-// put a character into an <img>: crisp full-color 3D studio render via fb()
-function artPut(img,id,ex,fb){ img.classList.remove('sil');
-  try{ const s=fb&&fb(); if(s){ img.src=s; img.classList.add('in','on'); return true; } }catch(e){}
+function artSrc(id,ex){ if(!id) return null; for(const e of [ex||'normal','normal']) if(ART.have.has(id+'_'+e)) { const n=id+'_'+e; return 'story/'+(ART_ALIAS[n]||n)+'.webp'; } return null; }
+function artWarm(id){ ['normal','happy','upset'].forEach(e=>{ const u=artSrc(id,e); if(u&&!ART.img[u]){ const im=new Image(); im.decoding='async'; im.src=u; ART.img[u]=im; } }); }
+// put a character into an <img>: the art if there is one, else the silhouette from a 3D render made by fb()
+function artPut(img,id,ex,fb){ const u=artSrc(id,ex); img.classList.toggle('sil',!u);
+  if(u){ if(img.getAttribute('src')!==u) img.src=u; img.classList.add('in','on'); return true; }
+  try{ const s=fb&&fb(); if(s){ img.src=s; img.classList.add('in','on'); } }catch(e){}
   return false; }
 // ---------- the VS screen (1.4.112) ----------
 // Two halves in each player's colour meet on a slanted seam over a faint top-down table. The characters cut in from their side,
@@ -14066,7 +14067,7 @@ function artPut(img,id,ex,fb){ img.classList.remove('sil');
 // and controls as before (closeVS, VS.on, the sound), new markup and look.
 function vs3Set(me,op,c1){ const el=$('vs'); el.style.setProperty('--c1',c1||'#3a9bff');
   [[0,me],[1,op]].forEach(([i,a])=>{ const im=$('vsPic'+i); im.classList.remove('in','on','sil'); im.removeAttribute('src');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(!VS.on) return; artPut(im,a&&a.id,a&&a.ex,()=>vsPortrait(i)); })); }); }
+    if(a&&a.id&&artSrc(a.id,a.ex)) artPut(im,a.id,a.ex); else requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(!VS.on) return; artPut(im,a&&a.id,a&&a.ex,()=>vsPortrait(i)); })); }); }
 
 const STORY_FRESH={i:-1};
 function startStory(i,sub){
@@ -18958,7 +18959,8 @@ function openStagePop(i){
     else { L.innerHTML=''; const li=document.createElement('li'); li.textContent='☆ '+starText(g); L.appendChild(li); }
     L.hidden=false; }
   const im=$('stpPic'); im.hidden=true; im.classList.remove('art','sil'); $('stPop').hidden=false; $('stpGo').focus();
-  { setTimeout(()=>{ if(STP.i!==i||$('stPop').hidden) return; try{ const url=stagePortrait(i,'normal'); if(url){ im.src=url; im.classList.remove('sil','art'); im.hidden=false; } }catch(_){} },25); }
+  { const a=artSrc(artOf(i),'normal'); if(a){ im.src=a; im.classList.add('art'); im.hidden=false; }
+    else setTimeout(()=>{ if(STP.i!==i||$('stPop').hidden) return; try{ const url=stagePortrait(i,'normal'); if(url){ im.src=url; im.classList.add('sil'); im.hidden=false; } }catch(_){} },25); }
 }
 function closeStagePop(){ if($('stPop').hidden) return; $('stPop').hidden=true; STP.i=-1; if(STP.last&&STP.last.focus) STP.last.focus({preventScroll:true}); }
 $('stpClose').addEventListener('click',closeStagePop); $('stpCancel').addEventListener('click',closeStagePop);
