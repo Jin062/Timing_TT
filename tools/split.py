@@ -10,7 +10,15 @@ usage: python3 tools/split.py public dist
 import hashlib, os, re, shutil, sys
 src, dst = sys.argv[1], sys.argv[2]
 if os.path.exists(dst): shutil.rmtree(dst)
-shutil.copytree(src, dst)
+def _ignore(dirpath, names):
+    rel = os.path.relpath(dirpath, src).replace('\\', '/')
+    if rel == 'assets' and 'aistudio' in names:
+        return ['aistudio']
+    return []
+shutil.copytree(src, dst, ignore=_ignore)
+_ad = os.path.join(dst, 'assets')
+if os.path.isdir(_ad) and not os.listdir(_ad):
+    os.rmdir(_ad)
 p = os.path.join(dst, 'index.html')
 html = open(p, encoding='utf-8').read()
 best = None

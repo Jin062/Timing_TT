@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<!-- build 1.4.272 2026-12-20T14:22Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
+<!-- build 1.4.273 2026-12-20T14:42Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
 <meta name="description" content="타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요. 설치 없이 브라우저에서 바로.">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://timing-tabletennis.pages.dev/">
 <link rel="canonical" href="https://timing-tabletennis.pages.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='28' fill='%23161d44'/%3E%3Cg transform='rotate(-38 50 70)'%3E%3Crect x='44' y='80' width='13' height='30' rx='4' fill='%23d6b07a'/%3E%3Cellipse cx='50' cy='58' rx='27' ry='29' fill='%23ef4b3f'/%3E%3C/g%3E%3Ccircle cx='86' cy='34' r='18' fill='none' stroke='%23ffd25c' stroke-width='4'/%3E%3Ccircle cx='86' cy='34' r='9' fill='%23ff9b3d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=1.4.272">
+<link rel="stylesheet" href="fonts/fonts.css?v=1.4.273">
 <style>#csPv{position:relative}
 #csPv>.p3c{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:2;display:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #csPv.case>.p3c{display:block}
@@ -1457,7 +1457,7 @@ body.home .swipe,body.boot .swipe,body.home #pops,body.home .spintag{display:non
 .sel span{color:var(--muted)}
 .decorow .chip.deco{padding:4px 8px}.decorow .ofsw{width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:4px;vertical-align:-2px;border:1px solid rgba(255,255,255,.25)}
 .colorrow{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
-.gearmain{display:flex;flex-direction:column;min-height:0;min-width:0}
+.gearmain{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
 .tabs{display:flex;gap:4px;padding:10px 12px 0;flex-wrap:wrap;border-bottom:1px solid var(--line)}   
 .tab{font:inherit;font-size:14px;padding:8px 12px;border-radius:8px 8px 0 0;border:1px solid var(--line);border-bottom:0;background:var(--floor);color:var(--muted);cursor:pointer}
 .tab:disabled{opacity:.38;cursor:not-allowed;text-decoration:line-through}
@@ -1532,7 +1532,7 @@ body.home .swipe,body.boot .swipe,body.home #pops,body.home .spintag{display:non
 .item .nums{grid-row:span 2;align-self:center;font-family:var(--digits);font-size:12px;color:var(--muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gearfoot{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
 .gearfoot p{margin:0;font-size:11px;color:var(--muted);max-width:520px;line-height:1.5}
-@media (max-width:700px){.gearbody{grid-template-columns:1fr;overflow:auto}.gearside{border-right:0;border-bottom:1px solid var(--line);overflow:visible}.gearside .pv{height:190px}.items{overflow:visible}.gearmain{min-height:auto}}
+@media (max-width:700px){.gearbody{grid-template-columns:1fr;overflow:auto}.gearside{border-right:0;border-bottom:1px solid var(--line);overflow:visible}.gearside .pv{height:190px}.items{overflow:visible}.gearmain{min-height:auto;overflow:visible}#gear .gpanel{overflow:visible;flex:none}}
 @media (max-width:640px){.stage{height:auto;aspect-ratio:3/4;min-height:0}.overlay{align-items:flex-end}}
 @media (max-width:560px){.pads.two{grid-template-columns:1fr 1fr}.pad{font-size:16px;padding:14px 6px}}
 
@@ -1842,7 +1842,12 @@ body.home .swipe,body.boot .swipe,body.home #pops,body.home .spintag{display:non
 #gear.stylemode #gearStats,#gear.stylemode #gearSel{display:none}
 .mtile#styleOpen{--ac:#b08cff}.mtile#styleOpen svg{color:#b69cff}#home .mtile#styleOpen{--c2:#9a6bff;grid-column:1/-1}
 #gear .tabgrp{min-width:3.6em}
-#gear .gpanel{display:flex;flex-direction:column;gap:12px;padding:6px 2px 10px}
+#gear .gpanel{display:flex;flex-direction:column;gap:12px;padding:8px 12px 24px;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(255,210,92,.55) rgba(255,255,255,.06)}
+#gear .gpanel::-webkit-scrollbar{width:9px}
+#gear .gpanel::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:99px}
+#gear .gpanel::-webkit-scrollbar-thumb{background:rgba(255,210,92,.5);border-radius:99px;border:2px solid transparent;background-clip:content-box}
+#gear .gpanel::-webkit-scrollbar-thumb:hover{background:rgba(255,210,92,.82);background-clip:content-box}
+#gear .gpanel>*{flex:none}
 #gear .gpanel[hidden]{display:none}
 #gear .gpanel .colorrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:700}
 /* main menu groups (1.4.87) */
@@ -3164,7 +3169,7 @@ body.pracmode .techtoast,body.tutmode .techtoast{top:calc(var(--hudTop,56px) + 5
     </div>
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.272 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.4.273 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -5107,7 +5112,7 @@ SET.scoreFx='big'; SET.pops=true;
 function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))}catch(e){}}
 try{ if(!localStorage.getItem('tt3d-mig-hud1')){ if(!COARSE&&SET.pads==='on'){ SET.pads='auto'; saveSet(); } localStorage.setItem('tt3d-mig-hud1','1'); } }catch(e){}
 SET.lang=LANG;
-const APP_VERSION='1.4.272';
+const APP_VERSION='1.4.273';
 // saves: settings, gear, story progress, best rally, tutorial flag (all localStorage 'tt3d-*'). A patch that changes
 // their shape adds a step here keyed on the version that wrote them; never drop or rename a key without migrating.
 (()=>{ let from=null; try{ from=localStorage.getItem('tt3d-ver'); localStorage.setItem('tt3d-ver',APP_VERSION); }catch(e){} })();
@@ -6904,7 +6909,7 @@ function animCrowd(a){
 // Ball skins. Rules every skin follows: a light body that stands out from the blue table and the dark floor,
 // one dark seam stripe so the spin (or no spin, on a knuckle ball) can be read, no yellow (yellow means chance ball), same size.
 // reward cosmetics (achievements): unlocked by the matching achievement, never given to the computer
-const PREVIEW_UNLOCK_ALL=true;
+const PREVIEW_UNLOCK_ALL=(()=>{ try{ const h=location.hostname||''; if(/^ais-(dev|pre)-/.test(h)) return true; if((h==='localhost'||h==='127.0.0.1')&&new URLSearchParams(location.search).get('preview')==='1') return true; return false; }catch(e){ return false; } })();
 function achGot(id){ if(!id||PREVIEW_UNLOCK_ALL) return true; if(/^lv_\d+$/.test(id)){ let lv=1; try{ lv=PROG.lv; }catch(e){ try{ lv=+(JSON.parse(localStorage.getItem('tt3d-prog')||'{}')||{}).lv||1; }catch(e2){} } return lv>=+id.slice(3); } try{ return !!REC.ach[id]; }catch(e){ try{ return !!((JSON.parse(localStorage.getItem('tt3d-rec')||'{}')||{}).ach||{})[id]; }catch(e2){ return false; } } }
 const BALLS=[
   {id:'orange',name:'주황',desc:'지금까지 쓰던 공이에요. 공식 경기 색 중 하나예요.',base:'#ffa24a',band:'#fff3e0',seam:'#b8460c',em:0x5a2800},
@@ -7626,17 +7631,17 @@ function gripHand(a,S0,el,x,y,z,lf0,simT,simDt){ const g=gripMake(a), G=GRIP, k=
 // the free hand, built the same way in the old hand's frame: relaxed and half closed, open under a served ball,
 // closed for a fist pump
 function gripFree(a){ const g=a.gr, G=GRIP, k=a.armK||1, sk=g.sk, H=a.hand3&&a.hand3.L; if(!H||!g.fl) return; const pm=H.palm, V3=(X,Y,Z)=>new T.Vector3(X,Y,Z);
-  const xL=V3(1,0,0).applyQuaternion(pm.quaternion), dL=V3(0,1,0).applyQuaternion(pm.quaternion), nL=V3(0,0,1).applyQuaternion(pm.quaternion), E=a.joints.haL.position;
+  const xL=V3(1,0,0).applyQuaternion(pm.quaternion), dL=V3(0,1,0).applyQuaternion(pm.quaternion), nL=V3(0,0,1).applyQuaternion(pm.quaternion), E=a.joints.haL.position, sg=a.lefty?-1:1;
   const md=a.vpose&&a.vpose.Lh||a.celeO&&a.celeO.Lh; const c=md==='fist'?1.55:md==='grip'?1.1:md==='hip'?.7:a.serve&&!a.swing?.12+.58*(a._rx||0):G.free.curl;
   const at=(u,v,w)=>E.clone().addScaledVector(xL,u*k).addScaledVector(dL,v*k).addScaledVector(nL,w*k), Y=V3(0,1,0);
   const seg=(o,a0,b0)=>{ const d=b0.clone().sub(a0), L=d.length(); o.position.copy(a0).addScaledVector(d,.5); o.quaternion.setFromUnitVectors(Y,d.multiplyScalar(1/Math.max(L,1e-6))); o.scale.setScalar(k); };
   const Lp=sk.md[3]*G.free.palmK;
-  // Slightly tighter, naturally cascading finger spacing seated softly inside the dorsal knuckle line (no skeletal splay)
-  [['ix',-1,.84],['md',-.34,.96],['rg',.33,1.08],['pk',1,1.18]].forEach(([n,s,casc])=>{ const F=g.fl.f[n]; let cur=at(s*.0215,Lp*(n==='pk'?.85:n==='ix'?.92:.95),.003), d=dL.clone();
+  // Mirror lateral placement across the hand for left-handed players (free arm is their RIGHT arm); curl axis stays +xL so fingers still close into the palm (+nL)
+  [['ix',-1,.84],['md',-.34,.96],['rg',.33,1.08],['pk',1,1.18]].forEach(([n,s,casc])=>{ const F=g.fl.f[n]; let cur=at(sg*s*.0215,Lp*(n==='pk'?.85:n==='ix'?.92:.95),.003), d=dL.clone();
     const angs=md==='fist'?[1.45,1.55,1.05]:G.free.j.map(j=>c*j*casc);
     for(let i=0;i<3;i++){ d.applyAxisAngle(xL,angs[i]); const nx=cur.clone().addScaledVector(d,F.L[i]*k); seg(F.o[i],cur,nx); cur=nx; } });
-  { const F=g.fl.f.th; let cur=at(-.024,.022,.011), d=md==='fist'?dL.clone().multiplyScalar(.52).addScaledVector(xL,.36).addScaledVector(nL,.77).normalize():dL.clone().multiplyScalar(.92).addScaledVector(xL,-.20).addScaledVector(nL,.18+.22*Math.min(1,c)).normalize();
-    for(let i=0;i<3;i++){ if(i) d.applyAxisAngle(dL,md==='fist'?.48:.22*c); const nx=cur.clone().addScaledVector(d,F.L[i]*k*(i?.85:1)); seg(F.o[i],cur,nx); cur=nx; } }
+  { const F=g.fl.f.th; let cur=at(sg*-.024,.022,.011), d=md==='fist'?dL.clone().multiplyScalar(.52).addScaledVector(xL,sg*.36).addScaledVector(nL,.77).normalize():dL.clone().multiplyScalar(.92).addScaledVector(xL,sg*-.20).addScaledVector(nL,.18+.22*Math.min(1,c)).normalize();
+    for(let i=0;i<3;i++){ if(i) d.applyAxisAngle(dL,sg*(md==='fist'?.48:.22*c)); const nx=cur.clone().addScaledVector(d,F.L[i]*k*(i?.85:1)); seg(F.o[i],cur,nx); cur=nx; } }
   const o=g.fl.palm, nz=dL.clone().cross(xL).normalize(); o.position.copy(at(0,Lp*.48,.003)); o.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(dL,xL,nz)); o.scale.set(Lp*.57*k,.043*k,G.palm[1]*k);
   a.palmBall=at(0,Lp*.58,.0335);   // exact point flush on the articulated palm slab (palm surface .0152 + ball radius ~.019)
   pm.scale.setScalar(1e-5); if(pm.userData.ol) pm.userData.ol.visible=false; }
@@ -8109,14 +8114,14 @@ class Athlete{
   update(t,dt){
     if(typeof G!=='undefined'&&typeof players!=='undefined'&&players.includes(this)){ const ph=G.phase; if(ph!==this._gph){ this._gph=ph; this._phT=t; this._arrT=null; this._wb=0; this._wp=0; }   /* (patch_btw) main match players only — never ambient/preview athletes */
       const free_=!this.prep&&!this.swing&&!(this.serve&&this.serve.kind), on_=free_&&!G.tut&&(ph==='fail'||ph==='pause'||ph==='serveWait'); let rt=0;
-      if(on_){ if(ph==='fail') rt=t-this._phT>.38?1:0; else if(ph==='pause') rt=1;
+      if(on_){ if(ph==='fail') rt=t-this._phT>.12?1:0; else if(ph==='pause') rt=1;
         else if(this.side===G.server){ if(this.move) this._arrT=null; else if(this._arrT==null) this._arrT=t; rt=(this._arrT==null||t-this._arrT<.16)&&((this.move&&this.move.walk)||(this._rx||0)>.02)?1:0; }   /* stay relaxed while walking to serve spot, settle smoothly on arrival */
         else { const S_=players[G.server]; rt=(this.move&&this.move.walk)||(S_&&(S_._rx||0)>.35)?1:0; } }
       // after a point, only take a gentle compact reset step toward home if caught wide/far (no awkward court-wide wandering)
       if(ph==='pause'&&on_&&!this._wp&&!this.move&&t-this._phT>.12){ this._wp=1;
         const tg=V(clamp(this.pos.x*.55,-.65,.65),0,HOME_Z[this.side]);
         if(tg.distanceTo(this.pos.clone().setY(0))>.55) this.moveTo(tg,t,0,true); }
-      const r0=this._rx||0; this._rx=r0+(rt-r0)*Math.min(1,dt*(rt>r0?3.8:4.6)); if(!on_&&!free_) this._rx=0;
+      const r0=this._rx||0; this._rx=r0+(rt-r0)*Math.min(1,dt*(rt>r0?5.8:4.6)); if(!on_&&!free_) this._rx=0;
       if(ph==='serveWait'&&this.side===G.server&&this._rx<.1){ if(this._setT==null) this._setT=t; } else this._setT=null; this._svReady=this._setT!=null&&t-this._setT>.32; }   /* the stance has to have settled (body turned, feet set) before the toss */
     { const P_=this.prep; if(P_&&P_.short&&!P_.high&&P_.contact&&!this.swing&&typeof G!=='undefined'){ try{ const dz=Math.abs(P_.contact.z), pl_=G.cpuPlan&&G.receiver===this.side?G.cpuPlan:null, atk_=pl_&&/^(drive|hookIn|hookOut|smash|loop)$/.test(pl_.kind), top_=G.inInfo?spinOf(G.inInfo).top:0;
       if((atk_&&((P_.contact.y>.86&&dz>HALF-.05)||(P_.contact.y>.95&&dz>HALF-.15)))||(!pl_&&top_>.15&&P_.contact.y>.9&&dz>HALF+.05)) P_.short=false; }catch(e_){} } }   /* (patch_probody) a rally drive near the table is a drive */
@@ -8283,12 +8288,12 @@ class Athlete{
       if(P.q>0){ const q=P.q; yawT*=1-.18*q; hipT*=1-.18*q; shiftT*=1-.22*q; fwdT*=1-.22*q; shTiltT*=1-.35*q; hT+=(.76-hT)*.10*q; hw+=8*q; }
     }
     // waiting for the serve: a low, wide athletic receiving crouch poised over the table's edge
-    if(this.receiving&&!this.swing&&!this.prep&&!this.serve&&!(this.react&&t-this.react.t0<1.1)){
+    if(this.receiving&&!this.swing&&!this.prep&&!this.serve&&!(this.move&&this.move.walk)&&!(this.react&&t-this.react.t0<1.1)){
       const k=this.move?.35:1; hT-=.065*k; leanT+=.15*k; shiftT+=.022*Math.sin(t*2.4+this.side)*k;
       handTarget=handTarget.clone().lerp(this.local(.1,.9,.56),k); }
     { const k=this._rx||0; if(k>.001&&!this.prep&&!this.swing){ const m=this.move, h=m&&m.walk?m.p1.clone().sub(this.pos).setY(0):null, Lr=h?h.length():0;   /* (patch_btw) */
-        // pro between-point posture: relaxed athletic knees (not stiff upright puppet), elbows tucked close to ribs, forearms comfortably bent in front of waist
-        hT+=(.84-hT)*k; leanT+=(.12-leanT)*k; shiftT*=1-k; fwdT*=1-k;
+        // upright between-point walking posture (spine uses UP*.4, so lean .02 ≈ 2.9° natural upright walk instead of 17° hunch)
+        hT+=(.865-hT)*k; leanT+=(.02-leanT)*k; shiftT*=1-k; fwdT*=1-k;
         let yh=0; if(m&&m.gait&&Lr>.06){ h.divideScalar(Lr); let a1=Math.atan2(this.f.x*h.z-this.f.z*h.x,this.f.dot(h)); a1=-a1; if(this.ry(this.f,a1).dot(h)<this.ry(this.f,-a1).dot(h)) a1=-a1; yh=clamp(a1,-.75,.75)*smooth(clamp((Lr-.10)/.35,0,1)); }
         yawT+=(yh-yawT)*k; hipT+=(yh-hipT)*k;
         this._wph=(this._wph||0)+speed*dt/.58*Math.PI; const sw=Math.sin(this._wph)*Math.min(1,speed/.75); this._wsw=sw; hT+=.008*Math.cos(2*this._wph)*Math.min(1,speed/.75)*k;
@@ -8315,7 +8320,7 @@ class Athlete{
           // pro fist pump: elbow tucked tight to left ribs, clenched fist held in front of left chest & pulled briskly in
           const up=smooth(clamp(age/.16,0,1)), pull=smooth(clamp((age-.15)/.22,0,1)), relx=smooth(clamp((age-.68)/.36,0,1));
           const pK=pull*(1-relx);
-          yawT+=(.42*dr)*k; hipT+=(.26*dr)*k; leanT+=(.09*pK)*k; hT-=(.045*pK)*k;
+          yawT+=(.42*dr)*k; hipT+=(.26*dr)*k; leanT+=(.015*pK)*k; hT-=(.02*pK)*k;
           this.celeO={k, Lrel:[-.02-.06*pull+.05*relx, -.12-.09*pull-.12*relx, .28-.10*pull+.04*relx], Lh:up*(1-relx)>.2?'fist':null, headP:-.08*pK, headY:.15*dr*k};
         }else if(st==='fistUp'){
           // compact pro fist pump up to shoulder/chin height, elbow still close to body (never flailing sideways)
@@ -8345,7 +8350,7 @@ class Athlete{
           this.celeO={k, Lh:null, headP:-.12*k, headY:.34*sh};
         }else{
           const dp=smooth(clamp(age/.18,0,1))*(1-smooth(clamp((age-.52)/.34,0,1)));
-          yawT+=(.30*dr)*k; hipT+=(.20*dr)*k; leanT+=.05*dp*k; hT-=.02*dp*k;
+          yawT+=(.30*dr)*k; hipT+=(.20*dr)*k; leanT+=.015*dp*k; hT-=.015*dp*k;
           this.celeO={k, Lh:null, headP:-.20*dp, headY:.14*dr*k};
         }
       }
@@ -8575,7 +8580,8 @@ class Athlete{
     if(!this.swing&&!this.prep&&!this.serve&&!this.move) hT+=.0045*Math.sin(t*2.6+this.side);
     hT-=this.stance||0;
     const vr=this.vel.dot(this.r);
-    if(!this.swing){ hipT+=clamp(-vr*.10,-.24,.24); yawT+=clamp(vr*.04,-.09,.09); leanT+=Math.min(.09,speed*.028); }
+    const wlk_=!this.prep&&!this.swing&&((this._rx||0)>.2||!!(this.move&&this.move.walk));
+    if(!this.swing&&!wlk_){ hipT+=clamp(-vr*.10,-.24,.24); yawT+=clamp(vr*.04,-.09,.09); leanT+=Math.min(.09,speed*.028); }
     { const c=this.swing&&!this.swing.serve&&(t-this.swing.t0)<(this.swing.tc||CONTACT_LAG)+.06?this.swing.c:this.prep&&(this.prep.at-t)<.42?this.prep.contact:null;
       const sy=this.shR?this.shR.y+(this.crouch||0)*.75:0;
       const tg=c&&this.shR?Math.min(.2,Math.max(0,sy-c.y-.48)):0; this.crouch=(this.crouch||0)+(tg-(this.crouch||0))*Math.min(1,dt*14);
@@ -8881,7 +8887,8 @@ class Athlete{
       P.copy(P0).add(this.fix); }
     // tilt the entire spine/torso laterally gently so shoulder-tilt stays natural and shoulders NEVER detach from the shirt
     const sideTilt=clamp(this.shift*.22+roll*.022+(this.shTilt||0),-.09,.09);
-    const spine=UP.clone().multiplyScalar(.4).addScaledVector(fT,this.lean).add(accL).add(this.lag).addScaledVector(rT,-roll*.02-sideTilt*.55).addScaledVector(this.r,this.shift*.55).addScaledVector(this.f,(this.fwd||0)*.65).setLength(.42);
+    const rDamp=(!this.prep&&!this.swing&&!this.serve)?1-.8*clamp(this._rx||0,0,1):1;
+    const spine=UP.clone().multiplyScalar(.4).addScaledVector(fT,this.lean).addScaledVector(accL,rDamp).addScaledVector(this.lag,rDamp).addScaledVector(rT,-roll*.02-sideTilt*.55).addScaledVector(this.r,this.shift*.55).addScaledVector(this.f,(this.fwd||0)*.65).setLength(.42);
     const C=P.clone().add(spine);
     const hw=this.hpW||.12;
     // build shoulders strictly in the torso mesh's own axis frame (P-.03*UP -> C+.08*UP) at ~82% height (shoulder crown),
@@ -9300,14 +9307,15 @@ class Athlete{
       const qL=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(xL,dL,nL)), atL=(a,b,c)=>eL.clone().addScaledVector(xL,a).addScaledVector(dL,b).addScaledVector(nL,c);
       this.palmBall=atL(0,.048*k,.027*k);   // exact point flush on the rendered palm surface so held ball never levitates
       put(H.L.palm,atL(0,.05,.004+.01*Math.min(1,curl)),.033,.058-.012*Math.min(1,curl),.017+.008*Math.min(1,curl),qL);   /* mitten: palm and fingers in one rounded shape */
-      // fingers from the palm's top edge, index next to the thumb (the thumb is on -x: the hand's frame is x = fingers x palm normal)
+      // fingers from the palm's top edge, mirrored for lefty (right hand on the free arm)
+      const sgL=this.lefty?-1:1;
       [-.021,-.007,.007,.021].forEach((fx,i)=>{ const Lf=[.066,.074,.069,.055][i], c=curl;
-        const d0=dL.clone().multiplyScalar(Math.cos(c*.5)).addScaledVector(nL,Math.sin(c*.5)).addScaledVector(xL,fx*.15);
-        if(md==='fist'){ const f0=dL.clone().multiplyScalar(Math.cos(1.45)).addScaledVector(nL,Math.sin(1.45)).addScaledVector(xL,fx*.1); chain(H.L.f[i],atL(fx*1.05,.066,.004),f0,xL,1.45,[Lf*.5,Lf*.42]); }   // folded into the palm
-        else chain(H.L.f[i],atL(fx*1.05,.07,.001),d0,xL,-c*1.1,[Lf*.55,Lf*.45]); });
-      if(md==='fist'){ const d0=dL.clone().multiplyScalar(.35).addScaledVector(xL,.75).addScaledVector(nL,.55).normalize(); chain(H.L.thumb,atL(-.024,.03,.012),d0,dL,.35,[.028,.022]); }   // the thumb across the folded fingers
-      else { const d0=dL.clone().multiplyScalar(.8).addScaledVector(xL,-.42).addScaledVector(nL,.32+.35*curl);
-        chain(H.L.thumb,atL(-.027,.02,.006),d0,dL,.25,[.03,.024]); }
+        const d0=dL.clone().multiplyScalar(Math.cos(c*.5)).addScaledVector(nL,Math.sin(c*.5)).addScaledVector(xL,sgL*fx*.15);
+        if(md==='fist'){ const f0=dL.clone().multiplyScalar(Math.cos(1.45)).addScaledVector(nL,Math.sin(1.45)).addScaledVector(xL,sgL*fx*.1); chain(H.L.f[i],atL(sgL*fx*1.05,.066,.004),f0,xL,1.45,[Lf*.5,Lf*.42]); }   // folded into the palm
+        else chain(H.L.f[i],atL(sgL*fx*1.05,.07,.001),d0,xL,-c*1.1,[Lf*.55,Lf*.45]); });
+      if(md==='fist'){ const d0=dL.clone().multiplyScalar(.35).addScaledVector(xL,sgL*.75).addScaledVector(nL,.55).normalize(); chain(H.L.thumb,atL(sgL*-.024,.03,.012),d0,dL,sgL*.35,[.028,.022]); }   // the thumb across the folded fingers
+      else { const d0=dL.clone().multiplyScalar(.8).addScaledVector(xL,sgL*-.42).addScaledVector(nL,.32+.35*curl);
+        chain(H.L.thumb,atL(sgL*-.027,.02,.006),d0,dL,sgL*.25,[.03,.024]); }
       [...H.R.thumb,...H.R.idx,...H.R.wrap,...H.L.thumb,...H.L.f.flat()].forEach(o=>{ o.scale.setScalar(1e-5); if(o.userData.ol) o.userData.ol.visible=false; });   /* mittens: no separate fingers */
       if(GRIP.on) gripHand(this,sh[1],elR,x,y,z,0,t,dt);
       if(!this._palmL&&this.gr&&this.gr.palm){ try{ const qi=this.paddle.getWorldQuaternion(new T.Quaternion()).invert(); this._palmL=new T.Vector3(0,0,1).applyQuaternion(this.gr.palm.getWorldQuaternion(new T.Quaternion())).applyQuaternion(qi); }catch(e){} }   /* (patch_roll) the palm's normal in the racket's frame (fixed by the grip) */ } }
@@ -16506,7 +16514,7 @@ rkDlg.addEventListener('click',e=>{ const b=e.target.closest('[data-tp]'); if(!b
   const key=c.dataset.deco, id=c.dataset.v, g=editGear();
   TP_PREV.blade=g.blade;
   TP_PREV[key]=(id===(g[key]||'none'))?null:id;
-  renderGear(); },true));
+  renderGear(); const _tb=$(r).querySelector('.tpbar'); if(_tb) _tb.scrollIntoView({block:'nearest',behavior:'smooth'}); },true));
 // the shop's tape tab
 { const ci=csItem, ca=csAll, cc=csCard, cd=csDetail, cp=csPreview, cb=csBuy, ce=csEquip, ct=csThumb;
   csItem=function(id){ if(typeof id!=='string'||!id.startsWith('tp:')) return ci(id); const k=id[3], tid=id.slice(5), x=tpBy(k,tid); if(!x||!tpOpen(x)) return null;
@@ -16535,7 +16543,7 @@ rkDlg.addEventListener('click',e=>{ const b=e.target.closest('[data-tp]'); if(!b
 #edgeRow .chip .tpn,#gripRow .chip .tpn,.gwtape .tpn{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:#dfe6ff;font-variant-numeric:tabular-nums}
 #edgeRow .chip .tpn.buy,#gripRow .chip .tpn.buy{color:#ffd25c;font-weight:800}
 html:root body #gear #edgeRow button.chip.deco.tpprev,html:root body #gear #gripRow button.chip.deco.tpprev{background:rgba(94,168,255,.16)!important;border-color:rgba(122,190,255,.7)!important;color:#fff}
-#edgeRow .tpbar,#gripRow .tpbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(94,168,255,.12);border:1px solid rgba(122,190,255,.35)}
+#edgeRow .tpbar,#gripRow .tpbar{grid-column:1/-1;position:sticky;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(18,28,52,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(122,190,255,.55);box-shadow:0 -6px 18px rgba(0,0,0,.38)}
 #edgeRow .tpbar .tpinfo,#gripRow .tpbar .tpinfo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:#eaf2ff}
 #edgeRow .tpbar .tpinfo small,#gripRow .tpbar .tpinfo small{color:rgba(234,242,255,.72);font-size:11.5px}
 #edgeRow .tpbar .tpbtns,#gripRow .tpbar .tpbtns{display:flex;align-items:center;gap:6px;margin-left:auto}
@@ -16835,7 +16843,7 @@ try{ const K='러버 붙이기(버튼)'; Object.assign(I18N.en.t,{[K]:'Glue rubb
 #glueWS[hidden]{display:none}
 #glueWS>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
 #glueWS.grab>canvas{cursor:grab} #glueWS.tool>canvas{cursor:none} #glueWS.pull>canvas{cursor:grab} #glueWS.pull.held>canvas{cursor:grabbing}
-#glueWS .gwtape{position:absolute;z-index:3;left:20px;top:50%;transform:translateY(-50%);background:rgba(16,20,29,.92);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;width:176px;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:gwIn2 .35s ease-out}
+#glueWS .gwtape{position:absolute;z-index:3;left:20px;top:50%;transform:translateY(-50%);max-height:calc(100% - 140px);overflow-y:auto;overscroll-behavior:contain;background:rgba(16,20,29,.92);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;width:176px;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:gwIn2 .35s ease-out}
 @keyframes gwIn2{from{opacity:0;transform:translate(-14px,-50%)}to{opacity:1;transform:translateY(-50%)}}
 #glueWS .gwtape[hidden]{display:none} #glueWS .gwtape b{font-size:12px;letter-spacing:.06em;color:rgba(255,255,255,.55);font-weight:600;margin:2px 6px 6px}
 #glueWS .gwtl{display:flex;flex-direction:column;gap:2px}
@@ -17895,7 +17903,7 @@ function renderGear(){
     `<details class="statmore"><summary>${trS('수치 읽는 법')}</summary>${statHelp(f.type==='lp'||k.type==='lp',f.type==='sp'||k.type==='sp',f.type==='mp'||k.type==='mp',f.type==='anti'||k.type==='anti')}</details>`;
   renderDeals(); { const sw=$('gearShopSw'); if(sw){ sw.hidden=gearMode==='story'||gearMode==='style'||gearWho!==0||!$('gearWho').hidden; sw.textContent=gearMode==='shop'?'← '+trS('내 장비'):'🛒 '+trS('상점'); } }
   const ballTab=['ball','kit','outfit','deco','char','pose','acc'].includes(gearTab);
-  $('gearBrands').hidden=ballTab; document.querySelector('.sortrow').hidden=ballTab; $('gpDeco').hidden=gearTab!=='deco'; $('gpChar').hidden=gearTab!=='char';
+  $('gearBrands').hidden=ballTab; document.querySelector('.sortrow').hidden=ballTab; $('gpDeco').hidden=gearTab!=='deco'; $('gpChar').hidden=gearTab!=='char'; $('gearItems').hidden=gearTab==='deco'||gearTab==='char';
   if(ballTab){ $('gearItems').classList.remove('gcards'); $('gearTypeNote').hidden=true; $('brandNote').hidden=true; $('shopBar').hidden=true; if(gearTab==='kit') renderKitTab(g); else if(gearTab==='pose') renderPoseTab(g); else if(gearTab==='outfit') renderOutfitTab(g); else if(gearTab==='ball') renderBallTab(g); else if(gearTab==='acc') renderAccTab(g); else $('gearItems').innerHTML=''; return; }
   let list=gearTab==='blade'?BLADES:RUBBERS;
   const types=[...new Set(list.map(x=>x.type))], grips=gearTab==='blade'?['sh','cs','jp']:[];
