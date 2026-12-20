@@ -7106,453 +7106,17 @@ function lathe(profile,seg=18,open=false){ const sm=[];   // Catmull-Rom through
 // elbow and knee; open, the tube ends on the joint ball's equator with the same radius and the same (radial) normals,
 // so the shading runs straight through the joint
 const GEO={
-  torso:lathe([[0,.162],[.06,.154],[.14,.140],[.3,.138],[.52,.158],[.7,.179],[.8,.191],[.86,.187],[.905,.164],[.94,.130],[.97,.092],[1,.060]],36),
-  // women's build: athletic shoulders, defined waist, balanced hips and chest line
-  torsoF:lathe([[0,.166],[.06,.160],[.16,.142],[.32,.125],[.5,.138],[.66,.162],[.78,.172],[.85,.173],[.9,.152],[.94,.120],[.97,.085],[1,.055]],24),
+  torso:lathe([[0,.158],[.06,.15],[.14,.136],[.3,.132],[.52,.152],[.7,.172],[.8,.18],[.86,.176],[.905,.155],[.94,.124],[.97,.088],[1,.056]],36),
+  // women's build: narrower shoulders, a defined waist, hips a touch wider, a fuller chest line
+  torsoF:lathe([[0,.164],[.06,.158],[.16,.14],[.32,.122],[.5,.134],[.66,.156],[.78,.164],[.85,.165],[.9,.146],[.94,.116],[.97,.082],[1,.052]],24),
   // (ends are shaped to meet the joint balls at the same radius, with a short swell into them, so an elbow or a knee
   // reads as one surface bending instead of a tube plugged into a ball)
-  uArm:lathe([[0,.92],[.08,.97],[.3,1.02],[.62,.95],[.86,.80],[.95,.775],[1,.77]],20,true), fArm:lathe([[0,.92],[.06,.96],[.22,1.02],[.55,.83],[.85,.61],[.95,.545],[1,.535]],12,true),
-  thigh:lathe([[0,1.02],[.35,.99],[.7,.85],[.9,.735],[.97,.705],[1,.7]],12,true), shin:lathe([[0,.9],[.08,.96],[.22,1.03],[.45,.91],[.75,.63],[.92,.53],[1,.51]],12,true),
-  sleeve:lathe([[0,.88],[.55,1.0],[1,1.08]]), cuff:lathe([[0,1],[1,1.03]]), shortLeg:lathe([[0,1.3],[.3,1.42],[.75,1.54],[1,1.58]],24,true), sock:lathe([[0,1],[.85,.96],[1,.98]]),
-  neck:lathe([[0,1.12],[.5,.96],[1,.93]],14),
+  uArm:lathe([[0,.9],[.08,.95],[.3,1],[.62,.94],[.86,.8],[.95,.775],[1,.77]],20,true), fArm:lathe([[0,.92],[.06,.95],[.22,1],[.55,.82],[.85,.6],[.95,.54],[1,.53]],10,true),
+  thigh:lathe([[0,1],[.35,.97],[.7,.84],[.9,.73],[.97,.705],[1,.7]],10,true), shin:lathe([[0,.9],[.08,.95],[.2,1],[.45,.9],[.75,.62],[.92,.52],[1,.5]],10,true),
+  sleeve:lathe([[0,.86],[.6,.98],[1,1.06]]), cuff:lathe([[0,1],[1,1.02]]), shortLeg:lathe([[0,1.3],[.3,1.4],[.75,1.52],[1,1.56]],24,true), sock:lathe([[0,1],[.85,.96],[1,.98]]),
+  neck:lathe([[0,1.1],[.5,.95],[1,.92]],14),
   // shoulder line: from the base of the neck out over the shoulder joint, so the sleeve grows out of the shirt instead of sitting on it like a pad
   yoke:lathe([[0,.62],[.25,.86],[.6,.98],[1,1]],18)};
-// ================= single-piece continuous skinned body =================
-// Replaces disconnected cylinders + spherical joint balls with ONE welded multi-material SkinnedMesh
-// (torso + welded armholes + raglan sleeves + continuous arms + smooth 5-ring elbows + welded neck + shorts + legs + smooth 5-ring knees + socks).
-const UB={PELVIS:0,SPINE:1,CHEST:2,NECK:3,UARM_L:4,FARM_L:5,UARM_R:6,FARM_R:7,THIGH_L:8,SHIN_L:9,THIGH_R:10,SHIN_R:11,COUNT:12};
-const UB_GEO_CACHE=new Map();
-function ubSpec(fem){
-  const shW=fem?.184:.208, hpW=fem?.126:.122, armK=fem?.88:1, legK=fem?.93:1, torsoX=fem?1.06:1.15, torsoZ=.70;
-  // Natural ~25-deg athletic hang slightly forward -> clears ribcage cleanly with minimal shoulder deformation in stance & drives!
-  const dL=new T.Vector3(.42,-.90,.10).normalize(), dR=new T.Vector3(-.42,-.90,.10).normalize(), dn=new T.Vector3(0,-1,0);
-  const LU=.29, LF=.28, LT=.43, LS=.43, shY=.40, hpY=-.06;
-  const sL=new T.Vector3(shW,shY,0), sR=new T.Vector3(-shW,shY,0);
-  const eL=sL.clone().addScaledVector(dL,LU), eR=sR.clone().addScaledVector(dR,LU);
-  const hL=new T.Vector3(hpW,hpY,0), hR=new T.Vector3(-hpW,hpY,0);
-  const kL=hL.clone().addScaledVector(dn,LT), kR=hR.clone().addScaledVector(dn,LT);
-  const qFromDir=d=>new T.Quaternion().setFromUnitVectors(UP,d);
-  const qId=new T.Quaternion();
-  const rest=[
-    {p:new T.Vector3(0,0,0),q:qId.clone(),d:UP.clone(),len:.42},        // PELVIS
-    {p:new T.Vector3(0,.20,0),q:qId.clone(),d:UP.clone(),len:.22},      // SPINE
-    {p:new T.Vector3(0,0,0),q:qId.clone(),d:UP.clone(),len:.42},        // CHEST
-    {p:new T.Vector3(0,.49,0),q:qId.clone(),d:UP.clone(),len:.12},      // NECK
-    {p:sL,q:qFromDir(dL),d:dL,len:LU},                                  // UARM_L (+X anatomical left)
-    {p:eL,q:qFromDir(dL),d:dL,len:LF},                                  // FARM_L
-    {p:sR,q:qFromDir(dR),d:dR,len:LU},                                  // UARM_R (-X anatomical right)
-    {p:eR,q:qFromDir(dR),d:dR,len:LF},                                  // FARM_R
-    {p:hL,q:qFromDir(dn),d:dn,len:LT},                                  // THIGH_L (+X anatomical left)
-    {p:kL,q:qFromDir(dn),d:dn,len:LS},                                  // SHIN_L
-    {p:hR,q:qFromDir(dn),d:dn,len:LT},                                  // THIGH_R (-X anatomical right)
-    {p:kR,q:qFromDir(dn),d:dn,len:LS}                                   // SHIN_R
-  ];
-  return {fem:!!fem,shW,hpW,armK,legK,torsoX,torsoZ,LU,LF,LT,LS,shY,hpY,dL,dR,rest};
-}
-function ubSampleProf(prof,t){
-  if(t<=prof[0][0]) return prof[0][1];
-  for(let i=1;i<prof.length;i++){
-    if(t<=prof[i][0]){ const [t0,r0]=prof[i-1],[t1,r1]=prof[i],u=(t-t0)/Math.max(1e-6,t1-t0); return r0+(r1-r0)*u; }
-  }
-  return prof[prof.length-1][1];
-}
-function buildUnifiedBodyGeo(fem,sockKey){
-  const key=(fem?'F':'M')+'_'+(sockKey||'crew');
-  if(UB_GEO_CACHE.has(key)) return UB_GEO_CACHE.get(key);
-  const sp=ubSpec(fem), sockLen=({low:.14,crew:.34,high:.58})[sockKey]||.34;
-  const pos=[], uvs=[], sIdx=[], sWgt=[];
-  const buckets=Array.from({length:9},()=>[]); // 0:jersey 1:sleeveL 2:sleeveR 3:trim 4:skin 5:shorts 6:shortLeg 7:legSkin 8:sock
-  const addV=(x,y,z,u,v,b0,w0,b1=0,w1=0,b2=0,w2=0)=>{
-    const sum=w0+w1+w2; const k=sum>1e-6?1/sum:1;
-    const id=pos.length/3;
-    pos.push(x,y,z); uvs.push(u,v);
-    sIdx.push(b0,b1,b2,0); sWgt.push(w0*k,w1*k,w2*k,0);
-    return id;
-  };
-  const pushTri=(matI,a,b,c)=>{ buckets[matI].push(a,b,c); };
-  const pushQuad=(matI,a,b,c,d)=>{ buckets[matI].push(a,b,d, a,d,c); };
-  // ---- 1. Torso grid (NT=24 around, NY=13 vertical rows) with two smooth anatomical 16-vertex armholes ----
-  const prof=fem
-    ?[[0,.156],[.08,.148],[.18,.134],[.34,.122],[.52,.136],[.68,.154],[.79,.163],[.86,.160],[.91,.138],[.95,.108],[.98,.076],[1,.052]]
-    :[[0,.150],[.08,.144],[.18,.136],[.34,.136],[.54,.154],[.70,.169],[.80,.177],[.86,.172],[.91,.148],[.95,.116],[.98,.082],[1,.056]];
-  const NT=24, ts=[0,.08,.18,.30,.44,.58,.710,.760,.810,.860,.910,.952,.982,1.0], NY=ts.length-1;
-  const jBot=6, jTop=10; // rows 6..10 -> fitted athletic armhole vertical span y = 0.346..0.452 centered right at shY=0.40
-  const torGrid=[];
-  const ahCorners=new Set(['4,6','8,6','4,10','8,10','16,6','20,6','16,10','20,10']);
-  const ahEdgeL=new Set(), ahEdgeR=new Set();
-  for(let i=4;i<=8;i++){ ahEdgeL.add(i+','+jBot); ahEdgeL.add(i+','+jTop); }
-  for(let j=jBot;j<=jTop;j++){ ahEdgeL.add('4,'+j); ahEdgeL.add('8,'+j); }
-  for(let i=16;i<=20;i++){ ahEdgeR.add(i+','+jBot); ahEdgeR.add(i+','+jTop); }
-  for(let j=jBot;j<=jTop;j++){ ahEdgeR.add('16,'+j); ahEdgeR.add('20,'+j); }
-  for(let j=0;j<=NY;j++){
-    const t=ts[j], r=ubSampleProf(prof,t), y=-.03+t*.53;
-    const rx=r*sp.torsoX, rz=r*sp.torsoZ;
-    let b0=UB.CHEST, w0=1, b1=UB.SPINE, w1=0;
-    if(t<.22){ const u=t/.22; b0=UB.PELVIS; w0=1-u; b1=UB.SPINE; w1=u; }
-    else if(t<.58){ const u=(t-.22)/.36; b0=UB.SPINE; w0=1-u; b1=UB.CHEST; w1=u; }
-    const row=[];
-    for(let i=0;i<=NT;i++){
-      const phi=(i/NT)*Math.PI*2;
-      let vx=rx*Math.sin(phi), vy=y, vz=rz*Math.cos(phi);
-      const ck=(i%NT)+','+j;
-      if(ahCorners.has(ck)){
-        const isL=(i%NT)<12, cx=isL?sp.shW*.92:-sp.shW*.92, cy=.395;
-        vx=vx*.82+cx*.18; vy=vy*.82+cy*.18; vz*=.82;
-      }
-      let tb0=b0, tw0=w0, tb1=b1, tw1=w1, tb2=0, tw2=0;
-      if(ahEdgeL.has(ck)){ tb0=UB.CHEST; tw0=.80; tb1=UB.UARM_L; tw1=.20; }
-      else if(ahEdgeR.has(ck)){ tb0=UB.CHEST; tw0=.80; tb1=UB.UARM_R; tw1=.20; }
-      row.push(addV(vx,vy,vz,i/NT,t,tb0,tw0,tb1,tw1,tb2,tw2));
-    }
-    torGrid.push(row);
-  }
-  for(let j=0;j<NY;j++){
-    for(let i=0;i<NT;i++){
-      if(j>=jBot&&j<jTop&&((i>=4&&i<8)||(i>=16&&i<20))) continue; // open smooth oval armhole
-      const a=torGrid[j][i], b=torGrid[j][i+1], c=torGrid[j+1][i], d=torGrid[j+1][i+1];
-      pushQuad(0,a,b,c,d);
-    }
-  }
-  // ---- 2. Welded continuous neck growing out of torso top ring (j=NY) up into skull base ----
-  const neckRings=[
-    {y:.498,rx:.056*sp.torsoX,rz:.056*sp.torsoZ,wc:.85,wn:.15},
-    {y:.520,rx:.055,rz:.053,wc:.45,wn:.55},
-    {y:.555,rx:.052,rz:.051,wc:.12,wn:.88},
-    {y:.595,rx:.051,rz:.050,wc:0,wn:1},
-    {y:.630,rx:.054,rz:.053,wc:0,wn:1}
-  ];
-  const neckGrid=[];
-  for(let k=0;k<neckRings.length;k++){
-    const nr=neckRings[k], row=[];
-    for(let i=0;i<=NT;i++){
-      const phi=(i/NT)*Math.PI*2;
-      const vx=k===0?pos[torGrid[NY][i]*3]:nr.rx*Math.sin(phi);
-      const vy=k===0?pos[torGrid[NY][i]*3+1]:nr.y;
-      const vz=k===0?pos[torGrid[NY][i]*3+2]:nr.rz*Math.cos(phi);
-      row.push(addV(vx,vy,vz,i/NT,k/(neckRings.length-1),UB.CHEST,nr.wc,UB.NECK,nr.wn));
-    }
-    neckGrid.push(row);
-  }
-  for(let k=0;k<neckRings.length-1;k++){
-    for(let i=0;i<NT;i++){
-      pushQuad(4,neckGrid[k][i],neckGrid[k][i+1],neckGrid[k+1][i],neckGrid[k+1][i+1]);
-    }
-  }
-  // ---- 3. Continuous welded arms extruded cleanly from the 16-vertex armholes (tailored athletic fit, zero shoulder-pad bulge!) ----
-  const buildArm=(isLeft)=>{
-    const iC=isLeft?6:18, dAxis=isLeft?sp.dL:sp.dR, S0=isLeft?sp.rest[UB.UARM_L].p:sp.rest[UB.UARM_R].p;
-    const bU=isLeft?UB.UARM_L:UB.UARM_R, bF=isLeft?UB.FARM_L:UB.FARM_R, slMat=isLeft?1:2, aK=sp.armK;
-    // Walk exact 16-vertex armhole loop in right-hand CCW order around outward arm axis
-    const loopRC=[
-      [iC,10],[iC-1,10],[iC-2,10],[iC-2,9],[iC-2,8],[iC-2,7],[iC-2,6],[iC-1,6],
-      [iC,6],[iC+1,6],[iC+2,6],[iC+2,7],[iC+2,8],[iC+2,9],[iC+2,10],[iC+1,10]
-    ];
-    const NA=loopRC.length; // 16
-    const ahPts=loopRC.map(([ii,jj])=>{
-      const vid=torGrid[jj][ii]; return new T.Vector3(pos[vid*3],pos[vid*3+1],pos[vid*3+2]);
-    });
-    // Deterministic right-handed orthonormal cross-section frame (uA = up/out over deltoid, vA = dAxis x uA) matching loopRC order
-    const uA=UP.clone().addScaledVector(dAxis,-UP.dot(dAxis)).normalize();
-    const vA=new T.Vector3().crossVectors(dAxis,uA).normalize();
-    const LU=sp.LU, LF=sp.LF;
-    const rings=[
-      // Tailored athletic sleeve curving smoothly from welded armhole over deltoid (zero puffed wings, smooth CHEST -> UARM transition)
-      {s:0,        r:.058*aK, c:0,   ox:0,    oy:0,    b0:UB.CHEST, w0:.80, b1:bU, w1:.20, mat:null,  v:0},
-      {s:.066,     r:.058*aK, c:.65, ox:.004, oy:.002, b0:UB.CHEST, w0:.46, b1:bU, w1:.54, mat:slMat, v:.30},
-      {s:.094,     r:.058*aK, c:1,   ox:0,    oy:0,    b0:UB.CHEST, w0:.16, b1:bU, w1:.84, mat:slMat, v:.60},
-      {s:.114,     r:.057*aK, c:1,   ox:0,    oy:0,    b0:UB.CHEST, w0:.03, b1:bU, w1:.97, mat:slMat, v:.85},
-      {s:.134,     r:.056*aK, c:1,   ox:0,    oy:0,    b0:bU,       w0:1,   b1:bF, w1:0,   mat:slMat, v:1},
-      // Crisp 6mm sleeve trim cuff + fabric inward lip onto bare bicep
-      {s:.134,     r:.056*aK, c:1,   ox:0,    oy:0,    b0:bU,       w0:1,   b1:bF, w1:0,   mat:null,  v:0},
-      {s:.146,     r:.0565*aK,c:1,   ox:0,    oy:0,    b0:bU,       w0:1,   b1:bF, w1:0,   mat:3,     v:1},
-      {s:.143,     r:.049*aK, c:1,   ox:0,    oy:0,    b0:bU,       w0:1,   b1:bF, w1:0,   mat:3,     v:1},
-      // Bare upper arm skin emerging smoothly from tailored sleeve cuff
-      {s:.142,     r:.049*aK, c:1,   ox:0,    oy:0,    b0:bU,       w0:1,   b1:bF, w1:0,   mat:null,  v:0},
-      {s:.190,     r:.0485*aK,c:1,   ox:0,    oy:0,    b0:bU,       w0:1,   b1:bF, w1:0,   mat:4,     v:.18},
-      // Smooth 7-ring anatomical elbow zone around s = LU (0.29) with LBS bend-volume compensation (ZERO pinch or ball joint!)
-      {s:LU-.062,  r:.046*aK, c:1,   ox:0,    oy:0,    b0:bU,       w0:.95, b1:bF, w1:.05, mat:4,     v:.32},
-      {s:LU-.036,  r:.0455*aK,c:1,   ox:0,    oy:0,    b0:bU,       w0:.82, b1:bF, w1:.18, mat:4,     v:.40},
-      {s:LU-.017,  r:.046*aK, c:1,   ox:0,    oy:0,    b0:bU,       w0:.66, b1:bF, w1:.34, mat:4,     v:.46},
-      {s:LU,       r:.047*aK, c:1,   ox:0,    oy:0,    b0:bU,       w0:.50, b1:bF, w1:.50, mat:4,     v:.52},
-      {s:LU+.018,  r:.0465*aK,c:1,   ox:0,    oy:0,    b0:bU,       w0:.34, b1:bF, w1:.66, mat:4,     v:.58},
-      {s:LU+.038,  r:.0455*aK,c:1,   ox:0,    oy:0,    b0:bU,       w0:.18, b1:bF, w1:.82, mat:4,     v:.64},
-      {s:LU+.065,  r:.044*aK, c:1,   ox:0,    oy:0,    b0:bU,       w0:.05, b1:bF, w1:.95, mat:4,     v:.72},
-      // Sculpted forearm tapering cleanly into wrist & hand palm
-      {s:LU+LF*.48,r:.039*aK, c:1,   ox:0,    oy:0,    b0:bF,       w0:1,   b1:bU, w1:0,   mat:4,     v:.82},
-      {s:LU+LF*.78,r:.030*aK, c:1,   ox:0,    oy:0,    b0:bF,       w0:1,   b1:bU, w1:0,   mat:4,     v:.93},
-      {s:LU+LF,    r:.025*aK, c:1,   ox:0,    oy:0,    b0:bF,       w0:1,   b1:bU, w1:0,   mat:4,     v:1.0},
-      {s:LU+LF+.022,r:.018*aK,c:1,   ox:0,    oy:0,    b0:bF,       w0:1,   b1:bU, w1:0,   mat:4,     v:1.0}
-    ];
-    const xSign=isLeft?1:-1;
-    let prevRow=null;
-    for(let rk=0;rk<rings.length;rk++){
-      const R=rings[rk], row=[];
-      for(let p=0;p<=NA;p++){
-        const pi=p%NA, ang=(p/NA)*Math.PI*2;
-        const cDir=uA.clone().multiplyScalar(Math.cos(ang)).addScaledVector(vA,Math.sin(ang));
-        const cylPt=S0.clone().addScaledVector(dAxis,R.s).addScaledVector(cDir,R.r);
-        cylPt.x+=xSign*R.ox; cylPt.y+=R.oy;
-        const pt=R.c<1?ahPts[pi].clone().lerp(cylPt,R.c):cylPt;
-        row.push(addV(pt.x,pt.y,pt.z,p/NA,R.v,R.b0,R.w0,R.b1,R.w1));
-      }
-      if(R.mat!==null&&prevRow){
-        for(let p=0;p<NA;p++) pushQuad(R.mat,prevRow[p],prevRow[p+1],row[p],row[p+1]);
-      }
-      prevRow=row;
-    }
-    // Close distal wrist tip cap inside palm so zero hollow tube ever peeks through
-    const tipC=S0.clone().addScaledVector(dAxis,LU+LF+.026);
-    const tipId=addV(tipC.x,tipC.y,tipC.z,.5,1,bF,1);
-    for(let p=0;p<NA;p++) pushTri(4,prevRow[p],prevRow[p+1],tipId);
-  };
-  buildArm(true); buildArm(false);
-  // ---- 4. Seamless athletic shorts pelvis seat (flush with jersey waist, smooth hips, zero protruding flaps) ----
-  { const NS=24, wX=fem?.160:.168, hX=fem?.184:.182;
-    const seatRows=[
-      {y:-.014,rx:wX,      rz:.104,v:1.0},
-      {y:-.052,rx:hX*.97,  rz:.116,v:.74},
-      {y:-.102,rx:hX,      rz:.116,v:.42},
-      {y:-.146,rx:hX*.80,  rz:.098,v:.12},
-      {y:-.168,rx:.046,    rz:.058,v:0}
-    ];
-    const sGrid=[];
-    for(let k=0;k<seatRows.length;k++){
-      const sr=seatRows[k], row=[];
-      for(let i=0;i<=NS;i++){
-        const phi=(i/NS)*Math.PI*2;
-        row.push(addV(sr.rx*Math.sin(phi),sr.y,sr.rz*Math.cos(phi),i/NS,sr.v,UB.PELVIS,1));
-      }
-      sGrid.push(row);
-    }
-    // Descending y -> swap quad winding so normals point outward
-    for(let k=0;k<seatRows.length-1;k++) for(let i=0;i<NS;i++){
-      pushQuad(5,sGrid[k][i],sGrid[k+1][i],sGrid[k][i+1],sGrid[k+1][i+1]);
-    }
-    const botId=addV(0,-.172,0,.5,0,UB.PELVIS,1);
-    for(let i=0;i<NS;i++) pushTri(5,sGrid[seatRows.length-1][i],botId,sGrid[seatRows.length-1][i+1]);
-  }
-  // ---- 5. Two continuous legs (tailored hip shorts -> thigh -> 7-ring smooth knee -> sculpted calf -> dynamic sock -> ankle) ----
-  const buildLeg=(isLeft)=>{
-    const NL=20, lK=sp.legK, LT=sp.LT, LS=sp.LS;
-    const H0=isLeft?sp.rest[UB.THIGH_L].p:sp.rest[UB.THIGH_R].p;
-    const bT=isLeft?UB.THIGH_L:UB.THIGH_R, bS=isLeft?UB.SHIN_L:UB.SHIN_R;
-    const sockStart=LT+LS*(1-sockLen);
-    const legSkinR=(s)=>{
-      if(s<=LT){
-        const u=clamp(s/LT,0,1);
-        const base=(.076*(1-.21*Math.pow(u,1.25))+.004*Math.sin(u*Math.PI))*lK;
-        // Subtle patella/knee LBS volume compensation near LT so flexed knees stay full and smooth
-        const kneeComp=Math.exp(-Math.pow((s-LT)/.042,2))*.0038*lK;
-        return base+kneeComp;
-      }
-      const u=clamp((s-LT)/LS,0,1);
-      const kneeComp=Math.exp(-Math.pow((s-LT)/.042,2))*.0038*lK;
-      if(u<.16) return (.060+.005*(u/.16))*lK+kneeComp;
-      if(u<.34) return (.065-.002*((u-.16)/.18))*lK;
-      return (.063-.029*Math.pow((u-.34)/.66,1.12))*lK;
-    };
-    const legZOff=(s)=>{
-      // Subtle anatomical kneecap (+Z) at LT and gastrocnemius calf swell (-Z) at LT + 0.13
-      const knee=Math.exp(-Math.pow((s-LT)/.045,2))*.0065*lK;
-      const calf=-Math.exp(-Math.pow((s-(LT+.135))/.085,2))*.0085*lK;
-      return knee+calf;
-    };
-    const wKnee=(s)=>{
-      const d=(s-LT)/.082;
-      if(d<=-1) return [bT,1,bS,0];
-      if(d>=1)  return [bS,1,bT,0];
-      const u=(d+1)*.5, sm=u*u*(3-2*u);
-      return [bT,1-sm,bS,sm];
-    };
-    // Tailored athletic shorts legs emerging flush from pelvis (outer hip edge <= pelvis width, ZERO protruding hip blocks!)
-    const shRings=[
-      {s:-.005, rx:.066*lK, rz:.088*lK, b0:UB.PELVIS, w0:.82, b1:bT, w1:.18, mat:null, v:0},
-      {s:.055,  rx:.084*lK, rz:.094*lK, b0:UB.PELVIS, w0:.46, b1:bT, w1:.54, mat:6,    v:.28},
-      {s:.130,  rx:.092*lK, rz:.094*lK, b0:UB.PELVIS, w0:.12, b1:bT, w1:.88, mat:6,    v:.64},
-      {s:.205,  rx:.093*lK, rz:.093*lK, b0:bT,        w0:1,   b1:bS, w1:0,   mat:6,    v:1.0},
-      {s:.200,  rx:.071*lK, rz:.071*lK, b0:bT,        w0:1,   b1:bS, w1:0,   mat:6,    v:1.0}
-    ];
-    let prevRow=null;
-    for(const R of shRings){
-      const row=[];
-      for(let i=0;i<=NL;i++){
-        const phi=(i/NL)*Math.PI*2;
-        row.push(addV(H0.x+R.rx*Math.sin(phi),H0.y-R.s,H0.z+R.rz*Math.cos(phi),i/NL,R.v,R.b0,R.w0,R.b1,R.w1));
-      }
-      if(R.mat!==null&&prevRow) for(let i=0;i<NL;i++) pushQuad(R.mat,prevRow[i],row[i],prevRow[i+1],row[i+1]);
-      prevRow=row;
-    }
-    // Seamless bare thigh & smooth 7-ring knee skin starting cleanly inside fabric shorts hem
-    prevRow=null;
-    const skinStops=[.195,.275,LT-.078,LT-.048,LT-.022,LT,LT+.022,LT+.048,LT+.080,LT+.135];
-    const bareStops=skinStops.filter(s=>s<sockStart-.012);
-    bareStops.push(sockStart);
-    for(let si=0;si<bareStops.length;si++){
-      const s=bareStops[si], r=legSkinR(s), zOff=legZOff(s), [b0,w0,b1,w1]=wKnee(s), row=[];
-      for(let i=0;i<=NL;i++){
-        const phi=(i/NL)*Math.PI*2;
-        row.push(addV(H0.x+r*Math.sin(phi),H0.y-s,H0.z+zOff+r*Math.cos(phi),i/NL,clamp(s/(LT+LS),0,1),b0,w0,b1,w1));
-      }
-      if(prevRow) for(let i=0;i<NL;i++) pushQuad(7,prevRow[i],row[i],prevRow[i+1],row[i+1]);
-      prevRow=row;
-    }
-    // Sock section (subtle +2.2mm cuff step from legSkin into sock, v=1 at top -> v=0 at ankle matching sockTex)
-    const sEnd=LT+LS+.015;
-    const sockStops=[sockStart,sockStart+.015,sockStart+(sEnd-sockStart)*.45,LT+LS-.04,sEnd];
-    let prevSock=null;
-    for(let si=0;si<sockStops.length;si++){
-      const s=sockStops[si], r=legSkinR(Math.min(s,LT+LS))+(si===0?.0012:.0025), zOff=legZOff(Math.min(s,LT+LS)), [b0,w0,b1,w1]=wKnee(s);
-      const vUV=1-clamp((s-sockStart)/Math.max(.02,sEnd-sockStart),0,1), row=[];
-      for(let i=0;i<=NL;i++){
-        const phi=(i/NL)*Math.PI*2;
-        row.push(addV(H0.x+r*Math.sin(phi),H0.y-s,H0.z+zOff+r*Math.cos(phi),i/NL,vUV,b0,w0,b1,w1));
-      }
-      if(si===0&&prevRow) for(let i=0;i<NL;i++) pushQuad(8,prevRow[i],row[i],prevRow[i+1],row[i+1]);
-      else if(prevSock) for(let i=0;i<NL;i++) pushQuad(8,prevSock[i],row[i],prevSock[i+1],row[i+1]);
-      prevSock=row;
-    }
-    const ankId=addV(H0.x,H0.y-sEnd-.004,H0.z,.5,0,bS,1);
-    for(let i=0;i<NL;i++) pushTri(8,prevSock[i],ankId,prevSock[i+1]);
-  };
-  buildLeg(true); buildLeg(false);
-  // Assemble single BufferGeometry with material groups + welded smooth normals across UV/material seams
-  const idxAll=[];
-  const g=new T.BufferGeometry();
-  for(let mi=0;mi<buckets.length;mi++){
-    const b=buckets[mi]; if(!b.length) continue;
-    const start=idxAll.length;
-    for(let k=0;k<b.length;k++) idxAll.push(b[k]);
-    g.addGroup(start,b.length,mi);
-  }
-  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
-  g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
-  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(sIdx,4));
-  g.setAttribute('skinWeight',new T.Float32BufferAttribute(sWgt,4));
-  g.setIndex(idxAll);
-  g.computeVertexNormals();
-  // Weld vertex normals across coincident seam vertices (u=0/1, torso-to-armhole, torso-to-neck) for 100% seamless shading
-  { const N=g.attributes.normal.array, P=g.attributes.position.array, map=new Map();
-    const vc=P.length/3;
-    for(let i=0;i<vc;i++){
-      const k=Math.round(P[i*3]*2000)+','+Math.round(P[i*3+1]*2000)+','+Math.round(P[i*3+2]*2000);
-      let acc=map.get(k); if(!acc){ acc=[0,0,0,[]]; map.set(k,acc); }
-      acc[0]+=N[i*3]; acc[1]+=N[i*3+1]; acc[2]+=N[i*3+2]; acc[3].push(i);
-    }
-    for(const acc of map.values()){
-      if(acc[3].length<2) continue;
-      const l=Math.hypot(acc[0],acc[1],acc[2]); if(l<1e-6) continue;
-      const nx=acc[0]/l, ny=acc[1]/l, nz=acc[2]/l;
-      for(const i of acc[3]){ N[i*3]=nx; N[i*3+1]=ny; N[i*3+2]=nz; }
-    }
-    g.attributes.normal.needsUpdate=true;
-  }
-  UB_GEO_CACHE.set(key,g);
-  return g;
-}
-const _ubV1=new T.Vector3(), _ubV2=new T.Vector3(), _ubV3=new T.Vector3(), _ubV4=new T.Vector3(), _ubV5=new T.Vector3();
-const _ubM=new T.Matrix4(), _ubQ1=new T.Quaternion(), _ubQ2=new T.Quaternion();
-function createUnifiedRig(fem){
-  const sp=ubSpec(fem), root=new T.Group(), bones=[];
-  for(let i=0;i<UB.COUNT;i++){
-    const b=new T.Bone(), r=sp.rest[i];
-    b.position.copy(r.p); b.quaternion.copy(r.q); b.scale.set(1,1,1);
-    root.add(b); bones.push(b);
-  }
-  root.updateMatrixWorld(true);
-  const skel=new T.Skeleton(bones);
-  skel.calculateInverses();
-  return {root,bones,skel,sp};
-}
-function rebindUnifiedRig(rig,fem){
-  const sp=ubSpec(fem); rig.sp=sp;
-  for(let i=0;i<UB.COUNT;i++){
-    const b=rig.bones[i], r=sp.rest[i];
-    b.position.copy(r.p); b.quaternion.copy(r.q); b.scale.set(1,1,1);
-  }
-  rig.root.updateMatrixWorld(true);
-  rig.skel.calculateInverses();
-}
-function ubSetLimb(bone,rest,pA,pB,qParent){
-  const dir=_ubV1.copy(pB).sub(pA), len=dir.length();
-  if(len<1e-5){ bone.position.copy(pA); bone.quaternion.copy(qParent).multiply(rest.q); bone.scale.set(1,1,1); return _ubQ2.copy(qParent); }
-  dir.divideScalar(len);
-  // Parallel-transport swing from parent's rest-limb direction -> current limb direction (ZERO axial twist pinch!)
-  const pRestDir=_ubV2.copy(rest.d).applyQuaternion(qParent).normalize();
-  const qSwing=_ubQ1.setFromUnitVectors(pRestDir,dir);
-  bone.position.copy(pA);
-  bone.quaternion.copy(qSwing).multiply(qParent).multiply(rest.q).normalize();
-  bone.scale.set(1,clamp(len/rest.len,.65,1.35),1);
-  return _ubQ2.copy(qSwing).multiply(qParent).normalize(); // world orientation of limb relative to bind pose (for child chain!)
-}
-function updateUnifiedRig(rig,ath,P,C,fH,fT,sh,hips,knees,elL,elRmid,haR,headPos){
-  const B=rig.bones, R=rig.sp.rest, L=!!ath.lefty;
-  const shL=L?sh[1]:sh[0], shR=L?sh[0]:sh[1];
-  const hipL=L?hips[1]:hips[0], hipR=L?hips[0]:hips[1];
-  const kL=L?knees[1]:knees[0], kR=L?knees[0]:knees[1];
-  const eLm=L?elRmid:elL.mid, hLw=L?haR:elL.end;
-  const eRm=L?elL.mid:elRmid, hRw=L?elL.end:haR;
-  const belly=ath.belly||0, fpv=!!ath._fpv;
-  // 1. Chest bone aligned to BOTH the actual shoulder line (shR -> shL) AND actual forward-leaning spine (C - P)!
-  const shMid=_ubV3.copy(shL).add(shR).multiplyScalar(.5);
-  const spDir=_ubV4.copy(C).sub(P); if(spDir.lengthSq()<1e-6) spDir.copy(UP); else spDir.normalize();
-  const xC=_ubV1.copy(shL).sub(shR); if(xC.lengthSq()<1e-6) xC.set(1,0,0); else xC.normalize();
-  const yC=_ubV2.copy(spDir).addScaledVector(xC,-spDir.dot(xC)); if(yC.lengthSq()<1e-6) yC.copy(UP); else yC.normalize();
-  const zC=_ubV5.crossVectors(xC,yC).normalize();
-  if(zC.dot(fT)<0){ yC.negate(); zC.negate(); }
-  const qChest=new T.Quaternion().setFromRotationMatrix(_ubM.makeBasis(xC,yC,zC));
-  const posChest=_ubV5.copy(shMid).addScaledVector(yC,-rig.sp.shY);
-  B[UB.CHEST].position.copy(posChest); B[UB.CHEST].quaternion.copy(qChest);
-  B[UB.CHEST].scale.set(fpv?1e-4:1+.10*belly,fpv?1e-4:1,fpv?1e-4:1+.28*belly);
-  // 2. Pelvis bone aligned to hip line (hipR -> hipL) with natural 45% lumbar lean into spine
-  const hipMid=_ubV3.copy(hipL).add(hipR).multiplyScalar(.5);
-  const xP=_ubV1.copy(hipL).sub(hipR); if(xP.lengthSq()<1e-6) xP.copy(xC); else xP.normalize();
-  const yP=_ubV2.copy(UP).lerp(spDir,.45).normalize(); yP.addScaledVector(xP,-yP.dot(xP)); if(yP.lengthSq()<1e-6) yP.copy(UP); else yP.normalize();
-  const zP=_ubV5.crossVectors(xP,yP).normalize();
-  if(zP.dot(fH)<0){ yP.negate(); zP.negate(); }
-  const qPelvis=new T.Quaternion().setFromRotationMatrix(_ubM.makeBasis(xP,yP,zP));
-  const posPelvis=_ubV5.copy(hipMid).addScaledVector(yP,-rig.sp.hpY);
-  B[UB.PELVIS].position.copy(posPelvis); B[UB.PELVIS].quaternion.copy(qPelvis);
-  B[UB.PELVIS].scale.set(fpv?1e-4:1+.08*belly,fpv?1e-4:1,fpv?1e-4:1+.22*belly);
-  // 3. Mid-spine bone smoothly bridging hip-to-shoulder twist & forward lean
-  const qSpine=_ubQ1.copy(qPelvis).slerp(qChest,.5).normalize();
-  const ySp=_ubV2.set(0,1,0).applyQuaternion(qSpine);
-  const spP=_ubV1.copy(posPelvis).lerp(posChest,.5).addScaledVector(ySp,.20);
-  B[UB.SPINE].position.copy(spP); B[UB.SPINE].quaternion.copy(qSpine);
-  B[UB.SPINE].scale.set(fpv?1e-4:1+.09*belly,fpv?1e-4:1,fpv?1e-4:1+.26*belly);
-  // Restore yC/zC/xC cleanly for neck & collar alignment
-  const yCh=_ubV2.set(0,1,0).applyQuaternion(qChest), zCh=_ubV1.set(0,0,1).applyQuaternion(qChest), xCh=_ubV4.set(1,0,0).applyQuaternion(qChest);
-  // 4. Welded neck bone from chest collar top up into skull base
-  const shMid2=_ubV3.copy(shL).add(shR).multiplyScalar(.5);
-  const nkA=_ubV3.copy(shMid2).addScaledVector(yCh,.09);
-  const nkB=_ubV5.copy(headPos).addScaledVector(yCh,-.055);
-  ubSetLimb(B[UB.NECK],R[UB.NECK],nkA,nkB,qChest);
-  if(fpv) B[UB.NECK].scale.setScalar(1e-4);
-  // Keep shirt collar glued flush to the tilted chest neckline
-  if(ath.m&&ath.m.collar){
-    const cl=(ath.outfit&&ath.outfit.collar)||'crew', top=_ubV5.copy(shMid2).addScaledVector(yCh,.098);
-    const qc=new T.Quaternion().setFromRotationMatrix(_ubM.makeBasis(xCh,zCh,yCh));
-    ath.m.collar.position.copy(top).addScaledVector(yCh,.004).addScaledVector(zCh,.003);
-    ath.m.collar.quaternion.copy(qc);
-    ath.m.collar.scale.set(cl==='v'?.78:.82,cl==='v'?.6:.66,cl==='v'?.6:1);
-    ath.m.collar.visible=!fpv&&cl!=='stand'&&(ath.bodyMesh?ath.bodyMesh.visible:true);
-    if(ath.collar2){ ath.collar2.visible=!fpv&&cl==='polo'&&(ath.bodyMesh?ath.bodyMesh.visible:true);
-      if(cl==='polo'){ ath.collar2.position.copy(ath.m.collar.position).addScaledVector(yCh,-.012); ath.collar2.quaternion.copy(qc); ath.collar2.rotateZ(-Math.PI*1.125); ath.collar2.scale.set(.92,.8,.42); } }
-    if(ath.collarS){ ath.collarS.visible=!fpv&&cl==='stand'&&(ath.bodyMesh?ath.bodyMesh.visible:true);
-      if(cl==='stand'){ ath.collarS.position.copy(top).addScaledVector(yCh,.012).addScaledVector(zCh,.002); ath.collarS.quaternion.setFromUnitVectors(UP,yCh); ath.collarS.scale.set(.92,1,.78); } }
-  }
-  // 5. Continuous arms (parallel-transport swing: Chest -> UpperArm -> Forearm, ZERO twist collapse!)
-  const qUL=ubSetLimb(B[UB.UARM_L],R[UB.UARM_L],shL,eLm,qChest).clone();
-  ubSetLimb(B[UB.FARM_L],R[UB.FARM_L],eLm,hLw,qUL);
-  const qUR=ubSetLimb(B[UB.UARM_R],R[UB.UARM_R],shR,eRm,qChest).clone();
-  ubSetLimb(B[UB.FARM_R],R[UB.FARM_R],eRm,hRw,qUR);
-  // 6. Continuous legs (Pelvis -> Thigh -> Shin)
-  const qTL=ubSetLimb(B[UB.THIGH_L],R[UB.THIGH_L],hipL,kL.mid,qPelvis).clone();
-  ubSetLimb(B[UB.SHIN_L],R[UB.SHIN_L],kL.mid,kL.end,qTL);
-  const qTR=ubSetLimb(B[UB.THIGH_R],R[UB.THIGH_R],hipR,kR.mid,qPelvis).clone();
-  ubSetLimb(B[UB.SHIN_R],R[UB.SHIN_R],kR.mid,kR.end,qTR);
-  if(fpv){ for(const bi of [UB.THIGH_L,UB.SHIN_L,UB.THIGH_R,UB.SHIN_R]) B[bi].scale.setScalar(1e-4); }
-  rig.root.updateMatrixWorld(true);
-}
 function jerseyTex(color,num){
   const c=document.createElement('canvas'); c.width=512; c.height=256; const x=c.getContext('2d');
   x.fillStyle=color; x.fillRect(0,0,512,256);
@@ -7573,224 +7137,15 @@ function shoeMeshTex(){ if(shoeMeshTex.t) return shoeMeshTex.t; const c=document
 // u = a direction (unit), returns the skull's surface point for it
 function skullPt(x,y,z,o){ const sm=(a,b,v)=>{ const t=clamp((v-a)/(b-a),0,1); return t*t*(3-2*t); }, g=(v,c,w)=>Math.exp(-(((v-c)/w)**2));
   let X=x*.0978, Y=y*.1144, Z=z*.104; const lo=sm(-.08,-.85,y), fr=sm(-.3,.7,z);
-  X*=1-lo*(.14+.11*fr)+.055*g(y,-.1,.2)*sm(.1,.7,z);                          // a sculpted athletic jaw tapering to the chin; clean cheekbones
-  if(z<0) Z*=1-.26*lo*sm(0,-.8,z);                                             // the back of the head runs smoothly into the neck
-  else {
-    Z*=1-.075*sm(-.25,-.95,y)*(1-g(y,-.86,.12));
-    Z+=.0095*g(y,-.84,.13)*sm(.55,.95,z)*g(x,0,.34);                           // firm athletic chin
-    Z+=.0032*g(y,.16,.11)*sm(.52,.95,z)*g(x,0,.52);                            // subtle sculpted brow ridge
-    Z+=.0062*g(y,-.11,.17)*sm(.72,.99,z)*g(x,0,.13);                           // sleek minimalist nose-bridge contour
-  }
-  Y*=1-.07*lo*fr;                                                              // clean athletic proportions
+  X*=1-lo*(.13+.1*fr)+.05*g(y,-.12,.2)*sm(.1,.7,z);                          // a jaw that narrows to the chin; cheekbones
+  if(z<0) Z*=1-.26*lo*sm(0,-.8,z);                                             // the back of the head runs into the neck
+  else { Z*=1-.07*sm(-.25,-.95,y)*(1-g(y,-.86,.12)); Z+=.009*g(y,-.84,.13)*sm(.55,.95,z)*g(x,0,.35); }   // the face slopes back to a firm chin
+  Y*=1-.07*lo*fr;                                                              // a shorter jaw than the egg
   return (o||new T.Vector3()).set(X,Y,Z); }
 let SKULL_GEO=null;
 function skullGeo(){ if(SKULL_GEO) return SKULL_GEO; const g=new T.SphereGeometry(1,56,40), P=g.attributes.position, v=new T.Vector3();
   for(let i=0;i<P.count;i++){ skullPt(P.getX(i),P.getY(i),P.getZ(i),v); P.setXYZ(i,v.x,v.y,v.z); }
   g.computeVertexNormals(); return SKULL_GEO=g; }
-// ---- stylized sport-cel face mask + dynamic expressions (1.4.264) ----
-// Curved patch conforming strictly to skullPt(+z front arc) so crisp graphic eyes, brows & mouth sit flush on the head with zero clipping
-let FACE_GEO=null;
-function faceMaskGeo(){
-  if(FACE_GEO) return FACE_GEO;
-  const cols=28, rows=22, azMax=.84, elMin=-.88, elMax=.58, off=.0016;
-  const pos=[], uvs=[], idx=[], p=new T.Vector3(), n=new T.Vector3();
-  for(let j=0;j<=rows;j++){
-    const v=j/rows, el=elMin+(elMax-elMin)*v, ce=Math.cos(el), se=Math.sin(el);
-    for(let i=0;i<=cols;i++){
-      const u=i/cols, az=-azMax+azMax*2*u;
-      skullPt(ce*Math.sin(az),se,ce*Math.cos(az),p);
-      n.copy(p).normalize(); p.addScaledVector(n,off);
-      pos.push(p.x,p.y,p.z); uvs.push(u,v);
-    }
-  }
-  const stride=cols+1;
-  for(let j=0;j<rows;j++) for(let i=0;i<cols;i++){
-    const a=j*stride+i, b=a+1, c=a+stride, d=c+1;
-    idx.push(a,b,d, a,d,c);
-  }
-  const g=new T.BufferGeometry();
-  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
-  g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
-  g.setIndex(idx); g.computeVertexNormals();
-  return FACE_GEO=g;
-}
-function resolveFaceStyle(look,fem,arch){
-  if(look&&look.face) return look.face;
-  if(arch==='power'||arch==='speed') return 'sharp';
-  if(arch==='counter'||arch==='spin') return 'cool';
-  if(look&&(look.hair==='perm'||look.hair==='bald')) return 'warm';
-  return fem?'youth':'youth';
-}
-function resolveLiveExpr(o){
-  if(!o) return 'normal';
-  if(o.forcedExpr) return o.forcedExpr;
-  if(o.reactKind==='cele'||o.reactKind==='win') return 'happy';
-  if(o.reactKind==='lose') return 'upset';
-  if(o.charging||o.serving||o.smashing) return 'focus';
-  if(o.vpose==='arms'||o.vpose==='point') return 'smirk';
-  return 'normal';
-}
-const FACE_TEX=new Map();
-function faceTex(spec){
-  const st=spec.style||'youth', ex=spec.expr||'normal', fem=!!spec.fem;
-  const hc=spec.hairCol||'#1c1714', eld=!!spec.elder, mst=!!spec.stache;
-  const key=[st,ex,fem?1:0,hc.toLowerCase(),eld?1:0,mst?1:0].join('|');
-  if(FACE_TEX.has(key)) return FACE_TEX.get(key);
-  const c=document.createElement('canvas'); c.width=512; c.height=512;
-  const x=c.getContext('2d');
-  // Blend brow color between dark sport ink and character hair color so silver/brown/black hair all read harmoniously
-  const bc=new T.Color(hc), inkC=new T.Color(0x181c28);
-  bc.lerp(inkC,bc.getHSL({}).l>.45?.22:.58);
-  const browCol='#'+bc.getHexString(), ink='#181c28';
-  // Warm subtle cheek glow (brings warmth and dimension without cartoonishness)
-  for(const sx of [-1,1]){
-    const gx=256+sx*130, gy=226, gr=x.createRadialGradient(gx,gy,4,gx,gy,46);
-    gr.addColorStop(0,`rgba(214,92,78,${fem||st==='warm'?.18:.12})`); gr.addColorStop(1,'rgba(214,92,78,0)');
-    x.fillStyle=gr; x.beginPath(); x.arc(gx,gy,46,0,Math.PI*2); x.fill();
-  }
-  // Minimal cel nose-bridge accent (crisp directional shadow stroke)
-  x.strokeStyle='rgba(88,46,34,.28)'; x.lineWidth=4.5; x.lineCap='round';
-  x.beginPath(); x.moveTo(256,232); x.quadraticCurveTo(250,256,260,264); x.stroke();
-  // Gentle elder smile lines when applicable
-  if(eld){
-    x.strokeStyle='rgba(84,48,36,.24)'; x.lineWidth=3.5; x.lineCap='round';
-    for(const sx of [-1,1]){
-      x.beginPath(); x.moveTo(256+sx*156,192); x.lineTo(256+sx*170,188); x.stroke();
-      x.beginPath(); x.moveTo(256+sx*154,200); x.lineTo(256+sx*168,203); x.stroke();
-      x.beginPath(); x.moveTo(256+sx*72,304); x.quadraticCurveTo(256+sx*82,328,256+sx*70,352); x.stroke();
-    }
-  }
-  // ---- Eyes (bold graphic sport-cel, zero uncanny sclera, readable up close and across the court) ----
-  const eyeY=186, eyeDX=108;
-  const drawEye=(sx)=>{
-    const cx=256+sx*eyeDX;
-    x.save(); x.translate(cx,eyeY);
-    if(ex==='happy'){
-      x.strokeStyle=ink; x.lineWidth=fem?12:13; x.lineCap='round';
-      x.beginPath(); x.moveTo(-32,6); x.quadraticCurveTo(0,-23,32,6); x.stroke();
-      x.strokeStyle='rgba(92,48,36,.24)'; x.lineWidth=3.8;
-      x.beginPath(); x.moveTo(-20,18); x.quadraticCurveTo(0,12,20,18); x.stroke();
-      x.restore(); return;
-    }
-    const sharp=st==='sharp'||ex==='focus', cool=st==='cool', warm=st==='warm';
-    const rx=sharp?30:warm?28:29, ry=ex==='focus'?19:sharp?22:cool?21:fem?26.5:24.5;
-    // Clean white graphic eye base for crisp readability at both portrait & court distances
-    x.fillStyle='#fafbff';
-    x.beginPath(); x.ellipse(0,2,rx+3,ry+1,0,0,Math.PI*2); x.fill();
-    // Clip to eye shape and paint rich cel iris + top shadow + sparkle catchlight
-    x.save();
-    x.beginPath(); x.ellipse(0,2,rx+2,ry,0,0,Math.PI*2); x.clip();
-    const irR=Math.min(rx*.76,ry*.96), irY=ex==='focus'?1:2;
-    const ig=x.createLinearGradient(0,-irR,0,irR);
-    ig.addColorStop(0,'#14192b'); ig.addColorStop(.52,'#263459'); ig.addColorStop(1,'#466096');
-    x.fillStyle=ig; x.beginPath(); x.ellipse(0,irY,irR,irR*1.02,0,0,Math.PI*2); x.fill();
-    // Pupil core
-    x.fillStyle='#0c0f1a'; x.beginPath(); x.arc(0,irY+1,irR*.44,0,Math.PI*2); x.fill();
-    // Crisp specular catchlight dot
-    x.fillStyle='#ffffff'; x.beginPath(); x.arc(-irR*.34,irY-irR*.34,fem?7.6:6.6,0,Math.PI*2); x.fill();
-    if(fem||warm){ x.fillStyle='rgba(255,255,255,.82)'; x.beginPath(); x.arc(irR*.32,irY+irR*.32,3.4,0,Math.PI*2); x.fill(); }
-    x.restore();
-    // Bold cel upper lash line (defines personality!)
-    x.strokeStyle=ink; x.lineWidth=fem?11.5:11; x.lineCap='round';
-    x.beginPath();
-    const inY=ex==='focus'?-ry+9:sharp?-ry+6:cool?-ry+8:-ry+3;
-    const outY=fem?-ry-2:sharp?-ry+1:-ry+3;
-    x.moveTo(-sx*(rx+5),inY); x.quadraticCurveTo(0,-ry-8,sx*(rx+8),outY); x.stroke();
-    if(fem){ // sleek subtle outer lash wing
-      x.lineWidth=6.8; x.beginPath(); x.moveTo(sx*(rx+5),outY+1); x.lineTo(sx*(rx+16),outY-6); x.stroke();
-    }
-    // Delicate lower lid anchor
-    x.strokeStyle='rgba(24,28,40,.46)'; x.lineWidth=3.6;
-    x.beginPath(); x.moveTo(-rx*.58,ry+2); x.quadraticCurveTo(0,ry+5.5,rx*.58,ry+2); x.stroke();
-    x.restore();
-  };
-  drawEye(-1); drawEye(1);
-  // ---- Eyebrows (expressive athletic lines) ----
-  const drawBrow=(sx)=>{
-    const cx=256+sx*eyeDX, baseY=ex==='focus'?141:ex==='happy'?124:ex==='upset'?135:132;
-    const asym=ex==='smirk'&&sx>0?-11:0;
-    let dyIn=0, dyOut=0;
-    if(ex==='focus'){ dyIn=12; dyOut=-10; }
-    else if(ex==='upset'){ dyIn=-11; dyOut=11; }
-    else if(ex==='happy'){ dyIn=-6; dyOut=-1; }
-    else if(ex==='smirk'){ dyIn=sx>0?-6:5; dyOut=sx>0?-10:-4; }
-    else if(st==='sharp'){ dyIn=7; dyOut=-7; }
-    else if(st==='cool'){ dyIn=2; dyOut=-4; }
-    else if(st==='warm'){ dyIn=-3; dyOut=3; }
-    else { dyIn=3; dyOut=-4; }
-    const bw=st==='sharp'?42:fem?38:40, thick=fem?9.5:st==='sharp'?14:12.5;
-    x.save(); x.translate(cx,baseY+asym);
-    x.strokeStyle=browCol; x.lineWidth=thick; x.lineCap='round';
-    x.beginPath();
-    x.moveTo(-sx*bw,dyIn);
-    x.quadraticCurveTo(0,(dyIn+dyOut)*.5-(ex==='focus'?2:7),sx*(bw+3),dyOut);
-    x.stroke(); x.restore();
-  };
-  drawBrow(-1); drawBrow(1);
-  // ---- Mustache (optional for characterful uncle/elder rivals) ----
-  if(mst){
-    x.fillStyle=browCol;
-    x.beginPath();
-    x.moveTo(256,304); x.quadraticCurveTo(222,298,196,318); x.quadraticCurveTo(228,322,256,314);
-    x.quadraticCurveTo(284,322,316,318); x.quadraticCurveTo(290,298,256,304);
-    x.closePath(); x.fill();
-  }
-  // ---- Mouth (clean graphic cel line / athletic grin) ----
-  const my=344;
-  x.save(); x.translate(256,my); x.lineCap='round'; x.lineJoin='round';
-  if(ex==='happy'){
-    x.fillStyle='#782a30'; x.strokeStyle=ink; x.lineWidth=6.5;
-    x.beginPath(); x.moveTo(-42,-4); x.quadraticCurveTo(0,-10,42,-4); x.quadraticCurveTo(30,38,0,40); x.quadraticCurveTo(-30,38,-42,-4); x.closePath(); x.fill();
-    // Clean athletic upper teeth strip
-    x.save(); x.clip();
-    x.fillStyle='#fbf9f4'; x.fillRect(-46,-12,92,21);
-    x.restore();
-    x.beginPath(); x.moveTo(-42,-4); x.quadraticCurveTo(0,-10,42,-4); x.quadraticCurveTo(30,38,0,40); x.quadraticCurveTo(-30,38,-42,-4); x.closePath(); x.stroke();
-  } else if(ex==='upset'){
-    x.strokeStyle='#341f22'; x.lineWidth=8;
-    x.beginPath(); x.moveTo(-28,12); x.quadraticCurveTo(0,-7,28,12); x.stroke();
-  } else if(ex==='focus'){
-    x.strokeStyle='#341f22'; x.lineWidth=7.5;
-    x.beginPath(); x.moveTo(-24,3); x.quadraticCurveTo(0,-1,24,3); x.stroke();
-    x.strokeStyle='rgba(84,46,34,.24)'; x.lineWidth=3.8;
-    x.beginPath(); x.moveTo(-11,15); x.quadraticCurveTo(0,18,11,15); x.stroke();
-  } else if(ex==='smirk'){
-    x.strokeStyle='#341f22'; x.lineWidth=8;
-    x.beginPath(); x.moveTo(-26,6); x.quadraticCurveTo(6,8,34,-11); x.stroke();
-  } else {
-    x.strokeStyle='#382022'; x.lineWidth=fem?7:7.8;
-    const smile=st==='warm'?12:fem?10:8;
-    x.beginPath(); x.moveTo(-27,-2); x.quadraticCurveTo(0,smile,27,-2); x.stroke();
-  }
-  x.restore();
-  const tex=new T.CanvasTexture(c);
-  if('colorSpace' in tex&&T.SRGBColorSpace) tex.colorSpace=T.SRGBColorSpace;
-  tex.anisotropy=4; tex.needsUpdate=true;
-  FACE_TEX.set(key,tex);
-  if(FACE_TEX.size>64){ const old=FACE_TEX.keys().next().value; const t=FACE_TEX.get(old); if(t) t.dispose(); FACE_TEX.delete(old); }
-  return tex;
-}
-const SHADES_TEX=new Map();
-function shadesTex(hex){
-  const k=String(hex||'#1b3f82').toLowerCase();
-  if(SHADES_TEX.has(k)) return SHADES_TEX.get(k);
-  const c=document.createElement('canvas'); c.width=256; c.height=96;
-  const x=c.getContext('2d'), base=new T.Color(k), hi=base.clone().lerp(new T.Color(0xffffff),.42), lo=base.clone().multiplyScalar(.38);
-  const gr=x.createLinearGradient(0,0,0,96);
-  gr.addColorStop(0,'#'+lo.getHexString()); gr.addColorStop(.45,'#'+base.getHexString()); gr.addColorStop(1,'#'+hi.getHexString());
-  x.fillStyle=gr; x.fillRect(0,0,256,96);
-  // Crisp diagonal cel-shine streaks across the athletic visor lens
-  x.fillStyle='rgba(255,255,255,.52)';
-  x.beginPath(); x.moveTo(48,0); x.lineTo(84,0); x.lineTo(44,96); x.lineTo(14,96); x.closePath(); x.fill();
-  x.fillStyle='rgba(255,255,255,.26)';
-  x.beginPath(); x.moveTo(96,0); x.lineTo(112,0); x.lineTo(74,96); x.lineTo(58,96); x.closePath(); x.fill();
-  x.beginPath(); x.moveTo(186,0); x.lineTo(208,0); x.lineTo(170,96); x.lineTo(150,96); x.closePath(); x.fill();
-  // Dark upper/lower bevel rim for crisp silhouette
-  x.fillStyle='rgba(12,16,28,.65)'; x.fillRect(0,0,256,7); x.fillRect(0,90,256,6);
-  const t=new T.CanvasTexture(c);
-  if('colorSpace' in t&&T.SRGBColorSpace) t.colorSpace=T.SRGBColorSpace;
-  t.needsUpdate=true; SHADES_TEX.set(k,t); return t;
-}
 const HAIR_GEO={};
 function hairGeo(style,F){
   const key=style+(F?'F':'M'); if(HAIR_GEO[key]) return HAIR_GEO[key];
@@ -7857,20 +7212,15 @@ function ponyGeo(){ if(PONY_GEO) return PONY_GEO;
   for(let i=0;i<=24;i++){ const u=i/24, pc=c.getPointAt(u), w=.026*(1-.75*Math.pow(u,1.4))*(1+.25*Math.sin(u*Math.PI)) ;
     for(let j=0;j<N;j++){ const k=i*N+j, d=V(P.getX(k)-pc.x,P.getY(k)-pc.y,P.getZ(k)-pc.z); d.multiplyScalar(w); d.x*=1.15; P.setXYZ(k,pc.x+d.x,pc.y+d.y,pc.z+d.z); } }
   g.computeVertexNormals(); return PONY_GEO=g; }
-// ---- sleek modern stylized studio PBR shading: smooth half-Lambert wrap + clean Fresnel rim highlight, zero segmented cartoon outlines ----
-const CEL={on:true,cut:[.3,.62],bands:[.58,.78,1.02],hi:1.10,olPx:0,shoeK:1.06,olOn:false,headK:1.01};
-const CEL_SEEN=new WeakSet(), CEL_U={olW:{value:0},asp:{value:1}};
+// ---- cel look (1.4.142): banded lighting on the players' own materials + thin outlines on the main body parts
+const CEL={on:true,cut:[.3,.62],bands:[.5,.68,1],hi:1.08,olPx:2.6,shoeK:1.12,olOn:typeof LITE==='undefined'||!LITE,headK:1.08};
+const CEL_SEEN=new WeakSet(), CEL_U={olW:{value:.004},asp:{value:1}};
 function celHook(m){ if(!m||CEL_SEEN.has(m)||!m.isMeshStandardMaterial) return; CEL_SEEN.add(m);
-  m.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <output_fragment>',`{ vec3 cb=diffuseColor.rgb; float lb=max(dot(cb,vec3(.299,.587,.114)),.02);
-      float lt=dot(totalDiffuse+totalSpecular,vec3(.299,.587,.114))/lb;
-      float wrap=clamp(lt*.74+.42,.48,1.14);
-      vec3 shTint=mix(vec3(.92,.90,.98),vec3(1.03,1.01,.98),smoothstep(.45,1.02,wrap));
-      float ndv=clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.,1.);
-      float rim=pow(1.-ndv,3.1)*.24;
-      vec3 rimCol=mix(cb*1.25+vec3(.12,.14,.18),vec3(.88,.93,1.),.38);
-      outgoingLight=cb*wrap*shTint+totalSpecular*.38+rimCol*rim+totalEmissiveRadiance; }
+  m.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <output_fragment>',`{ vec3 cb=diffuseColor.rgb; float lb=max(dot(cb,vec3(.299,.587,.114)),.015);
+      float lt=dot(totalDiffuse+totalSpecular,vec3(.299,.587,.114))/lb; float q=lt<${CEL.cut[0].toFixed(3)}?${CEL.bands[0].toFixed(3)}:lt<${CEL.cut[1].toFixed(3)}?${CEL.bands[1].toFixed(3)}:${CEL.bands[2].toFixed(3)}; if(lt>1.25) q=${CEL.hi.toFixed(3)};
+      outgoingLight=cb*q+totalEmissiveRadiance; }
     #include <output_fragment>`); };
-  m.customProgramCacheKey=()=>'studioPbr1'; m.needsUpdate=true; }
+  m.customProgramCacheKey=()=>'cel2'; m.needsUpdate=true; }
 const CEL_OL=new T.ShaderMaterial({side:T.BackSide,uniforms:CEL_U,
   vertexShader:`uniform float olW; uniform float asp; void main(){ vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.); vec3 n=normalize(normalMatrix*normal);
     vec2 d=(projectionMatrix*vec4(n,0.)).xy; float l=length(d); if(l>1e-5) d/=l; d.x/=asp; p.xy+=d*olW*p.w; gl_Position=p; }`,
@@ -8103,10 +7453,10 @@ function gripHand(a,S0,el,x,y,z,lf0,simT,simDt){ const g=gripMake(a), G=GRIP, k=
       }
     }
   }
-  limb(m.uArmR,S0,e2.mid,.06*aK); limb(m.fArmR,e2.mid,e2.end,.0502*aK);
-  const shI=S0.clone().addScaledVector(e2.mid.clone().sub(S0).normalize(),-.032*aK); limb(m.sleeveR,shI,S0.clone().lerp(e2.mid,.46),.067*aK);
-  limb(m.cuffR,S0.clone().lerp(e2.mid,.41),S0.clone().lerp(e2.mid,.47),.072*aK);
-  if(a.wbR&&a.wbR.visible) limb(a.wbR,e2.mid.clone().lerp(e2.end,.8),e2.mid.clone().lerp(e2.end,.95),.054*aK);
+  limb(m.uArmR,S0,e2.mid,.055*aK); limb(m.fArmR,e2.mid,e2.end,.046*aK);
+  const shI=S0.clone().addScaledVector(e2.mid.clone().sub(S0).normalize(),-.03*aK); limb(m.sleeveR,shI,S0.clone().lerp(e2.mid,.46),.06*aK);
+  limb(m.cuffR,S0.clone().lerp(e2.mid,.41),S0.clone().lerp(e2.mid,.47),.065*aK);
+  if(a.wbR&&a.wbR.visible) limb(a.wbR,e2.mid.clone().lerp(e2.end,.8),e2.mid.clone().lerp(e2.end,.95),.05*aK);
   a.joints.elR.position.copy(e2.mid); a.joints.haR.position.copy(e2.end); a.joints.haR.scale.setScalar(G.wristR*aK);
   const fs=a.hand3&&a.hand3.R.fist; if(fs){ fs.scale.setScalar(1e-5); if(fs.userData.ol) fs.userData.ol.visible=false; }
   gripFree(a); g.grp.visible=true; }
@@ -8142,37 +7492,22 @@ class Athlete{
     const suit=mat(0x15161d,{roughness:.55}), jersey=new T.MeshStandardMaterial({map:jerseyTex(color,num),roughness:.72});
     const accent=mat(color,{roughness:.5}), shoe=mat(0xf4f4f6,{roughness:.5});
     const skin=mat(side?0xc9936e:0xd8a780,{roughness:.58}), hairM=mat(0x1c1714,{roughness:.62}), sockM=mat(0xf1f2f5,{roughness:.85});
-    const shortsM=mat(0x15161d,{roughness:.7}), shortLegM=shortsM.clone(), trim=mat(0xffffff,{roughness:.6}), upperM=mat(0x1d2230,{roughness:.45});
-    this.trimMat=trim; this.skinMat=skin; this.hairMat=hairM; this.skin0=skin.color.getHex(); this.ownShorts=true;
+    const shortsM=mat(0x15161d,{roughness:.7}), trim=mat(0xffffff,{roughness:.6}), upperM=mat(0x1d2230,{roughness:.45});
+    this.trimMat=trim; this.skinMat=skin; this.hairMat=hairM; this.skin0=skin.color.getHex();
     const legM=skin.clone(); this.legMat=legM;
     const mk=(geo,m)=>{const o=new T.Mesh(geo,m);o.castShadow=true;sc.add(o);return o};
-    // Lightweight non-rendered Object3D anchors keep exact material & transform compatibility (paintKit, PORT, clearance)
-    // while ALL body geometry renders as ONE single continuous SkinnedMesh with zero circular ball joints!
-    const mkAnc=(m)=>{const o=new T.Object3D(); o.material=m; sc.add(o); return o;};
-    const slRM=jersey.clone(), slLM=jersey.clone();
-    slRM.map=null; slRM.color.set(color); slLM.map=null; slLM.color.set(color);
     this.m={
-      torso:mkAnc(jersey),
-      shorts:mkAnc(shortsM),
+      torso:mk(GEO.torso,jersey),
+      shorts:mk(lathe([[0,.19],[.12,.222],[.5,.215],[.8,.195],[1,.165]],32).scale(1,.16,1).translate(0,.072,0),shortsM),
       head:new T.Group(),
-      uArmR:mkAnc(skin),fArmR:mkAnc(skin),uArmL:mkAnc(skin),fArmL:mkAnc(skin),
-      thighL:mkAnc(legM),shinL:mkAnc(legM),thighR:mkAnc(legM),shinR:mkAnc(legM),
-      shortL:mkAnc(shortLegM),shortR:mkAnc(shortLegM),sockL:mkAnc(sockM),sockR:mkAnc(sockM),
-      sleeveR:mkAnc(slRM),sleeveL:mkAnc(slLM),yokeR:null,yokeL:null,cuffR:mkAnc(trim),cuffL:mkAnc(trim),
-      neck:mkAnc(skin),collar:mk(new T.TorusGeometry(.074,.013,8,28),trim),
+      uArmR:mk(GEO.uArm,skin),fArmR:mk(GEO.fArm,skin),uArmL:mk(GEO.uArm,skin),fArmL:mk(GEO.fArm,skin),
+      thighL:mk(GEO.thigh,legM),shinL:mk(GEO.shin,legM),thighR:mk(GEO.thigh,legM),shinR:mk(GEO.shin,legM),
+      shortL:mk(GEO.shortLeg,shortsM),shortR:mk(GEO.shortLeg,shortsM),sockL:mk(GEO.sock,sockM),sockR:mk(GEO.sock,sockM),
+      sleeveR:mk(GEO.sleeve,jersey.clone()),sleeveL:mk(GEO.sleeve,jersey.clone()),yokeR:null,yokeL:null,cuffR:mk(GEO.cuff,trim),cuffL:mk(GEO.cuff,trim),
+      neck:mk(GEO.neck,skin),collar:mk(new T.TorusGeometry(.074,.013,8,28),trim),
       footL:new T.Group(),footR:new T.Group(),
     };
-    this.m.yokeR=mkAnc(slRM); this.m.yokeL=mkAnc(slLM);
-    // Single-piece continuous skinned body mesh (torso + armholes + sleeves + arms + smooth elbows + neck + shorts + legs + smooth knees + socks)
-    this.sockKey='crew';
-    this.bodyRig=createUnifiedRig(false);
-    sc.add(this.bodyRig.root);
-    const bodyMats=[jersey,slLM,slRM,trim,skin,shortsM,shortLegM,legM,sockM];
-    this.bodyMesh=new T.SkinnedMesh(buildUnifiedBodyGeo(false,'crew'),bodyMats);
-    this.bodyMesh.castShadow=true; this.bodyMesh.receiveShadow=false; this.bodyMesh.frustumCulled=false;
-    this.bodyMesh.bind(this.bodyRig.skel);
-    sc.add(this.bodyMesh);
-    this.m.body=this.bodyMesh;
+    this.m.yokeR=mk(GEO.yoke,this.m.sleeveR.material); this.m.yokeL=mk(GEO.yoke,this.m.sleeveL.material);   // share the sleeve's material: the sleeve print runs up to the neck (raglan)
     // court shoes: gum outsole under a white midsole, a mesh upper with a rounded toe, a side flash in the kit colour,
     // white laces up the tongue and a padded heel collar
     const gum=mat(0x8a5a3a,{roughness:.8}), meshUp=new T.MeshStandardMaterial({map:shoeMeshTex(),color:0x1d2230,roughness:.6}), laceM=mat(0xf4f4f6,{roughness:.7}), flashM=accent.clone(), soleM=shoe.clone();
@@ -8183,22 +7518,22 @@ class Athlete{
     [this.m.footL,this.m.footR].forEach((f,side)=>{
       sc.add(f); buildShoe(f,side?1:-1,this.shoeM3);   // the 1.4.103 shoe (see buildShoe)
     });
+    this.m.sleeveR.material.map=null; this.m.sleeveR.material.color.set(color); this.m.sleeveL.material.map=null; this.m.sleeveL.material.color.set(color);
     this.joints={};
-    const JM={shR:slRM,shL:slLM,hiL:shortsM,hiR:shortsM,knL:legM,knR:legM};
-    for(const n of['shR','shL','elR','elL','haR','haL','knL','knR','hiL','hiR']){ this.joints[n]=mkAnc(JM[n]||skin); }
+    const JM={shR:this.m.sleeveR.material,shL:this.m.sleeveL.material,hiL:shortsM,hiR:shortsM,knL:legM,knR:legM};
+    const JSPH_SH=new T.SphereGeometry(1,22,16), JSPH_KN=new T.SphereGeometry(1,40,30); for(const n of['shR','shL','elR','elL','haR','haL','knL','knR','hiL','hiR']){this.joints[n]=mk(n[0]==='s'?JSPH_SH:n[0]==='k'?JSPH_KN:JSPH,JM[n]||skin)}
     { const E=new T.SphereGeometry(1,16,12), cg=(r,l)=>new T.CapsuleGeometry(r,l,3,10), sg=(a)=>a.map(([r,l])=>mk(cg(r,l),skin));   // hands (1.4.86, fingers 1.4.96)
       this.hand3={R:{fist:mk(E,skin),thumb:sg([[.0084,.026],[.0076,.02]]),idx:sg([[.0074,.032],[.0068,.026]]),wrap:sg([[.008,.022],[.0078,.021],[.0071,.018]])},
         L:{palm:mk(E,skin),thumb:sg([[.0082,.026],[.0074,.022]]),f:[[.066,.0072],[.074,.0074],[.069,.007],[.055,.0062]].map(([l,r])=>sg([[r,l*.55],[r*.88,l*.45]]))}}; }   // hands (1.4.86)
     // head: skin, short hair swept back, ears, a nose, and the headband in the kit colour
     const h=this.m.head; sc.add(h);
     const skull=new T.Mesh(skullGeo(),skin); skull.castShadow=true; h.add(skull);   // (patch_head) a shaped skull (see skullPt)
-    { // sculpted 3D ears (clean minimalist athletic head, zero flat uncanny face decals)
+    { // (patch_head) ears (no face: the user wants the head without one). They sit in their own group (no cel outline: a 2.6 px line would swamp them)
       const face=new T.Group(); h.add(face); this.face=face;
       const S=new T.SphereGeometry(1,16,12);
       for(const sx of [-1,1]){
         const ear=new T.Mesh(S,skin); ear.castShadow=true; ear.position.set(sx*.0935,-.016,-.006); ear.scale.set(.0095,.027,.0175); ear.rotation.set(-.1,sx*.28,sx*-.08); face.add(ear);
         const lobe=new T.Mesh(S,skin); lobe.position.set(-sx*.55,-.25,.25); lobe.scale.setScalar(.55); ear.add(lobe); }
-      this.faceMat=null; this.faceMesh=null; this._expr=''; this._faceKey=''; this._forcedExpr=null;
       face.traverse(o=>{ if(o.isMesh&&o!==face) o.castShadow=o.castShadow&&o.scale.x>.008; }); }
     const hair=new T.Mesh(hairGeo('std',false),hairM); hair.castShadow=true; h.add(hair);
     const back=new T.Group(); h.add(back); this.hairBack=back;   // (the old back slab: the shell above covers the back now)
@@ -8273,56 +7608,19 @@ class Athlete{
     }
     this.setBody('M');
   }
-  syncBodyMats(){
-    if(!this.bodyMesh) return;
-    const L=!!this.lefty, bm=this.bodyMesh.material;
-    bm[0]=this.m.torso.material;
-    bm[1]=L?this.m.sleeveR.material:this.m.sleeveL.material;
-    bm[2]=L?this.m.sleeveL.material:this.m.sleeveR.material;
-    bm[3]=this.trimMat;
-    bm[4]=this.skinMat;
-    bm[5]=this.m.shorts.material;
-    bm[6]=this.m.shortL.material;
-    bm[7]=this.legMat;
-    bm[8]=this.m.sockL.material;
-  }
-  syncBodyGeo(){
-    if(!this.bodyMesh||!this.bodyRig) return;
-    const key=(this.fem?'F':'M')+'_'+(this.sockKey||'crew');
-    if(this._bodyKey===key) return;
-    this._bodyKey=key;
-    rebindUnifiedRig(this.bodyRig,!!this.fem);
-    this.bodyMesh.geometry=buildUnifiedBodyGeo(!!this.fem,this.sockKey||'crew');
-    this.bodyMesh.bind(this.bodyRig.skel);
-  }
   // build: 'M' or 'F'. Same skeleton and reach (the game's timing and contact points don't change), different shape.
   setBody(b){
-    const F=b==='F'; this.fem=F;
-    this.shW=F?.184:.208; this.hpW=F?.126:.122; this.armK=F?.88:1; this.legK=F?.93:1; this.torsoX=F?1.09:1.18;
-    this.syncBodyGeo();
-    this.m.head.scale.setScalar((F?.96:1)*CEL.headK); this.applyHair(); this.refreshFace();
+    const F=b==='F'; this.fem=F; this.m.torso.geometry=F?GEO.torsoF:GEO.torso;
+    this.shW=F?.178:.2; this.hpW=F?.124:.12; this.armK=F?.86:1; this.legK=F?.92:1; this.torsoX=F?1.05:1.12;
+    this.m.head.scale.setScalar((F?.96:1)*CEL.headK); this.applyHair();
   }
-  refreshFace(expr){
-    if(!this.faceMat) return;
-    const L=this.look||{}, ex=expr||this._expr||'normal';
-    const st=resolveFaceStyle(L,this.fem,L.arch);
-    const hc=L.hairCol||'#1c1714', eld=!!L.elder, mst=!!L.stache;
-    const key=[st,ex,this.fem?1:0,hc.toLowerCase(),eld?1:0,mst?1:0].join('|');
-    if(this._faceKey===key) return;
-    this._faceKey=key; this._expr=ex;
-    this.faceMat.map=faceTex({style:st,expr:ex,fem:this.fem,hairCol:hc,elder:eld,stache:mst});
-    this.faceMat.needsUpdate=true;
-  }
-  setExpr(ex){ if(ex&&ex!==this._expr) this.refreshFace(ex); }
   // the outfit beyond the shirt: collar shape, shoes, socks, headband, wristbands (see OUTFIT); the kit supplies colours
   setOutfit(o,k){
     this.outfit=o; const acc=kitAcc(k);
     const sh=OUTFIT.shoes.find(x=>x.id===o.shoes)||OUTFIT.shoes[0], M=this.shoeM;
     M.up.color.set(sh.up); M.sole.color.set(sh.sole); M.flash.color.set(sh.flash==='kit'?acc:sh.flash); M.gum.color.set(sh.gum||'#8a5a3a'); M.lace.color.set(sh.lace||'#f4f4f6');
     try{ paintShoe(this.shoeM3,shoeSpecOf(sh.id),acc); }catch(e){}
-    this.sockKey=({low:'low',crew:'crew',high:'high'})[o.sockLen]||'crew';
-    this.sockLen=({low:.14,crew:.34,high:.58})[this.sockKey]||.34;
-    this.syncBodyGeo(); this.syncBodyMats();
+    this.sockLen=({low:.14,crew:.34,high:.58})[o.sockLen]||.34;
     const bc=o.band==='white'?'#f4f5f8':o.band==='black'?'#17181d':(OUTFIT.band.find(x=>x.id===o.band)||{}).c||k.band; this.bandMat.color.set(bc); this.bandOff=o.band==='none'; this.applyBand();
     const wc=o.wristCol==='white'?'#f4f5f8':o.wristCol==='black'?'#17181d':bc; this.wbMat.color.set(wc); this.wrist=o.wrist||'none';
     { const bd=OUTFIT.band.find(x=>x.id===o.band), bt=bandTex(bd); this.bandMat.map=bt; this.bandMat.needsUpdate=true; if(bt) this.bandMat.color.set('#ffffff');
@@ -8384,19 +7682,7 @@ class Athlete{
       const bill=mk(new T.CylinderGeometry(.12,.12,.008,24,1,false,-Math.PI*.5,Math.PI),m); bill.scale.set(1,1,1.3); bill.position.set(0,-.006,.07); bill.rotation.x=.22; g.add(bill);
       g.position.y=.05; h.add(g); this.visor=g; }
     if(this.visor){ this.visor.visible=!!L.visor; if(L.visor) this.visorMat.color.set(L.visor); }
-    // sleek wrap-around athletic sport shades (cel-shine visor lens + brow bar + temple arms)
-    if(L.shades&&!this.shades){ const g=new T.Group();
-      const fm=new T.MeshStandardMaterial({color:0x171a24,roughness:.36,metalness:.25});
-      const lm=new T.MeshStandardMaterial({color:0xffffff,map:shadesTex('#1b3f82'),roughness:.14,metalness:.14,transparent:true,opacity:.94,side:T.DoubleSide});
-      this.shadesFrameMat=fm; this.shadesLensMat=lm;
-      const lens=new T.Mesh(new T.CylinderGeometry(.107,.105,.034,26,1,true,-.66,1.32),lm); lens.castShadow=false; g.add(lens);
-      const brow=new T.Mesh(new T.TorusGeometry(.108,.0045,8,28,1.36),fm); brow.rotation.set(Math.PI/2,0,-Math.PI/2-.68); brow.position.y=.017; g.add(brow);
-      for(const sx of [-1,1]){ const arm=new T.Mesh(new T.BoxGeometry(.005,.0065,.098),fm); arm.position.set(sx*.096,.012,-.038); arm.rotation.y=sx*-.07; g.add(arm); }
-      g.position.set(0,.008,.007); h.add(g); this.shades=g; }
-    if(this.shades){ this.shades.visible=!!L.shades;
-      if(L.shades){ const sc_=typeof L.shades==='string'?L.shades:(L.shades.lens||'#1b3f82'), fc_=typeof L.shades==='object'&&L.shades.frame?L.shades.frame:'#171a24';
-        this.shadesLensMat.map=shadesTex(sc_); this.shadesLensMat.color.set('#ffffff'); this.shadesLensMat.needsUpdate=true; this.shadesFrameMat.color.set(fc_); } }
-    this.belly=L.belly||0; this.refreshFace();
+    this.belly=L.belly||0;
   }
   // two-bone IK whose bend direction (where the elbow points) turns at a limited rate, so the elbow
   // never flips to the other side of the arm in one frame when the pole or the reach changes
@@ -8453,8 +7739,7 @@ class Athlete{
   applyHand(){
     const L=this.styleL!=null?this.styleL:!!this.gearL;
     if(L!==!!this.lefty){ this.lefty=L; this.r=V(-this.f.z,0,this.f.x).multiplyScalar(L?-1:1); this.bends={};
-      this.feet.reverse(); this.feet.forEach(f=>{ if(f.step){ f.p.copy(f.step.to); f.yaw=f.step.y1; f.step=null; } });
-      this.syncBodyMats(); }   // the planted feet keep their places: only which one is the racket-side foot changes
+      this.feet.reverse(); this.feet.forEach(f=>{ if(f.step){ f.p.copy(f.step.to); f.yaw=f.step.y1; f.step=null; } }); }   // the planted feet keep their places: only which one is the racket-side foot changes
   }
   // grip follows the blade: penhold blades are held penhold (the hand sits up at the blade's shoulder)
   setGrip(gt){ this.gripType=gt||'sh'; this.pen=this.gripType!=='sh'; this.jp=this.gripType==='jp'; this.gripIn=this.pen?.085:GRIP_IN; }
@@ -9395,10 +8680,10 @@ class Athlete{
     // spine: forward lean + lean into acceleration, fixed length
     const spine=UP.clone().multiplyScalar(.4).addScaledVector(fT,this.lean).add(accL).add(this.lag).addScaledVector(rT,-roll*.025).addScaledVector(this.r,this.shift*.6).addScaledVector(this.f,(this.fwd||0)*.7).setLength(.42);   // the chest travels further than the hips: the weight visibly moves
     const C=P.clone().add(spine);
-    const sideTilt=clamp(this.shift*.22+roll*.022+(this.shTilt||0)*.72,-.072,.072);        // anatomical shoulder tilt: chest & shoulders tilt together as one piece (zero arm dislocation)
-    const hw=this.hpW||.12, sw=this.shW||.2, shOut=Math.sqrt(Math.max(.01,sw*sw-sideTilt*sideTilt));
+    const sideTilt=clamp(this.shift*.30+roll*.025+(this.shTilt||0),-.17,.17);        // unmistakable pro shoulder tilt: FH coil drops racket shoulder, rising loop lifts it, hook serve leans toward target direction
+    const hw=this.hpW||.12, sw=this.shW||.2;
     const hips=[P.clone().addScaledVector(rH,-hw).addScaledVector(UP,-.06-roll*.018),P.clone().addScaledVector(rH,hw).addScaledVector(UP,-.06+roll*.018)];
-    const sh=[C.clone().addScaledVector(rT,-shOut).addScaledVector(UP,-.02+sideTilt),C.clone().addScaledVector(rT,shOut).addScaledVector(UP,-.02-sideTilt)];
+    const sh=[C.clone().addScaledVector(rT,-sw).addScaledVector(UP,-.02+sideTilt),C.clone().addScaledVector(rT,sw).addScaledVector(UP,-.02-sideTilt)];
     const ankles=footPos.map(p=>p.clone().setY(p.y+.07));
     // a leg still at full stretch comes up onto the toes: heel lifts, ankle rises toward the hip
     for(let i=0;i<2;i++){ const e=hips[i].distanceTo(ankles[i])-.83;
@@ -9624,17 +8909,17 @@ class Athlete{
       armFree(this,'R',sh[1],elR.mid,elR.end,dt); armFree(this,'L',sh[0],elL.mid,elL.end,dt); }   // (patch_armfree)
     orient(m.shorts,hips[0].clone().lerp(hips[1],.5).addScaledVector(UP,-.12),P.clone().addScaledVector(UP,.03),fH,(this.fem?.94:1)*(1+.08*(this.belly||0)),1,.54*(1+.25*(this.belly||0)),true);
     const aK=this.armK||1, lK=this.legK||1;
-    limb(m.thighL,hips[0].clone().lerp(knees[0].mid,.4),knees[0].mid,.084*lK); limb(m.shinL,knees[0].mid,knees[0].end,.065*lK);
-    limb(m.thighR,hips[1].clone().lerp(knees[1].mid,.4),knees[1].mid,.084*lK); limb(m.shinR,knees[1].mid,knees[1].end,.065*lK);
-    limb(m.uArmR,sh[1],elR.mid,.06*aK); limb(m.fArmR,elR.mid,elR.end,.0502*aK);
-    limb(m.uArmL,sh[0],elL.mid,.06*aK); limb(m.fArmL,elL.mid,elL.end,.0502*aK);
-    const shI=[[sh[0],elL.mid],[sh[1],elR.mid]].map(([q,e])=>q.clone().addScaledVector(e.clone().sub(q).normalize(),-.032*aK));   // the sleeve runs on the arm's own line, starting 3.2 cm back inside the shoulder's round (so the arm never shows through it)
-    limb(m.sleeveR,shI[1],sh[1].clone().lerp(elR.mid,.46),.067*aK); limb(m.sleeveL,shI[0],sh[0].clone().lerp(elL.mid,.46),.067*aK);
+    limb(m.thighL,hips[0].clone().lerp(knees[0].mid,.4),knees[0].mid,.078*lK); limb(m.shinL,knees[0].mid,knees[0].end,.06*lK);
+    limb(m.thighR,hips[1].clone().lerp(knees[1].mid,.4),knees[1].mid,.078*lK); limb(m.shinR,knees[1].mid,knees[1].end,.06*lK);
+    limb(m.uArmR,sh[1],elR.mid,.055*aK); limb(m.fArmR,elR.mid,elR.end,.046*aK);
+    limb(m.uArmL,sh[0],elL.mid,.055*aK); limb(m.fArmL,elL.mid,elL.end,.046*aK);
+    const shI=[[sh[0],elL.mid],[sh[1],elR.mid]].map(([q,e])=>q.clone().addScaledVector(e.clone().sub(q).normalize(),-.03*aK));   // the sleeve runs on the arm's own line, starting 3 cm back inside the shoulder's round (so the arm never shows through it)
+    limb(m.sleeveR,shI[1],sh[1].clone().lerp(elR.mid,.46),.06*aK); limb(m.sleeveL,shI[0],sh[0].clone().lerp(elL.mid,.46),.06*aK);
     { const base=C.clone().addScaledVector(UP,.062);   // from beside the neck, sloping down and out over the joint (the trapezius line)
       m.yokeR.scale.set(1e-4,1e-4,1e-4); m.yokeL.scale.set(1e-4,1e-4,1e-4); }
-    limb(m.cuffR,sh[1].clone().lerp(elR.mid,.41),sh[1].clone().lerp(elR.mid,.47),.072*aK); limb(m.cuffL,sh[0].clone().lerp(elL.mid,.41),sh[0].clone().lerp(elL.mid,.47),.072*aK);
-    if(this.joints){ this.joints.hiL.visible=false; this.joints.hiR.visible=false; }
-    const sl=this.sockLen||.34; limb(m.sockL,knees[0].end.clone().lerp(knees[0].mid,sl),knees[0].end,.046*lK); limb(m.sockR,knees[1].end.clone().lerp(knees[1].mid,sl),knees[1].end,.046*lK);
+    limb(m.cuffR,sh[1].clone().lerp(elR.mid,.41),sh[1].clone().lerp(elR.mid,.47),.065*aK); limb(m.cuffL,sh[0].clone().lerp(elL.mid,.41),sh[0].clone().lerp(elL.mid,.47),.065*aK);
+    shortsBuild(m,hips,knees,lK,this.joints);
+    const sl=this.sockLen||.34; limb(m.sockL,knees[0].end.clone().lerp(knees[0].mid,sl),knees[0].end,.042*lK); limb(m.sockR,knees[1].end.clone().lerp(knees[1].mid,sl),knees[1].end,.042*lK);
     { // the collar sits on the top of the shirt itself (the torso mesh runs from P-3cm to C+8cm), turned with the chest:
       // its frame is built from the shirt's own axis and the chest's forward direction, so it never drifts off the body
       const cl=(this.outfit&&this.outfit.collar)||'crew', top=C.clone().addScaledVector(UP,.08), tA=top.clone().sub(P.clone().addScaledVector(UP,-.03)).normalize();
@@ -9645,11 +8930,11 @@ class Athlete{
       if(cl==='polo'){ const c2=this.collar2; c2.position.copy(m.collar.position).addScaledVector(tA,-.012); c2.quaternion.copy(q); c2.rotateZ(-Math.PI*1.125); c2.scale.set(.92,.8,.42); }   // the opening at the front, the collar lying flat round the neck
       if(cl==='stand'){ const cs=this.collarS; cs.position.copy(top).addScaledVector(tA,.016).addScaledVector(fy,.002); cs.quaternion.setFromUnitVectors(UP,tA); cs.scale.set(.92,1,.78); } }
     { const w=this.wrist||'none'; this.wbR.visible=w!=='none'; this.wbL.visible=w==='both';
-      if(w!=='none') limb(this.wbR,elR.mid.clone().lerp(elR.end,.74),elR.mid.clone().lerp(elR.end,.88),.054*aK);
-      if(w==='both') limb(this.wbL,elL.mid.clone().lerp(elL.end,.74),elL.mid.clone().lerp(elL.end,.88),.053*aK); }
+      if(w!=='none') limb(this.wbR,elR.mid.clone().lerp(elR.end,.74),elR.mid.clone().lerp(elR.end,.88),.05*aK);
+      if(w==='both') limb(this.wbL,elL.mid.clone().lerp(elL.end,.74),elL.mid.clone().lerp(elL.end,.88),.049*aK); }
     const shMid=sh[0].clone().add(sh[1]).multiplyScalar(.5), shIn=sh.map(q=>q.clone().add(shMid.clone().sub(q).setLength(.035*aK)));   // the shoulder's round sits 3.5 cm in from the joint, mostly inside the trunk
-    const js=[['shR',shIn[1],.068*aK],['shL',shIn[0],.068*aK],['elR',elR.mid,.0462*aK],['elL',elL.mid,.0462*aK],['haR',elR.end,.0246*aK],['haL',elL.end,.0246*aK],
-      ['knL',knees[0].mid,.0586*lK],['knR',knees[1].mid,.0586*lK],['hiL',hips[0],.088*lK],['hiR',hips[1],.088*lK]];
+    const js=[['shR',shIn[1],.061*aK],['shL',shIn[0],.061*aK],['elR',elR.mid,.0424*aK],['elL',elL.mid,.0424*aK],['haR',elR.end,.0246*aK],['haL',elL.end,.0246*aK],
+      ['knL',knees[0].mid,.0532*lK],['knR',knees[1].mid,.0532*lK],['hiL',hips[0],.084*lK],['hiR',hips[1],.084*lK]];
     for(const [n,p,r] of js){j[n].position.copy(p);j[n].scale.setScalar(r)}
     for(let i=0;i<2;i++){
       const fm=i?m.footR:m.footL, fp=footPos[i];
@@ -9665,14 +8950,7 @@ class Athlete{
         if(tg.length()>.12) tg.setLength(.12); }
       if(best_hc(tg,off)) off.lerp(tg,1-Math.exp(-dt*22)); else off.lerp(tg,1-Math.exp(-dt*7)); hp.add(off); }
     this.headLag.copy(hp); head.position.copy(hp);
-    limb(m.neck,C.clone().addScaledVector(yTr,.05),hp.clone().addScaledVector(yTr,-.07),.059);
-    // Live dynamic facial expression (happy on point win/cele, upset on miss, focused on charge/serve/smash)
-    if(this.faceMat){
-      const chg=typeof CHARGE!=='undefined'&&!!CHARGE[this.side];
-      const srv=!!(this.serve&&this.serve.t0);
-      const sm=!!(this.swing&&(this.swing.kind==='smash'||(this.swing.power||0)>=.55));
-      this.setExpr(resolveLiveExpr({forcedExpr:this._forcedExpr,reactKind:this.react&&this.react.kind,charging:chg,serving:srv,smashing:sm,vpose:this._vposeId}));
-    }
+    limb(m.neck,C.clone().addScaledVector(yTr,.05),hp.clone().addScaledVector(yTr,-.07),.054);
     // the head follows the ball, but a neck only turns so far: at most ~75 degrees either side of the chest and
     // ~35 degrees up or down; past that it holds at the limit (no owl-like turns to watch a ball go by behind)
     const lk=this.lookAt.clone().sub(head.position); lk.y*=.45;
@@ -9809,11 +9087,6 @@ class Athlete{
         chain(H.L.thumb,atL(-.027,.02,.006),d0,dL,.25,[.03,.024]); }
       [...H.R.thumb,...H.R.idx,...H.R.wrap,...H.L.thumb,...H.L.f.flat()].forEach(o=>{ o.scale.setScalar(1e-5); if(o.userData.ol) o.userData.ol.visible=false; });   /* mittens: no separate fingers */
       if(GRIP.on) gripHand(this,sh[1],elR,x,y,z,0,t,dt); } }
-    // Drive the single-piece continuous skinned body from the exact post-gripHand IK joints (zero lag, zero seams!)
-    if(this.bodyRig&&this.bodyMesh){
-      this.syncBodyMats();
-      updateUnifiedRig(this.bodyRig,this,P,C,fH,fT,sh,hips,knees,elL,this.joints.elR.position,this.joints.haR.position,m.head.position);
-    }
     // ---- pooled racket motion-blur smear ribbon (zero per-frame allocations) ----
     if(this.smear){
       const sm=this.smear, sw=this.swing;
@@ -14160,7 +13433,7 @@ function vsPortrait(i){ const pl=players[i]; let pz=null; try{ const gi=paddleGe
 const POSES={
   arms:{R:[-.3,-.22,.13],pR:[.3,-.38,.42],L:[.32,-.15,.19],pL:[-.3,-.36,.42],tip:[-.45,.8,-.4],face:[.25,.35,.9]},
   shoulder:{R:[.05,.1,.04],pR:[.38,-.12,.22],L:[-.1,-.38,.02],pL:[-.6,-.16,-.06],tip:[-.15,.45,-.88],face:[1,.1,-.1]},
-  point:{R:[.20,.06,.34],pR:[.44,-.36,.16],L:[-.1,-.38,.02],pL:[-.6,-.16,-.06],tip:[.12,.80,.58],face:[.28,-.42,.86]},
+  point:{R:[-.06,.06,.46],pR:[.3,-.45,.25],L:[-.1,-.38,.02],pL:[-.6,-.16,-.06],tip:[-.15,.75,.65],face:[.3,-.6,.75]},
   bounce:{R:[-.06,-.36,.36],pR:[.32,-.5,0],L:[-.06,-.5,.08],pL:[-.3,-.42,-.28],tip:[-.3,0,.95],face:[0,1,0],ball:true}};
 const POSE_LIST=[{id:'ready',name:'준비 자세',open:()=>true},{id:'arms',name:'팔짱',open:()=>true},
   {id:'shoulder',name:'라켓 어깨에 걸치기',open:()=>SP.cleared>=2,how:'스토리 3단계를 깨면 열려요'},
@@ -14179,9 +13452,7 @@ function portraitExprSpec(ex,basePose,side){
 }
 function portraitCacheKey(c){
   const g=c.g||{}, k=c.kit||{}, s=c.style||{}, l=c.look||{};
-  const sh=l.shades?(typeof l.shades==='string'?l.shades:l.shades.lens||'1'):'';
-  const cp=l.cap?(l.cap.col+(l.cap.back?'b':'')):'';
-  return [c.part||'',c.shoes?'s':'',c.cele||'',c.side?1:0,c.expr||'normal',c.pose||'',g.blade||'',g.fh||'',g.bh||'',g.fhCol||'',g.bhCol||'',g.body||'',g.hand||'',g.shoes||'',g.socks||'',g.shorts||'',g.head||'',g.wrist||'',k.id||k.shirt||'',c.num||'',c.name||'',s.pen?'p':'',s.L?'l':'',l.hair||'',l.skin||'',l.hairCol||l.hcol||'',l.face||'',l.arch||'',l.elder?'e':'',l.stache?'m':'',l.glasses||'',l.visor||'',cp,sh].join('|');
+  return [c.part||'',c.shoes?'s':'',c.cele||'',c.side?1:0,c.expr||'normal',c.pose||'',g.blade||'',g.fh||'',g.bh||'',g.fhCol||'',g.bhCol||'',g.body||'',g.hand||'',g.shoes||'',g.socks||'',g.shorts||'',g.head||'',g.wrist||'',k.id||k.shirt||'',c.num||'',c.name||'',s.pen?'p':'',s.L?'l':'',l.hair||'',l.skin||'',l.hcol||''].join('|');
 }
 function portraitOf(c){
   try{
@@ -14189,10 +13460,10 @@ function portraitOf(c){
     if(PORT.cache&&PORT.cache.has(ck)){ const hit=PORT.cache.get(ck); PORT.cache.delete(ck); PORT.cache.set(ck,hit); return hit; }
     if(PORT.r&&PORT.small){ PORT.r.setSize(420,560,false); PORT.cam.aspect=420/560; PORT.small=false; }
     if(!PORT.r){ PORT.r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); PORT.r.setPixelRatio(1); PORT.r.setSize(420,560,false);
-      PORT.sc=new T.Scene(); PORT.sc.add(new T.HemisphereLight(0xf4f8ff,0x2e3650,1.08));
-      PORT.key=new T.DirectionalLight(0xfffaf2,1.28); PORT.key.position.set(1.7,3.5,-3.0); PORT.sc.add(PORT.key);
-      PORT.rim=new T.DirectionalLight(0x8ec8ff,.96); PORT.rim.position.set(-2.3,2.6,2.4); PORT.sc.add(PORT.rim);
-      PORT.fill=new T.DirectionalLight(0xdce8ff,.54); PORT.fill.position.set(-1.9,1.3,-2.2); PORT.sc.add(PORT.fill);
+      PORT.sc=new T.Scene(); PORT.sc.add(new T.HemisphereLight(0xf2f6ff,0x2b2438,.95));
+      PORT.key=new T.DirectionalLight(0xfffaf2,1.18); PORT.key.position.set(1.6,3.4,-3.1); PORT.sc.add(PORT.key);
+      PORT.rim=new T.DirectionalLight(0x8ec8ff,.82); PORT.rim.position.set(-2.2,2.5,2.3); PORT.sc.add(PORT.rim);
+      PORT.fill=new T.DirectionalLight(0xd8e4ff,.42); PORT.fill.position.set(-1.8,1.2,-2.2); PORT.sc.add(PORT.fill);
       PORT.ath=new Athlete(0,'#e23a33','7',PORT.sc); PORT.cam=new T.PerspectiveCamera(28.5,420/560,.05,30); }
     const a=PORT.ath, g=c.g;
     const sp=portraitExprSpec(c.expr,c.pose||(g.pose&&poseOpen(g.pose)?g.pose:null),c.side);
@@ -14203,9 +13474,6 @@ function portraitOf(c){
     a.pos.set(0,0,0); if(a.vel) a.vel.set(0,0,0); a.swing=null; a.prep=null; a.serve=null; a.jump=null;
     a.feet=[{p:a.local(-.34,0,.09),step:null},{p:a.local(.34,0,-.15),step:null}]; a.hand=a.local(.15,.95,.38); a.lookAt=V(0,1.1+sp.lookDY,-3);
     const pz=c.shoes||c.part||c.cele?null:sp.pose; a.vpose=pz&&POSES[pz]||null;
-    a._vposeId=pz||'';
-    a._forcedExpr=c.cele?'happy':(c.expr&&c.expr!=='normal'?c.expr:(pz==='arms'||pz==='point'?'smirk':'normal'));
-    a.refreshFace(a._forcedExpr);
     const t0=performance.now()/1000; a.react=c.cele&&CELE[c.cele]?{kind:'cele',id:c.cele,t0:t0+(a.vpose?90:50)/60-CELE[c.cele].peak}:null; for(let k=0;k<(a.vpose?90:50);k++) a.update(t0+k/60,1/60);   // settle into the ready stance (or the pose)
     if(!PORT.ball){ PORT.ball=new T.Mesh(new T.SphereGeometry(.02,24,16),new T.MeshStandardMaterial({color:0xfff4e0,roughness:.35})); PORT.sc.add(PORT.ball); }
     PORT.ball.visible=!!(a.vpose&&a.vpose.ball); if(PORT.ball.visible) PORT.ball.position.copy(a.paddle.position).addScaledVector(a.gripY||a.headDir,.17).addScaledVector(UP,.2);
@@ -14215,13 +13483,13 @@ function portraitOf(c){
       if(c.part==='head'){ tg=W(a.m.head).add(V(0,.02,0)); cp=tg.clone().add(V(.3,.06,-.72)); fv=28; }                      // the band on the forehead, three-quarter view
       else if(c.part==='shorts'){ tg=W(a.m.thighR).add(V(-.02,.08,0)); cp=tg.clone().add(V(.6,.1,-.95)); fv=30; }             // waist to mid-thigh
       else { const f=W(a.m.footR), sh=W(a.m.shinR); tg=f.clone().lerp(sh,.55); cp=tg.clone().add(V(.5,.08,-.8)); fv=26; }       // socks: ankle up to the calf
-      PORT.cam.fov=fv; PORT.cam.position.copy(cp); PORT.cam.lookAt(tg); PORT.cam.updateProjectionMatrix(); PORT.r.render(PORT.sc,PORT.cam); PORT.cam.fov=28.5; PORT.cam.updateProjectionMatrix(); a.vpose=null; a._vposeId=''; a._forcedExpr=null; url=PORT.r.domElement.toDataURL('image/png'); }
-    else if(c.shoes){ PORT.r.setSize(400,240,false); PORT.small=true; PORT.cam.aspect=400/240; PORT.cam.fov=24; const fp=a.m.footR.position; PORT.cam.position.set(fp.x+.36,.24,fp.z-.42); PORT.cam.lookAt(fp.x,.055,fp.z); PORT.cam.updateProjectionMatrix(); PORT.r.render(PORT.sc,PORT.cam); PORT.cam.fov=28.5; a._vposeId=''; a._forcedExpr=null; url=PORT.r.domElement.toDataURL('image/png'); }
+      PORT.cam.fov=fv; PORT.cam.position.copy(cp); PORT.cam.lookAt(tg); PORT.cam.updateProjectionMatrix(); PORT.r.render(PORT.sc,PORT.cam); PORT.cam.fov=28.5; PORT.cam.updateProjectionMatrix(); a.vpose=null; url=PORT.r.domElement.toDataURL('image/png'); }
+    else if(c.shoes){ PORT.r.setSize(400,240,false); PORT.small=true; PORT.cam.aspect=400/240; PORT.cam.fov=24; const fp=a.m.footR.position; PORT.cam.position.set(fp.x+.36,.24,fp.z-.42); PORT.cam.lookAt(fp.x,.055,fp.z); PORT.cam.updateProjectionMatrix(); PORT.r.render(PORT.sc,PORT.cam); PORT.cam.fov=28.5; url=PORT.r.domElement.toDataURL('image/png'); }
     else { const sgn=c.side?1:-1; if(c.cele){ PORT.cam.fov=30; PORT.cam.position.set(sgn*.55,1.32,-3.05); PORT.cam.lookAt(0,1.14,-.1); } else { PORT.cam.position.set(sgn*.68,sp.camY,-2.28); PORT.cam.lookAt(0,sp.lookY,-.04); } PORT.cam.updateProjectionMatrix();
-      PORT.r.render(PORT.sc,PORT.cam); a.vpose=null; a._vposeId=''; a._forcedExpr=null; a.react=null; a.celeO=null; PORT.ball.visible=false; url=PORT.r.domElement.toDataURL('image/png'); }
+      PORT.r.render(PORT.sc,PORT.cam); a.vpose=null; a.react=null; a.celeO=null; PORT.ball.visible=false; url=PORT.r.domElement.toDataURL('image/png'); }
     if(url&&PORT.cache){ PORT.cache.set(ck,url); if(PORT.cache.size>48){ const old=PORT.cache.keys().next().value; PORT.cache.delete(old); } }
     return url;
-  }catch(e){ if(PORT.ath){ PORT.ath.vpose=null; PORT.ath._vposeId=''; PORT.ath._forcedExpr=null; } return null; }
+  }catch(e){ if(PORT.ath) PORT.ath.vpose=null; return null; }
 }
 function stagePortrait(idx,ex){
   const ST=STORY[idx]; if(!ST) return null;
@@ -14229,8 +13497,7 @@ function stagePortrait(idx,ex){
   const su=ST.setup||tierSetup(stageTier(idx),ost&&ost.pen?'cs':'sh');
   const g={blade:(ost&&ost.blade)||su[0],fh:su[1],bh:su[2],fhCol:'red',bhCol:'black',hand:ost&&ost.L?'L':'R',body:oppN?'M':ST.body||'M'}; fixColors(g);
   const k=KIT_BY[ST.kit]||KITS[1];
-  const lk=ST.lineup?{arch:P_ARCH[oppN]||ST.arch}:ST.look;
-  return portraitOf({pose:poseAuto(oppN||ST.opp,oppN&&P_ARCH[oppN]),expr:ex||'normal',g,style:ost,look:lk,kit:k,num:KIT_NUM[1],name:oppN?oppN.split(' ').pop().toUpperCase():'CPU',side:1});
+  return portraitOf({pose:poseAuto(oppN||ST.opp,oppN&&P_ARCH[oppN]),expr:ex||'normal',g,style:ost,look:ST.lineup?null:ST.look,kit:k,num:KIT_NUM[1],name:oppN?oppN.split(' ').pop().toUpperCase():'CPU',side:1});
 }
 function venueLabel(n){ const b=document.querySelector(`[data-set="venue"] [data-v="${n}"]`); return b?b.textContent.trim():''; }
 function vsGearLine(g,isMine){
@@ -15535,10 +14802,10 @@ function venMerge(){ if(VMG.off) return; const name=VEN.cur; if(!name||!VEN.grou
 // ---- (patch_atb) athlete batching: one skinned draw per material instead of one draw per body part ----
 const ATB={off:/[?&]atb=0/.test(location.search),dyn:new Set(),mats:[],cgroups:[],rendering:false,batches:[],members:[],sig:'',dirtyT:0,stableN:0,builds:0,t0:0,n:0,cnt:-1,_m:new T.Matrix4(),_z:new T.Matrix4().set(1e-6,0,0,0,0,1e-6,0,-1e4,0,0,1e-6,0,0,0,0,1)};
 // part normals: the inverse transpose of the part's matrix (parts are scaled unevenly: ears, joints, soles)
-// Full 4-bone weighted skinning with exact inverse-transpose normals (works for BOTH smooth unified SkinnedMesh bodies AND ATB rigid 1-bone batches!)
-T.ShaderChunk.skinbase_vertex='#ifdef USE_SKINNING\n\tmat4 boneMatX = getBoneMatrix( skinIndex.x );\n\tmat4 boneMatY = getBoneMatrix( skinIndex.y );\n\tmat4 boneMatZ = getBoneMatrix( skinIndex.z );\n\tmat4 boneMatW = getBoneMatrix( skinIndex.w );\n#endif';
-T.ShaderChunk.skinning_vertex='#ifdef USE_SKINNING\n\tvec4 skinVertex = bindMatrix * vec4( transformed, 1.0 );\n\tvec4 skinned = vec4( 0.0 );\n\tskinned += boneMatX * skinVertex * skinWeight.x;\n\tskinned += boneMatY * skinVertex * skinWeight.y;\n\tskinned += boneMatZ * skinVertex * skinWeight.z;\n\tskinned += boneMatW * skinVertex * skinWeight.w;\n\ttransformed = ( bindMatrixInverse * skinned ).xyz;\n#endif';
-T.ShaderChunk.skinnormal_vertex='#ifdef USE_SKINNING\n\tmat4 skinMatrix = mat4( 0.0 );\n\tskinMatrix += skinWeight.x * boneMatX;\n\tskinMatrix += skinWeight.y * boneMatY;\n\tskinMatrix += skinWeight.z * boneMatZ;\n\tskinMatrix += skinWeight.w * boneMatW;\n\tskinMatrix = bindMatrixInverse * skinMatrix * bindMatrix;\n\tobjectNormal = transpose( inverse( mat3( skinMatrix ) ) ) * objectNormal;\n\t#ifdef USE_TANGENT\n\tobjectTangent = mat3( skinMatrix ) * objectTangent;\n\t#endif\n#endif';
+// (patch_atbskin) the only skinned meshes are ATB batches: rigid parts, one bone per vertex, identity bind
+T.ShaderChunk.skinbase_vertex='#ifdef USE_SKINNING\n\tmat4 boneMatX = getBoneMatrix( skinIndex.x );\n#endif';
+T.ShaderChunk.skinning_vertex='#ifdef USE_SKINNING\n\ttransformed = ( boneMatX * vec4( transformed, 1.0 ) ).xyz;\n#endif';
+T.ShaderChunk.skinnormal_vertex='#ifdef USE_SKINNING\n\tobjectNormal = transpose( inverse( mat3( boneMatX ) ) ) * objectNormal;\n\t#ifdef USE_TANGENT\n\tobjectTangent = mat3( boneMatX ) * objectTangent;\n\t#endif\n#endif';
 const ATB_OL=new T.ShaderMaterial({side:T.BackSide,uniforms:CEL_U,
   vertexShader:`uniform float olW; uniform float asp;
 #include <common>
@@ -18716,7 +17983,7 @@ function startGame(firstServer){
   if(G.tour){ const st=G.tour.opp.st, su=tierSetup(Math.min(3,TOURS[G.tour.ti].lv),st.pen?'cs':'sh'); GEAR[1].blade=su[0]; GEAR[1].fh=su[1]; GEAR[1].bh=su[2]; fixColors(GEAR[1]); GEAR[1].hand=st.L?'L':'R'; }
   players.forEach((_,i)=>applyPaddleLook(i));
   players[0].setStyle(null); players[1].setStyle(G.tour?G.tour.opp.st:ost);
-  players[0].setLook(null); players[1].setLook(ST?(ST.lineup?{arch:ST.arch}:ST.look):null); applyKits();   // story amateurs & aces look like who they are
+  players[0].setLook(null); players[1].setLook(ST&&!ST.lineup?ST.look:null); applyKits();   // story amateurs & aces look like who they are
   G.servePos=players.map(pl=>pl.lefty?1:-1);   // everyone starts serving from his backhand corner
   $('n0').textContent=G.mode==='2p'?'빨강':'나';
   if(G.tour) G.ai=tourAI(G.tour.ti,G.tour.round);
