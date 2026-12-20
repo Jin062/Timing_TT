@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<!-- build 1.4.264 20261216T122053Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
+<!-- build 1.4.265 20261216T122053Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
 <meta name="description" content="타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요. 설치 없이 브라우저에서 바로.">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://timing-tabletennis.pages.dev/">
 <link rel="canonical" href="https://timing-tabletennis.pages.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='28' fill='%23161d44'/%3E%3Cg transform='rotate(-38 50 70)'%3E%3Crect x='44' y='80' width='13' height='30' rx='4' fill='%23d6b07a'/%3E%3Cellipse cx='50' cy='58' rx='27' ry='29' fill='%23ef4b3f'/%3E%3C/g%3E%3Ccircle cx='86' cy='34' r='18' fill='none' stroke='%23ffd25c' stroke-width='4'/%3E%3Ccircle cx='86' cy='34' r='9' fill='%23ff9b3d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=1.4.264">
+<link rel="stylesheet" href="fonts/fonts.css?v=1.4.265">
 <style>#csPv{position:relative}
 #csPv>.p3c{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:2;display:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #csPv.case>.p3c{display:block}
@@ -2454,6 +2454,110 @@ body.pracmode .cuebar,body.tutmode .cuebar{left:auto;right:14px;top:calc(var(--h
 .cuebar .cbscout{color:#b7d8ff}.cuebar .cbscout.open{background:rgba(124,204,255,.18);color:#fff}
 .cuebar .cbeye{color:#9eb0d6}.cuebar .cbeye.on{color:#ffd25c;background:rgba(255,210,92,.14)}
 
+/* (patch_svcard) one-card serve picker */
+.svcard{position:absolute;left:50%;bottom:calc(var(--hudBot,0px) + 12px);transform:translateX(-50%);z-index:10;pointer-events:auto;
+  width:max-content;max-width:calc(100% - 16px);padding:8px 10px 9px;border-radius:16px;color:#eef3ff;font-family:var(--ui,inherit);
+  background:rgba(9,13,24,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 12px 34px rgba(0,0,0,.5);animation:svcIn .2s cubic-bezier(.16,1,.3,1)}
+.svcard[hidden]{display:none}
+@keyframes svcIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+:where(.svcard) button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.svcard button:focus-visible{outline:2px solid #ffd25c;outline-offset:1px}
+.svcard kbd{display:inline-block;min-width:14px;padding:0 4px;border-radius:4px;background:rgba(255,255,255,.12);font:800 9.5px/15px var(--digits,inherit);color:#dfe7fb;text-align:center}
+.svc-head{display:flex;align-items:center;gap:8px;padding:0 2px 7px;white-space:nowrap;font-size:12px;color:#9eb0d6}
+.svc-head b{font-size:14px;font-weight:800;color:#fff}
+.svc-tag{font-style:normal;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:5px;background:rgba(255,210,92,.16);color:#ffd25c}
+.svc-tag.warn{background:rgba(255,120,90,.16);color:#ff9a7a}
+.svc-diff{margin-left:auto;font-size:11px}.svc-diff i{font-style:normal;color:#ff8a3d;letter-spacing:1px}.svc-diff s{text-decoration:none;color:rgba(255,255,255,.18)}
+.svc-body{display:flex;align-items:stretch;gap:8px}
+.svc-kinds{display:grid;grid-template-columns:repeat(4,64px);gap:5px}
+.svc-k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px 5px;border-radius:10px;position:relative;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);transition:background .12s,border-color .12s,transform .08s}
+.svc-k:hover{background:rgba(255,255,255,.1)}
+.svc-k:active{transform:scale(.96)}
+.svc-k svg{width:26px;height:26px}
+.svc-k b{font-size:12.5px;font-weight:800;color:#fff;line-height:1.1}
+.svc-k small{font-size:10px;font-weight:600;color:#8fa1c8;line-height:1.1}
+.svc-k kbd{position:absolute;top:3px;right:3px;opacity:.75}
+.svc-k.on{background:rgba(64,140,255,.22);border-color:rgba(126,204,255,.75);box-shadow:inset 0 0 0 1px rgba(126,204,255,.35)}
+.svc-k.on small{color:#bcd6ff}
+.svc-map{display:flex;flex-direction:column;align-items:center;gap:2px}
+.svc-map svg{width:132px;height:100px;display:block;touch-action:manipulation}
+.svc-map .cell{cursor:pointer}
+.svc-map .cell rect{fill:transparent;transition:fill .1s}
+.svc-map .cell:hover rect{fill:rgba(255,255,255,.12)}
+.svc-cap{font-size:10.5px;font-weight:700;color:#a8c8ff;white-space:nowrap}
+.svc-mot{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;width:92px;padding:6px 9px;border-radius:10px;position:relative;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+.svc-mot:hover{background:rgba(255,255,255,.1)}
+.svc-mot span{font-size:10.5px;font-weight:700;color:#8fa1c8}
+.svc-mot b{font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
+.svc-mot small{font-size:10.5px;color:#9eb0d6;white-space:nowrap}
+.svc-mot kbd{position:absolute;top:4px;right:4px;opacity:.75}
+.svc-mot.on{border-color:rgba(255,210,92,.6);background:rgba(255,210,92,.1)}
+.svc-fire{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:76px;border-radius:12px;
+  border:1px solid rgba(255,214,120,.55);background:linear-gradient(180deg,#f5b947,#dc8b24);color:#1a1004;box-shadow:0 4px 12px rgba(220,139,36,.3);transition:filter .12s,transform .08s}
+.svc-fire:hover{filter:brightness(1.07)}.svc-fire:active{transform:scale(.96)}
+.svc-fire b{font-size:16px;font-weight:900}
+.svc-fire span{font:800 9.5px/1 var(--digits,inherit);color:rgba(26,16,4,.7);letter-spacing:.04em}
+.svc-pop{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:min(380px,calc(100vw - 24px));padding:10px 12px;border-radius:14px;
+  background:rgba(9,13,24,.985);border:1px solid rgba(255,210,92,.3);box-shadow:0 14px 40px rgba(0,0,0,.55);animation:svcPop .16s cubic-bezier(.16,1,.3,1)}
+@keyframes svcPop{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+.svc-pop h4{margin:0 0 5px;font-size:11px;font-weight:800;color:#8fa1c8}
+.svc-pop .g{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px}
+.svc-pop .g button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:30px;padding:3px 4px;border-radius:7px;font-size:12px;font-weight:700;color:#dfe7fb;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);text-align:center}
+.svc-pop .g button small{font-size:9.5px;font-weight:600;color:#8fa1c8}
+.svc-pop .g button:hover{background:rgba(255,255,255,.1)}
+.svc-pop .g button.on{background:rgba(255,210,92,.16);border-color:rgba(255,210,92,.6);color:#ffe7a6}
+.svc-pop .ft{display:flex;align-items:center;gap:8px;font-size:11px;color:#9eb0d6}
+.svc-pop .ft button{margin-left:auto;padding:5px 14px;border-radius:7px;background:#f0b347;color:#1a1004;font-size:12px;font-weight:800}
+.svc-motview{align-items:stretch}
+.svc-legend{font-size:10.5px;color:#8fa1c8}.svc-legend i{font-style:normal;color:#ff8a3d;font-size:8px;letter-spacing:1px}
+@media (max-width:560px){.svc-legend{display:none}}
+.svc-mlist{display:grid;grid-template-columns:repeat(9,60px);gap:4px}
+.svc-mt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;border-radius:10px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);transition:background .12s,border-color .12s,transform .08s}
+.svc-mt:hover{background:rgba(255,255,255,.1)}.svc-mt:active{transform:scale(.96)}
+.svc-mt .svc-mic{width:36px;height:27px}
+.svc-mt b{font-size:11.5px;font-weight:800;color:#fff;white-space:nowrap;line-height:1.15}
+.svc-mt small{font-size:9.5px;font-weight:700;color:#a8c8ff;white-space:nowrap}
+.svc-hide{font-style:normal;font-size:7px;letter-spacing:1px;color:#ff8a3d;min-height:9px}.svc-hide s{text-decoration:none;color:rgba(255,255,255,.18)}
+.svc-mt.on{background:rgba(255,210,92,.16);border-color:rgba(255,210,92,.75);box-shadow:inset 0 0 0 1px rgba(255,210,92,.3)}
+.svc-toss{display:flex;flex-direction:column;gap:3px;width:92px}
+.svc-tb{flex:1;display:flex;align-items:center;gap:5px;padding:2px 6px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:#dfe7fb}
+.svc-tb svg{width:12px;height:20px;flex:none}
+.svc-tb span{display:flex;flex-direction:column;line-height:1.1}.svc-tb b{font-size:11.5px;font-weight:800}.svc-tb small{font-size:9px;color:#8fa1c8}
+.svc-tb.on{background:rgba(255,210,92,.16);border-color:rgba(255,210,92,.7)}
+.svc-motic .svc-mic{width:30px;height:22px;display:block;margin:-1px 0 -2px -2px}
+@media (hover:none){.svcard kbd{display:none}}
+@media (max-width:760px){
+  .svcard{padding:6px 7px 7px;bottom:calc(var(--hudBot,124px) + 6px)}
+  .svc-head{padding-bottom:5px;font-size:11px}.svc-head b{font-size:13px}
+  .svc-kinds{grid-template-columns:repeat(4,56px);gap:4px}
+  .svc-k b{font-size:12px}.svc-k svg{width:22px;height:22px}
+  .svc-map svg{width:120px;height:91px}
+  .svc-mot{width:80px;padding:5px 7px}.svc-fire{width:64px}
+  .svc-mlist{grid-template-columns:repeat(9,52px);gap:3px}.svc-mt .svc-mic{width:30px;height:22px}.svc-mt b{font-size:11px}
+  .svc-toss{width:80px}
+}
+@media (max-width:560px){
+  .svc-body{flex-wrap:wrap;justify-content:center}
+  .svc-kinds{grid-template-columns:repeat(4,1fr);width:100%}
+  .svc-mlist{grid-template-columns:repeat(5,1fr);width:100%}
+  .svc-toss{flex-direction:row;flex:1;width:auto}.svc-done{width:72px}
+}
+@media (max-height:500px){
+  .svcard{padding:5px 7px 6px}
+  .svc-head{padding-bottom:4px}
+  .svc-k{padding:4px 2px 3px}.svc-k svg{width:20px;height:20px}
+  .svc-map svg{width:108px;height:82px}
+  .svc-pop{bottom:0;width:min(600px,calc(100vw - 16px));padding:8px 10px;z-index:2}
+  .svc-pop .g{grid-template-columns:repeat(5,1fr);margin-bottom:6px}
+  .svc-pop .g.t{grid-template-columns:repeat(3,1fr)}
+  .svc-pop .g button{min-height:26px}
+}
+@media (prefers-reduced-motion:reduce){.svcard,.svc-pop{animation:none}}
 /* unified bottom serve pill + R-triggered popup drawer */
 .svquick{position:absolute;left:50%;bottom:calc(var(--hudBot,0px) + 14px);transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:8px;
   width:min(716px,calc(100% - 24px));pointer-events:none}
@@ -2697,7 +2801,7 @@ body.pracmode .techtoast,body.tutmode .techtoast{top:calc(var(--hudTop,56px) + 5
     <div class="scoutpop" id="scoutPop" hidden></div>
     <div class="techtoast" id="techToast" aria-live="polite"><span class="tt-k" id="ttKind"></span><b id="ttTitle"></b><small id="ttSub"></small></div>
     <div class="svedit" id="svEdit" hidden></div>
-    <div class="svquick" id="svQuick" hidden><div class="svq-pop" id="svqPop" hidden><div class="svq-top" id="svqTop"></div><div class="svq-row" id="svqRow"></div><div class="svq-note" id="svqNote" hidden></div></div><div class="svq-pill" id="svqPill"></div></div>
+    <div class="svcard" id="svCard" hidden></div><div class="svquick" id="svQuick" hidden><div class="svq-pop" id="svqPop" hidden><div class="svq-top" id="svqTop"></div><div class="svq-row" id="svqRow"></div><div class="svq-note" id="svqNote" hidden></div></div><div class="svq-pill" id="svqPill"></div></div>
     <div class="swipe" id="swipeHint"></div>
     <div class="overlay" id="vsDlg" hidden role="dialog" aria-modal="true" aria-labelledby="vsHead">
       <div class="card vsd">
@@ -3054,7 +3158,7 @@ body.pracmode .techtoast,body.tutmode .techtoast{top:calc(var(--hudTop,56px) + 5
     </div>
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.264 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.4.265 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -3258,10 +3362,10 @@ SOFTWARE.</pre>
 
       <div class="htag">서브</div>
       <section class="hcard ht" id="ht-serve">
-        <h3><span class="num">7</span>서브 슬롯과 모션</h3>
+        <h3><span class="num">7</span>서브 카드</h3>
         <ul>
-          <li>서브 차례가 되면 <kbd>R</kbd>로 <b>서브 선택창</b>을 열어 <kbd>←</kbd> <kbd>→</kbd>로 1~4번 슬롯을 고르거나, 숫자 <kbd>1</kbd>~<kbd>4</kbd>로 즉시 전환해요.</li>
-          <li>선택창 안에서 <kbd>E</kbd>를 누르면 각 슬롯의 <b>구질(커트·횡회전·드라이브·너클) · 길이(짧게·보통·길게) · 모션 · 토스 높이</b>를 내 스타일대로 편집할 수 있어요.</li>
+          <li>서브 차례가 되면 화면 아래 <b>서브 카드</b>에서 구질을 고르고, 미니 테이블을 탭해 <b>코스와 길이</b>를 정한 뒤 <kbd>Space</kbd>로 넣어요. <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd>를 누르면 그 구질로 바로 서브해요.</li>
+          <li><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>로 노릴 칸을 옮기고, <kbd>R</kbd>로 <b>모션 · 토스 높이</b>를 바꿔요. 고른 서브는 다음 서브 때도 그대로 남아 있어요.</li>
           <li><kbd>Z</kbd> <kbd>C</kbd>로 서브 위치(왼쪽·가운데·오른쪽), <kbd>←</kbd> <kbd>→</kbd>로 보낼 코스를 정한 뒤 <kbd>Space</kbd>로 공을 띄우세요.</li>
           <li>공 위 <b>게이지 바늘이 <b class="kw k-perfect">초록 칸</b></b>을 지날 때 <kbd>Space</kbd>를 한 번 더 누르면 퍼펙트 서브! 하이 토스일수록 초록 칸은 좁지만 회전이 훨씬 강해져요.</li>
           <li><b>6가지 서브 모션</b> · <b>펜듈럼</b>(정석 안쪽 횡회전), <b>역펜듈럼</b>(반대 횡회전), <b>훅 서브</b>(원하는 쪽으로 몸을 기울여 긁는 기습 횡회전), <b>역토마호크</b>, <b>백핸드</b>, <b>찍어치기</b>를 섞어 리시브를 흔들어 보세요.</li>
@@ -3804,8 +3908,8 @@ Object.assign(I18N.en.t,{"구글로 로그인하면 랭크전을 할 수 있어�
 Object.assign(I18N.en.t,{
   "서브 선택창":"Serve menu","슬롯 선택":"Select slot","토스 · 타구":"Toss · Strike","슬롯 편집":"Edit slot","서브 위치":"Serve spot","코스":"Aim","길게 · 짧게":"Long · Short","강하게":"Power hit",
   "드라이브 서브":"Drive serve","커트 서브":"Backspin serve","횡회전 서브":"Sidespin serve","너클 서브":"Knuckle serve","조금 어긋났어요 · 초록 칸에서 Space":"Off timing · press Space in green zone",
-  "R 키로 서브 선택창을 열어 ← →로 슬롯을 고르거나(1~4 즉시 전환), Space로 토스한 뒤 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. 팝업 안에서 E 키로 슬롯을 편집할 수 있어요.":"Press R to open the serve menu and use ← → to pick a slot (or press 1–4 directly). Press Space to toss, then press Space again in the green zone for a perfect serve. Press E in the menu to customize slots.",
-  "하단 서브 바를 탭해 구질·모션을 고르고 서브 버튼으로 토스한 뒤, 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.":"Tap the serve bar below to pick spin & motion, tap Serve to toss, then tap again in the green zone for a perfect serve.",
+  "화면 아래 서브 카드에서 구질(1~4)을 고르고 방향키로 노릴 칸을 정한 뒤, Space로 토스하고 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. R 키로 모션과 토스 높이를 바꿀 수 있어요.":"Press R to open the serve menu and use ← → to pick a slot (or press 1–4 directly). Press Space to toss, then press Space again in the green zone for a perfect serve. Press E in the menu to customize slots.",
+  "서브 카드에서 구질을 탭하고 미니 테이블에서 노릴 칸을 탭한 뒤, 서브 버튼으로 토스하고 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.":"Tap the serve bar below to pick spin & motion, tap Serve to toss, then tap again in the green zone for a perfect serve.",
   "펜듈럼":"Pendulum","역펜듈럼":"Reverse pendulum","훅":"Hook","역토마호크":"Reverse tomahawk","백핸드":"Backhand","찍어치기":"Chop-down",
   "꼭 알아 둘 세 가지":"Three key basics","게임 설명":"Game guide","예시":"Example","다 읽었어요 · 시작하기":"All read · Start",
   "공이 넘어오는 동안":"While the ball is coming","A를 미리 누르고 있다가":"Hold A early, then","원이 닿는 순간 떼면 강하게!":"Release as the ring meets the ball for power!",
@@ -3824,11 +3928,11 @@ Object.assign(I18N.en.t,{
   "회전 읽기와 자연 횡회전":"Reading spin & natural sidespin","상대 공의 상하 회전에 맞는 타법으로 받아야 안정적이에요.":"Match your stroke to the incoming top or backspin for clean returns.",
   "드라이브로 들어 올릴 수 있지만 백스핀이 무거울수록 네트 위험이 커져요":"You can loop it up, but heavier backspin raises the risk of netting",
   "튀고 나서 옆으로 꺾여요. 공 위 화살표 방향키로 상쇄하거나 궤적을 따라가세요":"Kicks sideways off the bounce. Hold the shown arrow key to cancel it or track the curve",
-  "서브 슬롯과 모션":"Serve slots & motions",
+  "서브 카드":"Serve slots & motions",
   "서브 선택창 열기 · 슬롯 즉시 전환 (팝업 내 E 편집)":"Open serve menu · hot-switch slots (E to edit inside)",
   "서브 토스 · 초록 칸에서 한 번 더 눌러 퍼펙트 서브":"Serve toss · press again in green zone for perfect serve",
   "빨강 · 너클 서브(서브 때만)":"Red · knuckle serve (serve only)","파랑 · 너클 서브(서브 때만)":"Blue · knuckle serve (serve only)",
-  "노리는 쪽 · 서브 선택창에선 슬롯 선택":"Aim left/right · select slot inside serve menu",
+  "노리는 쪽 (서브 카드에선 ↑ ↓로 길이도)":"Aim left/right · select slot inside serve menu",
   "장인의 손길":"Mastercraft","깔끔한 마감":"Clean Build","직접 붙임":"Hand-Glued","마감 등급":"Finish Grade",
   "접착 균일":"Glue evenness","기포 제거":"Air bubbles","가장자리 커팅":"Edge trim","엣지 테이프":"Edge tape",
   "라켓 이름 짓기 (선택)":"Name your racket (optional)","이름을 남기면 경기 화면과 장비창에 표시돼요":"Shown in Gear and pre-match VS screen",
@@ -3858,8 +3962,8 @@ Object.assign(I18N.en.h=I18N.en.h||{},{
   '<span class="kw k-chance">찬스볼</span> · 스매시와 로브':'<span class="kw k-chance">Chance balls</span> · Smash &amp; Lob',
   '상대가 회전을 잘못 받으면 공이 노랗게 높이 떠요. 튄 직후부터 <kbd>A</kbd> <b class="kw k-drive">드라이브</b>로 치면 <b class="kw k-perfect">스매시</b>가 터져요. 일찍 내리꽂을수록 상대가 막기 어려워요.':'When your opponent misreads spin, a yellow pop-up floats high. Hit <kbd>A</kbd> <b class="kw k-drive">Drive</b> anytime after the bounce to unleash a <b class="kw k-perfect">Smash</b>—earlier is deadlier.',
   '<b>스매시를 수비할 때</b>는 테이블에서 멀리 물러나 버티는 <b class="kw k-cut">로브</b>로 넘길 수 있어요. 깊게 뜬 로브는 공격자가 <b>점프해서 내리꽂는</b> <b class="kw k-perfect">점프 스매시</b>로 마무리할 수 있어요.':'<b>Defending a smash</b> steps back to throw up a high defensive <b class="kw k-cut">Lob</b>. Deep lobs can be finished by the attacker with a soaring <b class="kw k-perfect">Jump Smash</b>.',
-  '서브 차례가 되면 <kbd>R</kbd>로 <b>서브 선택창</b>을 열어 <kbd>←</kbd> <kbd>→</kbd>로 1~4번 슬롯을 고르거나, 숫자 <kbd>1</kbd>~<kbd>4</kbd>로 즉시 전환해요.':'On your serve, press <kbd>R</kbd> to open the <b>Serve Menu</b> and use <kbd>←</kbd> <kbd>→</kbd> to pick slots 1–4, or press <kbd>1</kbd>–<kbd>4</kbd> directly to hot-switch.',
-  '선택창 안에서 <kbd>E</kbd>를 누르면 각 슬롯의 <b>구질(커트·횡회전·드라이브·너클) · 길이(짧게·보통·길게) · 모션 · 토스 높이</b>를 내 스타일대로 편집할 수 있어요.':'Press <kbd>E</kbd> inside the serve menu to customize each slot\'s <b>spin (Backspin · Sidespin · Topspin · Knuckle), depth (Short · Normal · Long), motion, and toss height</b>.',
+  '서브 차례가 되면 화면 아래 <b>서브 카드</b>에서 구질을 고르고, 미니 테이블을 탭해 <b>코스와 길이</b>를 정한 뒤 <kbd>Space</kbd>로 넣어요. <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd>를 누르면 그 구질로 바로 서브해요.':'On your serve, press <kbd>R</kbd> to open the <b>Serve Menu</b> and use <kbd>←</kbd> <kbd>→</kbd> to pick slots 1–4, or press <kbd>1</kbd>–<kbd>4</kbd> directly to hot-switch.',
+  '<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>로 노릴 칸을 옮기고, <kbd>R</kbd>로 <b>모션 · 토스 높이</b>를 바꿔요. 고른 서브는 다음 서브 때도 그대로 남아 있어요.':'Press <kbd>E</kbd> inside the serve menu to customize each slot\'s <b>spin (Backspin · Sidespin · Topspin · Knuckle), depth (Short · Normal · Long), motion, and toss height</b>.',
   '<kbd>Z</kbd> <kbd>C</kbd>로 서브 위치(왼쪽·가운데·오른쪽), <kbd>←</kbd> <kbd>→</kbd>로 보낼 코스를 정한 뒤 <kbd>Space</kbd>로 공을 띄우세요.':'Position yourself with <kbd>Z</kbd> <kbd>C</kbd> (left · center · right), aim your target with <kbd>←</kbd> <kbd>→</kbd>, then press <kbd>Space</kbd> to toss.',
   '공 위 <b>게이지 바늘이 <b class="kw k-perfect">초록 칸</b></b>을 지날 때 <kbd>Space</kbd>를 한 번 더 누르면 퍼펙트 서브! 하이 토스일수록 초록 칸은 좁지만 회전이 훨씬 강해져요.':'Press <kbd>Space</kbd> again as the <b>gauge needle crosses the <b class="kw k-perfect">green zone</b></b> for a Perfect serve! Higher tosses shrink the green zone but pack heavier spin.',
   '<b>6가지 서브 모션</b> · <b>펜듈럼</b>(정석 안쪽 횡회전), <b>역펜듈럼</b>(반대 횡회전), <b>훅 서브</b>(원하는 쪽으로 몸을 기울여 긁는 기습 횡회전), <b>역토마호크</b>, <b>백핸드</b>, <b>찍어치기</b>를 섞어 리시브를 흔들어 보세요.':'<b>6 Serve Motions</b> · mix <b>Pendulum</b>, <b>Reverse Pendulum</b>, <b>Hook</b> (leaning sideways brush), <b>Reverse Tomahawk</b>, <b>Backhand</b>, and <b>Chop-down</b> to disguise spin and keep receivers guessing.',
@@ -3888,24 +3992,24 @@ Object.assign(I18N.en.t,{
   "리얼 아이 ON · +20% 핑":"Real Eye ON · +20% Pings",
   "없음 (일본식 단면)":"None (J-Pen single side)",
   "왼쪽":"Left","오른쪽":"Right","길게":"Long","짧게":"Short",
-  "R 키로 서브 선택창을 열어 ← →로 슬롯을 고르거나(1~4 즉시 전환), Space로 토스한 뒤 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. 팝업 안에서 E 키로 슬롯을 편집할 수 있어요.":"Press R to open the serve menu and pick a slot with ← → (or hot-switch with 1–4). Press Space to toss, then press Space again inside the green zone for a Perfect serve. Press E in the menu to edit slots.",
-  "하단 서브 바를 탭해 구질·모션을 고르고 서브 버튼으로 토스한 뒤, 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.":"Tap the bottom serve bar to pick spin & motion, press Serve to toss, then tap again in the green zone for a Perfect serve.",
+  "화면 아래 서브 카드에서 구질(1~4)을 고르고 방향키로 노릴 칸을 정한 뒤, Space로 토스하고 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. R 키로 모션과 토스 높이를 바꿀 수 있어요.":"Press R to open the serve menu and pick a slot with ← → (or hot-switch with 1–4). Press Space to toss, then press Space again inside the green zone for a Perfect serve. Press E in the menu to edit slots.",
+  "서브 카드에서 구질을 탭하고 미니 테이블에서 노릴 칸을 탭한 뒤, 서브 버튼으로 토스하고 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.":"Tap the bottom serve bar to pick spin & motion, press Serve to toss, then tap again in the green zone for a Perfect serve.",
   "짧은 하회전 서브":"Short Backspin Serve",
-  "서브 슬롯 1 선택 후 Space":"Select Serve Slot 1, then press Space",
+  "커트 + 짧게 고른 뒤 Space":"Select Serve Slot 1, then press Space",
   "네트 앞에 짧게 2바운드되어 상대의 강한 드라이브 공격을 봉쇄합니다.":"Bounces twice short near the net to shut down your opponent's opening loop.",
-  "하단 1번 슬롯(짧은 하회전)을 고른 뒤 Space로 토스·타구해 보세요.":"Choose Slot 1 (Short Backspin), then press Space to toss and strike.",
+  "서브 카드에서 커트를 고르고 미니 테이블 맨 아래(짧게) 칸을 탭한 뒤 Space로 토스·타구해 보세요.":"Choose Slot 1 (Short Backspin), then press Space to toss and strike.",
   "횡회전 · 변형 서브":"Sidespin · Variation Serve",
-  "서브 슬롯 2·3 선택 후 Space (E 편집)":"Select Serve Slot 2 or 3, then Space (E to edit)",
+  "횡회전 고르고 R로 모션 바꾸기":"Select Serve Slot 2 or 3, then Space (E to edit)",
   "펜듈럼·역펜듈럼·훅·토마호크 모션에 따라 좌우로 휘며 상대 리시브를 흔듭니다.":"Curves left or right via Pendulum, Reverse Pendulum, Hook, or Tomahawk motions to disrupt the receive.",
-  "2번·3번 슬롯을 선택하고 Space로 좌우로 휘는 횡회전 서브를 넣어 보세요.":"Select Slot 2 or 3 and press Space to serve sharp curving sidespin.",
+  "횡회전을 고르고 R로 펜듈럼·역펜듈럼을 바꿔 가며 좌우로 휘는 서브를 넣어 보세요. 미니 테이블의 화살표가 휘는 방향을 보여 줘요.":"Select Slot 2 or 3 and press Space to serve sharp curving sidespin.",
   "기습 너클 서브":"Surprise Knuckle Serve",
-  "서브 슬롯 4 선택 후 Space":"Select Serve Slot 4, then press Space",
+  "너클 + 길게 고른 뒤 Space":"Select Serve Slot 4, then press Space",
   "회전이 거의 없어 상대가 커트로 받으면 공이 높게 떠 찬스볼이 됩니다.":"Carries almost no spin, causing pushes to pop up into easy chance balls.",
-  "4번 슬롯(기습 너클)을 고르고 Space로 빠른 무회전 서브를 넣어 보세요.":"Select Slot 4 (Knuckle) and press Space to fire a fast no-spin serve.",
+  "너클을 고르고 미니 테이블 맨 위(길게) 칸을 탭한 뒤 Space로 빠른 무회전 서브를 넣어 보세요.":"Select Slot 4 (Knuckle) and press Space to fire a fast no-spin serve.",
   "하이 토스 서브":"High-Toss Serve",
-  "E 키(편집)에서 토스 [높게] 설정 후 Space":"Set Toss to [High] with E (Edit), then Space",
+  "R(모션)에서 토스 [높게] 고른 뒤 Space":"Set Toss to [High] with E (Edit), then Space",
   "타이밍이 까다롭지만 퍼펙트 시 회전량이 +55%까지 치솟습니다.":"Harder to time, but a Perfect strike boosts spin output by up to +55%.",
-  "E 키(편집)에서 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.":"Open Edit (E), set Toss to [High], and strike the falling ball with Space.",
+  "R 키로 모션 창을 열어 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.":"Open Edit (E), set Toss to [High], and strike the falling ball with Space.",
   "포핸드 플릭":"Forehand Flick",
   "짧은 공이 테이블 위에 뜰 때 A (드라이브)":"Press A (Loop) on a short ball over the table",
   "보수적인 커트 대신 먼저 치고 나가 주도권을 가져오는 공격 리시브입니다.":"An aggressive receive that attacks short balls immediately instead of pushing passively.",
@@ -3993,24 +4097,24 @@ Object.assign(I18N.ja.t,{
   "리얼 아이 ON · +20% 핑":"リアルアイ ON · +20% ピン",
   "없음 (일본식 단면)":"なし（日本式片面）",
   "왼쪽":"左","오른쪽":"右","길게":"長く","짧게":"短く",
-  "R 키로 서브 선택창을 열어 ← →로 슬롯을 고르거나(1~4 즉시 전환), Space로 토스한 뒤 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. 팝업 안에서 E 키로 슬롯을 편집할 수 있어요.":"Rキーでサーブ選択を開き← →でスロットを選ぶか（1〜4で即切替）、Spaceでトスしてゲージの緑枠でもう一度押し、パーフェクトサーブを練習しましょう。ポップアップ内でEキーからスロット編集ができます。",
-  "하단 서브 바를 탭해 구질·모션을 고르고 서브 버튼으로 토스한 뒤, 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.":"下のサーブバーをタップして球質・モーションを選び、サーブボタンでトスしたら、ゲージの緑枠でもう一度タップしてパーフェクトサーブを練習しましょう。",
+  "화면 아래 서브 카드에서 구질(1~4)을 고르고 방향키로 노릴 칸을 정한 뒤, Space로 토스하고 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. R 키로 모션과 토스 높이를 바꿀 수 있어요.":"Rキーでサーブ選択を開き← →でスロットを選ぶか（1〜4で即切替）、Spaceでトスしてゲージの緑枠でもう一度押し、パーフェクトサーブを練習しましょう。ポップアップ内でEキーからスロット編集ができます。",
+  "서브 카드에서 구질을 탭하고 미니 테이블에서 노릴 칸을 탭한 뒤, 서브 버튼으로 토스하고 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.":"下のサーブバーをタップして球質・モーションを選び、サーブボタンでトスしたら、ゲージの緑枠でもう一度タップしてパーフェクトサーブを練習しましょう。",
   "짧은 하회전 서브":"短い下回転サーブ",
-  "서브 슬롯 1 선택 후 Space":"サーブスロット1を選んでSpace",
+  "커트 + 짧게 고른 뒤 Space":"サーブスロット1を選んでSpace",
   "네트 앞에 짧게 2바운드되어 상대의 강한 드라이브 공격을 봉쇄합니다.":"ネット前に短く2バウンドさせ、相手の強いドライブ攻撃を封じます。",
-  "하단 1번 슬롯(짧은 하회전)을 고른 뒤 Space로 토스·타구해 보세요.":"1番スロット（短い下回転）を選び、Spaceでトス・打球してみましょう。",
+  "서브 카드에서 커트를 고르고 미니 테이블 맨 아래(짧게) 칸을 탭한 뒤 Space로 토스·타구해 보세요.":"1番スロット（短い下回転）を選び、Spaceでトス・打球してみましょう。",
   "횡회전 · 변형 서브":"横回転 · 変化サーブ",
-  "서브 슬롯 2·3 선택 후 Space (E 편집)":"サーブスロット2・3を選んでSpace（Eで編集）",
+  "횡회전 고르고 R로 모션 바꾸기":"サーブスロット2・3を選んでSpace（Eで編集）",
   "펜듈럼·역펜듈럼·훅·토마호크 모션에 따라 좌우로 휘며 상대 리시브를 흔듭니다.":"順横・逆横・フック・トマホークのモーションで左右に曲がり、レシーブを崩します。",
-  "2번·3번 슬롯을 선택하고 Space로 좌우로 휘는 횡회전 서브를 넣어 보세요.":"2番・3番スロットを選び、Spaceで左右に曲がる横回転サーブを出してみましょう。",
+  "횡회전을 고르고 R로 펜듈럼·역펜듈럼을 바꿔 가며 좌우로 휘는 서브를 넣어 보세요. 미니 테이블의 화살표가 휘는 방향을 보여 줘요.":"2番・3番スロットを選び、Spaceで左右に曲がる横回転サーブを出してみましょう。",
   "기습 너클 서브":"奇襲ナックルサーブ",
-  "서브 슬롯 4 선택 후 Space":"サーブスロット4を選んでSpace",
+  "너클 + 길게 고른 뒤 Space":"サーブスロット4を選んでSpace",
   "회전이 거의 없어 상대가 커트로 받으면 공이 높게 떠 찬스볼이 됩니다.":"回転がほとんどなく、相手がツッツキすると球が高く浮いてチャンスボールになります。",
-  "4번 슬롯(기습 너클)을 고르고 Space로 빠른 무회전 서브를 넣어 보세요.":"4番スロット（ナックル）を選び、Spaceで速い無回転サーブを出してみましょう。",
+  "너클을 고르고 미니 테이블 맨 위(길게) 칸을 탭한 뒤 Space로 빠른 무회전 서브를 넣어 보세요.":"4番スロット（ナックル）を選び、Spaceで速い無回転サーブを出してみましょう。",
   "하이 토스 서브":"ハイトスサーブ",
-  "E 키(편집)에서 토스 [높게] 설정 후 Space":"Eキー（編集）でトスを［高く］にしてSpace",
+  "R(모션)에서 토스 [높게] 고른 뒤 Space":"Eキー（編集）でトスを［高く］にしてSpace",
   "타이밍이 까다롭지만 퍼펙트 시 회전량이 +55%까지 치솟습니다.":"タイミングは難しいですが、パーフェクト時に回転量が最大+55%に跳ね上がります。",
-  "E 키(편집)에서 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.":"Eキー（編集）でトスを［高く］に変え、落ちてくる球に合わせてSpaceで打ってみましょう。",
+  "R 키로 모션 창을 열어 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.":"Eキー（編集）でトスを［高く］に変え、落ちてくる球に合わせてSpaceで打ってみましょう。",
   "포핸드 플릭":"フォアハンドフリック",
   "짧은 공이 테이블 위에 뜰 때 A (드라이브)":"短い球が台上に浮いたときA（ドライブ）",
   "보수적인 커트 대신 먼저 치고 나가 주도권을 가져오는 공격 리시브입니다.":"守り気味のツッツキではなく、先に仕掛けて主導権を握る攻撃レシーブです。",
@@ -4098,24 +4202,24 @@ Object.assign(I18N.zh.t,{
   "리얼 아이 ON · +20% 핑":"真实视野 开 · +20% 乒币",
   "없음 (일본식 단면)":"无（日式单面）",
   "왼쪽":"左","오른쪽":"右","길게":"长球","짧게":"短球",
-  "R 키로 서브 선택창을 열어 ← →로 슬롯을 고르거나(1~4 즉시 전환), Space로 토스한 뒤 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. 팝업 안에서 E 키로 슬롯을 편집할 수 있어요.":"按 R 打开发球菜单并用 ← → 选择槽位（或按 1~4 快速切换），按 Space 抛球，在进度条绿区再按一次练习完美发球。在弹窗中按 E 可编辑槽位。",
-  "하단 서브 바를 탭해 구질·모션을 고르고 서브 버튼으로 토스한 뒤, 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.":"点击底部发球栏选择旋转与动作，按发球键抛球，在绿区再点一次练习完美发球。",
+  "화면 아래 서브 카드에서 구질(1~4)을 고르고 방향키로 노릴 칸을 정한 뒤, Space로 토스하고 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. R 키로 모션과 토스 높이를 바꿀 수 있어요.":"按 R 打开发球菜单并用 ← → 选择槽位（或按 1~4 快速切换），按 Space 抛球，在进度条绿区再按一次练习完美发球。在弹窗中按 E 可编辑槽位。",
+  "서브 카드에서 구질을 탭하고 미니 테이블에서 노릴 칸을 탭한 뒤, 서브 버튼으로 토스하고 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.":"点击底部发球栏选择旋转与动作，按发球键抛球，在绿区再点一次练习完美发球。",
   "짧은 하회전 서브":"短下旋发球",
-  "서브 슬롯 1 선택 후 Space":"选择发球槽位 1 后按 Space",
+  "커트 + 짧게 고른 뒤 Space":"选择发球槽位 1 后按 Space",
   "네트 앞에 짧게 2바운드되어 상대의 강한 드라이브 공격을 봉쇄합니다.":"在网前短促二跳，有效封锁对手的强力拉球抢攻。",
-  "하단 1번 슬롯(짧은 하회전)을 고른 뒤 Space로 토스·타구해 보세요.":"选择 1 号槽位（短下旋），按 Space 抛球并击球试试。",
+  "서브 카드에서 커트를 고르고 미니 테이블 맨 아래(짧게) 칸을 탭한 뒤 Space로 토스·타구해 보세요.":"选择 1 号槽位（短下旋），按 Space 抛球并击球试试。",
   "횡회전 · 변형 서브":"侧旋 · 变化发球",
-  "서브 슬롯 2·3 선택 후 Space (E 편집)":"选择发球槽位 2·3 后按 Space（按 E 编辑）",
+  "횡회전 고르고 R로 모션 바꾸기":"选择发球槽位 2·3 后按 Space（按 E 编辑）",
   "펜듈럼·역펜듈럼·훅·토마호크 모션에 따라 좌우로 휘며 상대 리시브를 흔듭니다.":"配合顺旋、逆旋转、勾手、砍式动作左右拐弯，打乱对手接发节奏。",
-  "2번·3번 슬롯을 선택하고 Space로 좌우로 휘는 횡회전 서브를 넣어 보세요.":"选择 2 号或 3 号槽位，按 Space 发出左右拐弯的侧旋发球。",
+  "횡회전을 고르고 R로 펜듈럼·역펜듈럼을 바꿔 가며 좌우로 휘는 서브를 넣어 보세요. 미니 테이블의 화살표가 휘는 방향을 보여 줘요.":"选择 2 号或 3 号槽位，按 Space 发出左右拐弯的侧旋发球。",
   "기습 너클 서브":"突袭不转发球",
-  "서브 슬롯 4 선택 후 Space":"选择发球槽位 4 后按 Space",
+  "너클 + 길게 고른 뒤 Space":"选择发球槽位 4 后按 Space",
   "회전이 거의 없어 상대가 커트로 받으면 공이 높게 떠 찬스볼이 됩니다.":"几乎没有旋转，对手一搓就会冒高形成机会球。",
-  "4번 슬롯(기습 너클)을 고르고 Space로 빠른 무회전 서브를 넣어 보세요.":"选择 4 号槽位（突袭不转），按 Space 发出快速不转发球。",
+  "너클을 고르고 미니 테이블 맨 위(길게) 칸을 탭한 뒤 Space로 빠른 무회전 서브를 넣어 보세요.":"选择 4 号槽位（突袭不转），按 Space 发出快速不转发球。",
   "하이 토스 서브":"高抛发球",
-  "E 키(편집)에서 토스 [높게] 설정 후 Space":"在 E 键（编辑）中将抛球设为［高抛］后按 Space",
+  "R(모션)에서 토스 [높게] 고른 뒤 Space":"在 E 键（编辑）中将抛球设为［高抛］后按 Space",
   "타이밍이 까다롭지만 퍼펙트 시 회전량이 +55%까지 치솟습니다.":"击球时机更苛刻，但完美击球时旋转可飙升至 +55%。",
-  "E 키(편집)에서 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.":"按 E 打开编辑将抛球改为［高抛］，看准下落球按 Space 发球。",
+  "R 키로 모션 창을 열어 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.":"按 E 打开编辑将抛球改为［高抛］，看准下落球按 Space 发球。",
   "포핸드 플릭":"正手挑打",
   "짧은 공이 테이블 위에 뜰 때 A (드라이브)":"台内短球弹起时按 A（拉球）",
   "보수적인 커트 대신 먼저 치고 나가 주도권을 가져오는 공격 리시브입니다.":"不再保守摆短搓球，主动抢先上手掌握主动权的进攻型接发。",
@@ -4203,24 +4307,24 @@ Object.assign(I18N.zht.t,{
   "리얼 아이 ON · +20% 핑":"真實視野 開 · +20% 乒幣",
   "없음 (일본식 단면)":"無（日式單面）",
   "왼쪽":"左","오른쪽":"右","길게":"長球","짧게":"短球",
-  "R 키로 서브 선택창을 열어 ← →로 슬롯을 고르거나(1~4 즉시 전환), Space로 토스한 뒤 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. 팝업 안에서 E 키로 슬롯을 편집할 수 있어요.":"按 R 開啟發球選單並用 ← → 選擇槽位（或按 1~4 快速切換），按 Space 拋球，在進度條綠區再按一次練習完美發球。在彈窗中按 E 可編輯槽位。",
-  "하단 서브 바를 탭해 구질·모션을 고르고 서브 버튼으로 토스한 뒤, 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.":"點擊底部發球列選擇旋轉與動作，按發球鍵拋球，在綠區再點一次練習完美發球。",
+  "화면 아래 서브 카드에서 구질(1~4)을 고르고 방향키로 노릴 칸을 정한 뒤, Space로 토스하고 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. R 키로 모션과 토스 높이를 바꿀 수 있어요.":"按 R 開啟發球選單並用 ← → 選擇槽位（或按 1~4 快速切換），按 Space 拋球，在進度條綠區再按一次練習完美發球。在彈窗中按 E 可編輯槽位。",
+  "서브 카드에서 구질을 탭하고 미니 테이블에서 노릴 칸을 탭한 뒤, 서브 버튼으로 토스하고 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.":"點擊底部發球列選擇旋轉與動作，按發球鍵拋球，在綠區再點一次練習完美發球。",
   "짧은 하회전 서브":"短下旋發球",
-  "서브 슬롯 1 선택 후 Space":"選擇發球槽位 1 後按 Space",
+  "커트 + 짧게 고른 뒤 Space":"選擇發球槽位 1 後按 Space",
   "네트 앞에 짧게 2바운드되어 상대의 강한 드라이브 공격을 봉쇄합니다.":"在網前短促二跳，有效封鎖對手的強力拉球搶攻。",
-  "하단 1번 슬롯(짧은 하회전)을 고른 뒤 Space로 토스·타구해 보세요.":"選擇 1 號槽位（短下旋），按 Space 拋球並擊球試試。",
+  "서브 카드에서 커트를 고르고 미니 테이블 맨 아래(짧게) 칸을 탭한 뒤 Space로 토스·타구해 보세요.":"選擇 1 號槽位（短下旋），按 Space 拋球並擊球試試。",
   "횡회전 · 변형 서브":"側旋 · 變化發球",
-  "서브 슬롯 2·3 선택 후 Space (E 편집)":"選擇發球槽位 2·3 後按 Space（按 E 編輯）",
+  "횡회전 고르고 R로 모션 바꾸기":"選擇發球槽位 2·3 後按 Space（按 E 編輯）",
   "펜듈럼·역펜듈럼·훅·토마호크 모션에 따라 좌우로 휘며 상대 리시브를 흔듭니다.":"配合順旋、逆旋轉、勾手、砍式動作左右拐彎，打亂對手接發節奏。",
-  "2번·3번 슬롯을 선택하고 Space로 좌우로 휘는 횡회전 서브를 넣어 보세요.":"選擇 2 號或 3 號槽位，按 Space 發出左右拐彎的側旋發球。",
+  "횡회전을 고르고 R로 펜듈럼·역펜듈럼을 바꿔 가며 좌우로 휘는 서브를 넣어 보세요. 미니 테이블의 화살표가 휘는 방향을 보여 줘요.":"選擇 2 號或 3 號槽位，按 Space 發出左右拐彎的側旋發球。",
   "기습 너클 서브":"突襲不轉發球",
-  "서브 슬롯 4 선택 후 Space":"選擇發球槽位 4 後按 Space",
+  "너클 + 길게 고른 뒤 Space":"選擇發球槽位 4 後按 Space",
   "회전이 거의 없어 상대가 커트로 받으면 공이 높게 떠 찬스볼이 됩니다.":"幾乎沒有旋轉，對手一搓就會冒高形成機會球。",
-  "4번 슬롯(기습 너클)을 고르고 Space로 빠른 무회전 서브를 넣어 보세요.":"選擇 4 號槽位（突襲不轉），按 Space 發出快速不轉發球。",
+  "너클을 고르고 미니 테이블 맨 위(길게) 칸을 탭한 뒤 Space로 빠른 무회전 서브를 넣어 보세요.":"選擇 4 號槽位（突襲不轉），按 Space 發出快速不轉發球。",
   "하이 토스 서브":"高拋發球",
-  "E 키(편집)에서 토스 [높게] 설정 후 Space":"在 E 鍵（編輯）中將拋球設為［高拋］後按 Space",
+  "R(모션)에서 토스 [높게] 고른 뒤 Space":"在 E 鍵（編輯）中將拋球設為［高拋］後按 Space",
   "타이밍이 까다롭지만 퍼펙트 시 회전량이 +55%까지 치솟습니다.":"擊球時機更苛刻，但完美擊球時旋轉可飆升至 +55%。",
-  "E 키(편집)에서 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.":"按 E 開啟編輯將拋球改為［高拋］，看準下落球按 Space 發球。",
+  "R 키로 모션 창을 열어 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.":"按 E 開啟編輯將拋球改為［高拋］，看準下落球按 Space 發球。",
   "포핸드 플릭":"正手挑打",
   "짧은 공이 테이블 위에 뜰 때 A (드라이브)":"檯內短球彈起時按 A（拉球）",
   "보수적인 커트 대신 먼저 치고 나가 주도권을 가져오는 공격 리시브입니다.":"不再保守擺短搓球，主動搶先上手掌握主動權的進攻型接發。",
@@ -4873,6 +4977,7 @@ if(I18N.zht) Object.assign(I18N.zht.t,{"세계 정상":"世界之巔","점":"分
   Object.assign(I18N.zh.t,{'일반':'通用','소리':'声音','화면':'画面','플레이':'游戏','타이밍 막대':'时机条','기본은 연습·튜토리얼에서만 보여 실전 화면을 깔끔하게 유지해요':'默认仅在练习和教程中显示，保持实战画面简洁','연습만':'仅练习','항상':'始终显示','끔':'关闭'});
   Object.assign(I18N.zht.t,{'일반':'一般','소리':'聲音','화면':'畫面','플레이':'遊戲','타이밍 막대':'時機條','기본은 연습·튜토리얼에서만 보여 실전 화면을 깔끔하게 유지해요':'預設僅在練習與教學中顯示，保持實戰畫面簡潔','연습만':'僅練習','항상':'始終顯示','끔':'關閉'});
 })();
+/* (patch_svcard_text) */Object.assign(I18N.en.t,{"서브 카드": "Serve card", "서브 모션 · 토스 바꾸기 · 1~4 구질 고르기": "Change serve motion · toss · 1–4 pick spin", "노리는 쪽 (서브 카드에선 ↑ ↓로 길이도)": "Aim (↑ ↓ also set length on the serve card)", "모션 버튼": "Motion button", "구질 버튼": "Spin buttons", "모션 · 토스": "Motion · toss", "구질 고르기": "Pick spin", "화면 아래 서브 카드에서 구질(1~4)을 고르고 방향키로 노릴 칸을 정한 뒤, Space로 토스하고 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. R 키로 모션과 토스 높이를 바꿀 수 있어요.": "Pick a spin (1–4) on the serve card at the bottom and set the target cell with the arrow keys. Press Space to toss, then again in the green zone for a perfect serve. R changes the motion and toss height.", "서브 카드에서 구질을 탭하고 미니 테이블에서 노릴 칸을 탭한 뒤, 서브 버튼으로 토스하고 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.": "Tap a spin on the serve card and a target cell on the mini table, tap Serve to toss, then tap again in the green zone for a perfect serve.", "커트 + 짧게 고른 뒤 Space": "Pick Push + Short, then Space", "서브 카드에서 커트를 고르고 미니 테이블 맨 아래(짧게) 칸을 탭한 뒤 Space로 토스·타구해 보세요.": "On the serve card pick Push, tap a bottom (short) cell on the mini table, then press Space to toss and strike.", "횡회전 고르고 R로 모션 바꾸기": "Pick Sidespin, change the motion with R", "횡회전을 고르고 R로 펜듈럼·역펜듈럼을 바꿔 가며 좌우로 휘는 서브를 넣어 보세요. 미니 테이블의 화살표가 휘는 방향을 보여 줘요.": "Pick Sidespin and switch between Pendulum and Reverse pendulum with R to curve the serve either way. The arrow on the mini table shows the curve.", "너클 + 길게 고른 뒤 Space": "Pick No-spin + Long, then Space", "너클을 고르고 미니 테이블 맨 위(길게) 칸을 탭한 뒤 Space로 빠른 무회전 서브를 넣어 보세요.": "Pick No-spin, tap a top (long) cell on the mini table, then press Space for a fast no-spin serve.", "R(모션)에서 토스 [높게] 고른 뒤 Space": "Pick Toss [High] under R (Motion), then Space", "R 키로 모션 창을 열어 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.": "Open the motion panel with R, set Toss to [High], then press Space as the ball drops.", "상회전": "Topspin", "하회전": "Backspin", "옆으로 휨": "Curves", "코스 · 길이": "Course · length", "보통 길이": "Medium length", "모션": "Motion", "높게 던질수록 타이밍은 어렵고 회전은 커져요": "Higher toss: harder timing, more spin", "같은 모션 반전": "Same-motion switch", "기습 롱": "Surprise long", "짧은 커트": "Short push", "긴 커트": "Long push", "짧은 횡하회전": "Short side-backspin", "롱 너클": "Long no-spin", "짧은 너클": "Short no-spin", "짧은 드라이브": "Short topspin", "롱 드라이브": "Long topspin", "찍어 넣는": "Chop-down", "구질 따라": "By spin", "휨": "curve", "코스 따라": "By aim", "속임": "Deception", "상대가 읽기 어려운 정도": "How hard to read"});Object.assign(I18N.ja.t,{"서브 카드": "サーブカード", "서브 모션 · 토스 바꾸기 · 1~4 구질 고르기": "サーブ動作・トス変更 · 1〜4で球種", "노리는 쪽 (서브 카드에선 ↑ ↓로 길이도)": "狙うコース（サーブカードでは↑↓で長さも）", "모션 버튼": "モーションボタン", "구질 버튼": "球種ボタン", "모션 · 토스": "モーション · トス", "구질 고르기": "球種を選ぶ", "화면 아래 서브 카드에서 구질(1~4)을 고르고 방향키로 노릴 칸을 정한 뒤, Space로 토스하고 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. R 키로 모션과 토스 높이를 바꿀 수 있어요.": "画面下のサーブカードで球種（1〜4）を選び、矢印キーで狙うマスを決めてSpaceでトス。ゲージの緑ゾーンでもう一度押せばパーフェクトサーブ！Rでモーションとトスの高さを変えられます。", "서브 카드에서 구질을 탭하고 미니 테이블에서 노릴 칸을 탭한 뒤, 서브 버튼으로 토스하고 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.": "サーブカードで球種をタップし、ミニ卓で狙うマスをタップ。サーブボタンでトスし、ゲージの緑ゾーンでもう一度タップしてパーフェクトサーブを練習しよう。", "커트 + 짧게 고른 뒤 Space": "ツッツキ＋短めを選んでSpace", "서브 카드에서 커트를 고르고 미니 테이블 맨 아래(짧게) 칸을 탭한 뒤 Space로 토스·타구해 보세요.": "サーブカードでツッツキを選び、ミニ卓のいちばん下（短め）のマスをタップしてSpaceでトス・打球してみましょう。", "횡회전 고르고 R로 모션 바꾸기": "横回転を選びRでモーション変更", "횡회전을 고르고 R로 펜듈럼·역펜듈럼을 바꿔 가며 좌우로 휘는 서브를 넣어 보세요. 미니 테이블의 화살표가 휘는 방향을 보여 줘요.": "横回転を選び、Rでペンデュラムと逆ペンデュラムを切り替えて左右に曲がるサーブを出してみましょう。ミニ卓の矢印が曲がる向きを示します。", "너클 + 길게 고른 뒤 Space": "ナックル＋長めを選んでSpace", "너클을 고르고 미니 테이블 맨 위(길게) 칸을 탭한 뒤 Space로 빠른 무회전 서브를 넣어 보세요.": "ナックルを選び、ミニ卓のいちばん上（長め）のマスをタップしてSpaceで速い無回転サーブを出してみましょう。", "R(모션)에서 토스 [높게] 고른 뒤 Space": "R（モーション）でトス［高く］を選んでSpace", "R 키로 모션 창을 열어 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.": "Rでモーション画面を開いてトスを［高く］にし、落ちてくるボールに合わせてSpaceでサーブしてみましょう。", "상회전": "上回転", "하회전": "下回転", "옆으로 휨": "横に曲がる", "코스 · 길이": "コース · 長さ", "보통 길이": "普通の長さ", "모션": "モーション", "높게 던질수록 타이밍은 어렵고 회전은 커져요": "高く上げるほどタイミングは難しく、回転は強く", "같은 모션 반전": "同モーション反転", "기습 롱": "奇襲ロング", "짧은 커트": "短いツッツキ", "긴 커트": "長いツッツキ", "짧은 횡하회전": "短い横下回転", "롱 너클": "ロングナックル", "짧은 너클": "短いナックル", "짧은 드라이브": "短いドライブ", "롱 드라이브": "ロングドライブ", "찍어 넣는": "叩き込み", "구질 따라": "球種まかせ", "휨": "曲がる", "코스 따라": "コースまかせ", "속임": "フェイク度", "상대가 읽기 어려운 정도": "読まれにくさ"});Object.assign(I18N.zh.t,{"서브 카드": "发球卡", "서브 모션 · 토스 바꾸기 · 1~4 구질 고르기": "更换发球动作 · 抛球 · 1~4 选球种", "노리는 쪽 (서브 카드에선 ↑ ↓로 길이도)": "瞄准方向（发球卡上 ↑↓ 还能调长短）", "모션 버튼": "动作按钮", "구질 버튼": "球种按钮", "모션 · 토스": "动作 · 抛球", "구질 고르기": "选球种", "화면 아래 서브 카드에서 구질(1~4)을 고르고 방향키로 노릴 칸을 정한 뒤, Space로 토스하고 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. R 키로 모션과 토스 높이를 바꿀 수 있어요.": "在屏幕下方的发球卡上选球种（1~4），用方向键选好目标格，按 Space 抛球，在计量条绿色区再按一次即可打出完美发球。按 R 可更换动作和抛球高度。", "서브 카드에서 구질을 탭하고 미니 테이블에서 노릴 칸을 탭한 뒤, 서브 버튼으로 토스하고 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.": "在发球卡上点选球种，再点迷你球台上的目标格，点发球按钮抛球，在计量条绿色区再点一次，练习完美发球。", "커트 + 짧게 고른 뒤 Space": "选择 搓球 + 短 后按 Space", "서브 카드에서 커트를 고르고 미니 테이블 맨 아래(짧게) 칸을 탭한 뒤 Space로 토스·타구해 보세요.": "在发球卡上选择搓球，点迷你球台最下面（短）的格子，再按 Space 抛球并击球试试。", "횡회전 고르고 R로 모션 바꾸기": "选择侧旋，按 R 更换动作", "횡회전을 고르고 R로 펜듈럼·역펜듈럼을 바꿔 가며 좌우로 휘는 서브를 넣어 보세요. 미니 테이블의 화살표가 휘는 방향을 보여 줘요.": "选择侧旋，按 R 在钟摆式和反钟摆式之间切换，发出左右拐弯的发球。迷你球台上的箭头会显示拐弯方向。", "너클 + 길게 고른 뒤 Space": "选择 不转 + 长 后按 Space", "너클을 고르고 미니 테이블 맨 위(길게) 칸을 탭한 뒤 Space로 빠른 무회전 서브를 넣어 보세요.": "选择不转，点迷你球台最上面（长）的格子，再按 Space 发出快速不转发球。", "R(모션)에서 토스 [높게] 고른 뒤 Space": "在 R（动作）中选择抛球［高］后按 Space", "R 키로 모션 창을 열어 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.": "按 R 打开动作面板，把抛球改为［高］，在球落下时按 Space 发球。", "상회전": "上旋", "하회전": "下旋", "옆으로 휨": "侧向拐弯", "코스 · 길이": "落点 · 长短", "보통 길이": "中等长度", "모션": "动作", "높게 던질수록 타이밍은 어렵고 회전은 커져요": "抛得越高，时机越难，旋转越强", "같은 모션 반전": "同动作反转", "기습 롱": "突袭长球", "짧은 커트": "短搓", "긴 커트": "长搓", "짧은 횡하회전": "短侧下旋", "롱 너클": "长不转", "짧은 너클": "短不转", "짧은 드라이브": "短上旋", "롱 드라이브": "长上旋", "찍어 넣는": "下劈式", "구질 따라": "随球种", "휨": "拐", "코스 따라": "随落点", "속임": "迷惑性", "상대가 읽기 어려운 정도": "对手难以判断的程度"});Object.assign(I18N.zht.t,{"서브 카드": "發球卡", "서브 모션 · 토스 바꾸기 · 1~4 구질 고르기": "更換發球動作 · 拋球 · 1~4 選球種", "노리는 쪽 (서브 카드에선 ↑ ↓로 길이도)": "瞄準方向（發球卡上 ↑↓ 還能調長短）", "모션 버튼": "動作按鈕", "구질 버튼": "球種按鈕", "모션 · 토스": "動作 · 拋球", "구질 고르기": "選球種", "화면 아래 서브 카드에서 구질(1~4)을 고르고 방향키로 노릴 칸을 정한 뒤, Space로 토스하고 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. R 키로 모션과 토스 높이를 바꿀 수 있어요.": "在畫面下方的發球卡上選球種（1~4），用方向鍵選好目標格，按 Space 拋球，在計量條綠色區再按一次即可打出完美發球。按 R 可更換動作和拋球高度。", "서브 카드에서 구질을 탭하고 미니 테이블에서 노릴 칸을 탭한 뒤, 서브 버튼으로 토스하고 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.": "在發球卡上點選球種，再點迷你球台上的目標格，點發球按鈕拋球，在計量條綠色區再點一次，練習完美發球。", "커트 + 짧게 고른 뒤 Space": "選擇 搓球 + 短 後按 Space", "서브 카드에서 커트를 고르고 미니 테이블 맨 아래(짧게) 칸을 탭한 뒤 Space로 토스·타구해 보세요.": "在發球卡上選擇搓球，點迷你球台最下面（短）的格子，再按 Space 拋球並擊球試試。", "횡회전 고르고 R로 모션 바꾸기": "選擇側旋，按 R 更換動作", "횡회전을 고르고 R로 펜듈럼·역펜듈럼을 바꿔 가며 좌우로 휘는 서브를 넣어 보세요. 미니 테이블의 화살표가 휘는 방향을 보여 줘요.": "選擇側旋，按 R 在鐘擺式和反鐘擺式之間切換，發出左右拐彎的發球。迷你球台上的箭頭會顯示拐彎方向。", "너클 + 길게 고른 뒤 Space": "選擇 不轉 + 長 後按 Space", "너클을 고르고 미니 테이블 맨 위(길게) 칸을 탭한 뒤 Space로 빠른 무회전 서브를 넣어 보세요.": "選擇不轉，點迷你球台最上面（長）的格子，再按 Space 發出快速不轉發球。", "R(모션)에서 토스 [높게] 고른 뒤 Space": "在 R（動作）中選擇拋球［高］後按 Space", "R 키로 모션 창을 열어 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.": "按 R 打開動作面板，把拋球改為［高］，在球落下時按 Space 發球。", "상회전": "上旋", "하회전": "下旋", "옆으로 휨": "側向拐彎", "코스 · 길이": "落點 · 長短", "보통 길이": "中等長度", "모션": "動作", "높게 던질수록 타이밍은 어렵고 회전은 커져요": "拋得越高，時機越難，旋轉越強", "같은 모션 반전": "同動作反轉", "기습 롱": "突襲長球", "짧은 커트": "短搓", "긴 커트": "長搓", "짧은 횡하회전": "短側下旋", "롱 너클": "長不轉", "짧은 너클": "短不轉", "짧은 드라이브": "短上旋", "롱 드라이브": "長上旋", "찍어 넣는": "下劈式", "구질 따라": "隨球種", "휨": "拐", "코스 따라": "隨落點", "속임": "迷惑性", "상대가 읽기 어려운 정도": "對手難以判斷的程度"});Object.assign(I18N.en.t,{"서브 차례가 되면 화면 아래 <b>서브 카드</b>에서 구질을 고르고, 미니 테이블을 탭해 <b>코스와 길이</b>를 정한 뒤 <kbd>Space</kbd>로 넣어요. <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd>를 누르면 그 구질로 바로 서브해요.": "On your serve, pick a spin on the <b>serve card</b> at the bottom, tap the mini table to set <b>course and length</b>, then press <kbd>Space</kbd>. <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> serve that spin at once.", "<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>로 노릴 칸을 옮기고, <kbd>R</kbd>로 <b>모션 · 토스 높이</b>를 바꿔요. 고른 서브는 다음 서브 때도 그대로 남아 있어요.": "Move the target cell with <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> and change the <b>motion · toss height</b> with <kbd>R</kbd>. Your pick stays for the next serve."});try{ Object.assign(I18N.en.h,{"서브 차례가 되면 화면 아래 <b>서브 카드</b>에서 구질을 고르고, 미니 테이블을 탭해 <b>코스와 길이</b>를 정한 뒤 <kbd>Space</kbd>로 넣어요. <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd>를 누르면 그 구질로 바로 서브해요.": "On your serve, pick a spin on the <b>serve card</b> at the bottom, tap the mini table to set <b>course and length</b>, then press <kbd>Space</kbd>. <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> serve that spin at once.", "<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>로 노릴 칸을 옮기고, <kbd>R</kbd>로 <b>모션 · 토스 높이</b>를 바꿔요. 고른 서브는 다음 서브 때도 그대로 남아 있어요.": "Move the target cell with <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> and change the <b>motion · toss height</b> with <kbd>R</kbd>. Your pick stays for the next serve."}); }catch(e){}
 const trS=(()=>{
   if(LANG==='ko') return s=>s;
   const D=I18N[LANG], HG=/[가-힣]/, cache=new Map(), missing=new Set(); window.__i18nMissing=missing;
@@ -4995,7 +5100,7 @@ SET.scoreFx='big'; SET.pops=true;
 function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))}catch(e){}}
 try{ if(!localStorage.getItem('tt3d-mig-hud1')){ if(!COARSE&&SET.pads==='on'){ SET.pads='auto'; saveSet(); } localStorage.setItem('tt3d-mig-hud1','1'); } }catch(e){}
 SET.lang=LANG;
-const APP_VERSION='1.4.264';
+const APP_VERSION='1.4.265';
 // saves: settings, gear, story progress, best rally, tutorial flag (all localStorage 'tt3d-*'). A patch that changes
 // their shape adds a step here keyed on the version that wrote them; never drop or rename a key without migrating.
 (()=>{ let from=null; try{ from=localStorage.getItem('tt3d-ver'); localStorage.setItem('tt3d-ver',APP_VERSION); }catch(e){} })();
@@ -8228,7 +8333,7 @@ class Athlete{
       // the hand goes where the blade centre (along the racket as it is actually held) meets the ball
       const handAtHit=S.c.clone().addScaledVector(this.gripY||hitD[0],-(.165-(this.gripIn||GRIP_IN)));
       if(!S.serve&&S.stroke==='bh'&&this.shR){ const fT_=this.ry(this.f,this.yaw), df_=handAtHit.clone().sub(this.shR).dot(fT_); if(df_<.22) handAtHit.addScaledVector(fT_,.22-df_); }   /* (patch_probody) */
-      const fol=this.followPoint(S,handAtHit); if(S.serve){ if(!S.pos0) S.pos0=this.pos.clone(); fol.x+=this.pos.x-S.pos0.x; fol.z+=this.pos.z-S.pos0.z; }
+      const fol=this.followPoint(S,handAtHit); if(S.serve){ if(!S.pos0) S.pos0=this.pos.clone(); fol.x+=this.pos.x-S.pos0.x; fol.z+=this.pos.z-S.pos0.z; tf=.30; }   /* (patch_svimpact) quicker finish */
       if(S.power&&(S.kind==='drive'||S.kind==='hookIn'||S.kind==='hookOut')){ const pw=S.power;
         if(this.focusNow()==='speed'){ fol.y-=.06*pw; fol.addScaledVector(this.f,.18*pw).addScaledVector(this.r,(S.stroke==='fh'?-.12:.12)*pw); }   // speed: through and across at shoulder height
         else { fol.y+=.26*pw; fol.addScaledVector(this.f,-.06*pw); } }
@@ -8251,7 +8356,7 @@ class Athlete{
       const hkLeanDir=hkAim>0?.88:hkAim<0?-1:-.68;
       const EY={tomahawk:-.22,rtomahawk:-.28,bhserve:-.18,hook:-.26+.22*hkAim,kicker:.52,flick:.28,banana:-.34,strawberry:-.18,hookIn:S.stroke==='fh'?.82:-.52,hookOut:S.stroke==='fh'?.45:-.18,pend:-.44,rpend:-.46,chopdown:-.32,smash:.72,chop:S.stroke==='fh'?-.42:.26,chopBlock:S.stroke==='fh'?-.06:.10,push:S.stroke==='fh'?-.12:.10};
       const endYaw=(EY[svK]!=null?EY[svK]:S.serve?-.28:S.stroke==='fh'?(atk?.78+.38*fpS+(stepAround?.18:0):.28):(atk?-.38:-.14));   // full pro torso whip on forehand loops; crisp explosive snap on backhand
-      const whip=S.serve?1.24:S.kind==='smash'?2.05:(S.kind==='drive'||S.kind==='hookIn'||S.kind==='hookOut')?1.68+.30*(S.power||0)+.14*fpS:S.kind==='banana'||S.kind==='strawberry'||S.kind==='flick'?1.58:1.15;
+      const whip=S.serve?1.45:S.kind==='smash'?2.05:(S.kind==='drive'||S.kind==='hookIn'||S.kind==='hookOut')?1.68+.30*(S.power||0)+.14*fpS:S.kind==='banana'||S.kind==='strawberry'||S.kind==='flick'?1.58:1.15;
       let m1=handAtHit.clone().sub(S.p0).multiplyScalar(whip);
       // Body + wrist driven serve velocity tangents (pendulum, compact rpend, directional leaning-brush hook, outward rtomahawk)
       if(S.serve&&svK==='pend'){ const ml=Math.max(.46,m1.length());
@@ -8306,10 +8411,11 @@ class Athlete{
         else if(S.stroke==='fh'&&!S.serve&&atk&&S.kind!=='smash'){ const bw=Math.pow(Math.sin(Math.PI*Math.min(1,u*1.12)),2); handDirect.addScaledVector(this.r,.13*bw).addScaledVector(this.f,.03*bw); }
         const bd=this.strokeDirs(S.stroke,S.kind,'back');
         // Late explosive wrist uncock on serves and both FH/BH attacks (wrist stays laid back while hips/torso lead, then whips right into impact)
-        const kd=S.serve?Math.pow(smooth(clamp((u-.24)/.76,0,1)),2.05)
+        const kd=S.serve?Math.pow(smooth(clamp((u-.28)/.72,0,1)),2.4)
           :(!S.serve&&S.stroke==='bh'&&atk)?Math.pow(smooth(clamp((u-.16)/.84,0,1)),M2.uncock+.25)
           :(!S.serve&&S.stroke==='fh'&&atk)?Math.pow(smooth(clamp((u-.18)/.82,0,1)),1.75+.30*fpS):k;
-        dirs=[bd[0].lerp(hitD[0],kd).normalize(),bd[1].lerp(hitD[1],kd).normalize()];
+        const svLag=S.serve?(window.__SVW0?0:.9*Math.sin(Math.PI*clamp(u/.8,0,1))*(1-kd)):0;   /* (patch_svwrist) wrist laid back while the arm leads */
+        dirs=[bd[0].lerp(hitD[0],kd-svLag).normalize(),bd[1].lerp(hitD[1],kd-svLag).normalize()];
         if(S.aim) dirs[1].addScaledVector(this.ry(this.r,this.yaw),S.aim*.55*k).normalize();
         // unmistakable kinetic chain phase split: hips explode early from the legs (suHip), chest/shoulders lag then whip hard (suSh)
         const su=smooth(u), suHip=smooth(Math.pow(u,.65)), suSh=smooth(clamp((u-.16)/.84,0,1));
@@ -8372,7 +8478,8 @@ class Athlete{
           handDirect=sh.clone().add(dC.normalize().applyQuaternion(new T.Quaternion().slerp(q,w)).multiplyScalar(RC+(RF-RC)*x*x*(3-2*x))); this.polarSh=[sh.clone(),1]; }
         else if(S.stroke==='fh'&&!S.serve&&atk&&S.kind!=='smash'){ const bw=Math.pow(Math.sin(Math.PI*k),2); handDirect.addScaledVector(this.f,.1*bw).addScaledVector(this.r,.06*(1-k)*bw); }
         const kW=S.serve?Math.pow(clamp((a-tc)/(tf*.68),0,1),.65):atk?Math.pow(clamp((a-tc)/(tf*.78),0,1),.72):k;   // brisk wrist follow-through right out of contact
-        dirs=[hitD[0].clone().lerp(folD[0],kW).normalize(),hitD[1].clone().lerp(folD[1],kW).normalize()];
+        const kWs=S.serve&&!window.__SVW0?kW+.25*Math.sin(Math.PI*kW):kW;   /* (patch_svwrist) snap past the finish, then settle */
+        dirs=[hitD[0].clone().lerp(folD[0],kWs).normalize(),hitD[1].clone().lerp(folD[1],kWs).normalize()];
         if(S.aim) dirs[1].addScaledVector(this.ry(this.r,this.yaw),S.aim*.55*(1-.5*k)).normalize();
         yawT=endYaw; hipT=endYaw*.82;
         if(S.serve){
@@ -9071,7 +9178,7 @@ class Athlete{
         Q.q.slerp(raw,1-Math.exp(-fc*dt)); this.paddle.quaternion.copy(Q.q);
         y.set(0,1,0).applyQuaternion(Q.q); z.set(0,0,1).applyQuaternion(Q.q); x.set(1,0,0).applyQuaternion(Q.q); }
       else Q.q=raw; }
-    { const q=this.paddle.quaternion, P=this._qT1, sw=this.swing, dc=sw?Math.abs(t-sw.t0-(sw.tc||CONTACT_LAG)):9, k=this.serve&&this.serve.t0?0:clamp((dc-.04)/.08,0,1);   /* (patch_facesm) no shimmer */
+    { const q=this.paddle.quaternion, P=this._qT1, sw=this.swing, dc=sw?Math.abs(t-sw.t0-(sw.tc||CONTACT_LAG)):9, k=(this.serve&&this.serve.t0)||(sw&&sw.serve&&!window.__SVW0)?0:clamp((dc-.04)/.08,0,1);   /* (patch_facesm) no shimmer; (patch_svwrist) not on a serve swing: it halved the wrist snap */
       this._qT1=q.clone();
       if(P&&dt>0&&k>0&&q.angleTo(P)<1.2){ q.slerp(P,.5*k); x.set(1,0,0).applyQuaternion(q); y.set(0,1,0).applyQuaternion(q); z.set(0,0,1).applyQuaternion(q);
         this.paddle.position.copy(gEnd_).addScaledVector(y,-(this.gripIn||GRIP_IN)); } }
@@ -12315,7 +12422,7 @@ function shiftServe(side,screenDir){
   const d=side===1?-screenDir:screenDir; G.servePos[side]=clamp(G.servePos[side]+d,-1,1); moveServer(side,now());
   popup(side,['왼쪽','가운데','오른쪽'][G.servePos[side]+1],'var(--muted)');
   if(G.mode==='online') netSend({t:'spos',v:G.servePos[0]});
-  if(side===0&&$('svQuick')&&!$('svQuick').hidden) try{ svQuickDraw(true); }catch(e){}
+  if(side===0) try{ if(svCardOn()) svCardDraw(true); }catch(e){}
 }
 function setupServe(){
   try{ condPoint(); }catch(e){}
@@ -12446,6 +12553,7 @@ function svKeyTag(b,act,side){ try{ if(!matchMedia('(hover:hover)').matches) ret
 const SVP={timer:0};
 function svDiff(tl,m){ const pw=SV_TOSS_W[tl][0]*(m==='auto'?1:(SV_MOT_W[m]||1)); return pw>=.085?1:pw>=.07?2:pw>=.056?3:pw>=.045?4:5; }
 function svPickShow(side,what){
+  if(side===0&&svCardOn()){ svCardDraw(true); return; }
   const el=document.getElementById('svPick'); if(!el) return;
   const m=svMotOf(side), tl=svTossOf(side), d=svDiff(tl,m), kb=kbCur()[side]||{}, hov=matchMedia('(hover:hover)').matches;
   const row=(k,lab,val,key,extra)=>`<div class="sprow${what===k?' hi':''}">${hov&&key?`<kbd>${kbLabel(key)}</kbd>`:''}<span>${trS(lab)}</span><b>${trS(val)}</b>${extra||''}</div>`;
@@ -12609,7 +12717,7 @@ function pressDown(side,kind,aim=null,depth=null){
   if(G.phase==='toss'&&G.toss&&G.toss.side===side&&!isCPU(side)&&!isRemote(side)&&!G.toss.q){ const tt=G.toss, tc=svTarget(tt), d=Math.abs(now()-tc); tt.qd=now()-tc;
     tt.q=d<=(tt.pw||.05)?'perfect':d<=(tt.gw||.13)?'good':'poor'; return; }
   // serving: hold the serve key to put more into it, release to toss (a tap is the ordinary serve)
-  if(G.phase==='serveWait'&&side===G.server&&!isCPU(side)&&!isRemote(side)){ serve(side,kind,aim==null?aimOf(side):aim,depth||depthOf(side),0,G.sFocus[side]); return; }
+  if(G.phase==='serveWait'&&side===G.server&&!isCPU(side)&&!isRemote(side)){ if(side===0&&aim==null&&depth==null&&svCardOn()){ SVC.kind=kind; svcSave(); svCardFire(); return; } serve(side,kind,aim==null?aimOf(side):aim,depth||depthOf(side),0,G.sFocus[side]); return; }
   if(kind!=='knuckle'&&G.phase==='flight'&&!CHARGE[side]&&!isCPU(side)){
     const t=now(), mine=side===G.receiver&&!G.pressed;
     if(side!==G.receiver||(mine&&t<G.tHit-windowFor(kind)[2]-.04)){ CHARGE[side]={kind,t0:t,aim,depth}; players[side].charge=0; return; }
@@ -15091,7 +15199,7 @@ function tick(){
       { const cpu=isCPU(tt.side), q0=tt.q||(cpu?(Math.random()<((G.ai&&G.ai.perf)||.3)*.7?'perfect':Math.random()<.08?'poor':'good'):G.tut?'good':'poor');
         const q=q0==='poor'&&!cpu&&!G.tut&&tt.qd!=null&&tt.qd<-3.2*(tt.gw||.13)&&Math.random()<.25?'fault':q0;   // (patch_svmiss) far too early: now and then into the net; otherwise a floater the receiver can attack
         if(q==='fault') fail(tt.side,'net',b,'일찍');
-        else { sound('racket',{side:tt.side,kind:tt.kind==='drive'?'drive':'cut',p:b,power:pw}); flashAt(b,false); const sp=servePath(tt.side,b,tt.kind,tt.aim,tt.depth,tt.curl,pw,tt.focus,q==='poor'?1:0);
+        else { svImpact(tt,b,q,pw); const sp=servePath(tt.side,b,tt.kind,tt.aim,tt.depth,tt.curl,pw,tt.focus,q==='poor'?1:0);
         if(q==='perfect'&&sp.info.str>0){ sp.info.str=Math.min(2,sp.info.str*(tt.bonus||1.4)); sp.label='퍼펙트 · '+sp.label; G.svPerfOn=true; }
         else if(q==='poor'){ sp.info.str*=.5; sp.info.chance=true; sp.label='뜬 서브 · '+sp.label; }
         const mn=[SERVE_MOTION_NAME[tt.motion],tt.high?'하이 토스':'',tt.squat?'앉아서':''].filter(Boolean).join(' '); if(mn) sp.label=mn+' · '+sp.label; if(!isCPU(tt.side)&&G.svTag) sp.label+=' · '+G.svTag;
@@ -15409,9 +15517,9 @@ function renderHelp(){
     `<span><kbd>A</kbd></span><span><b class="kw k-drive">${trS('드라이브')}</b> · ${trS('탑스핀')}</span>`+
     `<span><kbd>S</kbd></span><span><b class="kw k-cut">${trS('커트')}</b> · ${trS('백스핀')}</span>`+
     `<span><kbd>F</kbd></span><span><b class="kw k-knuckle">${trS('너클')}</b> · ${trS('서브 때만')}</span>`+
-    `<span><kbd>R</kbd> · <kbd>1</kbd>~<kbd>4</kbd></span><span>${trS('서브 선택창 열기 · 슬롯 즉시 전환 (팝업 내 E 편집)')}</span>`+
+    `<span><kbd>R</kbd> · <kbd>1</kbd>~<kbd>4</kbd></span><span>${trS('서브 모션 · 토스 바꾸기 · 1~4 구질 고르기')}</span>`+
     `<span><kbd>Space</kbd></span><span>${trS('서브 토스 · 초록 칸에서 한 번 더 눌러 퍼펙트 서브')}</span>`+
-    `<span><kbd>←</kbd> <kbd>→</kbd></span><span>${trS('노리는 쪽 · 서브 선택창에선 슬롯 선택')}</span>`+
+    `<span><kbd>←</kbd> <kbd>→</kbd></span><span>${trS('노리는 쪽 (서브 카드에선 ↑ ↓로 길이도)')}</span>`+
     `<span><kbd>↑</kbd> <kbd>↓</kbd></span><span>${trS('길게 / 짧게')}</span>`+
     `<span><kbd>Z</kbd> <kbd>C</kbd></span><span>${trS('서브 위치 옮기기')}</span>`+
     `<span><kbd>V</kbd></span><span>${trS('강타 · 회전 위주 / 스피드 위주')}</span>`+
@@ -15428,12 +15536,13 @@ function depthOf(side){
   const v=hv||DEP.latched[side]; DEP.latched[side]=0; renderAim(); return v>0?'long':v<0?'short':null;
 }
 function setAim(side,screenDir,down){
+  if(down&&side===0&&svCardOn()){ svCardStep(screenDir,0); return; }
   const dir=side===1?-screenDir:screenDir;            // keys are screen-relative; store hitter-relative
   AIM.held[side][dir<0?'l':'r']=down;
   if(down) AIM.latched[side]=dir;
   renderAim();
 }
-function setDepth(side,v,down){DEP.held[side][v<0?'s':'l']=down; if(down) DEP.latched[side]=v; renderAim()}
+function setDepth(side,v,down){ if(down&&side===0&&svCardOn()){ svCardStep(0,v); return; }DEP.held[side][v<0?'s':'l']=down; if(down) DEP.latched[side]=v; renderAim()}
 const TOUCH_UI=matchMedia('(pointer:coarse)').matches;
 function renderAim(){
   const a=AIM.latched[0]||((AIM.held[0].l?-1:0)+(AIM.held[0].r?1:0));
@@ -17529,7 +17638,7 @@ for(const id of ['colFH','colBH']) $(id).addEventListener('click',e=>{
 // says what went wrong when it doesn't happen (too early, too late, wrong stroke for the spin). The panel lists the
 // keys for this device: keys on a keyboard, buttons and swipes on a touch screen.
 const TUT_AI={hit:1,read:1,rcv:1,perf:0,kill:0,def:1,side:0,corner:0,depthVar:0,cutShort:0,press:0,drivePen:0,fade:0,serve:[1,0,0,0],sShort:0,pace:1.22,spin:.85,power:0};
-const TUT_KEYS={drive:['A','드라이브 버튼 · 위로 밀기'],cut:['S','커트 버튼 · 아래로 밀기'],side:['D','횡회전 버튼'],knuckle:['F','너클 버튼'],aim:['← →','코스 버튼'],depth:['↑ ↓','길게 밀기 · 짧게 튕기기'],hold:['A 누르고 있다가 떼기','드라이브 버튼 누르고 있다가 떼기'],svopen:['R','서브 변경'],svslot:['1~4','슬롯 선택'],svfire:['SPACE','서브 버튼'],svedit:['E','편집 버튼'],svpos:['Z · C','위치 버튼']};
+const TUT_KEYS={drive:['A','드라이브 버튼 · 위로 밀기'],cut:['S','커트 버튼 · 아래로 밀기'],side:['D','횡회전 버튼'],knuckle:['F','너클 버튼'],aim:['← →','코스 버튼'],depth:['↑ ↓','길게 밀기 · 짧게 튕기기'],hold:['A 누르고 있다가 떼기','드라이브 버튼 누르고 있다가 떼기'],svopen:['R','모션 버튼'],svslot:['1~4','구질 버튼'],svfire:['SPACE','서브 버튼'],svedit:['E','편집 버튼'],svpos:['Z · C','위치 버튼']};
 const TUT_STEPS=[
   {title:'타이밍',text:'공이 내 쪽 테이블에 튀면 공 둘레에 원이 생겨 점점 작아져요. 원이 공과 겹치는 순간 드라이브로 치세요.',keys:['drive'],feed:()=>({kind:'drive'}),need:2,
    ok:h=>h.kind!=='cut',no:'드라이브로 쳐 보세요'},
@@ -17561,7 +17670,7 @@ function tutEnd(){ if(!TUT.on) return; $('tutSkip').hidden=false; document.body.
 function tutRender(fb,good){ if(TUT.prac) return pracRender(fb,good); $('tut').classList.remove('prac','intro');
   const S=TUT_STEPS[TUT.i], el=$('tut'); el.hidden=false; el.classList.remove('done');
   $('tutStep').textContent=`${TUT.i+1} / ${TUT.first?3:TUT_STEPS.length}`; $('tutTitle').textContent=trS(S.title); $('tutText').textContent=trS(COARSE&&S.textT?S.textT:S.text);
-  $('tutKeys').innerHTML=S.keys.map(k=>{ const v=TUT_KEYS[k], a=COARSE?trS(v[1]):tkLabel(k,v[0]), b={drive:'드라이브',cut:'커트',side:'횡회전',knuckle:'너클 서브',aim:'좌우',depth:'길게 · 짧게',hold:'강하게',svopen:'서브 선택창',svslot:'슬롯 선택',svfire:'토스 · 타구',svedit:'슬롯 편집',svpos:'서브 위치'}[k];
+  $('tutKeys').innerHTML=S.keys.map(k=>{ const v=TUT_KEYS[k], a=COARSE?trS(v[1]):tkLabel(k,v[0]), b={drive:'드라이브',cut:'커트',side:'횡회전',knuckle:'너클 서브',aim:'좌우',depth:'길게 · 짧게',hold:'강하게',svopen:'모션 · 토스',svslot:'구질 고르기',svfire:'토스 · 타구',svedit:'슬롯 편집',svpos:'서브 위치'}[k];
     return `<span class="tk"><kbd>${a}</kbd><span>${trS(b||'')}</span></span>`; }).join('');
   $('tutProg').innerHTML=Array.from({length:S.need},(_,i)=>`<i class="${i<TUT.n?'on':''}"></i>`).join('');
   const f=$('tutFb'); f.textContent=fb?trS(fb):''; f.className='tutfb'+(good?' good':fb?' bad':'');
@@ -17687,7 +17796,7 @@ const PRAC_DRILLS=[
   {k:'target',robot:1,target:1,title:'목표 코스 맞히기',text:'상대 테이블에 빛나는 목표 구역으로 공을 보내세요. 방향키로 좌우와 길게·짧게를 정한 채 치면 돼요.',textT:'상대 테이블에 빛나는 목표 구역으로 공을 보내세요. 비스듬히 밀면 좌우, 길게 밀면 긴 공, 짧게 튕기면 짧은 공이에요.',keys:['aim','depth','drive'],feed:()=>({kind:'drive',aim:0,depth:'long'}),ok:()=>true},
   {k:'smash',robot:1,title:'찬스볼 스매시',text:'높게 뜬 공이 계속 와요. 튄 뒤에 드라이브로 내리꽂으세요.',keys:['drive','aim'],feed:()=>({chance:true}),ok:h=>h.smash,no:'뜬 공은 드라이브로 치면 스매시가 돼요'},
   {k:'rally',title:'랠리 이어가기',text:'코치가 받아 넘겨 줘요. 실수 없이 랠리를 최대한 길게 이어 가세요.',keys:['drive','cut','aim'],rally:true,feed:()=>({kind:'drive'}),ok:()=>true},
-  {k:'serve',title:'서브 연습',text:'R 키로 서브 선택창을 열어 ← →로 슬롯을 고르거나(1~4 즉시 전환), Space로 토스한 뒤 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. 팝업 안에서 E 키로 슬롯을 편집할 수 있어요.',textT:'하단 서브 바를 탭해 구질·모션을 고르고 서브 버튼으로 토스한 뒤, 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.',keys:['svopen','svslot','svfire','svpos','aim'],serve:true}];
+  {k:'serve',title:'서브 연습',text:'화면 아래 서브 카드에서 구질(1~4)을 고르고 방향키로 노릴 칸을 정한 뒤, Space로 토스하고 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. R 키로 모션과 토스 높이를 바꿀 수 있어요.',textT:'서브 카드에서 구질을 탭하고 미니 테이블에서 노릴 칸을 탭한 뒤, 서브 버튼으로 토스하고 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.',keys:['svslot','aim','depth','svopen','svfire'],serve:true}];
 const PRAC={spd:1,alt:1,run:0,n:0,good:0,perf:0};
 // ---- mini game: 랠리 버티기 (1.4.101). The coach returns everything; every ball you get back makes the next one
 // faster (2.5% per hit, up to about 1.8x). Three lives: a miss costs one, the rally starts again but the speed stays.
@@ -17731,7 +17840,7 @@ function pracStart(k,tip){ const d=PRAC_DRILLS.find(x=>x.k===k); if(!d) return;
   pick={mode:'cpu',lv:0,tut:true}; startGame(d.serve?0:1); robotShow(!!d.robot); tgtShow(!!d.target); if(d.robot){ PRAC.next=now()+1.6; $('n1').textContent=trS('로봇'); } }
 function pracRender(fb,good){ if(TUT.prac&&TUT.prac.mini) return survRender(fb,good); const d=TUT.prac, el=$('tut'); el.hidden=false; el.classList.remove('done'); el.classList.add('prac');
   $('tutStep').textContent=trS('로봇 연습')+' · '+trS(['느림','보통','빠름'][PRAC.spd]); $('tutTitle').textContent=trS(d.title); $('tutText').textContent=Array.isArray(PRAC.tip)?`${trS(PRAC.tip[0])}: ${trS(PRAC.tip[1])}`:trS(PRAC.tip||(COARSE&&d.textT?d.textT:d.text));
-  $('tutKeys').innerHTML=d.keys.map(k=>{ const v=TUT_KEYS[k], a=COARSE?trS(v[1]):tkLabel(k,v[0]), b={drive:'드라이브',cut:'커트',side:'횡회전',knuckle:'너클 서브',aim:'코스',depth:'길게 · 짧게',hold:'강하게',svopen:'서브 선택창',svslot:'슬롯 선택',svfire:'토스 · 타구',svedit:'슬롯 편집',svpos:'서브 위치'}[k];
+  $('tutKeys').innerHTML=d.keys.map(k=>{ const v=TUT_KEYS[k], a=COARSE?trS(v[1]):tkLabel(k,v[0]), b={drive:'드라이브',cut:'커트',side:'횡회전',knuckle:'너클 서브',aim:'코스',depth:'길게 · 짧게',hold:'강하게',svopen:'모션 · 토스',svslot:'구질 고르기',svfire:'토스 · 타구',svedit:'슬롯 편집',svpos:'서브 위치'}[k];
     return `<span class="tk"><kbd>${a}</kbd><span>${trS(b||'')}</span></span>`; }).join('');
   const rate=PRAC.n?Math.round(100*PRAC.good/PRAC.n):0, best=pracBest(pracKey());
   $('tutProg').innerHTML=`<div class="pstats"><span><b>${PRAC.run}</b>${trS('연속')}</span><span class="best"><b>${best}</b>${trS('최고')}</span><span><b>${rate}%</b>${trS('성공률')}</span>${d.target?'':`<span><b>${PRAC.good?Math.round(100*PRAC.perf/PRAC.good):0}%</b>${trS('퍼펙트')}</span>`}</div>`;
@@ -18631,22 +18740,17 @@ window.addEventListener('keydown',e=>{
     return;
   }
   if(!$('svEdit').hidden&&e.key==='Escape'){ e.preventDefault(); svEditClose(); svQuickDraw(true); return; }
-  if(SVQ.open&&e.key==='Escape'){ e.preventDefault(); svQuickOpen(false); return; }
+  if(SVC.pop&&e.key==='Escape'){ e.preventDefault(); svCardMot(false); return; }
   if(e.key==='Escape'||e.key==='Pause'||(G.mode!=='2p'&&(e.key==='p'||e.key==='P'||e.key==='ㅔ'||e.code==='KeyP')&&!Object.values(kbCur()[0]).includes('p'))){ e.preventDefault(); if($('menu').hidden) openPause(); else if(CARD==='pause') closePause(); return; }
   if(!$('menu').hidden) return;
   if(G.mode!=='2p'&&G.mode!=='demo'&&!isCPU(0)&&svFree()){
     const kb0=Object.values(kbCur()[0]||{});
     if(G.phase==='serveWait'&&G.server===0){
       const isMotKey=keyOf(MOTKEYS,e)===0||e.code==='KeyR';
-      if(isMotKey){ e.preventDefault(); svQuickOpen(!SVQ.open); return; }
-      if(SVQ.open){
-        if(e.key==='ArrowLeft'||e.code==='ArrowLeft'){ e.preventDefault(); svQuickStep(-1); return; }
-        if(e.key==='ArrowRight'||e.code==='ArrowRight'){ e.preventDefault(); svQuickStep(1); return; }
-        if(e.key==='Enter'){ e.preventDefault(); svQuickOpen(false); return; }
-        if(e.key==='e'||e.key==='E'||e.key==='ㄷ'||e.code==='KeyE'){ e.preventDefault(); SVQ.editing=!SVQ.editing; if(SVQ.editing) svEditDraw(); else svEditClose(); svQuickDraw(true); try{ sUI('tap'); }catch(err){} return; }
-      }
-      if(/^[1-4]$/.test(e.key)&&!kb0.includes(e.key)){ e.preventDefault(); svQuickSelect(+e.key-1,false,!SVQ.open); return; }
-      if(e.key===' '&&!kb0.includes(' ')){ e.preventDefault(); svQuickFire(); return; }
+      if(isMotKey){ e.preventDefault(); svCardMot(!SVC.pop); return; }
+      if(SVC.pop&&e.key==='Enter'){ e.preventDefault(); svCardMot(false); return; }
+      if(/^[1-4]$/.test(e.key)&&!kb0.includes(e.key)){ e.preventDefault(); svCardKind(SVC_KINDS[+e.key-1]); return; }
+      if(e.key===' '&&!kb0.includes(' ')){ e.preventDefault(); svCardFire(); return; }
     } else if(G.phase==='toss'&&G.toss&&G.toss.side===0&&!G.toss.q&&e.key===' '&&!kb0.includes(' ')){
       e.preventDefault(); pressDown(0,G.toss.kind); return;
     }
@@ -18669,7 +18773,7 @@ window.addEventListener('keydown',e=>{
 });
 // swipe on the court: up = drive, down = cut; a long swipe = long ball, a short flick = short ball; tilt = course
 let sw=null;
-stage.addEventListener('pointerdown',e=>{if(!$('menu').hidden||!$('home').hidden||G.mode==='2p'||G.mode==='demo')return;if(e.target.closest('#svQuick,#svEdit,#cueBar,#svSel,#svMot,#svToss'))return;sw={x:e.clientX,y:e.clientY,t:performance.now()};});
+stage.addEventListener('pointerdown',e=>{if(!$('menu').hidden||!$('home').hidden||G.mode==='2p'||G.mode==='demo')return;if(e.target.closest('#svCard,#svQuick,#svEdit,#cueBar,#svSel,#svMot,#svToss'))return;sw={x:e.clientX,y:e.clientY,t:performance.now()};});
 window.addEventListener('pointerup',e=>{
   if(!sw) return; const s0=sw; sw=null;
   const dx=e.clientX-s0.x, dy=e.clientY-s0.y, len=Math.hypot(dx,dy);
@@ -18998,7 +19102,7 @@ function svQuickBump(){
   p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump');
   clearTimeout(svQuickBump._t); svQuickBump._t=setTimeout(()=>{ const p2=$('svqPill'); if(p2) p2.classList.remove('bump'); },260);
 }
-function svQuickDraw(show){
+function svQuickDraw(show){ { const q=$('svQuick'); if(q) q.hidden=true; SVQ.open=false; svCardDraw(show); return; }
   const el=$('svQuick'), pop=$('svqPop'), pill=$('svqPill'), top=$('svqTop'), row=$('svqRow'), note=$('svqNote'); if(!el||!row) return;
   el.hidden=!show;
   if(!show){ SVQ.open=false; svEditClose(); if(pop) pop.hidden=true; return; }
@@ -19064,7 +19168,7 @@ function svQuickSelect(idx,fireIfArmed=false,bump=false){
   try{ sUI('tap'); }catch(e){}
   if(same&&fireIfArmed&&!SVQ.editing) svQuickFire();
 }
-function svQuickFire(){
+function svQuickFire(){ return svCardFire();
   if(G.phase!=='serveWait'||G.server!==0||isCPU(0)||G.mode==='demo'||G.mode==='2p') return;
   SVQ.open=false;
   svEditClose();
@@ -19125,13 +19229,104 @@ if($('svQuick')){
   },true);
 }
 
+// ---- (patch_svcard) one-card serve picker: spin, course + length on a mini table, motion + toss ----
+const SVC_KINDS=['drive','cut','side','knuckle'];   // same order as the A S D F keys
+const SVC_KIND_UI={drive:['드라이브','상회전'],cut:['커트','하회전'],side:['횡회전','옆으로 휨'],knuckle:['너클','무회전']};
+const SVC={kind:'cut',aim:0,dep:-1,pop:false};
+try{ const r=JSON.parse(localStorage.getItem('tt3d-svcard')||'null');
+  if(r){ if(SVC_KINDS.includes(r.kind)) SVC.kind=r.kind; if([-1,0,1].includes(r.aim)) SVC.aim=r.aim; if([-1,0,1].includes(r.dep)) SVC.dep=r.dep; } }catch(e){}
+const SVC_MOT_IC=(()=>{ const P={auto:'',pend:'M31 7Q27 21 11 20',rpend:'M10 8Q14 21 30 19',hook:'M29 5Q36 22 14 22',tomahawk:'M28 4Q29 19 21 25',rtomahawk:'M22 5Q24 18 33 23',bhserve:'M7 12Q17 21 31 15',chopdown:'M20 4L20 25',kicker:'M13 24Q18 6 31 9'};
+  const head=(d)=>{ const n=d.match(/-?\d+(\.\d+)?/g).map(Number), L=n.length, x=n[L-2], y=n[L-1], px=n[L-4], py=n[L-3], a=Math.atan2(y-py,x-px), q=b=>`${(x+Math.cos(b)*5).toFixed(1)} ${(y+Math.sin(b)*5).toFixed(1)}`; return `M${q(a+Math.PI-.55)}L${x} ${y}L${q(a+Math.PI+.55)}`; };
+  const o={}; for(const k in P) o[k]=k==='auto'?'<svg class="svc-mic" viewBox="0 0 40 30"><circle cx="20" cy="15" r="10" fill="none" stroke="#9eb0d6" stroke-width="1.6" stroke-dasharray="3 3"/><text x="20" y="19.5" text-anchor="middle" font-size="12" font-weight="800" fill="#dfe7fb">A</text></svg>'
+    :`<svg class="svc-mic" viewBox="0 0 40 30"><path d="${P[k]}" fill="none" stroke="#ffd25c" stroke-width="2.2" stroke-linecap="round"/><path d="${head(P[k])}" fill="none" stroke="#ffd25c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${P[k].match(/-?\d+/g)[0]}" cy="${P[k].match(/-?\d+/g)[1]}" r="2.4" fill="#fff"/></svg>`;
+  return o; })();
+function svcSave(){ try{ localStorage.setItem('tt3d-svcard',JSON.stringify({kind:SVC.kind,aim:SVC.aim,dep:SVC.dep})); }catch(e){} }
+function svCardOn(){ return typeof G!=='undefined'&&G.phase==='serveWait'&&G.server===0&&G.mode!=='2p'&&G.mode!=='demo'&&!G.queuedServe&&!isCPU(0)&&!isRemote(0)&&svFree(); }
+function svcCurl(){ const m=svMotOf(0); if(SVC.kind!=='side') return 0; if(m==='auto'||m==='chopdown') return SVC.aim||1; return (m==='pend'||m==='rtomahawk')?1:-1; }
+function svcMap(){
+  const col={cut:'#6ec8ff',drive:'#ffa24c',knuckle:'#d5dff5',side:'#b794ff'}[SVC.kind];
+  const X0=6,Y0=4,W=120,H=72,cw=W/3,rh=H/3, cx=X0+cw*(SVC.aim+1)+cw/2, cy=Y0+rh*(SVC.dep>0?0:SVC.dep<0?2:1)+rh/2;
+  const sp=(G.servePos&&G.servePos[0])||0, sx=X0+cw*(sp+1)+cw/2, sy=92;
+  const cu=svcCurl(), mx=(sx+cx)/2-cu*32, my=(sy+cy)/2;
+  let g=`<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" rx="2" fill="#1e5a8f" stroke="#e8f2ff" stroke-width="1.4"/>`+
+    `<line x1="${X0+W/2}" y1="${Y0}" x2="${X0+W/2}" y2="${Y0+H}" stroke="rgba(232,242,255,.55)" stroke-width="1"/>`+
+    `<rect x="${X0}" y="${Y0+H+4}" width="${W}" height="20" fill="#174a77" stroke="#e8f2ff" stroke-width="1.4"/>`+
+    `<line x1="${X0-3}" y1="${Y0+H+2}" x2="${X0+W+3}" y2="${Y0+H+2}" stroke="#fff" stroke-width="2.4"/>`;
+  for(let r=1;r<3;r++) g+=`<line x1="${X0}" y1="${Y0+rh*r}" x2="${X0+W}" y2="${Y0+rh*r}" stroke="rgba(232,242,255,.16)" stroke-dasharray="3 3"/>`;
+  g+=`<rect x="${cx-cw/2+2}" y="${cy-rh/2+2}" width="${cw-4}" height="${rh-4}" rx="4" fill="${col}" fill-opacity=".28" stroke="${col}" stroke-width="1.4"/>`;
+  g+=`<path d="M${sx} ${sy-4}Q${mx} ${my} ${cx} ${cy+3}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="${SVC.dep<0?'4 3':'none'}"/>`;
+  const ang=Math.atan2(cy+3-my,cx-mx), ah=(a)=>`${(cx+Math.cos(a)*7).toFixed(1)} ${(cy+3+Math.sin(a)*7).toFixed(1)}`;
+  g+=`<path d="M${ah(ang+Math.PI-.5)}L${cx} ${cy+3}L${ah(ang+Math.PI+.5)}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  g+=`<circle cx="${cx}" cy="${cy}" r="3.4" fill="#fff"/>`;
+  for(let i=-1;i<=1;i++){ const x=X0+cw*(i+1)+cw/2; g+=`<g class="cell" data-svpos="${i}"><rect x="${x-cw/2}" y="${Y0+H+4}" width="${cw}" height="20"/><circle cx="${x}" cy="${sy}" r="${i===sp?5:3}" fill="${i===sp?'#ffd25c':'rgba(255,255,255,.35)'}"/></g>`; }
+  for(let r=0;r<3;r++) for(let c=0;c<3;c++) g+=`<g class="cell" data-a="${c-1}" data-d="${1-r}"><rect x="${X0+cw*c}" y="${Y0+rh*r}" width="${cw}" height="${rh}" rx="2"/></g>`;
+  return `<svg viewBox="0 0 132 100" role="group" aria-label="${trS('코스 · 길이')}">${g}</svg>`;
+}
+function svCardDraw(show){
+  const el=$('svCard'); if(!el) return;
+  if(!show||!svCardOn()){ if(!el.hidden) el.hidden=true; SVC.pop=false; return; }
+  const m=svMotOf(0), tl=svTossOf(0), d=svDiff(tl,m), kb=kbCur()[0]||{};
+  const depth=SVC.dep>0?'long':SVC.dep<0?'short':'normal', s={kind:SVC.kind,depth,mot:m}, mt=svSlotMindTag(s);
+  const tag=mt==='fake'?`<i class="svc-tag">${trS('같은 모션 반전')}</i>`:mt==='ambush'?`<i class="svc-tag">${trS('기습 롱')}</i>`:mt==='repeat'?`<i class="svc-tag warn">${trS('읽힘 주의')}</i>`:'';
+  const mLab=m==='auto'?'자동':SERVE_MOTION_NAME[m];
+  const kbtn=k=>{ const ic=svqSvg(k,k==='side'?(svcCurl()>0?'pend':'rpend'):m,depth), u=SVC_KIND_UI[k];
+    return `<button type="button" class="svc-k${SVC.kind===k?' on':''}" data-kind="${k}" aria-pressed="${SVC.kind===k}">${kb[k]?`<kbd>${kbLabel(kb[k])}</kbd>`:''}${ic}<b>${trS(u[0])}</b><small>${trS(u[1])}</small></button>`; };
+  const aimNm=['왼쪽','가운데','오른쪽'][SVC.aim+1], depNm={short:'짧게',normal:'보통 길이',long:'길게'}[depth];
+  let h=`<div class="svc-head"><b>${trS(svSlotTitle(s))}</b><span>${trS(mLab)} · ${trS(SV_TOSS_NAME[tl])} ${trS('토스')}</span>${tag}${SVC.pop?`<span class="svc-legend"><i>●●●</i> ${trS('상대가 읽기 어려운 정도')}</span>`:''}`+
+    `<span class="svc-diff">${trS('난이도')} <i>${'●'.repeat(d)}<s>${'●'.repeat(5-d)}</s></i></span></div>`;
+  if(SVC.pop){
+    // motion view: the card itself turns into the motion picker (no window over the court)
+    const tile=k=>{ const c=k==='auto'?0:k==='chopdown'?0:(k==='pend'||k==='rtomahawk')?1:-1, hide=SV_HIDE[k]||0, dots=k==='auto'?0:hide>=.4?3:hide>=.3?2:1;
+      const cv=k==='auto'?trS('구질 따라'):c>0?'→ '+trS('휨'):c<0?'← '+trS('휨'):trS('코스 따라');
+      return `<button type="button" class="svc-mt${k===m?' on':''}" data-mot="${k}" aria-pressed="${k===m}">${SVC_MOT_IC[k]||''}<b>${trS(k==='auto'?'자동':SERVE_MOTION_NAME[k])}</b><small>${cv}</small>`+
+        (dots?`<i class="svc-hide" title="${trS('속임')}">${'●'.repeat(dots)}<s>${'●'.repeat(3-dots)}</s></i>`:'<i class="svc-hide"></i>')+`</button>`; };
+    const toss=k=>`<button type="button" class="svc-tb${k===tl?' on':''}" data-toss="${k}" aria-pressed="${k===tl}"><svg viewBox="0 0 16 24"><line x1="8" y1="23" x2="8" y2="${({low:16,mid:10,high:4})[k]+3}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 2"/><circle cx="8" cy="${({low:16,mid:10,high:4})[k]}" r="3.2" fill="#ffd25c"/></svg><span><b>${trS(SV_TOSS_NAME[k])}</b><small>${trS('회전')} +${Math.round((SV_TOSS_W[k][2]-1)*100)}%</small></span></button>`;
+    h+=`<div class="svc-body svc-motview"><div class="svc-mlist" role="group" aria-label="${trS('서브 모션')}">${SV_MOTS.map(tile).join('')}</div>`+
+      `<div class="svc-toss" role="group" aria-label="${trS('토스 높이')}">${['high','mid','low'].map(toss).join('')}</div>`+
+      `<button type="button" class="svc-fire svc-done" data-motclose="1"><b>${trS('완료')}</b><span>${kb.motion?kbLabel(kb.motion):'OK'}</span></button></div>`;
+  } else {
+    h+=`<div class="svc-body"><div class="svc-kinds">${SVC_KINDS.map(kbtn).join('')}</div>`+
+      `<div class="svc-map">${svcMap()}<span class="svc-cap">${trS(aimNm)} · ${trS(depNm)}</span></div>`+
+      `<button type="button" class="svc-mot" data-motopen="1" aria-expanded="false">${kb.motion?`<kbd>${kbLabel(kb.motion)}</kbd>`:''}<span>${trS('모션')}</span><span class="svc-motic">${SVC_MOT_IC[m]||''}</span><b>${trS(mLab)}</b><small>${trS(SV_TOSS_NAME[tl])} ${trS('토스')}</small></button>`+
+      `<button type="button" class="svc-fire" data-fire="1"><b>${trS('서브')}</b><span>SPACE</span></button></div>`;
+  }
+  el.innerHTML=h; el.hidden=false;
+}
+function svCardKind(k){ if(!SVC_KINDS.includes(k)) return; SVC.kind=k; svcSave(); svCardDraw(true); try{ sUI('tap'); }catch(e){} }
+function svCardSet(a,d){ SVC.aim=clamp(a,-1,1); SVC.dep=clamp(d,-1,1); svcSave(); svCardDraw(true); try{ sUI('tap'); }catch(e){} }
+function svCardStep(da,dd){ svCardSet(SVC.aim+Math.sign(da||0),SVC.dep+Math.sign(dd||0)); }
+function svCardMot(open){ SVC.pop=!!open; svCardDraw(true); try{ sUI('tap'); }catch(e){} }
+function svCardFire(){
+  if(!svCardOn()) return;
+  SVC.pop=false; AIM.latched[0]=0; DEP.latched[0]=0;
+  serve(0,SVC.kind,SVC.aim,SVC.dep>0?'long':SVC.dep<0?'short':null,0,G.sFocus[0]||'spin');
+  svCardDraw(false);
+}
+if($('svCard')){
+  const el=$('svCard');
+  ['pointerdown','touchstart','mousedown'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation()));
+  el.addEventListener('click',e=>{
+    e.stopPropagation(); if(!svCardOn()) return;
+    const t=e.target.closest('[data-kind],[data-a],[data-svpos],[data-motopen],[data-motclose],[data-mot],[data-toss],[data-fire]'); if(!t) return;
+    if(t.dataset.fire){ svCardFire(); return; }
+    if(t.dataset.kind){ svCardKind(t.dataset.kind); return; }
+    if(t.dataset.a!=null){ svCardSet(+t.dataset.a,+t.dataset.d); return; }
+    if(t.dataset.svpos!=null){ const want=+t.dataset.svpos; let n=0; while(G.servePos[0]!==want&&n++<2) shiftServe(0,Math.sign(want-G.servePos[0])); svCardDraw(true); try{ sUI('tap'); }catch(err){} return; }
+    if(t.dataset.motopen){ svCardMot(!SVC.pop); return; }
+    if(t.dataset.motclose){ svCardMot(false); return; }
+    const key=t.dataset.mot?'svMot':'svToss', def=t.dataset.mot?'auto':'mid', a=Array.isArray(SET[key])?SET[key].slice():[def,def];
+    a[0]=t.dataset.mot||t.dataset.toss; SET[key]=a; saveSet(); svCardDraw(true); try{ sUI('tap'); }catch(err){}
+  });
+  document.addEventListener('pointerdown',e=>{ if(SVC.pop&&!e.target.closest('#svCard')){ SVC.pop=false; svCardDraw(true); } },true);
+}
+
 // ---- Technique Book & Live Contextual Discovery ----
 const TECH_CATS=[['all','전체'],['serve','서브'],['attack','공격 · 플릭'],['timing','타이밍 · 강타'],['defense','수비 · 리시브']];
 const TECH_BOOK=[
-  {id:'sv_short',cat:'serve',name:'짧은 하회전 서브',how:'서브 슬롯 1 선택 후 Space',why:'네트 앞에 짧게 2바운드되어 상대의 강한 드라이브 공격을 봉쇄합니다.',drill:'serve',tip:'하단 1번 슬롯(짧은 하회전)을 고른 뒤 Space로 토스·타구해 보세요.'},
-  {id:'sv_side',cat:'serve',name:'횡회전 · 변형 서브',how:'서브 슬롯 2·3 선택 후 Space (E 편집)',why:'펜듈럼·역펜듈럼·훅·토마호크 모션에 따라 좌우로 휘며 상대 리시브를 흔듭니다.',drill:'serve',tip:'2번·3번 슬롯을 선택하고 Space로 좌우로 휘는 횡회전 서브를 넣어 보세요.'},
-  {id:'sv_knuckle',cat:'serve',name:'기습 너클 서브',how:'서브 슬롯 4 선택 후 Space',why:'회전이 거의 없어 상대가 커트로 받으면 공이 높게 떠 찬스볼이 됩니다.',drill:'serve',tip:'4번 슬롯(기습 너클)을 고르고 Space로 빠른 무회전 서브를 넣어 보세요.'},
-  {id:'sv_high',cat:'serve',name:'하이 토스 서브',how:'E 키(편집)에서 토스 [높게] 설정 후 Space',why:'타이밍이 까다롭지만 퍼펙트 시 회전량이 +55%까지 치솟습니다.',drill:'serve',tip:'E 키(편집)에서 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.'},
+  {id:'sv_short',cat:'serve',name:'짧은 하회전 서브',how:'커트 + 짧게 고른 뒤 Space',why:'네트 앞에 짧게 2바운드되어 상대의 강한 드라이브 공격을 봉쇄합니다.',drill:'serve',tip:'서브 카드에서 커트를 고르고 미니 테이블 맨 아래(짧게) 칸을 탭한 뒤 Space로 토스·타구해 보세요.'},
+  {id:'sv_side',cat:'serve',name:'횡회전 · 변형 서브',how:'횡회전 고르고 R로 모션 바꾸기',why:'펜듈럼·역펜듈럼·훅·토마호크 모션에 따라 좌우로 휘며 상대 리시브를 흔듭니다.',drill:'serve',tip:'횡회전을 고르고 R로 펜듈럼·역펜듈럼을 바꿔 가며 좌우로 휘는 서브를 넣어 보세요. 미니 테이블의 화살표가 휘는 방향을 보여 줘요.'},
+  {id:'sv_knuckle',cat:'serve',name:'기습 너클 서브',how:'너클 + 길게 고른 뒤 Space',why:'회전이 거의 없어 상대가 커트로 받으면 공이 높게 떠 찬스볼이 됩니다.',drill:'serve',tip:'너클을 고르고 미니 테이블 맨 위(길게) 칸을 탭한 뒤 Space로 빠른 무회전 서브를 넣어 보세요.'},
+  {id:'sv_high',cat:'serve',name:'하이 토스 서브',how:'R(모션)에서 토스 [높게] 고른 뒤 Space',why:'타이밍이 까다롭지만 퍼펙트 시 회전량이 +55%까지 치솟습니다.',drill:'serve',tip:'R 키로 모션 창을 열어 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.'},
   {id:'atk_flick',cat:'attack',name:'포핸드 플릭',how:'짧은 공이 테이블 위에 뜰 때 A (드라이브)',why:'보수적인 커트 대신 먼저 치고 나가 주도권을 가져오는 공격 리시브입니다.',drill:'mix',tip:'짧게 들어오는 공에 A(드라이브)를 눌러 테이블 위에서 바로 플릭해 보세요.'},
   {id:'atk_banana',cat:'attack',name:'바나나 플릭',how:'백핸드 쪽 짧은 공에 A (드라이브)',why:'손목을 감아 안쪽으로 강하게 휘며 파고드는 현대 탁구의 대표 리시브 기술입니다.',drill:'mix',tip:'백핸드 쪽 짧은 공이 올 때 A(드라이브)로 감아 치는 바나나 플릭을 시도해 보세요.'},
   {id:'atk_strawberry',cat:'attack',name:'스트로베리 플릭',how:'백핸드 쪽 짧은 공에 → (바깥 코스) + A (드라이브)',why:'바나나 플릭과 반대 방향으로 휘어 상대의 예측을 완전히 깨뜨립니다.',drill:'mix',tip:'백핸드 쪽 짧은 공이 올 때 바깥쪽 코스를 겨냥하며 A(드라이브)로 반대 커브의 스트로베리 플릭을 구사해 보세요.'},
@@ -20165,6 +20360,38 @@ function juiceTick(){ const t=performance.now()/1000;
     const sc=(.03+.17*easeOut(a))*R.s; R.m.scale.set(sc,sc,sc); R.m.quaternion.copy(camera.quaternion); R.m.material.opacity=.85*(1-a); }
   if(JU.streak&&JU.streak.visible) JU.streak.visible=false; }
 (function juiceLoop(){ try{ juiceTick(); }catch(e){} requestAnimationFrame(juiceLoop); })();
+
+// ---- serve impact (1.4.265, patch_svimpact) ----
+const SVI={sw:[]};
+{ for(let k=0;k<2;k++){ const g=new T.RingGeometry(.66,1,40,1,0,Math.PI*1.4), m=new T.Mesh(g,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}));
+    m.visible=false; m.renderOrder=9; scene.add(m); SVI.sw.push({m,t0:0,dir:1,s:1}); } }
+function svImpact(tt,b,q,pw){
+  const side=tt.side, perfect=q==='perfect', good=q==='good', hum=!isCPU(side)&&!isRemote(side);
+  const kind=tt.kind, fast=kind==='knuckle'||kind==='drive'||tt.depth==='long';
+  sound('racket',{side,kind:kind==='drive'?'drive':'cut',p:b,power:Math.max(pw,fast?.3:0),focus:kind==='knuckle'?'speed':(tt.focus||'spin'),spin:perfect?1.35:good?1.15:1,perfect,stroke:tt.motion==='bhserve'?'bh':'fh',atk:fast?1:0});
+  flashAt(b,perfect,FWD[side]);
+  if(SET.fx===false||G.mode==='demo'||q==='poor') return;
+  const big=perfect?1:hum?.62:.45;
+  juiceRing(b,perfect?1.15:.62);
+  if(perfect||(hum&&fast)) sound('impact',{p:b,v:perfect?.42:.16});
+  if(G.mode!=='online'&&!HSTOP.to){ const r=rawT(); HSTOP.from=r; HSTOP.to=r+(perfect?(hum?.07:.045):hum?.032:.018); }
+  if(hum){ const kx=(tt.curl||0)*(side?-1:1); G.shake={t0:performance.now()/1000,dur:perfect?.11:.06,amp:perfect?.024:.01,kx:kx*(perfect?.012:.005),ky:-(perfect?.01:.004)}; }
+  // spin swirl: a bright arc spinning round the ball the way the ball spins
+  const R=SVI.sw.reduce((a,c)=>a.t0<=c.t0?a:c), m=R.m, f=FWD[side];
+  m.position.copy(b); m.rotation.set(0,0,0); m.quaternion.identity();
+  const col=perfect?0xffd25c:{cut:0x6ec8ff,drive:0xffa24c,side:0xb794ff,knuckle:0xffffff}[kind]||0xffffff;
+  m.material.color.setHex(col);
+  if(kind==='side'){ m.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(0,1,0)); R.dir=(tt.curl||1)*(side?-1:1); }      // spins about the vertical
+  else if(kind==='knuckle'){ m.quaternion.copy(camera.quaternion); R.dir=0; }                                                         // no spin: a flat burst facing the camera
+  else { m.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(1,0,0)); R.dir=(kind==='cut'?1:-1)*(f.z<0?1:-1); m.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),.85)); }   /* turned part-way to the camera so it reads as a wheel, not a line */        // about the side-to-side axis: under (back) or over (top)
+  R.base=m.quaternion.clone(); R.t0=performance.now()/1000; R.s=big*(perfect?1.25:1); m.visible=true;
+}
+function svImpactTick(){ const t=performance.now()/1000;
+  for(const R of SVI.sw){ if(!R.m.visible) continue; const a=(t-R.t0)/.4; if(a>=1){ R.m.visible=false; continue; }
+    const sc=(.075+.06*easeOut(a))*R.s; R.m.scale.set(sc,sc,sc); if(R.dir&&typeof ball!=='undefined'&&ball.visible&&a<.75) R.m.position.lerp(ball.position,.55);   /* rides along with the ball for a moment */
+    R.m.quaternion.copy(R.base); if(R.dir) R.m.rotateZ(R.dir*a*7.5); else R.m.rotateZ(a*1.2);
+    R.m.material.opacity=(R.dir?.95:.7)*(1-a)*(1-a); } }
+(function svImpactLoop(){ try{ svImpactTick(); }catch(e){} requestAnimationFrame(svImpactLoop); })();
 
 // ---- timing zone (1.4.238, patch_tzone): early = rising ball (fast, flat), late = heavy spin ----
 try{ Object.assign(I18N.en.t,{'라이징':'Rising ball','묵직한 회전':'Heavy spin','일찍 치면 라이징: 빠르고 회전이 적어요':'Hit early for a rising ball: fast, less spin','늦게 치면 묵직한 회전: 느리지만 회전이 많아요':'Hit late for heavy spin: slower, more spin'});
