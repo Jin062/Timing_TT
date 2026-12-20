@@ -8333,7 +8333,7 @@ class Athlete{
       // the hand goes where the blade centre (along the racket as it is actually held) meets the ball
       const handAtHit=S.c.clone().addScaledVector(this.gripY||hitD[0],-(.165-(this.gripIn||GRIP_IN)));
       if(!S.serve&&S.stroke==='bh'&&this.shR){ const fT_=this.ry(this.f,this.yaw), df_=handAtHit.clone().sub(this.shR).dot(fT_); if(df_<.22) handAtHit.addScaledVector(fT_,.22-df_); }   /* (patch_probody) */
-      const fol=this.followPoint(S,handAtHit); if(S.serve){ if(!S.pos0) S.pos0=this.pos.clone(); fol.x+=this.pos.x-S.pos0.x; fol.z+=this.pos.z-S.pos0.z; }
+      const fol=this.followPoint(S,handAtHit); if(S.serve){ if(!S.pos0) S.pos0=this.pos.clone(); fol.x+=this.pos.x-S.pos0.x; fol.z+=this.pos.z-S.pos0.z; tf=.30; }   /* (patch_svimpact) quicker finish */
       if(S.power&&(S.kind==='drive'||S.kind==='hookIn'||S.kind==='hookOut')){ const pw=S.power;
         if(this.focusNow()==='speed'){ fol.y-=.06*pw; fol.addScaledVector(this.f,.18*pw).addScaledVector(this.r,(S.stroke==='fh'?-.12:.12)*pw); }   // speed: through and across at shoulder height
         else { fol.y+=.26*pw; fol.addScaledVector(this.f,-.06*pw); } }
@@ -8356,7 +8356,7 @@ class Athlete{
       const hkLeanDir=hkAim>0?.88:hkAim<0?-1:-.68;
       const EY={tomahawk:-.22,rtomahawk:-.28,bhserve:-.18,hook:-.26+.22*hkAim,kicker:.52,flick:.28,banana:-.34,strawberry:-.18,hookIn:S.stroke==='fh'?.82:-.52,hookOut:S.stroke==='fh'?.45:-.18,pend:-.44,rpend:-.46,chopdown:-.32,smash:.72,chop:S.stroke==='fh'?-.42:.26,chopBlock:S.stroke==='fh'?-.06:.10,push:S.stroke==='fh'?-.12:.10};
       const endYaw=(EY[svK]!=null?EY[svK]:S.serve?-.28:S.stroke==='fh'?(atk?.78+.38*fpS+(stepAround?.18:0):.28):(atk?-.38:-.14));   // full pro torso whip on forehand loops; crisp explosive snap on backhand
-      const whip=S.serve?1.24:S.kind==='smash'?2.05:(S.kind==='drive'||S.kind==='hookIn'||S.kind==='hookOut')?1.68+.30*(S.power||0)+.14*fpS:S.kind==='banana'||S.kind==='strawberry'||S.kind==='flick'?1.58:1.15;
+      const whip=S.serve?1.45:S.kind==='smash'?2.05:(S.kind==='drive'||S.kind==='hookIn'||S.kind==='hookOut')?1.68+.30*(S.power||0)+.14*fpS:S.kind==='banana'||S.kind==='strawberry'||S.kind==='flick'?1.58:1.15;
       let m1=handAtHit.clone().sub(S.p0).multiplyScalar(whip);
       // Body + wrist driven serve velocity tangents (pendulum, compact rpend, directional leaning-brush hook, outward rtomahawk)
       if(S.serve&&svK==='pend'){ const ml=Math.max(.46,m1.length());
@@ -15197,7 +15197,7 @@ function tick(){
       { const cpu=isCPU(tt.side), q0=tt.q||(cpu?(Math.random()<((G.ai&&G.ai.perf)||.3)*.7?'perfect':Math.random()<.08?'poor':'good'):G.tut?'good':'poor');
         const q=q0==='poor'&&!cpu&&!G.tut&&tt.qd!=null&&tt.qd<-3.2*(tt.gw||.13)&&Math.random()<.25?'fault':q0;   // (patch_svmiss) far too early: now and then into the net; otherwise a floater the receiver can attack
         if(q==='fault') fail(tt.side,'net',b,'일찍');
-        else { sound('racket',{side:tt.side,kind:tt.kind==='drive'?'drive':'cut',p:b,power:pw}); flashAt(b,false); const sp=servePath(tt.side,b,tt.kind,tt.aim,tt.depth,tt.curl,pw,tt.focus,q==='poor'?1:0);
+        else { svImpact(tt,b,q,pw); const sp=servePath(tt.side,b,tt.kind,tt.aim,tt.depth,tt.curl,pw,tt.focus,q==='poor'?1:0);
         if(q==='perfect'&&sp.info.str>0){ sp.info.str=Math.min(2,sp.info.str*(tt.bonus||1.4)); sp.label='퍼펙트 · '+sp.label; G.svPerfOn=true; }
         else if(q==='poor'){ sp.info.str*=.5; sp.info.chance=true; sp.label='뜬 서브 · '+sp.label; }
         const mn=[SERVE_MOTION_NAME[tt.motion],tt.high?'하이 토스':'',tt.squat?'앉아서':''].filter(Boolean).join(' '); if(mn) sp.label=mn+' · '+sp.label; if(!isCPU(tt.side)&&G.svTag) sp.label+=' · '+G.svTag;
@@ -20358,6 +20358,38 @@ function juiceTick(){ const t=performance.now()/1000;
     const sc=(.03+.17*easeOut(a))*R.s; R.m.scale.set(sc,sc,sc); R.m.quaternion.copy(camera.quaternion); R.m.material.opacity=.85*(1-a); }
   if(JU.streak&&JU.streak.visible) JU.streak.visible=false; }
 (function juiceLoop(){ try{ juiceTick(); }catch(e){} requestAnimationFrame(juiceLoop); })();
+
+// ---- serve impact (1.4.265, patch_svimpact) ----
+const SVI={sw:[]};
+{ for(let k=0;k<2;k++){ const g=new T.RingGeometry(.66,1,40,1,0,Math.PI*1.4), m=new T.Mesh(g,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}));
+    m.visible=false; m.renderOrder=9; scene.add(m); SVI.sw.push({m,t0:0,dir:1,s:1}); } }
+function svImpact(tt,b,q,pw){
+  const side=tt.side, perfect=q==='perfect', good=q==='good', hum=!isCPU(side)&&!isRemote(side);
+  const kind=tt.kind, fast=kind==='knuckle'||kind==='drive'||tt.depth==='long';
+  sound('racket',{side,kind:kind==='drive'?'drive':'cut',p:b,power:Math.max(pw,fast?.3:0),focus:kind==='knuckle'?'speed':(tt.focus||'spin'),spin:perfect?1.35:good?1.15:1,perfect,stroke:tt.motion==='bhserve'?'bh':'fh',atk:fast?1:0});
+  flashAt(b,perfect,FWD[side]);
+  if(SET.fx===false||G.mode==='demo'||q==='poor') return;
+  const big=perfect?1:hum?.62:.45;
+  juiceRing(b,perfect?1.15:.62);
+  if(perfect||(hum&&fast)) sound('impact',{p:b,v:perfect?.42:.16});
+  if(G.mode!=='online'&&!HSTOP.to){ const r=rawT(); HSTOP.from=r; HSTOP.to=r+(perfect?(hum?.07:.045):hum?.032:.018); }
+  if(hum){ const kx=(tt.curl||0)*(side?-1:1); G.shake={t0:performance.now()/1000,dur:perfect?.11:.06,amp:perfect?.024:.01,kx:kx*(perfect?.012:.005),ky:-(perfect?.01:.004)}; }
+  // spin swirl: a bright arc spinning round the ball the way the ball spins
+  const R=SVI.sw.reduce((a,c)=>a.t0<=c.t0?a:c), m=R.m, f=FWD[side];
+  m.position.copy(b); m.rotation.set(0,0,0); m.quaternion.identity();
+  const col=perfect?0xffd25c:{cut:0x6ec8ff,drive:0xffa24c,side:0xb794ff,knuckle:0xffffff}[kind]||0xffffff;
+  m.material.color.setHex(col);
+  if(kind==='side'){ m.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(0,1,0)); R.dir=(tt.curl||1)*(side?-1:1); }      // spins about the vertical
+  else if(kind==='knuckle'){ m.quaternion.copy(camera.quaternion); R.dir=0; }                                                         // no spin: a flat burst facing the camera
+  else { m.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(1,0,0)); R.dir=(kind==='cut'?1:-1)*(f.z<0?1:-1); m.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),.85)); }   /* turned part-way to the camera so it reads as a wheel, not a line */        // about the side-to-side axis: under (back) or over (top)
+  R.base=m.quaternion.clone(); R.t0=performance.now()/1000; R.s=big*(perfect?1.25:1); m.visible=true;
+}
+function svImpactTick(){ const t=performance.now()/1000;
+  for(const R of SVI.sw){ if(!R.m.visible) continue; const a=(t-R.t0)/.4; if(a>=1){ R.m.visible=false; continue; }
+    const sc=(.075+.06*easeOut(a))*R.s; R.m.scale.set(sc,sc,sc); if(R.dir&&typeof ball!=='undefined'&&ball.visible&&a<.75) R.m.position.lerp(ball.position,.55);   /* rides along with the ball for a moment */
+    R.m.quaternion.copy(R.base); if(R.dir) R.m.rotateZ(R.dir*a*7.5); else R.m.rotateZ(a*1.2);
+    R.m.material.opacity=(R.dir?.95:.7)*(1-a)*(1-a); } }
+(function svImpactLoop(){ try{ svImpactTick(); }catch(e){} requestAnimationFrame(svImpactLoop); })();
 
 // ---- timing zone (1.4.238, patch_tzone): early = rising ball (fast, flat), late = heavy spin ----
 try{ Object.assign(I18N.en.t,{'라이징':'Rising ball','묵직한 회전':'Heavy spin','일찍 치면 라이징: 빠르고 회전이 적어요':'Hit early for a rising ball: fast, less spin','늦게 치면 묵직한 회전: 느리지만 회전이 많아요':'Hit late for heavy spin: slower, more spin'});
