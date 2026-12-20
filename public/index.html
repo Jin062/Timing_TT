@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<!-- build 1.4.267 20261216T122053Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
+<!-- build 1.4.268 20261216T122053Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
 <meta name="description" content="타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요. 설치 없이 브라우저에서 바로.">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://timing-tabletennis.pages.dev/">
 <link rel="canonical" href="https://timing-tabletennis.pages.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='28' fill='%23161d44'/%3E%3Cg transform='rotate(-38 50 70)'%3E%3Crect x='44' y='80' width='13' height='30' rx='4' fill='%23d6b07a'/%3E%3Cellipse cx='50' cy='58' rx='27' ry='29' fill='%23ef4b3f'/%3E%3C/g%3E%3Ccircle cx='86' cy='34' r='18' fill='none' stroke='%23ffd25c' stroke-width='4'/%3E%3Ccircle cx='86' cy='34' r='9' fill='%23ff9b3d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=1.4.267">
+<link rel="stylesheet" href="fonts/fonts.css?v=1.4.268">
 <style>#csPv{position:relative}
 #csPv>.p3c{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:2;display:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #csPv.case>.p3c{display:block}
@@ -3158,7 +3158,7 @@ body.pracmode .techtoast,body.tutmode .techtoast{top:calc(var(--hudTop,56px) + 5
     </div>
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.267 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.4.268 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -5100,7 +5100,7 @@ SET.scoreFx='big'; SET.pops=true;
 function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))}catch(e){}}
 try{ if(!localStorage.getItem('tt3d-mig-hud1')){ if(!COARSE&&SET.pads==='on'){ SET.pads='auto'; saveSet(); } localStorage.setItem('tt3d-mig-hud1','1'); } }catch(e){}
 SET.lang=LANG;
-const APP_VERSION='1.4.267';
+const APP_VERSION='1.4.268';
 // saves: settings, gear, story progress, best rally, tutorial flag (all localStorage 'tt3d-*'). A patch that changes
 // their shape adds a step here keyed on the version that wrote them; never drop or rename a key without migrating.
 (()=>{ let from=null; try{ from=localStorage.getItem('tt3d-ver'); localStorage.setItem('tt3d-ver',APP_VERSION); }catch(e){} })();
@@ -8122,7 +8122,7 @@ class Athlete{
     // ---- what the body wants this frame ----
     let yawT=0, hipT=0, hT=.76, leanT=.17, shiftT=0, fwdT=0, shTiltT=0;   // fwd: pelvis toward/away from table; shTiltT: shoulder drop (+) on racket side
     let handTarget=this.local(.15,.92,.5),   // ready: forearm out in front, elbow off the body
-        dirs=this.pen?[this.dirL(-.05,.6,.8),this.dirL(-.3,-.72,.62)]:[this.dirL(-.25,.15,.96),this.dirL(.96,-.03,.25)];   /* receive/ready: blade upright, edge toward the opponent, forehand rubber facing right-forward (user photo 2026-12-20) */   // shakehand ready: the same angle as the penhold (forehand side, face closed, blade angled down);    // racket continues the forearm, tip up a little, face square-ish
+        dirs=this.pen?[this.dirL(-.05,.6,.8),this.dirL(-.3,-.72,.62)]:[this.dirL(-.25,.15,.96),this.dirL(-.96,.03,-.25)];   /* receive/ready: blade upright, edge toward the opponent, handshake wrist (back of the hand out, backhand rubber to the racket side). (patch_readywr) the forehand rubber facing out twisted the forearm ~180 deg: palm out, fingers showing */   // shakehand ready: the same angle as the penhold (forehand side, face closed, blade angled down);    // racket continues the forearm, tip up a little, face square-ish
     let handDirect=null, hw=11;
     if(this.pen) dirs=[this.dirL(-.05,.6,.8),this.dirL(-.3,-.72,.62)];   // penhold ready: blade up and forward, the rubber face toward the opponent (face normal perpendicular to the blade)
     if(this.shR&&!this.serve) handTarget=((x,y,z)=>this.shR.clone().addScaledVector(this.ry(this.r,this.yaw),x).addScaledVector(this.ry(this.f,this.yaw),y).addScaledVector(UP,z))(.07,.43,-.19);
@@ -8237,7 +8237,8 @@ class Athlete{
       if(P.short&&!P.high){ const plan=typeof G!=='undefined'&&G.cpuPlan&&G.receiver===this.side?G.cpuPlan:null, w=plan?(plan.kind==='cut'?0:1):.4;
         if(w>0){ const fd=this.strokeDirs(s,s==='bh'?(plan&&plan.kind==='side'?'strawberry':'banana'):'flick','back'); bd[0].lerp(fd[0],w).normalize(); bd[1].lerp(fd[1],w).normalize(); } }
       const k=.3*unit+.7*back;
-      dirs=[dirs[0].clone().lerp(bd[0],k).normalize(),dirs[1].clone().lerp(bd[1],k).normalize()];
+      { const n0=s==='bh'&&!this.jp?dirs[1].clone().negate():dirs[1];   /* (patch_readywr) the ready pose's face is the forehand rubber; a backhand set-up blends from the same racket seen as its backhand rubber, or the blend passes through nothing and the racket spins round its handle */
+      dirs=[dirs[0].clone().lerp(bd[0],k).normalize(),n0.clone().lerp(bd[1],k).normalize()]; }
       // backhand topspin has compact torso coil (~0.32 rad) with deep knee load; forehand coils deeply like Ma Long / Xu Xin
       const stepAroundP=s==='fh'&&!P.short&&P.contact&&(P.contact.x*(this.ax||1)<-.12);
       yawT=(s==='fh'?(P.deep?-1.22:P.short?-.48:-(.96+.34*fpP+(stepAroundP?.24:0))):(P.deep?.58:P.short?.22:.34))*k*(1+.22*(this.charge||0)); hipT=yawT*(s==='fh'?(stepAroundP?.68:.58):.62);
@@ -8273,7 +8274,7 @@ class Athlete{
         // racket hand held naturally bent (~105 deg) close in front of right waist/stomach — zero sideways scarecrow gap
         const rh=shBase.clone().addScaledVector(rTy,.03).addScaledVector(fTy,.24+.045*sw).addScaledVector(UP,-.32);
         handTarget=handTarget.clone().lerp(rh,k);
-        const dR=[this.dirL(-.12,-.25,.95,this.yaw),this.dirL(.95,0,.12,this.yaw)]; dirs=[dirs[0].clone().lerp(dR[0],k).normalize(),dirs[1].clone().lerp(dR[1],k).normalize()]; } }
+        const dR=[this.dirL(-.12,-.25,.95,this.yaw),this.dirL(-.95,0,-.12,this.yaw)];   /* (patch_readywr) back of the hand out, as when the arm hangs */ dirs=[dirs[0].clone().lerp(dR[0],k).normalize(),dirs[1].clone().lerp(dR[1],k).normalize()]; } }
     if(this.react&&t-this.react.t0>(this.react.kind==='cele'?1.1:1.25)) this.react=null; this.celeO=null;
     if(this.react&&!this.swing&&!this.prep&&!(this.serve&&this.serve.kind)){
       const R=this.react, dur=R.kind==='cele'?1.1:1.25, age=t-R.t0;
@@ -8381,7 +8382,7 @@ class Athlete{
       // serve front-foot stomp right at contact (pro Ma Long / Fan Zhendong rhythm)
       if(S.serve&&!S._stomped&&a>=tc-.024){
         S._stomped=1; this._stompAt=t; this.dip=Math.max(this.dip,.076); this.hV-=.66;
-        if(typeof players!=='undefined'&&players.includes(this)&&typeof sound==='function') sound('stomp',{p:this.pos,v:/^(pend|rpend|hook|tomahawk|rtomahawk)$/.test(svK||'')?1.0:.78});
+        /* (patch_nostomp) no stomp sound at the serve: the user asked for the serve's low thud to go */
       }
       // contact gaze lock: pros keep head/eyes locked on the contact point ~110 ms after impact before tracking outgoing ball
       if(!S._gLocked&&a>=tc-.005&&S.c){ S._gLocked=1; this._gazeLock={p:S.c.clone(),until:S.t0+tc+.11}; }
@@ -9167,11 +9168,11 @@ class Athlete{
          used to take the short way, through palm-up, and the wrist looked to spin half a turn; it now turns palm-down */
       if(this.swing) this._zFlip=this._zTurn=0;
       if(this._zTurn) sgn=this._zTurn;
-      else if(this._zFlip&&ang>.25&&this._palmL&&!window.__NOROLL){   /* (only when the racket turns over to the other rubber outside a stroke: the way is picked once, then kept till it arrives) */ this._zFlip=0; const ref=elR.mid.clone().sub(sh[1]); ref.addScaledVector(fa,-ref.dot(fa));
+      else if(this._zFlip&&ang>.25&&this._palmL&&window.__ROLL){   /* (patch_readywr) off: with the handshake ready the short way is the forearm's way; forcing the long way spun the racket */    /* (only when the racket turns over to the other rubber outside a stroke: the way is picked once, then kept till it arrives) */ this._zFlip=0; const ref=elR.mid.clone().sub(sh[1]); ref.addScaledVector(fa,-ref.dot(fa));
         if(ref.lengthSq()>.004){ ref.normalize(); const pL=this._palmL, fsg=this.face<0?-1:1, lf=this.lefty;
           const rho=zv=>{ const zr=zv.clone().multiplyScalar(fsg), xr=y.clone().cross(zr), pw=xr.multiplyScalar(pL.x).addScaledVector(y,pL.y).addScaledVector(zr,pL.z); pw.addScaledVector(fa,-pw.dot(fa));
             let a_=Math.atan2(ref.clone().cross(pw).dot(fa),ref.dot(pw))*(lf?-1:1)+(lf?Math.PI:0); return Math.atan2(Math.sin(a_),Math.cos(a_)); };
-          const CUT=-.8, crosses=(dir,len)=>{ let r0=rho(zp); for(let i=1;i<=10;i++){ const r1=rho(zp.clone().applyAxisAngle(y,dir*len*i/10)); const d0=Math.atan2(Math.sin(r0-CUT),Math.cos(r0-CUT)), d1=Math.atan2(Math.sin(r1-CUT),Math.cos(r1-CUT)); if(d0*d1<0&&Math.abs(d0-d1)<Math.PI) return true; r0=r1; } return false; };
+          const CUT=(window.__CUT!=null?window.__CUT:1.92), crosses=(dir,len)=>{ let r0=rho(zp); for(let i=1;i<=10;i++){ const r1=rho(zp.clone().applyAxisAngle(y,dir*len*i/10)); const d0=Math.atan2(Math.sin(r0-CUT),Math.cos(r0-CUT)), d1=Math.atan2(Math.sin(r1-CUT),Math.cos(r1-CUT)); if(d0*d1<0&&Math.abs(d0-d1)<Math.PI) return true; r0=r1; } return false; };
           if(crosses(sgn,ang)&&!crosses(-sgn,2*Math.PI-ang)) sgn=-sgn; } this._zTurn=sgn; }
       if(sgn!==(Math.sign(zp.clone().cross(want).dot(y))||1)){ z=zp.applyAxisAngle(y,sgn*cap); }   /* the long way round: keep turning till there */
       else if(ang>cap){ z=zp.applyAxisAngle(y,sgn*cap); } else { z=want; this._zTurn=0; this._zFlip=0; }
