@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<!-- build 1.4.270 20261220T103523Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
+<!-- build 1.4.271 2026-12-20T10:53Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
 <meta name="description" content="타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요. 설치 없이 브라우저에서 바로.">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://timing-tabletennis.pages.dev/">
 <link rel="canonical" href="https://timing-tabletennis.pages.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='28' fill='%23161d44'/%3E%3Cg transform='rotate(-38 50 70)'%3E%3Crect x='44' y='80' width='13' height='30' rx='4' fill='%23d6b07a'/%3E%3Cellipse cx='50' cy='58' rx='27' ry='29' fill='%23ef4b3f'/%3E%3C/g%3E%3Ccircle cx='86' cy='34' r='18' fill='none' stroke='%23ffd25c' stroke-width='4'/%3E%3Ccircle cx='86' cy='34' r='9' fill='%23ff9b3d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=1.4.270">
+<link rel="stylesheet" href="fonts/fonts.css?v=1.4.271">
 <style>#csPv{position:relative}
 #csPv>.p3c{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:2;display:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #csPv.case>.p3c{display:block}
@@ -3158,7 +3158,7 @@ body.pracmode .techtoast,body.tutmode .techtoast{top:calc(var(--hudTop,56px) + 5
     </div>
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.270 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.4.271 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -5100,7 +5100,7 @@ SET.scoreFx='big'; SET.pops=true;
 function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))}catch(e){}}
 try{ if(!localStorage.getItem('tt3d-mig-hud1')){ if(!COARSE&&SET.pads==='on'){ SET.pads='auto'; saveSet(); } localStorage.setItem('tt3d-mig-hud1','1'); } }catch(e){}
 SET.lang=LANG;
-const APP_VERSION='1.4.270';
+const APP_VERSION='1.4.271';
 // saves: settings, gear, story progress, best rally, tutorial flag (all localStorage 'tt3d-*'). A patch that changes
 // their shape adds a step here keyed on the version that wrote them; never drop or rename a key without migrating.
 (()=>{ let from=null; try{ from=localStorage.getItem('tt3d-ver'); localStorage.setItem('tt3d-ver',APP_VERSION); }catch(e){} })();
@@ -7252,14 +7252,14 @@ function lathe(profile,seg=18,open=false){ const sm=[];   // Catmull-Rom through
 // elbow and knee; open, the tube ends on the joint ball's equator with the same radius and the same (radial) normals,
 // so the shading runs straight through the joint
 const GEO={
-  torso:lathe([[0,.158],[.06,.15],[.14,.136],[.3,.132],[.52,.152],[.7,.172],[.8,.18],[.86,.176],[.905,.155],[.94,.124],[.97,.088],[1,.056]],36),
+  torso:lathe([[0,.158],[.06,.15],[.14,.136],[.3,.132],[.52,.152],[.7,.172],[.8,.18],[.86,.176],[.9,.159],[.935,.134],[.962,.107],[.984,.08],[1,.056]],36)/* (patch_smoothbody) rounder shoulder slope */,
   // women's build: narrower shoulders, a defined waist, hips a touch wider, a fuller chest line
-  torsoF:lathe([[0,.164],[.06,.158],[.16,.14],[.32,.122],[.5,.134],[.66,.156],[.78,.164],[.85,.165],[.9,.146],[.94,.116],[.97,.082],[1,.052]],24),
+  torsoF:lathe([[0,.164],[.06,.158],[.16,.14],[.32,.122],[.5,.134],[.66,.156],[.78,.164],[.85,.165],[.9,.146],[.94,.116],[.97,.082],[1,.052]],36),
   // (ends are shaped to meet the joint balls at the same radius, with a short swell into them, so an elbow or a knee
   // reads as one surface bending instead of a tube plugged into a ball)
-  uArm:lathe([[0,.9],[.08,.95],[.3,1],[.62,.94],[.86,.8],[.95,.775],[1,.77]],20,true), fArm:lathe([[0,.92],[.06,.95],[.22,1],[.55,.82],[.85,.6],[.95,.54],[1,.53]],10,true),
-  thigh:lathe([[0,1],[.35,.97],[.7,.84],[.9,.73],[.97,.705],[1,.7]],10,true), shin:lathe([[0,.9],[.08,.95],[.2,1],[.45,.9],[.75,.62],[.92,.52],[1,.5]],10,true),
-  sleeve:lathe([[0,.86],[.6,.98],[1,1.06]]), cuff:lathe([[0,1],[1,1.02]]), shortLeg:lathe([[0,1.3],[.3,1.4],[.75,1.52],[1,1.56]],24,true), sock:lathe([[0,1],[.85,.96],[1,.98]]),
+  uArm:lathe([[0,.9],[.08,.95],[.3,1],[.62,.94],[.86,.8],[.95,.775],[1,.77]],20,true), fArm:lathe([[0,.92],[.06,.95],[.22,1],[.55,.82],[.85,.6],[.95,.54],[1,.53]],20,true),
+  thigh:lathe([[0,1],[.35,.97],[.7,.84],[.9,.73],[.97,.705],[1,.7]],20,true), shin:lathe([[0,.9],[.08,.95],[.2,1],[.45,.9],[.75,.62],[.92,.52],[1,.5]],20,true),
+  sleeve:lathe([[0,.42],[.06,.7],[.14,.86],[.24,.94],[.5,.97],[.8,.99],[1,1.0]],24)/* (patch_smoothbody) no flared bell */, cuff:lathe([[0,1],[1,1.02]]), shortLeg:lathe([[0,1.3],[.3,1.4],[.75,1.52],[1,1.56]],24,true), sock:lathe([[0,1],[.85,.96],[1,.98]]),
   neck:lathe([[0,1.1],[.5,.95],[1,.92]],14),
   // shoulder line: from the base of the neck out over the shoulder joint, so the sleeve grows out of the shirt instead of sitting on it like a pad
   yoke:lathe([[0,.62],[.25,.86],[.6,.98],[1,1]],18)};
@@ -8001,7 +8001,7 @@ class Athlete{
       hook:[[D(.58,-.28,.76,Y),D(-.66,.34,.67,Y)],[D(-.24,-.22,.94,Y),D(-.82,.28,.50,Y)],[D(-.82,.12,.56,0),D(-.44,.34,.83,0)]],
       chopdown:[[D(.25,.9,.1,Y),D(-.3,.15,.95,Y)],[D(.6,-.1,.6,Y),D(-.2,.6,.75,Y)],[D(.2,-.75,.5,Y),D(-.2,.7,.6,Y)]],   // racket up by the shoulder, chops down through the ball
       // tomahawk: racket in front of the racket shoulder, tip up, face turned in toward the body; the elbow is the pivot
-      tomahawk:[[D(.15,.95,-.2,Y),D(-.82,0,-.51,Y)],[D(-.05,.75,.65,Y),D(-.82,0,-.51,Y)],[D(-.61,-.7,.35,Y),D(-.82,-.2,-.51,Y)]],   // (patch_svtoma3) forehand rubber toward the body from the hold to contact, chopping down the right side of the ball   // Ovtcharov: racket upright by the ear, chopped down and across in front of the face
+      tomahawk:[[D(.15,.95,-.2,Y),D(-.82,0,-.51,Y)],[D(-.05,.75,.65,Y),D(-.82,0,-.51,Y)],[D(-.61,-.7,.35,Y),D(-.82,-.2,-.51,Y)]],   // (patch_svtoma3) forehand rubber toward the body from the hold to contact, chopping down the right side of the ball   // pro: racket upright by the ear, chopped down and across in front of the face
       // kicker: face a little closed, driven forward and up
       kicker:[[D(.85,.3,-.25,Y),D(.05,-.2,1,Y)],[D(.7,.35,.55,Y),D(0,-.2,1,Y)],[D(-.25,.75,.6,Y),D(-.35,-.25,.9,Y)]],
       // backhand topspin serve: from low by the left hip, brushed up over the ball, finishing high to the right
@@ -8239,14 +8239,14 @@ class Athlete{
       const k=.3*unit+.7*back;
       { const n0=s==='bh'&&!this.jp?dirs[1].clone().negate():dirs[1];   /* (patch_readywr) the ready pose's face is the forehand rubber; a backhand set-up blends from the same racket seen as its backhand rubber, or the blend passes through nothing and the racket spins round its handle */
       dirs=[dirs[0].clone().lerp(bd[0],k).normalize(),n0.clone().lerp(bd[1],k).normalize()]; }
-      // backhand topspin has compact torso coil (~0.32 rad) with deep knee load; forehand coils deeply like Ma Long / Xu Xin
+      // backhand topspin has compact torso coil (~0.32 rad) with deep knee load; forehand coils deeply like pro
       const stepAroundP=s==='fh'&&!P.short&&P.contact&&(P.contact.x*(this.ax||1)<-.12);
       yawT=(s==='fh'?(P.deep?-1.22:P.short?-.48:-(.96+.34*fpP+(stepAroundP?.24:0))):(P.deep?.58:P.short?.22:.34))*k*(1+.22*(this.charge||0)); hipT=yawT*(s==='fh'?(stepAroundP?.68:.58):.62);
       hT=P.chopper?.73-(.21+.04*pTopK-.04*pBsK)*back:P.deep?.75-(.18+.03*pTopK-.03*pBsK)*back:P.short?.75-.06*back:.76-.05*back;   // a defender sinks low before the chop
       if(P.far) hT-=.065*back;
       leanT=P.short?.22+.19*back:P.deep?.25+.11*back:side>0&&!P.high?.20+(.07+.06*fpP)*back:.23+(.06+.08*pBsK)*back;
       if(P.chopper) leanT+=.08*back;
-      // shoulder tilt: unmistakable Ma Long / Xu Xin FH racket-shoulder drop on coil; BH coils opposite shoulder down
+      // shoulder tilt: unmistakable pro FH racket-shoulder drop on coil; BH coils opposite shoulder down
       if(s==='fh'&&!P.short&&!P.high) shTiltT=((P.deep||P.chopper?.085:.105+.055*fpP)+(P.far?.03:0)+.035*(this.charge||0))*back*(1-.35*(P.q||0));
       else if(s==='bh'&&!P.short&&!P.high) shTiltT=(P.deep||P.chopper?-.065:-(.038+.045*pBsK))*back*(1-.35*(P.q||0));
       // loading: forehand loads right leg deeply; backhand sinks low over knees ready to explode upward
@@ -8265,7 +8265,7 @@ class Athlete{
       const k=this.move?.35:1; hT-=.065*k; leanT+=.15*k; shiftT+=.022*Math.sin(t*2.4+this.side)*k;
       handTarget=handTarget.clone().lerp(this.local(.1,.9,.56),k); }
     { const k=this._rx||0; if(k>.001&&!this.prep&&!this.swing){ const m=this.move, h=m&&m.walk?m.p1.clone().sub(this.pos).setY(0):null, Lr=h?h.length():0;   /* (patch_btw) */
-        // Togami / Calderano between-point posture: relaxed athletic knees (not stiff upright puppet), elbows tucked close to ribs, forearms comfortably bent in front of waist
+        // pro between-point posture: relaxed athletic knees (not stiff upright puppet), elbows tucked close to ribs, forearms comfortably bent in front of waist
         hT+=(.84-hT)*k; leanT+=(.12-leanT)*k; shiftT*=1-k; fwdT*=1-k;
         let yh=0; if(m&&m.gait&&Lr>.06){ h.divideScalar(Lr); let a1=Math.atan2(this.f.x*h.z-this.f.z*h.x,this.f.dot(h)); a1=-a1; if(this.ry(this.f,a1).dot(h)<this.ry(this.f,-a1).dot(h)) a1=-a1; yh=clamp(a1,-.75,.75)*smooth(clamp((Lr-.10)/.35,0,1)); }
         yawT+=(yh-yawT)*k; hipT+=(yh-hipT)*k;
@@ -8284,13 +8284,13 @@ class Athlete{
       if(R.kind==='cele'&&CELE[R.id]){ const o=CELE[R.id].f(age); handTarget=handTarget.clone().lerp(this.local(...o.R),k); yawT+=(o.yaw||0)*k; leanT+=(o.lean||0)*k; hT+=(o.h||0)*k; this.celeO={k,T:this.local(...o.R),L:o.L&&this.local(...o.L),tip:o.tip,face:o.face,Lh:k>.35?CELE[R.id].Lh:null}; }
       else if(R.kind==='win'){
         const st=R.style||'cho', dr=R.dir||1;
-        // Togami style: racket arm stays compact and close by right hip/thigh (~115 deg bend, elbow against ribs)
+        // pro style: racket arm stays compact and close by right hip/thigh (~115 deg bend, elbow against ribs)
         const relaxR=shR0.clone().addScaledVector(rTy,.04).addScaledVector(fTy,.18+.04*wsw).addScaledVector(UP,-.34);
         handTarget=handTarget.clone().lerp(relaxR,k*.9);
         const rDirs=[this.dirL(.05,-.55,.82,this.yaw),this.dirL(-.88,-.05,.46,this.yaw)];
         dirs=[dirs[0].clone().lerp(rDirs[0],k*.85).normalize(),dirs[1].clone().lerp(rDirs[1],k*.85).normalize()];
         if(st==='cho'){
-          // exact Togami "Choo!" fist pump: elbow tucked tight to left ribs, clenched fist held in front of left chest & pulled briskly in
+          // pro fist pump: elbow tucked tight to left ribs, clenched fist held in front of left chest & pulled briskly in
           const up=smooth(clamp(age/.16,0,1)), pull=smooth(clamp((age-.15)/.22,0,1)), relx=smooth(clamp((age-.68)/.36,0,1));
           const pK=pull*(1-relx);
           yawT+=(.42*dr)*k; hipT+=(.26*dr)*k; leanT+=(.09*pK)*k; hT-=(.045*pK)*k;
@@ -8307,7 +8307,7 @@ class Athlete{
           this.celeO={k, Lh:null, headP:-.15*nod, headY:.14*dr*k};
         }
       }else{
-        // Calderano style loser reset: both arms stay compact near waist/thighs, brief natural head/shoulder reaction
+        // pro style loser reset: both arms stay compact near waist/thighs, brief natural head/shoulder reaction
         const st=R.style||'sighUp', dr=R.dir||1;
         const relaxR=shR0.clone().addScaledVector(rTy,.04).addScaledVector(fTy,.20+.04*wsw).addScaledVector(UP,-.34);
         handTarget=handTarget.clone().lerp(relaxR,k*.9);
@@ -8379,7 +8379,7 @@ class Athlete{
         const ml=Math.max(.24,m1.length());
         m1=this.r.clone().multiplyScalar(.16).addScaledVector(UP,-.74-.14*sTopK+.32*sBsK).addScaledVector(this.f,.64-.26*sTopK+.28*sBsK).normalize().multiplyScalar(ml);
       }
-      // serve front-foot stomp right at contact (pro Ma Long / Fan Zhendong rhythm)
+      // serve front-foot stomp right at contact (pro pro rhythm)
       if(S.serve&&!S._stomped&&a>=tc-.024){
         S._stomped=1; this._stompAt=t; this.dip=Math.max(this.dip,.076); this.hV-=.66;
         /* (patch_nostomp) no stomp sound at the serve: the user asked for the serve's low thud to go */
@@ -8715,7 +8715,7 @@ class Athlete{
     // serving: staggered side-on stance ONLY once settled at serve spot (while walking, keep natural walking steps)
     if((this.serve&&(this._rx||0)<.45)||(this.swing&&this.swing.serve&&(t-this.swing.t0)<.5)){ want[0]=this.pos.clone().addScaledVector(rF,-.2).addScaledVector(fF,.24).setY(0); want[1]=this.pos.clone().addScaledVector(rF,.3).addScaledVector(fF,-.3).setY(0);
       if(this.swing&&this.swing.serve&&this.swing.kind==='hook'){ const S_=this.swing, u=smooth(clamp((t-S_.t0-(S_.tc||CONTACT_LAG)-.02)/.2,0,1)), ha=(S_.svAim||0)*(this.lefty?-1:1); if(u>0) want[1].lerp(this.pos.clone().addScaledVector(rF,.15+.09*ha).addScaledVector(fF,-.03).setY(0),u); } }
-    // wide-ball crossover stride (Xu Xin / Ma Long): when sprinting laterally to a wide ball, allow the trailing foot
+    // wide-ball crossover stride (pro): when sprinting laterally to a wide ball, allow the trailing foot
     // a brief controlled crossover stride; otherwise keep standard side-step foot separation
     if((this._rx||0)>.5&&!this.prep&&!this.swing&&!(this.move&&this.move.gait)){ const k_=1-.6*this._rx; want.forEach(w=>{ const d=w.clone().sub(this.pos).setY(0); w.copy(this.pos).setY(w.y).addScaledVector(d,k_); }); }   /* (patch_btw) standing at ease: feet about shoulder width */
     const crossSprint=!this.serve&&!(this.swing&&this.swing.serve)&&!lungeC&&Math.abs(this.vel.dot(this.r))>1.75&&speed>1.85;
@@ -9030,7 +9030,7 @@ class Athlete{
         handL=at(hx,hy,hz); }
       const v=handL.clone().sub(sh[0]), L=v.length(); if(L>reachL) handL.copy(sh[0]).addScaledVector(v,reachL/L); }
     this.palm.copy(palm); this.palmHold=null;
-    const PL=this.vpose, relL=v=>sh[0].clone().addScaledVector(rT,v[0]).addScaledVector(UP,v[1]).addScaledVector(fT,v[2]); if(PL) handL=relL(PL.L); else if((this._rx||0)>.001&&!this.prep&&!this.swing&&!(this.serve&&this.serve.kind)){ const sw=this._wsw||0, rl=sh[0].clone().addScaledVector(rT,.0).addScaledVector(UP,-.39).addScaledVector(fT,.34-.045*sw); handL=handL.clone().lerp(rl,this._rx); }   /* Togami/Calderano between-point free arm: comfortably bent close in front of left waist, zero scarecrow gap */
+    const PL=this.vpose, relL=v=>sh[0].clone().addScaledVector(rT,v[0]).addScaledVector(UP,v[1]).addScaledVector(fT,v[2]); if(PL) handL=relL(PL.L); else if((this._rx||0)>.001&&!this.prep&&!this.swing&&!(this.serve&&this.serve.kind)){ const sw=this._wsw||0, rl=sh[0].clone().addScaledVector(rT,.0).addScaledVector(UP,-.39).addScaledVector(fT,.34-.045*sw); handL=handL.clone().lerp(rl,this._rx); }   /* pro between-point free arm: comfortably bent close in front of left waist, zero scarecrow gap */
     if(this.celeO&&!(this.serve&&this.serve.kind)){
       const ck=this.serve?this.celeO.k*(this._rx||0):this.celeO.k;
       if(this.celeO.L) handL=handL.clone().lerp(this.celeO.L,ck);
@@ -9063,13 +9063,13 @@ class Athlete{
     const aK=this.armK||1, lK=this.legK||1;
     limb(m.thighL,hips[0].clone().lerp(knees[0].mid,.4),knees[0].mid,.078*lK); limb(m.shinL,knees[0].mid,knees[0].end,.06*lK);
     limb(m.thighR,hips[1].clone().lerp(knees[1].mid,.4),knees[1].mid,.078*lK); limb(m.shinR,knees[1].mid,knees[1].end,.06*lK);
-    limb(m.uArmR,sh[1],elR.mid,.055*aK); limb(m.fArmR,elR.mid,elR.end,.046*aK);
-    limb(m.uArmL,sh[0],elL.mid,.055*aK); limb(m.fArmL,elL.mid,elL.end,.046*aK);
-    const shI=[[sh[0],elL.mid],[sh[1],elR.mid]].map(([q,e])=>q.clone().addScaledVector(e.clone().sub(q).normalize(),-.03*aK));   // the sleeve runs on the arm's own line, starting 3 cm back inside the shoulder's round (so the arm never shows through it)
-    limb(m.sleeveR,shI[1],sh[1].clone().lerp(elR.mid,.46),.06*aK); limb(m.sleeveL,shI[0],sh[0].clone().lerp(elL.mid,.46),.06*aK);
+    limb(m.uArmR,sh[1].clone().lerp(elR.mid,.14),elR.mid,.055*aK); limb(m.fArmR,elR.mid,elR.end,.046*aK);
+    limb(m.uArmL,sh[0].clone().lerp(elL.mid,.14),elL.mid,.055*aK); limb(m.fArmL,elL.mid,elL.end,.046*aK);
+    const shI=[[sh[0],elL.mid],[sh[1],elR.mid]].map(([q,e])=>q.clone().addScaledVector(e.clone().sub(q).normalize(),-.055*aK));   /* (patch_smoothbody) sleeve starts further in with a domed top */   // the sleeve runs on the arm's own line, starting 3 cm back inside the shoulder's round (so the arm never shows through it)
+    limb(m.sleeveR,shI[1],sh[1].clone().lerp(elR.mid,.46),.057*aK); limb(m.sleeveL,shI[0],sh[0].clone().lerp(elL.mid,.46),.057*aK);
     { const base=C.clone().addScaledVector(UP,.062);   // from beside the neck, sloping down and out over the joint (the trapezius line)
       m.yokeR.scale.set(1e-4,1e-4,1e-4); m.yokeL.scale.set(1e-4,1e-4,1e-4); }
-    limb(m.cuffR,sh[1].clone().lerp(elR.mid,.41),sh[1].clone().lerp(elR.mid,.47),.065*aK); limb(m.cuffL,sh[0].clone().lerp(elL.mid,.41),sh[0].clone().lerp(elL.mid,.47),.065*aK);
+    limb(m.cuffR,sh[1].clone().lerp(elR.mid,.41),sh[1].clone().lerp(elR.mid,.47),.0595*aK); limb(m.cuffL,sh[0].clone().lerp(elL.mid,.41),sh[0].clone().lerp(elL.mid,.47),.0595*aK);
     shortsBuild(m,hips,knees,lK,this.joints);
     const sl=this.sockLen||.34; limb(m.sockL,knees[0].end.clone().lerp(knees[0].mid,sl),knees[0].end,.042*lK); limb(m.sockR,knees[1].end.clone().lerp(knees[1].mid,sl),knees[1].end,.042*lK);
     { // the collar sits on the top of the shirt itself (the torso mesh runs from P-3cm to C+8cm), turned with the chest:
@@ -9084,8 +9084,8 @@ class Athlete{
     { const w=this.wrist||'none'; this.wbR.visible=w!=='none'; this.wbL.visible=w==='both';
       if(w!=='none') limb(this.wbR,elR.mid.clone().lerp(elR.end,.74),elR.mid.clone().lerp(elR.end,.88),.05*aK);
       if(w==='both') limb(this.wbL,elL.mid.clone().lerp(elL.end,.74),elL.mid.clone().lerp(elL.end,.88),.049*aK); }
-    const shMid=sh[0].clone().add(sh[1]).multiplyScalar(.5), shIn=sh.map(q=>q.clone().add(shMid.clone().sub(q).setLength(.035*aK)));   // the shoulder's round sits 3.5 cm in from the joint, mostly inside the trunk
-    const js=[['shR',shIn[1],.061*aK],['shL',shIn[0],.061*aK],['elR',elR.mid,.0424*aK],['elL',elL.mid,.0424*aK],['haR',elR.end,.0246*aK],['haL',elL.end,.0246*aK],
+    const shMid=sh[0].clone().add(sh[1]).multiplyScalar(.5), shIn=sh.map(q=>q.clone().add(shMid.clone().sub(q).setLength(.046*aK)).addScaledVector(UP,-.008*aK));   /* (patch_smoothbody) the shoulder ball stuck out above the shirt like a pad */   // the shoulder's round sits 3.5 cm in from the joint, mostly inside the trunk
+    const js=[['shR',shIn[1],.047*aK],['shL',shIn[0],.047*aK],['elR',elR.mid,.0424*aK],['elL',elL.mid,.0424*aK],['haR',elR.end,.0246*aK],['haL',elL.end,.0246*aK],
       ['knL',knees[0].mid,.0532*lK],['knR',knees[1].mid,.0532*lK],['hiL',hips[0],.084*lK],['hiR',hips[1],.084*lK]];
     for(const [n,p,r] of js){j[n].position.copy(p);j[n].scale.setScalar(r)}
     for(let i=0;i<2;i++){
@@ -9133,7 +9133,7 @@ class Athlete{
       if(ax.lengthSq()>1e-6) y.applyAxisAngle(ax.normalize(),Math.min(fhD?M2.penFh:(S2||P2||this.serve?.85:.2),y.angleTo(dn)));
       { const bh_=S2?(!S2.serve&&S2.stroke==='bh'&&S2.kind!=='smash'):!!(P2&&P2.stroke==='bh');
         if(bh_){ const flkFin=!this.jp&&S2&&(S2.kind==='banana'||S2.kind==='strawberry')?smooth(clamp((t-S2.t0-(S2.tc||CONTACT_LAG))/.16,0,1)):0;
-          const yt=this.jp?this.dirL(-.85,-.42,.3,this.yaw):this.dirL(-.3+.48*flkFin,-.92+1.38*flkFin,.22+.32*flkFin,this.yaw); y.lerp(yt,.8).normalize(); } }   /* (patch_penmo) penhold backhand: tip down at prep/contact, lifting UP beside head on flick finish (Xu Xin ref) */
+          const yt=this.jp?this.dirL(-.85,-.42,.3,this.yaw):this.dirL(-.3+.48*flkFin,-.92+1.38*flkFin,.22+.32*flkFin,this.yaw); y.lerp(yt,.8).normalize(); } }   /* (patch_penmo) penhold backhand: tip down at prep/contact, lifting UP beside head on flick finish (pro ref) */
       // a penhold blade hangs from the fingers: it swings round smoothly, never whips to a new direction in one frame
       if(this.penY&&dt>0){ const a=this.penY.angleTo(y), cap=(this.swing?24:9)*dt; if(a>cap){ const ax2=this.penY.clone().cross(y); if(ax2.lengthSq()>1e-8) y.copy(this.penY).applyAxisAngle(ax2.normalize(),cap); } }
       this.penY=y.clone(); }
@@ -9494,7 +9494,7 @@ function shoeGeos(s){
 // seat: an elliptic tube from the waist (under the shirt) down to the crotch, fixed to the pelvis.
 // legs: each starts as exactly its half of the seat's bottom ring (a "D": the half ellipse + the inseam across the middle),
 // so leg and seat meet edge to edge with no ledge, then bends to a plain loose hem square to the thigh.
-const SHD={N:32,MS:6,ML:10};
+const SHD={N:32,MS:6,ML:14};
 function shortsDyn(M){ const N=SHD.N, g=new T.BufferGeometry(), pos=new Float32Array((N+1)*M*3), uv=new Float32Array((N+1)*M*2), idx=[];
   for(let j=0;j<M;j++) for(let i=0;i<=N;i++){ const k=j*(N+1)+i; uv[k*2]=i/N; uv[k*2+1]=j/(M-1); }
   for(let j=0;j<M-1;j++) for(let i=0;i<N;i++){ const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1; idx.push(a,c,b,b,c,d); }
@@ -9529,7 +9529,7 @@ function shortsBuild(m,hips,knees,lK,joints){ const S=_sf, N=SHD.N, seat=m.short
     S.t.copy(hip).sub(hm); const sg=Math.sign(S.t.dot(S.xv))||1;
     S.H.copy(hip).lerp(knee,.6); S.d.copy(knee).sub(hip).normalize();
     S.e1.copy(S.xv).addScaledVector(S.d,-S.xv.dot(S.d)).normalize(); S.e2.copy(S.d).cross(S.e1);
-    const sC=Math.min(.85,Math.max(.25,TH/(TH+CR.distanceTo(S.H)))), rH=.12*lK;
+    const sC=Math.min(.85,Math.max(.25,TH/(TH+CR.distanceTo(S.H)))), rH=.102*lK;   /* (patch_smoothbody) hem was a wide box round the thigh */
     fr(1,F); const Pc=F.C.clone().addScaledVector(F.X,sg*F.Rx*.5);
     for(let j=0;j<M;j++){ const s=j/(M-1);
       fr(Math.min(1,s/sC),F); const cx=F.Rx*.5, w=s<=sC?0:(s-sC)/(1-sC), ww=w*w*(3-2*w);
@@ -13258,7 +13258,7 @@ function whiff(side,early,swPt,power=0,fromNet=false){
   players[side].prep=null; G.whiff=true;
   G.phase='fail';
   const remEnd=G.path?(G.pathStart+G.path.total+.42):(now()+.7);
-  G.failUntil=Math.max(now()+.58,remEnd);
+  G.failUntil=Math.max(now()+.58,Math.min(remEnd,now()+.9));   /* (patch_quickpt) don't stand still until the ball stops rolling */
   G.pendingPoint=1-side;
 }
 function fail(side,type,p,msg,opts){
@@ -13276,9 +13276,9 @@ function fail(side,type,p,msg,opts){
   G.whiff=false;
   G.path=failPath(type,side,p,opts); G.pathStart=now(); G.lastSeg=-1;
   G.trailPts.length=0; if(p) G.trailPts.push(p.clone());
-  G.phase='fail'; G.failUntil=now()+G.path.total+.5; G.pendingPoint=1-side;
+  G.phase='fail'; G.failUntil=now()+Math.min(G.path.total+.5,1.0); G.pendingPoint=1-side;   /* (patch_quickpt) the ball rolls on while the players react */
 }
-function miss(side){juiceWinner(side);flowBreak(side);if(side===0&&!isCPU(0))msRec('miss');if(G.mode==='online'&&side===0)netSend({t:'miss'});if(G.tut&&side===0)popup(side,'놓쳤어요','var(--p1)');if(G.tut&&side===0)tutFail('miss');players[side].prep=null;G.phase='fail';G.failUntil=G.pathStart+G.path.total+.4;G.pendingPoint=1-side}
+function miss(side){juiceWinner(side);flowBreak(side);if(side===0&&!isCPU(0))msRec('miss');if(G.mode==='online'&&side===0)netSend({t:'miss'});if(G.tut&&side===0)popup(side,'놓쳤어요','var(--p1)');if(G.tut&&side===0)tutFail('miss');players[side].prep=null;G.phase='fail';G.failUntil=Math.min(G.pathStart+G.path.total+.4,now()+.7);G.pendingPoint=1-side}
 function bigScore(w){
   const el=$('s'+w); if(el){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   if(SET.scoreFx!=='big'||G.mode==='demo'||G.tut) return;
@@ -13447,22 +13447,22 @@ const STORY=[
    ai:lv(17,{depthVar:.65}),
    tip:'하프롱 서브와 찹 블록으로 박자를 빼앗아요. 프로 무대의 마지막 상대예요.'}];
 const TEAMS=[ // world team rank, name, kit, ace (1.4.159: one ace per country, 16 countries)
-  [16,'나이지리아','u-lagoon',['Quadri Arunde']],
-  [15,'미국','u-royal',['Kanak Jhala']],
-  [14,'인도','u-solar',['Manav Thakur']],
-  [13,'이집트','u-crimson',['Omar Assad']],
-  [12,'포르투갈','u-ember',['Marcos Freito']],
-  [11,'잉글랜드','u-clean',['Liam Pitchley']],
-  [10,'슬로베니아','u-harbor',['Darko Jorgov']],
-  [9,'홍콩','basic-red',['Wong Chun Yin']],
-  [8,'브라질','canarinho',['Hugo Calderino']],
-  [7,'대한민국','kor',['Jang Woo-jun']],
-  [6,'독일','ger',['Dang Qiao']],
-  [5,'대만','tpe',['Lin Yun-jie']],
-  [4,'일본','venus',['Sora Matsujima']],
-  [3,'스웨덴','nordic',['Truls Mörgren']],
-  [2,'프랑스','bleu',['Félix Lebrin']],
-  [1,'중국','star-red',['Wang Chuxin']]];
+  [16,'나이지리아','u-lagoon',['Emeka Adeyinka']],
+  [15,'미국','u-royal',['Jordan Whitlock']],
+  [14,'인도','u-solar',['Rohan Varadkar']],
+  [13,'이집트','u-crimson',['Karim Elsawy']],
+  [12,'포르투갈','u-ember',['Tiago Morais']],
+  [11,'잉글랜드','u-clean',['Oliver Hartwell']],
+  [10,'슬로베니아','u-harbor',['Luka Zorman']],
+  [9,'홍콩','basic-red',['Ho Ka Lok']],
+  [8,'브라질','canarinho',['Rafael Monteiro']],
+  [7,'대한민국','kor',['Han Seo-jun']],
+  [6,'독일','ger',['Jonas Weidmann']],
+  [5,'대만','tpe',['Chen Po-wei']],
+  [4,'일본','venus',['Riku Takanashi']],
+  [3,'스웨덴','nordic',['Elias Lindqvist']],
+  [2,'프랑스','bleu',['Bastien Moreau']],
+  [1,'중국','star-red',['Zhao Haoran']]];
 // the national-team challenge: every player is a stage of their own (three per team, the ace last), and the whole ladder keeps
 // climbing from a first opponent who is already clearly tougher than the last pro stage
 // how each national player plays in this game: one of six types layered on the ladder's skill. It is the game's reading of
@@ -13476,11 +13476,11 @@ const ARCH={
   serve:{name:'서브·3구 공격',hint:'짧은 서브로 리시브를 띄운 뒤 3구째에 끝내요. 리시브는 낮게 커트로 받으세요.',d:{sShort:.25,serveMix:[1,2,4,2.5],kill:.01,power:.4,rcv:-.01}},
   counter:{name:'중후진 카운터',hint:'멀리 떨어져 끈질기게 받아쳐요. 좌우 코너로 크게 흔드세요.',d:{pace:.06,hit:.008,def:.02,depthVar:.25,power:.32,corner:-.1}},
   complete:{name:'올라운드',hint:'약점이 거의 없어요. 퍼펙트 타이밍으로 한 공 한 공 압박하세요.',d:{hit:.004,perf:.03,read:.01,power:.3,side:.08}}};
-const P_ARCH={'Vito Ishimi':'speed','Guilhermo Teodaro':'counter','Hugo Calderino':'power','Oh Jun-seok':'speed','Lim Jong-hyun':'spin','Jang Woo-jun':'power',
-  'Benedikt Dudek':'power','Patrik Franzen':'serve','Dang Qiao':'speed','Kuo Guan-hao':'speed','Feng Yi-hsun':'counter','Lin Yun-jie':'spin',
-  'Shunsuke Tokami':'power','Tomokazu Harimura':'speed','Sora Matsujima':'spin','Kristian Karlsten':'counter','Anton Kjellberg':'power','Truls Mörgren':'serve',
-  'Simon Gauzet':'counter','Alexis Lebrin':'power','Félix Lebrin':'speed','Liang Jingkai':'power','Lin Shidao':'speed','Wang Chuxin':'complete'};
-Object.assign(P_ARCH,{"Quadri Arunde": "power", "Kanak Jhala": "speed", "Manav Thakur": "counter", "Omar Assad": "power", "Marcos Freito": "spin", "Liam Pitchley": "complete", "Darko Jorgov": "power", "Wong Chun Yin": "speed"});
+const P_ARCH={'Kaito Sugawara':'speed','Diego Ferraz':'counter','Rafael Monteiro':'power','Yoon Ji-ho':'speed','Baek Min-jae':'spin','Han Seo-jun':'power',
+  'Lukas Brenner':'power','Niklas Hartmann':'serve','Jonas Weidmann':'speed','Huang Cheng-en':'speed','Lai Wei-jie':'counter','Chen Po-wei':'spin',
+  'Haruto Kitamura':'power','Sota Kurosawa':'speed','Riku Takanashi':'spin','Oskar Bergvall':'counter','Viktor Halvorsen':'power','Elias Lindqvist':'serve',
+  'Julien Garnier':'counter','Antoine Ferrand':'power','Bastien Moreau':'speed','Sun Yifan':'power','Gao Zhenyu':'speed','Zhao Haoran':'complete'};
+Object.assign(P_ARCH,{"Emeka Adeyinka": "power", "Jordan Whitlock": "speed", "Rohan Varadkar": "counter", "Karim Elsawy": "power", "Tiago Morais": "spin", "Oliver Hartwell": "complete", "Luka Zorman": "power", "Ho Ka Lok": "speed"});
 function archAI(ai,name){ const A=ARCH[P_ARCH[name]]; if(!A) return ai; const o={...ai};
   for(const [k,v] of Object.entries(A.d)){ if(k==='serveMix') o.serve=v; else if(k==='power') o.power=v; else o[k]=(o[k]??(k==='kill'?1:0))+v; }
   for(const k of ['hit','read','rcv','perf','kill','def','corner','depthVar','side','sShort']) if(o[k]!=null) o[k]=clamp(o[k],0,k==='perf'?.95:.995);
@@ -13494,31 +13494,31 @@ const LAST_AMATEUR=SIDX('pro2');                         // beating this one ope
 const challengeOpen=()=>SP.cleared>=LAST_AMATEUR;
 // ---- national players' styles ----
 const PSTYLE={
-  "Marcos Freito":{L:1,note:'왼손 · 회전 많은 포핸드'},
-  'Wang Chuxin':{L:1,sv:{pend:3,hook:2,rpend:1},toss:'body',low:.035,stepIn:1,flick:.45,note:'왼손 · 같은 모션의 펜듈럼/훅 서브 · 낮은 자세 · 치키타'},
-  'Lin Shidao':{sv:{hook:3,rpend:1.5,pend:1},bh:.2,note:'훅(역회전) 서브 · 백핸드 위주'},
-  'Liang Jingkai':{low:.015},
-  'Félix Lebrin':{pen:1,pace:.95,blade:'OBLIQ Fjord CS',note:'중국식 펜홀더 · 빠른 전진 공격'},
-  'Alexis Lebrin':{tT:1.1},
-  'Simon Gauzet':{tH:1.15},
-  'Truls Mörgren':{sv:{pend:3,chopdown:1,hook:1.5},bh:.12,chopBlock:.22,note:'펜듈럼·커트·훅 서브 · 찹 블록'},
-  'Anton Kjellberg':{low:.01},
-  'Kristian Karlsten':{L:1},
-  'Sora Matsujima':{L:1},
-  'Tomokazu Harimura':{sv:{chopdown:3,pend:1.5},bh:.22,pace:.95,shout:'쵸레!',note:'위에서 찍는 서브 · 전진 백핸드 · 기합'},
-  'Shunsuke Tokami':{tT:.95},
-  'Lin Yun-jie':{L:1,half:.45,note:'왼손 · 하프롱 서브'},
-  'Feng Yi-hsun':{},
-  'Kuo Guan-hao':{L:1,bh:.1,note:'왼손 · 백핸드 위주'},
-  'Dang Qiao':{pen:1,note:'중국식 펜홀더'},
-  'Patrik Franzen':{tH:1.1},
-  'Benedikt Dudek':{L:1},
-  'Jang Woo-jun':{bh:-.22,note:'포핸드 위주 공격'},
-  'Lim Jong-hyun':{L:1},
-  'Oh Jun-seok':{low:.01},
-  'Hugo Calderino':{sv:{pend:4,rpend:1},toss:'high',note:'하이토스 펜듈럼 서브'},
-  'Guilhermo Teodaro':{},
-  'Vito Ishimi':{tT:1.05}};
+  "Tiago Morais":{L:1,note:'왼손 · 회전 많은 포핸드'},
+  'Zhao Haoran':{L:1,sv:{pend:3,hook:2,rpend:1},toss:'body',low:.035,stepIn:1,flick:.45,note:'왼손 · 같은 모션의 펜듈럼/훅 서브 · 낮은 자세 · 치키타'},
+  'Gao Zhenyu':{sv:{hook:3,rpend:1.5,pend:1},bh:.2,note:'훅(역회전) 서브 · 백핸드 위주'},
+  'Sun Yifan':{low:.015},
+  'Bastien Moreau':{pen:1,pace:.95,blade:'OBLIQ Fjord CS',note:'중국식 펜홀더 · 빠른 전진 공격'},
+  'Antoine Ferrand':{tT:1.1},
+  'Julien Garnier':{tH:1.15},
+  'Elias Lindqvist':{sv:{pend:3,chopdown:1,hook:1.5},bh:.12,chopBlock:.22,note:'펜듈럼·커트·훅 서브 · 찹 블록'},
+  'Viktor Halvorsen':{low:.01},
+  'Oskar Bergvall':{L:1},
+  'Riku Takanashi':{L:1},
+  'Sota Kurosawa':{sv:{chopdown:3,pend:1.5},bh:.22,pace:.95,shout:'쵸레!',note:'위에서 찍는 서브 · 전진 백핸드 · 기합'},
+  'Haruto Kitamura':{tT:.95},
+  'Chen Po-wei':{L:1,half:.45,note:'왼손 · 하프롱 서브'},
+  'Lai Wei-jie':{},
+  'Huang Cheng-en':{L:1,bh:.1,note:'왼손 · 백핸드 위주'},
+  'Jonas Weidmann':{pen:1,note:'중국식 펜홀더'},
+  'Niklas Hartmann':{tH:1.1},
+  'Lukas Brenner':{L:1},
+  'Han Seo-jun':{bh:-.22,note:'포핸드 위주 공격'},
+  'Baek Min-jae':{L:1},
+  'Yoon Ji-ho':{low:.01},
+  'Rafael Monteiro':{sv:{pend:4,rpend:1},toss:'high',note:'하이토스 펜듈럼 서브'},
+  'Diego Ferraz':{},
+  'Kaito Sugawara':{tT:1.05}};
 function styleFor(name){
   const b=PSTYLE[name]; if(!b) return null;
   let h=0; for(const c of name) h=(h*31+c.charCodeAt(0))>>>0;
