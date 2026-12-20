@@ -7444,12 +7444,13 @@ function gripElbow(a,S0,Ww,lf,pole,upd,simT,simDt){
   if(!cur||!upd&&!a._gBendOk){ if(upd){ a._gBend=bend.clone(); a._gT=t; a._gW=0; a._gBendOk=true; } return ik(S0,Ww,.29,lf,S0.clone().add(bend)); }
   cur=cur.clone(); cur.addScaledVector(dir,-cur.dot(dir)); const pl=cur.length();
   if(pl<1e-6) cur.copy(bend); else { cur.divideScalar(pl); if(pl<.35) cur.lerp(bend,(.35-pl)/.35).normalize(); }
-  if(!hiG&&cur.y>.06&&bend.y<=.04){ cur.lerp(bend,.8).addScaledVector(dir,-cur.dot(dir)); if(cur.lengthSq()>1e-8) cur.normalize(); else cur.copy(bend); }
+  const dtE=simDt>0?Math.min(simDt,.1):clamp(t-(a._gT||t),0,.1), kE=upd?1-Math.exp(-dtE*16):0;   /* (patch_elbease) the elbow-up corrections ease in instead of snapping the elbow round in one frame (idle/pause elbow 'jumps' of 25-30 m/s) */
+  if(!hiG&&cur.y>.06&&bend.y<=.04&&kE>0){ cur.lerp(bend,.8*kE).addScaledVector(dir,-cur.dot(dir)); if(cur.lengthSq()>1e-8) cur.normalize(); else cur.copy(bend); }
   if(upd){ const dt=simDt>0?Math.min(simDt,.1):clamp(t-(a._gT||t),0,.1); a._gT=t; const ang=Math.acos(clamp(cur.dot(bend),-1,1));
     const act=!!(a.swing||a.prep), wMax=act?24:11, aMax=act?360:180;
     const wWant=Math.min(wMax,ang*(act?24:15)), w=(a._gW||0)+clamp(wWant-(a._gW||0),-aMax*dt,aMax*dt); a._gW=w;
     if(ang>1e-4){ let ax=cur.clone().cross(bend); if(ax.lengthSq()<1e-10) ax.copy(dir); ax.normalize(); cur.applyAxisAngle(ax,Math.min(ang,Math.max(0,w)*dt)); }
-    if(!hiG&&cur.y>.05){ cur.y=Math.min(cur.y,-.22); cur.addScaledVector(dir,-cur.dot(dir)); if(cur.lengthSq()>1e-8) cur.normalize(); }
+    if(!hiG&&cur.y>.05){ const c2=cur.clone(); c2.y=Math.min(c2.y,-.22); c2.addScaledVector(dir,-c2.dot(dir)); if(c2.lengthSq()>1e-8){ c2.normalize(); cur.lerp(c2,kE).addScaledVector(dir,-cur.dot(dir)); if(cur.lengthSq()>1e-8) cur.normalize(); else cur.copy(c2); } }
     a._gBend=cur.clone(); }
   return ik(S0,Ww,.29,lf,S0.clone().add(cur));
 }
