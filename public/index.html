@@ -14369,11 +14369,14 @@ function cpuSkill(P){ const s=clamp((P.hit-.8)/.17,0,1);
   return {s,hit:1-(1-P.hit)*(1-.45*s),read:1-(1-P.read)*(1-.5*s),rcv:1-(1-P.rcv)*(1-.5*s),perf:Math.min(.95,P.perf+.12*s),
     kill:1-(1-P.kill)*(1-.6*s),press:P.press*(1-.4*s),fade:P.fade*(1-.4*s),power:(P.power??.22)+.25*s,wrong:.65*s}; }
 /* (patch_storyramp) one ramp over the whole story: factor on the computer's misses by stage index (0 = first stage) */
-const STORY_RAMP={a:[[0,1],[2,.8],[6,.5],[13,.3],[17,.45],[18,.55],[33,.3]],t:[1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.68, 0.85, 0.8, 0.75, 0.68, 0.599, 0.1, 0.629, 0.618, 0.603, 0.742, 0.77, 0.757, 0.745, 0.733, 0.72, 0.709, 0.697, 0.685, 0.674, 0.663, 0.652, 0.641, 0.631, 0.62, 0.61, 0.6]};   /* t: measured per-stage table (the stages differ in style), a: fallback */
-function storyMissK(){ if(!G.story||G.mode!=='cpu') return 1; const i=G.story.i, A=STORY_RAMP.a, Tb=STORY_RAMP.t; if(Tb&&Tb[i]!=null) return Tb[i]; if(i<=A[0][0]) return A[0][1];
+const STORY_RAMP={a:[[0,1],[2,.8],[6,.5],[13,.3],[17,.45],[18,.55],[33,.3]],t:[1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.4, 0.6, 1.0, 0.9, 0.75, 0.68, 0.599, 0.1, 0.629, 0.618, 0.603, 0.742, 0.77, 0.757, 0.745, 0.733, 0.72, 0.709, 0.697, 0.685, 0.674, 0.663, 0.652, 0.641, 0.631, 0.62, 0.61, 0.6]};   /* t: measured per-stage table (the stages differ in style), a: fallback */
+const STORY_HARD={m:.5,cap:.45,w0:.84,w1:.93};   /* (patch_hardramp) hard mode: the whole curve one notch up */
+function storyMissK(){ const k=storyMissK0(); return G.hard?Math.min(STORY_HARD.cap,k)*STORY_HARD.m:k; }
+function storyMissK0(){ if(!G.story||G.mode!=='cpu') return 1; const i=G.story.i, A=STORY_RAMP.a, Tb=STORY_RAMP.t; if(Tb&&Tb[i]!=null) return Tb[i]; if(i<=A[0][0]) return A[0][1];
   for(let k=1;k<A.length;k++) if(i<=A[k][0]){ const [x0,y0]=A[k-1], [x1,y1]=A[k]; return y0+(y1-y0)*(i-x0)/Math.max(1,x1-x0); } return A[A.length-1][1]; }
 const STORY_WIN={a:[[0,1],[2,1],[13,.92],[17,.9],[33,.9]]};
-function storyWinK(){ if(!G.story) return 1; const i=G.story.i, A=STORY_WIN.a; if(i<=A[0][0]) return A[0][1];
+function storyWinK(){ return storyWinK0()*(G.hard?STORY_HARD.w0+(STORY_HARD.w1-STORY_HARD.w0)*Math.min(1,(G.story?G.story.i:0)/13):1); }
+function storyWinK0(){ if(!G.story) return 1; const i=G.story.i, A=STORY_WIN.a; if(i<=A[0][0]) return A[0][1];
   for(let k=1;k<A.length;k++) if(i<=A[k][0]){ const [x0,y0]=A[k-1], [x1,y1]=A[k]; return y0+(y1-y0)*(i-x0)/Math.max(1,x1-x0); } return A[A.length-1][1]; }
 const SC_CURVE={end:.1,perf:.13,pow:.06,weak:.06,fall:.85};   /* (patch_story2) was fall .55: the top nations fell to the same perfect hits as the first */   // (patch_storycurve) national-team challenge tuning
 function planCPU(){
