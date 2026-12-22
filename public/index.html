@@ -5246,7 +5246,11 @@ const HSTOP={from:0,to:0,total:0};
 const HID={at:0,total:0};
 document.addEventListener('visibilitychange',()=>{ const r=performance.now()/1000; if(document.hidden){ if(!HID.at) HID.at=r; } else if(HID.at){ HID.total+=r-HID.at; HID.at=0; } });
 const rawT=()=>(HID.at||performance.now()/1000)-HID.total;
-const now=()=>{ if(CLOCK!=null) return CLOCK; const real=rawT();
+// The frame of a contact is drawn at the contact itself: a frame rarely falls on that instant, and in the up to 16 ms (33 ms
+// on a slow phone) after it the bat has already swung 10-50 cm past the ball. For that one frame the game's clock stands at
+// the contact (HITF.at); the next frame carries on in real time, so nothing is lost. A hit-stop holds this same picture.
+const HITF={at:null,p:null,side:0};
+const now=()=>{ if(HITF.at!=null) return HITF.at; if(CLOCK!=null) return CLOCK; const real=rawT();
   if(HSTOP.to&&real>=HSTOP.to){ HSTOP.total+=HSTOP.to-HSTOP.from; HSTOP.from=HSTOP.to=0; }
   return (PAUSE.at||(HSTOP.to?HSTOP.from:real))-PAUSE.total-HSTOP.total-slowLoss(real); };
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -7412,6 +7416,15 @@ const tactDotMat=new T.MeshBasicMaterial({color:0x4ce6ff,transparent:true,opacit
 { const r1=new T.Mesh(new T.RingGeometry(.19,.245,28),tactRingMat); r1.rotation.x=-Math.PI/2; r1.renderOrder=6;
   const r2=new T.Mesh(new T.CircleGeometry(.19,28),tactDotMat); r2.rotation.x=-Math.PI/2; r2.renderOrder=5;
   tactRingG.add(r1,r2); scene.add(tactRingG); }
+// my racket seen through my own body: on a backhand the back hides the hit, so the blade shows faintly where something covers it
+// (drawn only where it is behind something), the way the ball already does
+const SEE=(()=>{ const g=new T.Group(), M=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:T.DoubleSide,depthWrite:false,depthFunc:T.GreaterDepth});
+  const f=new T.Mesh(new T.CircleGeometry(.074,28),M(0x14161c,.5)), r=new T.Mesh(new T.RingGeometry(.072,.081,32),M(0xffffff,.45)), h=new T.Mesh(new T.PlaneGeometry(.026,.09),M(0x14161c,.5));
+  h.position.y=-.115; for(const m of [f,r,h]){ m.renderOrder=4; g.add(m); } g.visible=false; g.userData={k:0,o:[.5,.45,.5]}; scene.add(g); return g; })();
+function seeTick(dt){ const pl=players[0], on=!!(pl&&(pl.swing||pl.prep)&&!isCPU(0)&&G.mode!=='demo'&&(G.phase==='flight'||G.phase==='toss'||G.phase==='fail'));
+  const u=SEE.userData; u.k=clamp(u.k+(on?dt*9:-dt*6),0,1); SEE.visible=u.k>.01; if(!SEE.visible) return;
+  const b=pl.bladeAt(); pl.paddle.getWorldQuaternion(SEE.quaternion); SEE.position.copy(b).add(TV1.copy(camera.position).sub(b).setLength(.1));   // 10 cm nearer than the blade: never drawn over the racket itself
+  SEE.children.forEach((m,i)=>{ m.material.opacity=u.o[i]*u.k; }); }
 const flashMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,side:T.DoubleSide,depthTest:false});
 const flash=new T.Mesh(new T.RingGeometry(.6,1,40),flashMat); flash.renderOrder=11; scene.add(flash); flash.userData.t=-9;
 // hit sparks: a small pool of additive points that burst out of the contact point and fall away
@@ -8348,6 +8361,26 @@ class Athlete{
     if(sk==='chop') p.y=Math.max(p.y,.3);   // a chop ends low, by the knee, but never with the racket in the floor
     return p;
   }
+  bladeAt(){ this.paddle.updateMatrixWorld(true); return this.paddle.localToWorld(V(0,.165,0)); }
+  markBlade(t){ if(!this.swing&&!this.prep&&!this.serve){ this._bl=null; return; } const b=this.bladeAt(), o=this._bl;
+    this._bl={p:b,t,v:o&&t>o.t?b.clone().sub(o.p).divideScalar(t-o.t):o?o.v:V()}; }
+  // The hand is placed from the racket's direction one step earlier, which a fast swing leaves behind by 10-50 cm. Here the
+  // racket keeps its angle, the miss is measured and the hand is moved by it (no time passes) until the blade centre is at p.
+  bladeTo(p,t,tries,tol=.008){ const S=this.swing, m=S.meet||(S.meet=V()); this._lockQ=this.paddle.quaternion.clone();
+    try{ for(let k=0;k<tries;k++){ const e=p.clone().sub(this.bladeAt()); if(e.length()<tol) break;
+      m.add(e); if(m.length()>.6) m.setLength(.6); this.update(t,0); if(this.swing!==S) break; } } finally{ this._lockQ=null; } }
+  // The last stretch of a swing: from where the blade is, round behind the ball and forward through it, arriving at the contact.
+  reachBall(t,at,p,contact){ const S=this.swing; if(!S||S.meetP) return; const left=at-t; if(left>.07||left<-.001) return;
+    if(contact){ S.meetP=p.clone(); S.tHit=t; S.out=S.b1?p.clone().sub(S.b1).multiplyScalar(2/Math.max(.03,t-S.bT)).clampLength(0,7):V(); this.bladeTo(p,t,6); return; }
+    if(!S.b0){ const o=this._bl; if(!o||t-o.t>.06) return; const T_=at-o.t, d=o.p.distanceTo(p); S.b0=o.p.clone(); S.bT=o.t;
+      if(S.serve) S.b1=o.p.clone().addScaledVector(o.v.clone().clampLength(0,6),T_*.5);
+      else { const up=/chop|cut|push/.test(S.kind)?-.45:S.kind==='smash'?-.25:/drive|hook|banana/.test(S.kind)?.55:.1;
+        S.b1=p.clone().addScaledVector(this.f.clone().addScaledVector(UP,up).normalize(),-clamp(d*.55,.08,.26)); } }
+    const u=clamp((t-S.bT)/(at-S.bT),0,1), g=S.b0.clone().multiplyScalar((1-u)*(1-u)).addScaledVector(S.b1,2*u*(1-u)).addScaledVector(p,u*u);
+    this.bladeTo(g,t,3,.015); }
+  // After the contact the blade goes on the way it was going, and over .12 s hands over to the stroke's own follow-through.
+  driveOn(t){ const S=this.swing, ts=t-S.tHit; if(ts>=.12){ S.meetP=null; return; }
+    const w=smooth(ts/.12), g=S.meetP.clone().addScaledVector(S.out,.05*(1-Math.exp(-ts/.05))).lerp(this.bladeAt(),w); this.bladeTo(g,t,3,.012); }
   update(t,dt){
     if(typeof G!=='undefined'&&typeof players!=='undefined'&&players.includes(this)){ const ph=G.phase; if(ph!==this._gph){ this._gph=ph; this._phT=t; this._arrT=null; this._wb=0; this._wp=0; }   /* (patch_btw) main match players only — never ambient/preview athletes */
       const free_=!this.prep&&!this.swing&&!(this.serve&&this.serve.kind), on_=free_&&!G.tut&&(ph==='fail'||ph==='pause'||ph==='serveWait'); let rt=0;
@@ -9339,6 +9372,7 @@ class Athlete{
         else { const spH=this.hand.distanceTo(F.idle)/dt, fc=10+8*clamp(spH,0,1.5); F.idle.lerp(this.hand,1-Math.exp(-fc*dt)); this.hand.copy(F.idle); }
       }else F.idle=this.hand.clone();
       F.shown.copy(this.hand); }
+    { const S=this.swing; if(S&&S.meet) this.hand.add(S.meet); }   // what brings the blade onto its way to the ball and through it (bladeTo)
     const elR=this.smoothIK('R',sh[1],this.hand,.29,.28,poleR,dt); this.shR=sh[1].clone();
     // cap elbow speed without ever trapping it on the upper hemisphere above the forearm
     const _hiArm=/^(rpend|pend|chopdown|tomahawk|rtomahawk)$/.test(sty)||(this.swing&&!this.swing.serve&&this.swing.kind==='smash')||(this.prep&&this.prep.high);
@@ -9588,6 +9622,8 @@ class Athlete{
       this._qT1=q.clone();
       if(P&&dt>0&&k>0&&q.angleTo(P)<1.2){ q.slerp(P,.5*k); x.set(1,0,0).applyQuaternion(q); y.set(0,1,0).applyQuaternion(q); z.set(0,0,1).applyQuaternion(q);
         this.paddle.position.copy(gEnd_).addScaledVector(y,-(this.gripIn||GRIP_IN)); } }
+    if(this._lockQ){ const q=this.paddle.quaternion.copy(this._lockQ); x.set(1,0,0).applyQuaternion(q); y.set(0,1,0).applyQuaternion(q); z.set(0,0,1).applyQuaternion(q);
+      this.paddle.position.copy(gEnd_).addScaledVector(y,-(this.gripIn||GRIP_IN)); }
     // ---- hands (1.4.86): a fist on the handle in the racket's frame, a shaped free hand ----
     { const H=this.hand3, k=this.armK||1; if(H){
       const put=(o,c,sx,sy,sz,qq)=>{ o.position.copy(c); o.quaternion.copy(qq); o.scale.set(sx*k,sy*k,sz*k); };
@@ -13995,7 +14031,7 @@ function resolveHit(side,kind,t,aim,depth,sig,power=0){
     const wh=isWhiffTiming(t,kind,power), swPt=swingPoint(t,kind,power,cp);
     if(wh){
       // genuine air-whiff: racket slashes through empty air while the ball sails past untouched onto the floor
-      G.pending={at:contactT,fn:()=>whiff(side,wh==='early',swPt,power)};
+      G.pending={at:contactT,miss:true,fn:()=>whiff(side,wh==='early',swPt,power)};
       return;
     }
     if(side===0) msRec(early?'early':'late');
@@ -14165,7 +14201,7 @@ function hitFx(side,perfect,power,smash,p,dir,kind,atkTier=0){
     if(!heavyRally) return;
     const isPow=smash||power>=.65||atkTier>=2;
     G.shake={t0:performance.now()/1000,dur:smash?.085:isPow?.068:.052,amp:smash?.028:isPow?.016:.008,kx:kx*(smash?.022:isPow?.013:.007),ky:ky*(smash?.014:isPow?.009:.005)};
-    if(G.mode!=='online'&&!HSTOP.to){ const r=rawT(); HSTOP.from=r; HSTOP.to=r+(smash?.042:isPow?.026:.014); }
+    if(G.mode!=='online'&&!HSTOP.to){ const r=rawT(); HSTOP.from=r; HSTOP.to=r+(smash?.055:isPow?.046:.014); }
     juiceRing(p,smash?1.15:isPow?.92:.62);
     sound('impact',{p,v:smash?.62:isPow?.38:.2});
     if(SET.quality!=='low') sparks(p,smash?16:isPow?10:5,smash?0xffe08a:0xfff0cc,smash?2.8:2.1,dir);
@@ -14173,8 +14209,8 @@ function hitFx(side,perfect,power,smash,p,dir,kind,atkTier=0){
   }
   const big=smash||power>=.85, mid=!big&&(power>=.5||atkTier>=2);
   if(!big&&!mid){ if(!hum&&atkTier<1) return; G.shake={t0:performance.now()/1000,dur:.06,amp:atkTier>=1?.013:.01,kx:kx*.011,ky:ky*.007}; if(G.mode!=='online'&&!HSTOP.to){ const r=rawT(); HSTOP.from=r; HSTOP.to=r+(atkTier>=1?.038:.03); }
-    juiceRing(p,atkTier>=1?.88:.74); sound('impact',{p,v:atkTier>=1?.36:.28}); return; }
-  G.shake={t0:performance.now()/1000,dur:big?.12:.08,amp:smash?.065:big?.04:.024,kx:kx*(smash?.042:big?.026:.016),ky:ky*(smash?.024:big?.016:.01)};
+    juiceRing(p,kind==='cut'?.5:atkTier>=1?.88:.74); sound('impact',{p,v:atkTier>=1?.36:.28}); return; }
+  G.shake={t0:performance.now()/1000,dur:big?.12:.08,amp:smash?.05:big?.04:.024,kx:kx*(smash?.032:big?.026:.016),ky:ky*(smash?.02:big?.016:.01)};
   if(G.mode!=='online') { const r=rawT(); HSTOP.from=r; HSTOP.to=r+(smash?.09:big?.065:.045); }
   juiceRing(p,big?1.5:1.15); sound('impact',{p,v:smash?1:big?.8:.54});
   if(smash&&SET.fx!==false){ const q=p.clone(); setTimeout(()=>juiceRing(q,2.4),50); sparks(q,26,0xffe08a,3.4,dir); }
@@ -16193,10 +16229,21 @@ function ambTick(t,dt){
 }
 const MENU30={t:0,skip:false,on:false};
 { const tb=document.getElementById('csTabs'); if(tb){ const up=()=>{ const m=tb.scrollWidth-tb.clientWidth; tb.classList.toggle('ml',tb.scrollLeft>2); tb.classList.toggle('mr',m>2&&tb.scrollLeft<m-2); }; tb.addEventListener('scroll',up,{passive:true}); if(window.ResizeObserver) new ResizeObserver(up).observe(tb); addEventListener('resize',up); } }   /* (patch_shoptabs) fade where more shop tabs are */
+// the contact that is coming: when, whose, and where the ball will be (p: null for a swing that misses the ball)
+function nextContact(){ if(G.mode==='online') return null;
+  if(G.pending) return {at:G.pending.at,side:G.receiver,p:G.pending.miss||!G.path?null:posAt(G.path,G.pending.at-G.pathStart)};
+  const tt=G.toss; if(G.phase==='toss'&&tt&&!tt.remote){ const HK=tt.hk||TOSS_HIT; return {at:tt.t0+(tt.T||TOSS_T)*HK+1e-6,side:tt.side,p:tossPos(tt,HK)}; }
+  return null; }
 function tick(){
   MENU30.skip=false; MENU30.on=G.mode==='demo'&&CLOCK==null&&document.body.classList.contains('home')&&!document.hidden; if(MENU30.on){ const n=performance.now(); if(n-MENU30.t<30){ MENU30.skip=true; return; } MENU30.t=n; }   /* (patch_menu30) menu backdrop at ~30 fps */
   if(CLOCK==null&&document.body.classList.contains('boot')&&!document.getElementById('boot').classList.contains('ready')) return;   /* (patch_bootidle) nothing to simulate under the loading screen until it is ready */
   let t=now(); if(CLOCK==null&&lastT&&t-lastT>.25){ HID.total+=t-lastT-1/60; t=now(); }   // a long stall (no frames): skip it
+  const hit=nextContact();
+  if(hit&&t>hit.at&&lastT<hit.at){ const over=t-hit.at, held=HSTOP.to; HITF.p=hit.p; HITF.side=hit.side; t=HITF.at=hit.at;
+    try{ tickAt(t); } finally{ HITF.at=null; if(HSTOP.to&&HSTOP.to!==held) HSTOP.from-=over; else HSTOP.total+=over; } return; }   // the clock goes on from the contact itself, so the next frame is one frame long, not two
+  tickAt(t);
+}
+function tickAt(t){
   const dt=Math.min(.05,Math.max(0,t-lastT)); lastT=t;
   if(TUT.demo&&G.tut) tutDemoTick(t);
   if(G.phase==='serveWait'&&G.queuedServe){ const q=G.queuedServe, sv=players[q[0]]; if((!sv.move||sv.move.p1.distanceTo(sv.pos)<=.06)&&(G.tut||sv._svReady)) serve(...q); }
@@ -16308,15 +16355,23 @@ function tick(){
   // the body's springs (pelvis correction, hips, shoulders, the free arm...) are stepped at no more than 1/60 s: at a
   // low frame rate (a heavy venue on a high-DPI screen, ~30 fps or less) one big step made the stiffer ones diverge and
   // the body flew off into the air while the feet stayed on the floor
-  { const n=Math.max(1,Math.ceil(dt*60-1e-6)), sd=dt/n;
-    players.forEach(pl=>{
+  { const hit=HITF.at!=null?HITF:nextContact();
+    players.forEach((pl,pi)=>{
       let lk=bp;
       const gLock=pl._gazeLock&&t<pl._gazeLock.until;
       if(gLock) lk=pl._gazeLock.p;   // contact gaze lock: head stays locked at strike point ~105 ms before tracking outgoing ball
       else if(G.phase==='pause'||(G.phase==='fail'&&(pl._rx||0)>.35)){ const hd=pl.ry(pl.f,pl.yaw); lk=pl.pos.clone().addScaledVector(hd,2.2).setY(1.48); }
       if(lk) pl.lookAt.lerp(lk,gLock?.55:G.phase==='pause'?.12:.3);
-      for(let k=1;k<=n;k++) pl.update(t-dt+k*sd,sd);
+      const mS=pl.swing&&pl.swing.meet?pl.swing:null;
+      if(mS&&mS.meetP&&t-mS.tHit<.002) return;   // held on the contact (hit-stop): the very same picture
+      if(mS&&mS.meetP) mS.meet=null;
+      const t0=t-dt, n=Math.max(1,Math.ceil(dt*60-1e-6)), sdt=dt/n;
+      for(let k=1;k<=n;k++) pl.update(t0+k*sdt,sdt);
+      if(hit&&hit.p&&hit.side===pi) pl.reachBall(t,hit.at,hit.p,HITF.at!=null);
+      if(mS&&mS.meetP&&pl.swing===mS) pl.driveOn(t);
+      pl.markBlade(t);
     }); }
+  seeTick(dt);
   // lock held serve ball directly onto the final rendered palm mesh after pose() finishes (zero levitation, zero 1-frame lag)
   if(G.phase==='serveWait'){ const pl=players[G.server]; if(pl&&pl.palmBall){ bp=pl.palmBall.clone(); ball.position.copy(bp); ball.visible=true; } }
   try{ ambTick(t,dt); }catch(e){ AMB.pairs.length=0; console.warn('[amb]',e); }
@@ -21618,7 +21673,7 @@ const JU={rings:[],streak:null,prev:null,pt:0};
 function juiceRing(p,s){ if(SET.fx===false||!p) return; const R=JU.rings.reduce((a,b)=>a.t0<=b.t0?a:b); R.t0=performance.now()/1000; R.s=s; R.m.position.copy(p); R.m.visible=true; }
 function juiceTick(){ let any=false; for(const R of JU.rings) if(R.m.visible){ any=true; break; } if(!any&&!(JU.streak&&JU.streak.visible)) return; const t=performance.now()/1000;
   for(const R of JU.rings){ if(!R.m.visible) continue; const a=(t-R.t0)/.28; if(a>=1){ R.m.visible=false; continue; }
-    const sc=(.03+.17*easeOut(a))*R.s; R.m.scale.set(sc,sc,sc); R.m.quaternion.copy(camera.quaternion); R.m.material.opacity=.85*(1-a); }
+    const sc=(.03+.17*easeOut(a))*R.s; R.m.scale.set(sc,sc,sc); R.m.quaternion.copy(camera.quaternion); R.m.material.opacity=.85*(1-a)*(1-a); }
   if(JU.streak&&JU.streak.visible) JU.streak.visible=false; }
 
 // ---- serve impact (1.4.265, patch_svimpact) ----
