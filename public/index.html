@@ -16223,19 +16223,31 @@ function atbKey(o){ const m=o.material; return (atbMergeable(m)?atbMKey(m):m.uui
 function atbSig(L){ let s=''; for(const o of L){ o.updateWorldMatrix(true,false); s+=o.id+':'+o.geometry.id+':'+o.geometry.attributes.position.version+':'+o.material.id+':'+(o.matrixWorld.determinant()<0?1:0)+':'+(o.parent&&o.parent.id)+';'; } return s; }
 function atbUndo(why){ ATB.undos=(ATB.undos||0)+1; if(why) (ATB.why=ATB.why||{})[why]=(ATB.why[why]||0)+1; for(const b of ATB.batches){ scene.remove(b); b.geometry.dispose(); }
   if(ATB.skel){ ATB.skel.dispose(); ATB.skel=null; } ATB.mats.forEach(m=>m.dispose()); ATB.mats=[]; ATB.cgroups=[]; ATB.batches=[]; for(const o of ATB.members){ if(o.__atb){ const v=o.__v; delete o.visible; o.visible=v; delete o.__atb; delete o.__v; } } ATB.members=[]; ATB.sig=''; }
+// Quality "low": the round parts keep their points and normals, but only every second to fourth ring of them is drawn
+// (a finger segment has 1056 triangles at full detail and is a few pixels long in a match). Null = leave as it is.
+const ATB_LOW=new WeakMap();
+function atbLowIdx(g){ if(ATB_LOW.has(g)) return ATB_LOW.get(g); let ix=null; const q=g.parameters||{}, n=g.attributes.position.count, steps=(c,s)=>{ const a=[]; for(let i=0;i<c;i+=s) a.push(i); if(a[a.length-1]!==c-1) a.push(c-1); return a; };
+  let A=null, B=null, W=0, sphere=false;   // vertex = A * W + B
+  if(g.type==='SphereGeometry'&&q.widthSegments>=20){ const s=q.widthSegments>=80?3:2; W=q.widthSegments+1; A=steps(q.heightSegments+1,s); B=steps(W,s); sphere=true; if((q.heightSegments+1)*W!==n) A=null; }
+  else if(g.type==='CapsuleGeometry'&&q.radialSegments>=16){ W=n/(q.radialSegments+1); const c=W/2, h=steps(c,4); A=steps(q.radialSegments+1,2); B=[...h,...h.map(x=>x+W-c)]; if(c!==Math.floor(c)) A=null; }
+  else if(g.type==='LatheGeometry'&&q.segments>=20){ W=n/(q.segments+1); A=steps(q.segments+1,2); if(W===Math.floor(W)) B=steps(W,1); else A=null; }
+  if(A&&B&&g.index){ ix=[]; for(let i=0;i<A.length-1;i++) for(let j=0;j<B.length-1;j++){ const a=A[i]*W+B[j], b=A[i+1]*W+B[j], c=A[i+1]*W+B[j+1], d=A[i]*W+B[j+1];
+      if(sphere) ix.push(d,a,c, a,b,c); else ix.push(a,b,d, c,d,b); } }
+  ATB_LOW.set(g,ix); return ix; }
 function atbBuild(L){
+  const low=ATB.low=SET.quality==='low', idx=o=>low&&atbLowIdx(o.geometry)||(o.geometry.index?o.geometry.index.array:null);
   // one skeleton for every batch: the parts' matrices go to the GPU in one texture upload a frame
   const skel=new T.Skeleton(L,L.map(()=>new T.Matrix4())), up=skel.update.bind(skel), bi=new Map(L.map((o,i)=>[o,i]));
   skel.update=function(){ up(); const bm=this.boneMatrices; for(let j=0;j<L.length;j++){ let x=L[j], show=!!(x.layers.mask&1); for(;show&&x&&x!==scene;x=x.parent) if(!atbVis(x)) show=false; if(!show) ATB._z.toArray(bm,j*16); } };
   const groups=new Map(); for(const o of L){ const k=atbKey(o); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(o); }
   for(const [k,arr] of groups){ const m0=arr[0].material, mats=[...new Set(arr.map(o=>o.material))], merged=mats.length>1, useUv=!!(m0.map||m0.normalMap||m0.roughnessMap||m0.emissiveMap||m0.alphaMap||m0.bumpMap);
-    let nv=0, ni=0; for(const o of arr){ const g=o.geometry, c=g.attributes.position.count; nv+=c; ni+=g.index?g.index.count:c; }
+    let nv=0, ni=0; for(const o of arr){ const g=o.geometry, c=g.attributes.position.count; nv+=c; const ix=idx(o); ni+=ix?ix.length:c; }
     const P=new Float32Array(nv*3), N=new Float32Array(nv*3), U=useUv?new Float32Array(nv*2):null, SI=new Uint16Array(nv*4), SW=new Float32Array(nv*4), VC=(m0.vertexColors||merged)?new Float32Array(nv*3):null, rng=[], I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
     let v0=0, i0=0;
     arr.forEach(o=>{ const g=o.geometry, pa=g.attributes.position, na=g.attributes.normal, ua=g.attributes.uv, c=pa.count, b=bi.get(o);
       for(let i=0;i<c;i++){ P[(v0+i)*3]=pa.getX(i); P[(v0+i)*3+1]=pa.getY(i); P[(v0+i)*3+2]=pa.getZ(i); N[(v0+i)*3]=na.getX(i); N[(v0+i)*3+1]=na.getY(i); N[(v0+i)*3+2]=na.getZ(i);
         if(U&&ua){ U[(v0+i)*2]=ua.getX(i); U[(v0+i)*2+1]=ua.getY(i); } if(VC&&!merged){ const ca=g.attributes.color; VC[(v0+i)*3]=ca.getX(i); VC[(v0+i)*3+1]=ca.getY(i); VC[(v0+i)*3+2]=ca.getZ(i); } SI[(v0+i)*4]=b; SW[(v0+i)*4]=1; }
-      if(g.index){ const ix=g.index; for(let i=0;i<ix.count;i++) I[i0+i]=ix.getX(i)+v0; i0+=ix.count; } else { for(let i=0;i<c;i++) I[i0+i]=v0+i; i0+=c; }
+      const ix=idx(o); if(ix){ for(let i=0;i<ix.length;i++) I[i0+i]=ix[i]+v0; i0+=ix.length; } else { for(let i=0;i<c;i++) I[i0+i]=v0+i; i0+=c; }
       if(merged) rng.push([o,v0,c,-1]); v0+=c; });
     const geo=new T.BufferGeometry(); geo.setAttribute('position',new T.BufferAttribute(P,3)); geo.setAttribute('normal',new T.BufferAttribute(N,3)); if(U) geo.setAttribute('uv',new T.BufferAttribute(U,2)); if(VC) geo.setAttribute('color',new T.BufferAttribute(VC,3));
     geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(SI,4)); geo.setAttribute('skinWeight',new T.BufferAttribute(SW,4)); geo.setIndex(new T.BufferAttribute(I,1));
@@ -16255,6 +16267,7 @@ function atbColors(){ for(const g of ATB.cgroups){ let ch=false; for(const r of 
 function atbTick(){ if(ATB.off) return;
   // the mesh count is checked every 10th frame (cheap), the full signature of the batched set every frame
   if(ATB.n++%10===0){ let c=0; for(const a of atbRoots()) for(const r of (a.root?[a.root]:a.own())) r.traverse(o=>{ if(o.isMesh) c++; }); if(c!==ATB.cnt){ ATB.cnt=c; if(ATB.members.length) atbUndo('count'); ATB.pend=null; } }
+  if(ATB.members.length&&ATB.low!==(SET.quality==='low')){ atbUndo('quality'); ATB.pend=null; return; }
   if(ATB.members.length&&ATB.hid){ for(const o of ATB.hid) if(atbEv(o)){ atbUndo('vis'); ATB.pend=null; return; } }
   if(ATB.members.length){ if(ATB.n%12===2){ const sg=atbSig(ATB.members); if(sg!==ATB.sig){ atbUndo(atbDyn(ATB.sig,sg)?'dyn':'sig'); ATB.pend=null; return; } }
     if(ATB.n%24===1){ const k=ATB.members.map(atbKey).join(';'); if(ATB.keys&&k!==ATB.keys){ atbUndo('key'); ATB.pend=null; return; } ATB.keys=k; }
@@ -16262,6 +16275,7 @@ function atbTick(){ if(ATB.off) return;
   if(!ATB.pend){ ATB.pend=atbCollect().list; ATB.psig=atbSig(ATB.pend); ATB.pt=performance.now(); return; }
   const sg=atbSig(ATB.pend); if(sg!==ATB.psig){ if(atbDyn(ATB.psig,sg)){ ATB.pend=null; return; } ATB.psig=sg; ATB.pt=performance.now(); return; }
   if(performance.now()-ATB.pt<400||ATB.pend.length<8) return;
+  if(performance.now()-(ATB.bt||0)>120000){ ATB.bt=performance.now(); ATB.builds=0; }   // only many rebuilds in a short time are a fault; a long evening of matches is not
   if(ATB.builds>40){ ATB.off=true; console.warn('[atb] too many rebuilds, off'); return; }
   atbBuild(ATB.pend); ATB.sig=sg; ATB.keys=null; ATB.pend=null; atbColors(); }
 // a geometry whose vertices the game rewrites every frame (cloth, the bent torso) is left out of the batches for good
