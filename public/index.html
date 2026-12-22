@@ -7322,7 +7322,7 @@ function updateRibbonMesh(layer,pts,n,baseHalfW,taperPow,colHex,coreHex,opacity,
     if(sd.lengthSq()<1e-6) sd.set(1,0,0);
     else sd.normalize();
     const u=i/denom;
-    const w=baseHalfW*(.10+.90*Math.pow(u,taperPow));
+    const w=baseHalfW*(.10+.90*Math.pow(u,taperPow))*clamp(camP.distanceTo(p)/3.4,1,1.55);   // stays readable at the far end
     const k=i*6, ku=i*4;
     pos[k]=p.x-sd.x*w;   pos[k+1]=p.y-sd.y*w;   pos[k+2]=p.z-sd.z*w;
     pos[k+3]=p.x+sd.x*w; pos[k+4]=p.y+sd.y*w;   pos[k+5]=p.z+sd.z*w;
@@ -8350,7 +8350,7 @@ class Athlete{
       const rT=this.ry(this.r,this.yaw), fT=this.ry(this.f,this.yaw), F0=BHD.fin, FT=BHD.finTop, FB=BHD.finBack;
       const fx=F0[0]+(FT[0]-F0[0])*topK+(FB[0]-F0[0])*bsK, fy=F0[1]+(FT[1]-F0[1])*topK+(FB[1]-F0[1])*bsK, fz=F0[2]+(FT[2]-F0[2])*topK+(FB[2]-F0[2])*bsK;
       p.lerp(this.shR.clone().addScaledVector(rT,fx).addScaledVector(fT,fy).addScaledVector(UP,fz),.78);
-      const hp=clamp(((S.power||0)-.3)/.5,0,1); if(hp>0) p.lerp(this.shR.clone().addScaledVector(this.r,.2).addScaledVector(this.f,.56).addScaledVector(UP,.12),.9*hp);   // a hard one ends with the arm out toward the target
+      const hp=clamp(((S.power||0)-.3)/.5,0,1); if(hp>0) p.lerp(this.shR.clone().addScaledVector(this.r,.2).addScaledVector(this.f,.6).addScaledVector(UP,-.02),.95*hp);   // a hard one ends with the arm out toward the target
     }
     // forehand topspin: More Power sweeps across to the forehead/left eyebrow; More Control finishes compactly in front of right eye/nose
     if(!S.serve&&sk==='drive'&&fh){ const fp=this.fhPower(S,null); const end=this.local(.03-.12*fp,this.h+.44+.07*fp,.64-.04*fp,.24+.14*fp); p.lerp(end,.78); }
@@ -8704,7 +8704,7 @@ class Athlete{
       const fol=this.followPoint(S,handAtHit); if(S.serve){ if(!S.pos0) S.pos0=this.pos.clone(); fol.x+=this.pos.x-S.pos0.x; fol.z+=this.pos.z-S.pos0.z; tf=/^(tomahawk|rtomahawk|chopdown|bhserve)$/.test(svK0)?.42:.40; }   // fuller visible serve follow-through
       if(S.power&&(S.kind==='drive'||S.kind==='hookIn'||S.kind==='hookOut')){ const pw=S.power;
         if(this.focusNow()==='speed'){ fol.y-=.04*pw; fol.addScaledVector(this.f,.12*pw).addScaledVector(this.r,(S.stroke==='fh'?-.09:.09)*pw); }   // speed: compact through and across
-        else { fol.y+=.16*pw; fol.addScaledVector(this.f,-.04*pw); } }
+        else { const bh_=S.stroke==='bh'&&S.kind==='drive'?1-pw:1; fol.y+=.16*pw*bh_; fol.addScaledVector(this.f,-.04*pw*bh_); } }
       if(S.tz==='heavy'&&(S.kind==='drive'||S.kind==='hookIn'||S.kind==='hookOut')){ const z=S.tzZ||.7; fol.y+=.14*z; fol.addScaledVector(this.f,-.08*z); }   // late: a loop brushes up and over, finishing by the forehead
       if(S.tz==='rise'&&(S.kind==='drive'||S.kind==='hookIn'||S.kind==='hookOut')){ fol.lerp(handAtHit,.45); fol.y-=.04; }   // early: a short counter, the bat stops in front at eye level
       if(S.q>0&&!S.serve&&S.kind!=='smash'&&S.kind!=='chop') fol.lerp(handAtHit,.42*S.q);   // fast close-table counter: compact finish without erasing the swing
@@ -8973,12 +8973,12 @@ class Athlete{
       // there the elbow whips round in a frame or two. The hand goes round in front of the shoulder instead
       else if(L<.27){ const fw=this.ry(this.f,this.yaw), q=d.clone().addScaledVector(fw,(.27-L)*1.2); handTarget=this.shR.clone().addScaledVector(q.normalize(),.27); } }
     { const P=this.prep; if(P&&!this.swing&&!this.serve&&P.contact&&P.at&&!(P.high&&P.contact.y>=1.5)&&!P.chopper&&!P.cb&&!(P.cutK>.5)&&!window.__NOPRE){   // (patch_preswing) the forward swing starts as the ball arrives
-        const ld=(P.chance?1:Math.max(clamp(this.charge||0,0,1),P.short?0:.5))*smooth(clamp((t-(P.at-.5))/.32,0,1))*(1-.25*smooth(clamp((t-(P.at-.12))/.12,0,1)));   // a strong stroke is drawn back first: up and behind for a smash, down and behind for a drive
-        if(ld>0&&!handDirect) handTarget=handTarget.clone().addScaledVector(this.f,-(P.chance?.3:P.stroke==='bh'?.12:.22)*ld).addScaledVector(UP,(P.chance?.16:P.stroke==='bh'?-.3:-.1)*ld).addScaledVector(this.r,(P.stroke==='bh'?(P.chance?-.06:-.2):.1)*ld);
+        const ld=(P.chance?1:Math.max(clamp(this.charge||0,0,1),P.short?0:P.stroke==='fh'?.75:.55))*smooth(clamp((t-(P.at-.5))/.32,0,1))*(1-.25*smooth(clamp((t-(P.at-.08))/.1,0,1)));   // a strong stroke is drawn back first: up and behind for a smash, down and behind for a drive
+        if(ld>0&&!handDirect) handTarget=handTarget.clone().addScaledVector(this.f,-(P.chance?.3:P.stroke==='bh'?.12:.2)*ld).addScaledVector(UP,(P.chance?(P.stroke==='bh'?.06:.16):P.stroke==='bh'?-.3:-.2)*ld).addScaledVector(this.r,(P.stroke==='bh'?(P.chance?-.16:-.2):P.chance?.24:.24)*ld);
         if(P.stroke==='bh'&&t>P.at-.02&&!handDirect) handTarget=handTarget.clone().addScaledVector(this.f,-.22*smooth(clamp((t-P.at+.02)/.08,0,1)));   // the ball is past the best point: the racket gives way with it, still behind it
         if(ld>0&&P.chance){ const hd=this.strokeDirs(P.stroke,'smash','hit'); dirs=[dirs[0].clone().lerp(hd[0],.75*ld).normalize(),dirs[1].clone().lerp(hd[1],.75*ld).normalize()]; }   // racket head up, ready to come down on the ball
 
-        const fw=smooth(clamp((t-(P.at-(P.high?.16:.14)))/(P.high?.13:.11),0,1))*(P.short?.12:.2)*(1-.3*clamp(P.chance?1:this.charge||0,0,1));   // a loaded stroke waits behind the ball and lets go at the hit
+        const fw=smooth(clamp((t-(P.at-(P.high?.12:P.short?.14:.09)))/.11,0,1))*(P.short?.12:.2)*(1-.3*clamp(P.chance?1:this.charge||0,0,1));   // a loaded stroke waits behind the ball and lets go at the hit
         
         if(P.high&&fw>0&&P.stroke==='fh'){ const hd=this.strokeDirs('fh','smash','hit'), w_=Math.min(1,fw/.38)*.7; dirs=[dirs[0].clone().lerp(hd[0],w_).normalize(),dirs[1].clone().lerp(hd[1],w_).normalize()]; }   /* (patch_smash) the racket lays forward as it comes, not held up like a torch */  if(fw>0){ if(handDirect) handDirect=handDirect.clone().lerp(P.contact,fw); else handTarget=handTarget.clone().lerp(P.contact,fw); } } }
     if(this.celeO&&this.celeO.T&&!handDirect) handTarget=handTarget.clone().lerp(this.celeO.T,this.celeO.k);   // a celebration overrides the between-strokes racket rules (1.4.109)
@@ -9509,13 +9509,13 @@ class Athlete{
           const reach=at(.16+.05*fp,-.16+.02*fp,.42+.04*fp), pull=at(-.14-.03*fp,-.23,.18-.03*fp), fin=atk?at(-.18-.03*fp,-.25,.14-.03*fp):at(-.12,-.25,.22);
           const w=handL.clone(); handL=reach.clone().lerp(pull,kIn).lerp(fin,kFin*Math.min(1,.85*pk)).lerp(w,1-kOut); reachL=.52; }
         else if(S.stroke==='bh'&&!S.short){
-          const open=at(-.12,-.28,.24), fin=at(-.18-(atk?.02:0),-.26,.12-(atk?.02:0));
+          const open=atk?at(-.2,-.34,.1):at(-.12,-.28,.24), fin=at(-.18-(atk?.06:0),-.26,.12-(atk?.12:0));
           const w=handL.clone(); handL=open.clone().lerp(fin,kIn*.6+kFin*.4).lerp(w,1-kOut); }
         else { const w=handL.clone(); handL=at(-.16,-.36,.12).lerp(w,1-kOut); reachL=.46; } }
       else if(P){ const b=this.backK||0, cc=1+.3*(this.coil||0), fp=P.stroke==='fh'?this.fhPower(null,P):0, strP=P.stretch||0;
         if(P.short||strP>.35){ handL.lerp(at(-.18-.03*strP,-.36+.02*strP,.12-.04*strP),b*.9); reachL=.46; }
         else if(P.stroke==='fh'){ handL.lerp(at(.16+.05*fp,-.16+.02*fp,.42+.04*fp),clamp(b*.95*cc,0,1)); reachL=.48+.04*b; }
-        else handL.lerp(at(-.13,-.28,.24),b*.85); }
+        else handL.lerp(at(-.18,-.33,.14),b*.85); }
       // a spring (no jitter from every step), in the chest's own frame so the turning body carries the arm with it
       { const d=handL.clone().sub(sh[0]), lt=V(d.dot(rT),d.y,d.dot(fT));
         if(!this.hL){ this.hL=lt.clone(); this.hLV=V(); }
@@ -12518,7 +12518,7 @@ function physPath(path,o){
   const corBase=top>.3?Math.max(.56,PHYS.corTop-.08*Math.max(0,str-1)):top<-.3?(info.depth==='short'?.70:PHYS.corBack):PHYS.cor0;
   const cor=corBase*(o.cor||1);   // heavy topspin bites & skids low; short backspin settles softly instead of popping up
   const D=segs.map(g=>g.b.clone().sub(g.a)), Y=segs.map(g=>g.b.y);              // displacements and end heights, before anything moves
-  let vEnd=null, prevEnd=null, tAcc=0;
+  let vEnd=null, prevEnd=null, tAcc=0, gWas=0;                                    // gWas: the pull in the flight before the bounce
   const tFix=o.tFix!=null?o.tFix:path.tHit;                                    // segments up to the contact keep their time
   for(let k=0;k<segs.length;k++){
     const g=segs[k], T0=g.T, before=tFix!=null&&tAcc+T0<=tFix+1e-6;
@@ -12538,8 +12538,9 @@ function physPath(path,o){
       g.arc=(info.lob||info.chance)?Math.max(g.arc,physArc):physArc;
     }else if(g.end==='hit'&&before){
       // after the bounce, up to the contact: the time is fixed, the contact height follows from the bounce
-      const want=Y[k], yEnd=g.a.y+v0*T0-.5*gk*T0*T0, lo=Math.max(TH-.3,want-(info.chance?.05:.15)), hi=Math.min(2.3,want+(info.depth==='short'&&top<-.2?.04:.12)), y=clamp(yEnd,lo,hi);
-      if(Math.abs(y-yEnd)>1e-4) gk=clamp(2*(v0*T0-(y-g.a.y))/(T0*T0),gLo,gHi);
+      if(gWas) gk=clamp(gk,gWas*.68,gWas*1.5);                                  // the same ball falls about as fast after the bounce as before it
+      const want=Y[k], yEnd=g.a.y+v0*T0-.5*gk*T0*T0, lo=Math.max(TH-.3,want-(info.chance?.05:.15)), hi=Math.min(2.3,want+(info.smash?.42:info.depth==='short'&&top<-.2?.09:.12)), y=clamp(yEnd,lo,hi);
+      if(Math.abs(y-yEnd)>1e-4){ const v1=clamp((y-g.a.y)/T0+.5*gk*T0,v0*.68,v0*1.12); gk=clamp(2*(v1*T0-(y-g.a.y))/(T0*T0),gLo,gHi); }   // spin and angle change how high it jumps before the pull has to
       g.b.y=y; g.arc=gk*T0*T0/8;
     }else if(g.end==='floor'||g.end==='hit'){
       // onto the floor (or on past a missed contact): the time follows from the bounce, the horizontal speed stays
@@ -12557,8 +12558,8 @@ function physPath(path,o){
       const uN=(0-g.a.z)/(g.b.z-g.a.z), seN=c>1e-3?(Math.pow(1+c,uN)-1)/c:uN;
       const st=g.ease&&g.ease>1?1-Math.pow(Math.max(0,1-seN),1/g.ease):seN;
       const lin=g.a.y+(g.b.y-g.a.y)*st, f=4*st*(1-st)*(1+(g.dip||0)*(2*st-1));
-      const netM=info.smash?.026:info.openLoop?.075:(o.loop&&o.loop>.25)?.062:top<-.3?(info.depth==='short'?.026:.032):top>.3?.034:.042;
-      if(Math.abs(g.a.x+(g.b.x-g.a.x)*uN)<TW/2+.2&&st>.02&&st<.98&&f>1e-3) g.arc=Math.max(g.arc,(NET_TOP+netM-lin)/f);
+      const netM=info.smash?.026:info.openLoop?.075:(o.loop&&o.loop>.25)?.062:top<-.3?(info.depth==='short'?.026:.032):top>.3?.034:.042, netR=netM+(info.net||0);
+      if(Math.abs(g.a.x+(g.b.x-g.a.x)*uN+(g.bend?g.bend.x*4*st*(1-st):0))<TW/2+.2&&st>.02&&st<.98&&f>1e-3) g.arc=Math.max(g.arc,(NET_TOP+netR-lin)/f);
     }
     // a ball heading for the floor never passes through the table on the way
     if(g.end==='floor'){ const L=Math.log(1+c); for(let it=0;it<40;it++){ let bad=false;
@@ -12566,7 +12567,7 @@ function physPath(path,o){
         if(Math.abs(x)<TW/2+.02&&Math.abs(z)<HALF+.02&&y<TH+BALL_R+.02) bad=true; }
       if(!bad) break; g.arc+=.03; } }
     // exact end vertical velocity accounting for asymmetric Magnus dip: steeper dive -> crisper bounce kick
-    vEnd=((g.b.y-g.a.y)-4*g.arc*(1+(g.dip||0)))/g.T; prevEnd=g.end; tAcc+=T0;
+    vEnd=((g.b.y-g.a.y)-4*g.arc*(1+(g.dip||0)))/g.T; prevEnd=g.end; tAcc+=T0; gWas=info.lob?0:8*g.arc/(g.T*g.T);
   }
   // a serve: the first bounce on the server's own side must not give the ball energy either. The second flight has to
   // clear the net and land on time, so the first (short, struck downward) flight is fitted backward to it
@@ -12584,7 +12585,7 @@ function shotPath(hitter,from,kind,speed,q){
   const rcv=1-hitter, dz=FWD[hitter].z, dp=q.depth||'normal';
   const inV=q.inV||0, inTop=q.inTop||0, inStr=q.inStr||1, rub=q.rubType||'tensor';
   const isOpenLoop=!q.chance&&!q.smash&&!q.block&&kind!=='cut'&&inTop<-.3;
-  let c, bounce, hp, T1, T2, a1, a2, k=kind, dip=0, bounceKick=.92;
+  let c, bounce, hp, T1, T2, a1, a2, k=kind, dip=0, bounceKick=.92, beatKick=0, wideRun=0;   // beatKick: the pace the rally's beat is set by
   if(q.chance){
     // misread spin: the ball pops up high and slow to the middle of the table
     const r=Math.random(), cv=r<.4?'pop':r<.6?'short':r<.8?'deep':'half';
@@ -12594,6 +12595,7 @@ function shotPath(hitter,from,kind,speed,q){
     bounce=V(c.x,TH+BALL_R,c.z); hp=hitPointFor(rcv,c.x,c.z,from.x,'float','normal'); hp.p.y=rand(...CV.y);
     if(cv==='short') hp.p.z=FWD[hitter].z*rand(1.38,1.52);
     if(cv==='deep') hp.p.z=FWD[hitter].z*rand(1.95,2.15);
+    hp.p.x=clamp(c.x+(c.x-from.x)*(Math.abs(hp.p.z)-Math.abs(c.z))/(Math.abs(from.z)+Math.abs(c.z)),-1.05,1.05);
     hp.stroke=strokeFor(rcv,hp.p.x);
     T1=CV.T1; T2=CV.T2; a1=clearArc(from,bounce,CV.a1); a2=Math.max(.1,(hp.p.y-bounce.y)/4*1.2); q.cv=cv;
     bounceKick=.78;
@@ -12660,7 +12662,7 @@ function shotPath(hitter,from,kind,speed,q){
     a2=kind==='drive'?.12:kind==='side'?.15:.14;
     if(lpE>0&&kind!=='cut'&&!q.smash) hp.p.y=Math.max(.84,hp.p.y-.06*lpE);
     // a long drive rally pushes the receiver deeper into a mid-distance topspin duel
-    const deepK=kind!=='cut'&&!q.smash&&!q.block?Math.min(1,(q.chain||0)*.14+(lpE>0?.52*lpE:0)):0;
+    const deepK=kind!=='cut'&&!q.smash&&!q.block?Math.min(1,(q.chain||0)*.14+(lpE>0?.52*lpE:0)+.26*(q.power||0)):0;
     if(deepK>0){ const zb=Math.abs(hp.p.z), zn=Math.min(2.85,zb+.88*deepK);
       hp.p.z=FWD[hitter].z*zn; hp.p.y=Math.min(1.02,hp.p.y+.05*deepK); }
     // attacker's topspin to a defender who is chopping: met deep behind the endline
@@ -12668,15 +12670,17 @@ function shotPath(hitter,from,kind,speed,q){
       const zn=Math.min(3.55,Math.max(Math.abs(hp.p.z)+.82,2.82)); hp.p.z=FWD[hitter].z*zn; hp.p.y=rand(.76,.88); }
     // Real table-bounce horizontal spin friction/kick (vPostB / vPreB):
     // topspin bites & accelerates forward; flat/block loses ~10% to friction; backspin brakes sharply on the table!
-    if(q.smash) bounceKick=.89;
+    if(q.smash) bounceKick=beatKick=.88;
     else if(q.block) bounceKick=.88;
     else if(kind==='cut'){
       const backM=clamp((sb-1)*.10+(inTop>.3?inStr*.06:0),0,.14);
-      bounceKick=clamp((q.chopBlock?.55:q.chop?.58:dp==='short'?.62:dp==='long'?.68:.66)-backM-(rub==='lp'?.06:rub==='anti'?.05:0),.48,.74);
+      bounceKick=clamp((q.chopBlock?.55:q.chop?.58:dp==='short'?.62:dp==='long'?.68:.66)-backM-(rub==='lp'?.06:rub==='anti'?.05:0),.50,.74);
     }else if(kind==='side'){
-      bounceKick=clamp(1.01+.05*spE+.06*lpE,.95,1.12);
+      beatKick=clamp(1.01+.05*spE+.06*lpE,.95,1.12);
+      bounceKick=clamp(.94+.03*spE+.03*lpE,.90,1);
     }else{
-      bounceKick=clamp(1.05+.07*spE+.08*lpE+(isOpenLoop?.04:0)+(q.perfect?.03:0),1.02,1.22);
+      beatKick=clamp(1.05+.07*spE+.08*lpE+(isOpenLoop?.04:0)+(q.perfect?.03:0),1.02,1.22);
+      bounceKick=clamp(.985+.03*spE+.035*lpE+(isOpenLoop?.015:0)+(q.perfect?.01:0),.97,1.06);
     }
     T2=.28;   // exact T2 solved right after final hp & dragK below
   }
@@ -12735,7 +12739,7 @@ function shotPath(hitter,from,kind,speed,q){
   if(curl&&k==='side'&&!q.chance&&!q.smash){
     const cs=Math.sign(curl); bounce.x=clamp(bounce.x+cs*.17,-.68,.68);
     if((bounce.x-from.x)*cs<.12) bounce.x=clamp(from.x+cs*.12,-.68,.68);
-    const ch=Math.max(.04,(bounce.x-from.x)*cs), bA=ch*.44, v1=(ch+4*bA)/T1, dx2=Math.min(.62,1.15*v1*.24);
+    const ch=Math.max(.04,(bounce.x-from.x)*cs), bA=clamp(((1.3-bounce.x*cs)/.27*T1-ch)/4,Math.min(.05,ch*.2),ch*.34), v1=(ch+4*bA)/T1, dx2=Math.min(.62,1.15*v1*.24);
     hp.p.x=clamp(bounce.x+cs*dx2,-1.15,1.15); hp.stroke=strokeFor(rcv,hp.p.x); sideG={cs,bA};
   }else if(curl){ hp.p.x=clamp(hp.p.x+curl*(isMildSide?.22:.32)*kick,-1.15,1.15); hp.stroke=strokeFor(rcv,hp.p.x); }
   let smashSide=0;
@@ -12746,12 +12750,17 @@ function shotPath(hitter,from,kind,speed,q){
     a2=DD.a2;
     smashSide=c.x*players[hitter].ax>.12?1:c.x*players[hitter].ax<-.12?-1:(Math.random()<.5?-1:1);
     const sw=smashSide*players[hitter].ax*rand(.55,.95)*(dd==='close'?.6:1);
-    hp.p.x=clamp(hp.p.x+sw,-2.2,2.2); hp.stroke=strokeFor(rcv,hp.p.x);
+    // aimed wide from the racket on: the bounce lies on the line to where the receiver has to get to, no turn on the table
+    { const run=Math.abs(hp.p.z)-Math.abs(bounce.z), fly=Math.abs(from.z)+Math.abs(bounce.z), want=clamp(hp.p.x+sw,-2.2,2.2); wideRun=want-bounce.x;
+      bounce.x=clamp((want*fly+from.x*run)/(fly+run),-.7,.7); c.x=bounce.x;
+      hp.p.x=clamp(bounce.x+(bounce.x-from.x)*run/fly+smashSide*players[hitter].ax*.05,-2.2,2.2); }
+    hp.stroke=strokeFor(rcv,hp.p.x);
   }
   // Real aerodynamic drag (2.7g 40mm ball) & exact bounce-velocity-coupled T2
   const d1_xz=Math.hypot(bounce.x-from.x,bounce.z-from.z), d2_xz=Math.hypot(hp.p.x-bounce.x,hp.p.z-bounce.z);
   const spinMag=q.chance?.2:q.smash?.35:clamp((q.spin||1)*(1+.35*(q.loop||0))+(q.chop?.35:0),.5,2);
-  const dragA=airDragFor(d1_xz,spinMag,q.smash), dragB=airDragFor(d2_xz,spinMag,q.smash);
+  const pwK=k==='drive'?clamp(q.power||0,0,1):0;   // a charged drive leaves the racket much faster and brakes in the air
+  const dragA=clamp(airDragFor(d1_xz,spinMag,q.smash)*(1+1.6*pwK),.06,1.45), dragB=airDragFor(d2_xz,spinMag,q.smash);
   // Magnus vertical dip (>0 late topspin dive, <0 backspin lift/glide) scaled cleanly to real drag
   if(q.chance) dip=0;
   else if(q.smash) dip=.04;
@@ -12759,27 +12768,38 @@ function shotPath(hitter,from,kind,speed,q){
   else if(k==='cut') dip=q.chop?-.18:q.chopBlock?-.14:-.11;
   else if(k==='side') dip=.10+.10*(q.loop||0);
   else dip=clamp(.11+.05*Math.max(0,(q.spin||1)-1)+.014*(q.chain||0)+(isOpenLoop?.05:0)+(q.loop>0?.09*q.loop:0),.10,.26);
-  const sA=seg(from,bounce,T1,a1,'bounce'); sA.dragK=dragA; if(dip) sA.dip=dip;
+  const T1o=T1; const sA=seg(from,bounce,T1,a1,'bounce'); sA.dragK=dragA; if(dip) sA.dip=dip;
   if(!q.chance){
     const vPreB=segEndHorizV(sA), vPostB=vPreB*bounceKick;
     T2=bounceTFor(d2_xz,vPostB,dragB,q.smash?.10:.11,q.chop?.46:.48);
   }
   const sB=seg(bounce,hp.p,T2,a2,'hit'); sB.dragK=dragB;
+  let beat0=T1o+T2;
+  if(!q.chance&&beatKick) beat0=T1o+bounceTFor(wideRun?Math.hypot(wideRun,hp.p.z-bounce.z):d2_xz,segEndHorizV(sA)*beatKick,dragB,q.smash?.10:.11,.48);
+  if(pwK) beat0*=1-.1*pwK; if(k==='drive') beat0*=.955; else if(k==='side') beat0*=.915;   // the ball now keeps less speed on the table, so the next one would come later
   if(q.loop>0&&k!=='cut'&&!q.smash) sB.corK=clamp(.86-.10*q.loop,.74,.88);
   else if(k==='cut') sB.corK=q.chop?.88:q.chopBlock?.82:(dp==='short'?.84:.92);
   const ext=hp.p.clone().add(V((hp.p.x-c.x)*.8,0,dz*1.1)); ext.y=.03;
   if(sideG){ sA.bend=V(-sideG.cs*sideG.bA,0,0); sA.bendMax=sideG.bA*1.04; }
   else if(curl){ const bowK=isMildSide?.24:.38; sA.bend=V(-curl*bowK*sx,0,0); sB.bend=V(-curl*(isMildSide?.09:.13)*kick,0,0); }
   if(curl&&!smashSide&&!q.chance&&sA.bend){ const dA=sA.dragK, dB=sB.dragK, uE=dA>1e-3?dA/((1+dA)*Math.log(1+dA)):1, uS=dB>1e-3?dB/Math.log(1+dB):1;
-    const vB=((bounce.x-from.x)*uE-4*sA.bend.x)/T1, acc=curl*(isMildSide?1.0:1.45)*(sideG?1:kick), T22=.5*acc*T2*T2, lo=Math.max(-.75,-1.15-bounce.x), hi=Math.min(.75,1.15-bounce.x);
-    let vS=vB; const want=vB*T2+T22; if(want>hi||want<lo){ const tg=want>hi?hi:lo; vS=Math.abs(vB*T2)>1e-4?vB*clamp((tg-T22)/(vB*T2),0,1):0; }
-    const dx=clamp(vS*T2+T22,lo,hi), hx=bounce.x+dx; hp.p.x=hx; hp.stroke=strokeFor(rcv,hx);
+    const vB=((bounce.x-from.x)*uE-4*sA.bend.x)/T1, acc=curl*(isMildSide?1.0:1.45)*(sideG?1:kick), T22=.5*acc*T2*T2, lo=Math.max(-.95,-1.3-bounce.x), hi=Math.min(.95,1.3-bounce.x);
+    // the table's friction takes from the sideways speed what it takes from the forward speed; a ball that would run too wide first loses its curve
+    let vS=vB*Math.min(1,bounceKick), t22=T22; const w0=vS*T2; if(w0+t22>hi) t22=Math.max(Math.min(0,T22),hi-w0); else if(w0+t22<lo) t22=Math.min(Math.max(0,T22),lo-w0);
+    if(w0+t22>hi||w0+t22<lo) vS=((w0+t22>hi?hi:lo)-t22)/T2;
+    const dx=clamp(vS*T2+t22,lo,hi), hx=bounce.x+dx; hp.p.x=hx; hp.stroke=strokeFor(rcv,hx);
     const d2Now=Math.hypot(hp.p.x-bounce.x,hp.p.z-bounce.z);
     sB.dragK=airDragFor(d2Now,spinMag,q.smash);
     T2=sB.T=bounceTFor(d2Now,segEndHorizV(sA)*bounceKick,sB.dragK,.11,q.chop?.46:.48);
     const uS2=sB.dragK>1e-3?sB.dragK/Math.log(1+sB.dragK):1;
     sB.bend=V(clamp((vS*T2-dx*uS2)/4,-.09,.09),0,0); ext.x=hx+(hx-c.x)*.8; }
-  if(smashSide){ const dx=hp.p.x-bounce.x; sB.bend=V(-dx*.05,0,0); }
+  // the time from racket to racket is the game's beat and stays; how it is shared follows from the speed the ball keeps on the table
+  if(!q.chance){ const beat=beat0, kB=sB.dragK>1e-3?sB.dragK/Math.log(1+sB.dragK):1, d2=Math.hypot(hp.p.x-bounce.x,hp.p.z-bounce.z);
+    const rT=(d2/Math.max(.5,segEndHorizV(sA)*bounceKick)*kB)/T1, b0=sB.bend?sB.bend.x/T2:0;
+    T1=clamp(beat/(1+rT),q.smash?.17:.2,.8); T2=T1*rT; sA.T=T1; sB.T=T2; if(sB.bend) sB.bend.x=b0*T2; }
+  { // past the receiver it keeps its speed
+    const g=sB, kE=g.dragK>1e-3?g.dragK/((1+g.dragK)*Math.log(1+g.dragK)):1, f=.5/1.215/g.T, bx=g.bend?g.bend.x:0;
+    ext.x=hp.p.x+((hp.p.x-bounce.x)*kE-4*bx)*f; ext.z=hp.p.z+(hp.p.z-bounce.z)*kE*f; }
   { const CR=(typeof G!=='undefined'&&G.tour&&!q.chance&&typeof cityRule==='function')?cityRule(G.tour.ti):null;
     if(CR){ T1*=CR.t1; T2*=CR.t2; sA.T=T1; sB.T=T2; sB.arc*=CR.a2;
       sB.corK=(sB.corK||1)*Math.sqrt(CR.a2); if(CR.ease&&k==='cut') sB.corK*=.94;
@@ -12797,6 +12817,7 @@ function shotPath(hitter,from,kind,speed,q){
   }
   p.info={kind:k,depth:q.chance?'normal':dp,str:clamp(baseStr,.18,1.95),chance:!!q.chance,smash:!!q.smash,curl,top:q.chance?.1:q.block?.45:k==='drive'?1:k==='side'?.6:k==='cut'?-1:0,sx,openLoop:isOpenLoop};
   if(q.cv) p.info.cv=q.cv;
+  p.info.net=q.chance?0:rand(0,1)*(q.perfect?.07:.11)*(q.smash?.6:k==='cut'&&dp==='short'?.55:1);   // a clean hit stays closer to the net
   if(smashSide){ p.info.sx=.42; p.info.curl=smashSide*players[hitter].ax; }
   physPath(p,{spin:(q.spin||1)*(1+.32*(q.loop||0)),loop:q.loop||0});
   return p;
@@ -12806,7 +12827,7 @@ function shotPath(hitter,from,kind,speed,q){
 function lobPath(hitter,from,perfect,fish){
   const rcv=1-hitter, dz=FWD[hitter].z;
   const bounce=V(rand(-.5,.5),TH+BALL_R,dz*(fish?rand(.8,1.05):perfect?rand(1.12,1.26):rand(.9,1.15)));
-  const hp=V(clamp(bounce.x*1.15,-1.1,1.1),fish?rand(1.3,1.45):perfect?rand(1.62,1.8):rand(1.8,2.02),dz*(Math.abs(bounce.z)+(fish?rand(.45,.6):rand(.6,.75))));
+  const hp=V(clamp(bounce.x+(bounce.x-from.x)*.4*Math.min(1,1.3/(Math.abs(from.z)+Math.abs(bounce.z))),-1.1,1.1),fish?rand(1.3,1.45):perfect?rand(1.62,1.8):rand(1.8,2.02),dz*(Math.abs(bounce.z)+(fish?rand(.45,.6):rand(.6,.75))));
   const peak=fish?rand(1.9,2.25):perfect?rand(2.9,3.2):rand(3.2,3.6), T1=fish?.95:perfect?1.2:1.35, T2=fish?.48:.62;
   const a1=Math.max(clearArc(from,bounce,.5),peak-(from.y+bounce.y)/2);
   const sA=seg(from,bounce,T1,a1,'bounce'), sB=seg(bounce,hp,T2,(hp.y-bounce.y)/4,'hit');   // apex of the second bounce = contact
@@ -13941,7 +13962,7 @@ function resolveHit(side,kind,t,aim,depth,sig,power=0){
       const isSecondRcv=side!==G.server&&nextRally===1&&!chance&&!lobReturn;
       const atk=attackPaceBoost({kind,focus,power,perfect,rally:nextRally,isThirdBall,chain:chainNext,smash,defend,chance,lobReturn});
       const outDir=new T.Vector3((aim||0)*.48*(side===0?1:-1),kind==='cut'?.14:.26,side===0?-1:1).normalize();
-      sound('racket',{side,kind:kind==='cut'?'cut':anim,power,perfect,focus,atk:atk.fxTier,p:cp,spin:(1+((info.chain||0)*.05))*atk.spinMul}); flashAt(cp,perfect||smash||atk.fxTier>=2,outDir,smash?1:kind==='cut'?.2:clamp((perfect?.4:.1)+.6*(power||0),0,1));
+      sound('racket',{side,kind:kind==='cut'?'cut':anim,power,perfect,focus,atk:atk.fxTier,p:cp,spin:(1+((info.chain||0)*.05))*atk.spinMul}); flashAt(cp,kind!=='cut'&&(perfect||smash||atk.fxTier>=2),outDir,smash?1:kind==='cut'?.1:clamp((perfect?.4:.1)+.6*(power||0),0,1));
       hitFx(side,perfect,power,smash,cp,outDir,kind,atk.fxTier); chainFx(side,chainNext,cp,perfect); perfFx(side,perfect,cp);
       if(SET.fx!==false&&(smash||power>.15||perfect||atk.fxTier>=1)) G.ballSq={t0:now(),amp:smash?.28:clamp(.15+.11*(power||0)+(perfect?.05:0)+(atk.fxTier>=2?.04:0),.15,.27)};
       if(SET.fx!==false&&G.mode!=='demo'&&(smash||atk.fxTier>=1||power>=.25||perfect)) G.camFovPulse={t0:performance.now()/1000,amp:smash?2.4:atk.fxTier>=2?1.7+.5*(power||0):atk.fxTier===1?1.12:.62};
@@ -16443,6 +16464,7 @@ function tickAt(t){
     if(u>=0&&u<1){ const k=G.ballSq.amp*Math.sin(Math.PI*u)*(1-u); ball.scale.set(1+k*.36,1-k*.52,1+k*.36); }
     else { ball.scale.set(1,1,1); G.ballSq=null; }
   }else if(ball.scale.y!==1) ball.scale.set(1,1,1);
+  if(bp&&(G.phase==='flight'||G.phase==='fail')) ball.scale.multiplyScalar(1+.3*clamp((camera.position.distanceTo(bp)-3.6)/2.2,0,1));   // likewise the ball
   ghostTick(t,bp);
   { const n=(G.phase==='flight'||G.phase==='contact')&&G.inInfo&&!G.inInfo.chance?(G.chainFx||0):0, k=n>=2?Math.min(1,(n-1)/7):0;
     aura.visible=!!bp&&k>0; if(aura.visible){ aura.position.copy(ball.position); const pulse=1+.12*Math.sin(t*22); aura.scale.setScalar((1.12+.5*k)*pulse);
