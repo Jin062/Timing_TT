@@ -12501,7 +12501,7 @@ function physPath(path,o){
   o=o||{}; const segs=path&&path.segs; if(!segs||!segs.length) return path;
   const info=path.info||{}, top=info.top||0, str=Math.min(2,(info.str==null?1:info.str)*(o.spin||1));
   // Magnus vertical pull: heavy topspin adds downward acceleration; heavy backspin provides upward lift (flat chop glide)
-  const mul=info.smash?1.05:clamp(1+.44*top*str,.46,1.88), G0=PHYS.G*mul, gLo=PHYS.G*.40, gHi=PHYS.G*2.7;
+  const mul=info.smash?1.05:clamp(1+.44*top*str,.46,1.88)*(top<-.3?.84:1), G0=PHYS.G*mul, gLo=PHYS.G*.40, gHi=PHYS.G*2.7;
   const corBase=top>.3?Math.max(.56,PHYS.corTop-.08*Math.max(0,str-1)):top<-.3?(info.depth==='short'?.78:PHYS.corBack):PHYS.cor0;
   const cor=corBase*(o.cor||1);   // heavy topspin bites & skids low; short backspin settles softly instead of popping up
   const D=segs.map(g=>g.b.clone().sub(g.a)), Y=segs.map(g=>g.b.y);              // displacements and end heights, before anything moves
@@ -12748,14 +12748,14 @@ function shotPath(hitter,from,kind,speed,q){
   const d1_xz=Math.hypot(bounce.x-from.x,bounce.z-from.z), d2_xz=Math.hypot(hp.p.x-bounce.x,hp.p.z-bounce.z);
   const spinMag=q.chance?.2:q.smash?.35:clamp((q.spin||1)*(1+.35*(q.loop||0))+(q.chop?.35:0),.5,2);
   const pwK=k==='drive'&&!q.smash?clamp(q.power||0,0,1):0;   // a charged drive leaves the racket much faster and brakes in the air
-  const dragA=clamp(airDragFor(d1_xz,spinMag,q.smash)*(q.smash?1.9:1+2.1*pwK),.06,1.8), dragB=airDragFor(d2_xz,spinMag,q.smash);
+  const dragA=clamp(airDragFor(d1_xz,spinMag,q.smash)*(q.smash?1.35:1+1.7*pwK),.06,1.6), dragB=airDragFor(d2_xz,spinMag,q.smash);
   // Magnus vertical dip (>0 late topspin dive, <0 backspin lift/glide) scaled cleanly to real drag
   if(q.chance) dip=0;
   else if(q.smash) dip=.04;
   else if(q.block) dip=.05;
   else if(k==='cut') dip=q.chop?-.18:q.chopBlock?-.14:-.11;
   else if(k==='side') dip=.10+.10*(q.loop||0);
-  else dip=clamp(.11+.05*Math.max(0,(q.spin||1)-1)+.014*(q.chain||0)+(isOpenLoop?.05:0)+(q.loop>0?.09*q.loop:0),.10,.26);
+  else dip=clamp(.19+.05*Math.max(0,(q.spin||1)-1)+.014*(q.chain||0)+(isOpenLoop?.04:0)+(q.loop>0?.07*q.loop:0)+.05*(q.power||0),.18,.28);
   const T1o=T1; const sA=seg(from,bounce,T1,a1,'bounce'); sA.dragK=dragA; if(dip) sA.dip=dip;
   if(!q.chance){
     const vPreB=segEndHorizV(sA), vPostB=vPreB*bounceKick;
@@ -12764,7 +12764,7 @@ function shotPath(hitter,from,kind,speed,q){
   const sB=seg(bounce,hp.p,T2,a2,'hit'); sB.dragK=dragB;
   let beat0=T1o+T2;
   if(!q.chance&&beatKick) beat0=T1o+bounceTFor(wideRun?Math.hypot(wideRun,hp.p.z-bounce.z):d2_xz,segEndHorizV({...sA,dragK:airDragFor(d1_xz,spinMag,q.smash)})*beatKick,dragB,q.smash?.10:.11,.48);   // the beat: as if the air braked it the usual way
-  if(pwK) beat0*=1-.05*pwK; if(q.smash) beat0*=1.04; if(k==='drive') beat0*=.965; else if(k==='cut') beat0*=1.02; else if(k==='side') beat0*=.915;   // the ball now keeps less speed on the table, so the next one would come later
+  if(pwK) beat0*=1-.05*pwK; if(q.smash) beat0*=1.05; if(k==='drive') beat0*=.965; else if(k==='cut') beat0*=1.02; else if(k==='side') beat0*=.915;   // the ball now keeps less speed on the table, so the next one would come later
   if(q.loop>0&&k!=='cut'&&!q.smash) sB.corK=clamp(.86-.10*q.loop,.74,.88);
   else if(k==='cut') sB.corK=q.chop?.88:q.chopBlock?.82:(dp==='short'?.84:.92);
   if(k==='drive'&&!q.chance&&!q.smash&&!q.block) sB.dip=clamp(.09+.06*(q.loop||0)+.08*pwK+(q.perfect?.02:0),.09,.2);
@@ -12783,6 +12783,7 @@ function shotPath(hitter,from,kind,speed,q){
     const uS2=sB.dragK>1e-3?sB.dragK/Math.log(1+sB.dragK):1;
     sB.bend=V(clamp((vS*T2-dx*uS2)/4,-.09,.09),0,0); ext.x=hx+(hx-c.x)*.8; }
   if(k==='cut'&&!q.chance&&sB.bend) sB.bend.x*=.3;   // backspin brakes on the table and goes on nearly straight
+  if(k==='drive'&&!q.chance&&!q.smash&&!q.block) sB.dragK=dragB*.4;
   // the time from racket to racket is the game's beat and stays; how it is shared follows from the speed the ball keeps on the table
   { const beat=beat0, kB=sB.dragK>1e-3?sB.dragK/Math.log(1+sB.dragK):1, d2=Math.hypot(hp.p.x-bounce.x,hp.p.z-bounce.z);
     const rT=(d2/Math.max(.5,segEndHorizV(sA)*bounceKick)*kB)/T1, b0=sB.bend?sB.bend.x/T2:0;
