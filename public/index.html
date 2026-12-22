@@ -16606,7 +16606,7 @@ function tickAt(t){
     _camBaseV.copy(camera.position); _camBackV.copy(_camBaseV).sub(camLook).normalize();
     const maxD=isLob?8.5:5.2; let need=maxD;
     // on a phone held sideways the near edge of the table stays above the serve panel, or above the shot buttons
-    const phl=PHL.matches&&SET.cam!=='high', edge=phl?-1+2*(G.phase==='serveWait'&&G.server===0?116:84)/innerHeight:0, edgeUp=()=>!phl||(proj.set(0,TH,HALF).project(camera),proj.y>edge);
+    const phl=PHL.matches&&SET.cam!=='high', edge=phl?-1+2*(G.phase==='serveWait'&&G.server===0?(SVC.pop?178:116):84)/innerHeight:0, edgeUp=()=>!phl||(proj.set(0,TH,HALF).project(camera),proj.y>edge);
     for(let d=0;d<=maxD;d+=.15){
       camera.position.copy(_camBaseV).addScaledVector(_camBackV,d); camera.lookAt(camLook); camera.updateMatrixWorld();
       if(_camPts.every(q=>{ proj.copy(q).project(camera); return Math.abs(proj.x)<.92&&proj.y<.88&&proj.y>-.93; })&&edgeUp()){ need=d; break; }
@@ -16715,6 +16715,7 @@ function tickAt(t){
       pu.el.style.left=clamp((proj.x*.5+.5)*w,90,w-90)+'px'; pu.el.style.top=(clamp((-proj.y*.5+.5)*h,24+pu.off,h-24)-pu.off)+'px';
       if(PHL.matches&&pu.side===1){ if(pu.w==null) pu.w=pu.el.offsetWidth; proj.copy(players[1].pos); proj.y=1.45+age*.2; proj.project(camera);   // no room above the far player's head: beside them
         pu.el.style.left=Math.min((proj.x*.5+.5)*w+h*.09+pu.w/2,w-pu.w/2-8)+'px'; pu.el.style.top=(-proj.y*.5+.5)*h+pu.off+'px'; }
+      else if(PHL.matches){ if(pu.w==null) pu.w=pu.el.offsetWidth; proj.copy(players[0].pos); proj.y=1.5+age*.2; proj.project(camera); pu.el.style.left=Math.max((proj.x*.5+.5)*w-h*.13-pu.w/2,pu.w/2+8)+'px'; pu.el.style.top=Math.max(150,(-proj.y*.5+.5)*h+pu.off)+'px'; }
     }
     pu.el.style.opacity=String(Math.max(0,1-age/1.2));
   }
@@ -23063,17 +23064,17 @@ html:root body #gear#gear .gnote{
 /* A phone held sideways. The middle belongs to the play: score and balance stand top left, like on a TV broadcast, the
    small tools top right, the shot buttons under the thumbs, and the serve panel lies along the bottom edge. */
 @media (orientation:landscape) and (max-height:500px) and (min-width:540px){
-  html{--pl-l:calc(env(safe-area-inset-left,0px) + 10px);--pl-r:calc(env(safe-area-inset-right,0px) + 10px);--pl-t:calc(env(safe-area-inset-top,0px) + 6px);--pl-b:calc(env(safe-area-inset-bottom,0px) + 6px);--pl-w:clamp(124px,22vw,192px);--pl-g:5px;--pl-tw:clamp(78px,15vw,134px)}
+  html{--pl-l:calc(env(safe-area-inset-left,0px) + 10px);--pl-r:calc(env(safe-area-inset-right,0px) + 10px);--pl-t:calc(env(safe-area-inset-top,0px) + 6px);--pl-b:calc(env(safe-area-inset-bottom,0px) + 6px);--pl-w:clamp(124px,30vw - 52px,208px);--pl-g:5px;--pl-tw:clamp(78px,15vw,134px)}
   html body:not(.home):not(.boot) .wrap{grid-template-columns:var(--pl-w) 1fr;grid-template-rows:auto 1fr auto;gap:4px;padding:var(--pl-t) var(--pl-r) var(--pl-b) var(--pl-l)}
   html body:not(.home):not(.boot) .wrap>header{grid-column:2;grid-row:1;justify-self:end}
   html:root body:not(.home):not(.boot) .hdr-r .iconbtn{height:40px!important;min-height:40px!important} html:root body:not(.home):not(.boot) :is(#muteBtn,#fsBtn){width:42px!important}
   /* score: one line per player, like a TV score bug; the balance of the same two beside it */
-  html:root body:not(.home):not(.boot) #board.board{grid-column:1;grid-row:1;justify-self:start;align-self:start;width:var(--pl-w)!important;min-width:0!important;max-width:none!important;min-height:0;height:60px;padding:3px 5px 3px 8px!important;gap:2px!important;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr;border-radius:10px!important;overflow:visible}
+  html:root body:not(.home):not(.boot) #board.board{grid-column:1;grid-row:1;justify-self:start;align-self:start;width:var(--pl-w)!important;min-width:0!important;max-width:none!important;min-height:0;height:60px;padding:3px 5px 3px 8px!important;gap:2px!important;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr;border-radius:10px!important;overflow:visible;clip-path:inset(0 0 -40px 0 round 10px)}
   html:root body:not(.home):not(.boot) #board .side{display:grid;grid-template-columns:8px minmax(0,1fr) 34px;gap:7px!important;align-items:center;min-width:0;justify-content:stretch}
   html:root body:not(.home):not(.boot) #board .serve{grid-column:1;grid-row:1} html:root body:not(.home):not(.boot) #board .name{grid-column:2;grid-row:1;text-align:left;font-size:12px!important;min-width:0;overflow:hidden;text-overflow:clip;white-space:nowrap;letter-spacing:-.03em}
   html:root body:not(.home):not(.boot) #board .name.p2{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
   html:root body:not(.home):not(.boot) #board .score{grid-column:3;grid-row:1;width:34px!important;min-width:34px!important;height:25px!important;font-size:19px!important}
-  html:root body:not(.home):not(.boot) #board .side:has(.serve.on) .name{color:#fff!important}
+  html:root body:not(.home):not(.boot) #board .side:has(.serve.on){background:linear-gradient(90deg,rgba(255,186,73,.42),rgba(255,186,73,0) 82%);box-shadow:-8px 0 0 rgba(255,186,73,.42),inset 0 0 0 0 transparent;border-radius:0 6px 6px 0} html:root body:not(.home):not(.boot) #board .side:has(.serve.on) .name{color:#fff!important}
   html:root body:not(.home):not(.boot) #board .mid{position:absolute;left:-1px;top:calc(100% + 5px);flex-direction:row;gap:6px;min-width:0;height:22px;padding:0 8px;border-radius:7px;background:rgba(9,13,24,.8);white-space:nowrap}
   html:root body:not(.home):not(.boot) #board:not(.has-rally):has(#gamesRow[hidden]) .mid{display:none}
   html body:not(.home):not(.boot) .pads{grid-row:3}
@@ -23081,15 +23082,15 @@ html:root body #gear#gear .gnote{
   html:root body .tacthud[hidden]{display:none}
   html:root body .tacthud .tact-side.l{order:1} html:root body .tacthud .tact-side.r{order:2} html:root body .tacthud .tact-od{order:3}
   html:root body .tacthud .tact-side{gap:1px;min-width:0} html:root body .tacthud .tact-lbl{line-height:1.1} html:root body .tacthud .tact-side.r .tact-lbl{flex-direction:row-reverse} html:root body .tacthud .tact-side.r .tact-bar{transform:scaleX(-1)}
-  html:root body .tact-lbl span{font-size:9.5px;white-space:nowrap;letter-spacing:-.03em} html:root body .tact-lbl b{font-size:11px} html:root body .tacthud .tact-bar{height:4px}
-  html:root body .tact-od{min-width:0;padding:0;border:0;background:none;flex-direction:row;gap:6px;align-items:center} html:root body .tact-od .tod-top{font-size:9.5px} html:root body .tact-od .tod-bar{flex:1}
+  html:root body .tact-lbl span{font-size:10.5px;white-space:nowrap;letter-spacing:-.03em} html:root body .tact-lbl b{font-size:11px} html:root body .tacthud .tact-bar{height:4px}
+  html:root body .tact-od{min-width:0;padding:0;border:0;background:none;flex-direction:row;gap:6px;align-items:center} html:root body .tact-od .tod-top{font-size:10.5px} html:root body .tact-od .tod-bar{flex:1}
   html:root body .flowb{left:calc(var(--pl-l) + 58px);top:calc(var(--pl-t) + 65px);padding:2px 9px 2px 7px} html:root body .flowb i{font-size:18px} html:root body .flowb b{font-size:10px}
   html:root body .bigscore{top:20%;gap:8px} html:root body .bigscore b{width:84px;height:66px;font-size:44px;border-radius:16px}
   /* tools: symbol over a small label */
   html body .cuebar{left:auto;right:var(--pl-r);top:calc(var(--pl-t) + 44px);height:42px;padding:0 3px;gap:0}
   html body .cuebar .cbbtn{flex-direction:column;justify-content:center;gap:2px;width:48px;height:40px;padding:0;box-sizing:border-box}
   html body .cuebar .cbbtn svg{width:16px;height:16px}
-  html body .cuebar .cbbtn span:not(.cbkbd){font-size:9px;line-height:1.1;max-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html body .cuebar .cbbtn span:not(.cbkbd){font-size:10px;letter-spacing:-.04em;color:#dfe7fb;line-height:1.1;max-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   html body .cuebar .cbkbd,html body .cuebar .cbsep{display:none}
   html body .scoutpop{left:auto;right:var(--pl-r);top:calc(var(--pl-t) + 90px)}
   html body .techtoast{right:var(--pl-r);top:calc(var(--pl-t) + 90px)}
@@ -23100,7 +23101,7 @@ html:root body #gear#gear .gnote{
   html:root body:not(.home):not(.boot) .pads.touch .pshot{grid-template-columns:repeat(2,clamp(88px,12.5vw,112px))}
   html:root body:not(.home):not(.boot) .pads.touch .pshot .pad{min-height:72px}
   html body:not(.home):not(.boot):not(.tutmode) .pads.touch .pshot .pad.serveonly{display:none}
-  html:root body:not(.home):not(.boot) .swipe{left:var(--pl-l);right:auto;transform:none;bottom:auto;top:calc(var(--pl-t) + 94px);font-size:11px;text-align:left;width:auto;max-width:min(var(--pl-w),160px);line-height:1.35;border-radius:8px;padding:5px 9px;word-break:keep-all;color:#d5dcf0;background:rgba(9,13,24,.74)} html:root body.tutmode:not(.home) .swipe{display:none}
+  html:root body:not(.home):not(.boot) .swipe{left:var(--pl-l);right:auto;transform:none;bottom:auto;top:calc(var(--pl-t) + 94px);font-size:11px;text-align:left;width:auto;max-width:190px;text-wrap:balance;line-height:1.35;border-radius:8px;padding:5px 9px;word-break:keep-all;color:#d5dcf0;background:rgba(9,13,24,.74)} html:root body.tutmode:not(.home) .swipe{display:none}
   html:root body:not(.home):not(.boot):not(.tutmode) .pads.touch .pad.pos{display:none} html:root body:not(.home):not(.boot):not(.tutmode) .pads.touch .pserve{grid-template-columns:128px}
   html body .shotmeter{right:var(--pl-r);bottom:auto;top:calc(var(--pl-t) + 90px);padding:5px 9px} html body.tutmode .shotmeter{top:calc(var(--pl-t) + 92px)}
   /* serve panel: along the bottom edge, in place of the shot buttons it repeats */
@@ -23118,14 +23119,17 @@ html:root body #gear#gear .gnote{
   /* motion picker: two rows of motions, toss heights and done beside them */
   html:root body .svcard .svc-body.svc-motview{flex-wrap:nowrap;gap:7px;height:132px}
   html:root body .svcard .svc-mlist{flex:1 1 0;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr);gap:4px;max-height:none;overflow:visible}
-  html:root body .svcard .svc-mt{min-height:0;padding:2px;gap:0;position:relative} html:root body .svcard .svc-mt svg{width:24px;height:22px} html:root body .svcard .svc-mt b{font-size:12px;line-height:1.2} html:root body .svcard .svc-mt small{font-size:9px;line-height:1.1}
+  html:root body .svcard .svc-mt{min-height:0;padding:2px;gap:0;position:relative} html:root body .svcard .svc-mt svg{width:24px;height:22px} html:root body .svcard .svc-mt b{font-size:12px;line-height:1.2} html:root body .svcard .svc-mt small{font-size:10px;color:#b4c2e2;line-height:1.1}
+  html:root body .svcard .svc-mt:first-child{grid-column:span 2}
+  html:root body .svcard .svc-k small,html:root body .svcard .svc-mot small{font-size:10px;color:#b4c2e2} html:root body .svcard .svc-cap{font-size:10px}
   html:root body .svcard .svc-hide{position:absolute;right:5px;top:4px;font-size:7px;margin:0}
-  html:root body .svcard .svc-toss{flex:0 0 88px;display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:6px} html:root body .svcard .svc-tb{min-height:0;padding:0 6px} html:root body .svcard .svc-tb small{font-size:9px} html:root body .svcard .svc-tb svg{height:20px}
+  html:root body .svcard .svc-toss{flex:0 0 88px;display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:6px} html:root body .svcard .svc-tb{min-height:0;padding:0 6px} html:root body .svcard .svc-tb small{font-size:10px;color:#b4c2e2} html:root body .svcard .svc-tb svg{height:20px}
   html:root body .svcard .svc-done{flex:0 0 72px;min-width:0} html:root body .svcard .svc-done span{display:none}
   /* tutorial and practice card: a narrow column on the left, clear of the buttons */
   html:root body.tutmode:not(.home):not(.boot) #tut.tut{left:var(--pl-l)!important;right:auto!important;top:var(--pl-t)!important;transform:none!important;width:clamp(230px,38vw,320px)!important;max-width:none!important;max-height:calc(100% - 74px)!important;overflow:auto;box-sizing:border-box;padding:8px 12px!important;font-size:12px}
   html:root body .tut p{font-size:12px!important;line-height:1.35!important;margin:4px 0!important} html:root body .tut .tutdemo .tdtxt{display:none}
   html:root body .tut .tutdemo{padding:4px 8px!important;display:flex!important;align-items:center;justify-content:space-between} html:root body .tut .tutdemo[hidden]{display:none!important}
+  html:root body .tut .tutfb:empty{display:none} html:root body #menu .go:focus-visible{outline-offset:0!important}
   html:root body .tut .tutprog{margin-top:4px} html:root body .tutsay,html:root body .tutsay.first{left:calc(50% + 19vw)!important;right:auto!important;top:112px!important;bottom:auto!important;transform:translateX(-50%)!important;max-width:calc(56vw - 20px)!important;font-size:16px!important;white-space:nowrap}
   html:root body:not(.home):not(.boot) .pads:not(.touch){flex-wrap:nowrap;justify-content:space-between} html:root body:not(.home):not(.boot) .pads:not(.touch) .pgrp{flex:none} html:root body:not(.home):not(.boot) .pads:not(.touch) .pgrp:first-child{margin-left:0}
   /* result: title and score share one row, the numbers stand side by side, the buttons keep a row of their own */
@@ -23137,32 +23141,34 @@ html:root body #gear#gear .gnote{
   html:root body #menu.isover .rwl{font-size:28px!important;height:auto;padding-top:5px!important;padding-bottom:5px!important}
   html:root body #menu.isover .rwl::before,html:root body #menu.isover .rwl::after{top:9px;height:32px}
   html:root body #menu.isover .rscore{margin:0;gap:8px} html:root body #menu.isover .rscore span{width:64px;height:46px;font-size:31px}
-  html:root body #menu.isover .rsub{margin:0;justify-self:end}
+  html:root body #menu.isover .rsub{margin:0;justify-self:start;font-size:13px;color:#cdd6ee}
   html:root body #menu.isover #resGrid{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)!important;padding:10px 14px 0!important;gap:8px!important}
-  html:root body #menu.isover .rcol{gap:6px} html:root body #menu.isover .rcol:first-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start} html:root body #menu.isover .rstats{gap:6px}
+  html:root body #menu.isover .rcol{gap:6px} html:root body #menu.isover .rcol:first-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch} html:root body #menu.isover .rstats{grid-auto-rows:1fr;align-content:stretch} html:root body #menu.isover #resRight>.rbox:last-child{flex:1} html:root body #menu.isover .rtile small{color:#bcc7e4} html:root body #menu.isover .rping span{color:#bcc7e4} html:root body #menu.isover .rstats{gap:6px}
   html:root body #menu.isover .rbox{padding:6px 12px} html:root body #menu.isover .rbox h4{margin-bottom:2px;font-size:12px!important}
   html:root body #menu.isover .rtile{padding:6px 10px} html:root body #menu.isover .rtile small{font-size:11px} html:root body #menu.isover .rtile b{font-size:clamp(16px,2.5vw,21px)!important;white-space:nowrap;margin-top:1px}
   html:root body #menu.isover #resPing{font-size:22px}
   html:root body #menu.isover .rgl{gap:4px} html:root body #menu.isover .rgl .gitem{padding:4px 8px} html:root body #menu.isover .rgl .gitem *{font-size:clamp(10px,1.55vw,12px);white-space:nowrap;letter-spacing:-.02em}
   html:root body #menu.isover .card>*:not(#resHero):not(#resGrid){margin-left:14px;margin-right:14px}
-  html:root body #menu.isover>.card>.cardbtns{margin-top:6px!important;margin-bottom:0!important;padding:4px 0 8px;gap:8px!important;background:rgb(16,20,38)}
+  html:root body #menu.isover>.card>.cardbtns{margin-top:6px!important;margin-bottom:0!important;padding:5px 0 8px;gap:12px!important;background:rgb(16,20,38)}
   html:root body #menu.isover>.card>.cardbtns .go{min-height:42px;padding:4px 10px;font-size:15px!important;white-space:nowrap} html:root body #menu.isover>.card>.cardbtns #again{font-size:18px!important}
   html:root body #menu #czEsc{display:none}
   /* pause: everything on one screen, two buttons a row */
   html:root body #menu #czEsc{display:none!important}
   html:root body #menu:not(.isover)>.card{padding:12px 16px 14px!important;gap:8px!important;max-width:520px!important;max-height:100%!important;margin:auto}
   html:root body #menu:not(.isover)>.card h2{font-size:24px!important;margin:0!important} html:root body #menu:not(.isover)>.card #menuText{margin:0!important}
-  html:root body #menu:not(.isover)>.card>.cardbtns{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:4px 0 0!important}
+  html:root body #menu:not(.isover)>.card>.cardbtns{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin:4px 0 0!important}
   html:root body #menu:not(.isover)>.card>.cardbtns .go{min-height:46px!important;height:auto!important;margin:0!important;width:auto!important;padding:6px 10px!important} html:root body #menu:not(.isover)>.card>.cardbtns .go[hidden]{display:none!important}
   html:root body #menu:not(.isover)>.card>.cardbtns #resume{grid-column:1/-1;min-height:56px!important}
 }
 @media (orientation:landscape) and (max-height:500px) and (min-width:540px) and (max-width:739px){
   html:root body:not(.home):not(.boot) #board .name{font-size:11px!important} html:root body:not(.home):not(.boot) #board .side{gap:5px!important}
   html:root body #pops .pop{font-size:17px}
+  html:root body .cuebar .cbbtn{width:46px} html:root body .cuebar .cbbtn span:not(.cbkbd){font-size:9.5px;max-width:45px;letter-spacing:-.07em} html:root body .tacthud .tact-lbl span{font-size:9.5px;letter-spacing:-.05em} html:root body .tacthud .tact-lbl b{font-size:10px}
   html:root body .cuebar .cbbtn{width:44px} html:root body .cuebar .cbbtn span:not(.cbkbd){max-width:43px}
 }
 @media (orientation:landscape) and (max-height:500px) and (min-width:540px) and (max-width:639px){
-  html:root body .cuebar .cbbtn{width:40px;min-width:0} html:root body .cuebar .cbbtn span:not(.cbkbd){max-width:40px;letter-spacing:-.04em}
+  html{--pl-w:118px;--pl-tw:76px} html:root body:not(.home):not(.boot) .swipe{max-width:140px;font-size:10px}
+  html:root body .cuebar .cbbtn{width:40px;min-width:0} html:root body .cuebar .cbbtn span:not(.cbkbd){max-width:40px;font-size:9px;letter-spacing:-.07em}
   html:root body:not(.home):not(.boot) #board.has-rally .mid-rally{display:none}
   html:root body #menu.isover .rtile{padding:6px 7px} html:root body #menu.isover .rtile small{font-size:10px;white-space:nowrap;letter-spacing:-.03em}
   html:root body #menu.isover #resGrid{padding:8px 10px 0!important;gap:6px!important} html:root body #menu.isover .rbox{padding:5px 8px}
