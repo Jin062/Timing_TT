@@ -48,46 +48,52 @@ def skin(path, P, faces, fuv, uvs, gi, J, R):
     def blend(k, c):
         k = np.clip(k, 0, 1)[..., None]
         img[:] = img * (1 - k) + np.array(c) * k
-    red = base * [1.06, .74, .72]
+    red = base * [1.04, .80, .78]
     g = lambda cx, cz, sx, sz: np.exp(-((ax - cx) / sx) ** 2 - ((z - cz) / sz) ** 2) * face
     blend(.32 * g(e[0] + .012, e[2] - .040, .020, .016), red)                      # cheeks
     blend(.30 * g(0, e[2] - .045, .014, .012), red)                                # tip of the nose
     lip = mask('mpfb_lips')
     lip = lip if lip[ok].mean() < .5 else 1 - lip
-    blend(.62 * lip * face, base * [.90, .56, .54])
+    blend(.55 * lip * face, base * [.90, .64, .63])
     ear = mask('mpfb_ears')
     blend(.22 * (ear if ear[ok].mean() < .5 else 1 - ear), red)
     nail = mask('mpfb_fingernails')
     blend(.5 * (nail if nail[ok].mean() < .5 else 1 - nail), base * [1.1, .92, .9])
     # soft shadow in the eye sockets, and a lash line right at the lids
     d = np.sqrt((p[..., 0] - np.sign(p[..., 0]) * e[0]) ** 2 + ((z - e[2]) * 1.25) ** 2)
-    blend(.34 * np.exp(-((d - er * .7) / (er * .75)) ** 2) * face, base * [.62, .47, .43])
+    blend(.20 * np.exp(-((d - er * .7) / (er * .75)) ** 2) * face, base * [.62, .47, .43])
     dep = np.sqrt((ax - e[0]) ** 2 + (y - e[1]) ** 2 + (z - e[2]) ** 2)
     blend(np.clip((er * 1.17 - dep) / (er * .09), 0, 1) * face * (z > e[2] - er * .25) * .92, (.05, .03, .03))
+    lw = .0011 + .0010 * R.get('lash', .35)                                        # the upper lashes: a line that thickens and lifts towards the temple
+    lt = np.clip((ax - e[0] + er * .95) / (er * 2.1), 0, 1)
+    lz = e[2] + er * (.42 * np.sin(np.pi * np.clip(lt * .92 + .04, 0, 1)) + .10 * lt)
+    blend(.75 * np.exp(-((z - lz) / (lw * (.5 + .9 * lt))) ** 2) * face * ((ax > e[0] - er * .95) & (ax < e[0] + er * (1.15 + .12 * R.get('lash', 0)))), (.06, .04, .04))
+    blend(.30 * np.exp(-((z - lz - er * .30) / .0009) ** 2) * face * (np.abs(ax - e[0]) < er * .95), base * [.66, .50, .46])      # the fold of the lid
     # brows: hair strokes along an arched line
     t = (ax - (e[0] - .017)) / .042
     arch = e[2] + .0205 + .0065 * np.sin(np.clip(t, 0, 1) * np.pi * .72) - .0025 * np.clip(t, 0, 1)
-    half = .0040 * R['brow'] * np.clip(1.15 - np.clip(t, 0, 1) ** 1.6, 0, 1) * np.clip(t * 9 + .5, 0, 1)
+    half = .0043 * R['brow'] * np.clip(1.15 - np.clip(t, 0, 1) ** 1.6, 0, 1) * np.clip(t * 9 + .5, 0, 1)
     k = np.clip((half - np.abs(z - arch)) / .0014 + .5, 0, 1) * ((t > -.04) & (t < 1.02)) * face
     stroke = .90 + .10 * np.sin((ax * 1.3 + z) * 6100 + 3 * low * 6)
-    blend(k * stroke * .9, np.array(R['hair_color']) * .9 + .02)
-    if R.get('style') in ('buzz', 'bald'):       # cropped hair is mostly drawn, so its edge is soft
+    blend(k * stroke * .82, np.array(R['hair_color']) * .9 + .02)
+    if R.get('style') != 'perm':       # hair roots under every haircut, so its edge is soft
         from parts import bald_top, hairline_of
         hd = P[:13380][P[:13380][:, 2] > J['head']['head'][2] + .02]
         c = np.array([0, (hd[:, 1].min() + hd[:, 1].max()) / 2 + .01, hd[:, 2].max() - .098])
         v = p - c
         az, el = np.arctan2(v[..., 0], -v[..., 1]), np.arctan2(v[..., 2], np.hypot(v[..., 0], v[..., 1]))
-        k = np.clip((el - hairline_of(az)) / .10 + .5 + low * .5, 0, 1)
-        if R['style'] == 'bald':
+        fuzz = .5 + .5 * np.sin(az * 190 + 9 * low) * np.sin(az * 71 + 4)
+        k = np.clip((el - hairline_of(az) + .02) / .12 + .25 * (fuzz - .5) + low * .3, 0, 1) ** 1.3
+        if R.get('style') == 'bald':
             k = k * np.clip((bald_top(az) - el) / .12 + .3 + low * .5, 0, 1)
-        blend(k * head * (1 - (ear if ear[ok].mean() < .5 else 1 - ear)) * .93, np.array(R['hair_color']) * .9 + .02)
+        blend(k * head * (1 - (ear if ear[ok].mean() < .5 else 1 - ear)) * .95, np.array(R['hair_color']) * .7 + [.008, .009, .011])
     # moustache, lipstick, and the fine lines that come with age
     if R.get('stache'):
         zc = e[2] - .0625
         k = np.exp(-((z - zc + .10 * ax) / .0055) ** 4) * np.clip((.026 - ax) / .004, 0, 1) * face * (1 - lip)
         blend(k * R['stache'] * (.72 + .28 * np.sin((ax * 2.2 - z) * 5200 + 5 * low)), np.array(R['hair_color']) * .9 + .02)
     if R.get('lips'):
-        blend(.55 * R['lips'] * lip * face, (.62, .20, .20))
+        blend(.55 * R['lips'] * lip * face, (.74, .33, .34))
     if R.get('lines'):
         A = .20 * R['lines']
         old = base * [.60, .48, .44]
@@ -131,9 +137,9 @@ def eye(path, R, n=256):
     r, a = np.hypot(X, Y), np.arctan2(Y, X)
     c = np.ones((n, n, 3)) * [.93, .915, .90]
     c *= (1 - .30 * np.clip((r - .45) / .5, 0, 1))[..., None]
-    ir, pu = .265, .110
+    ir, pu = .300, .125
     fib = .5 + .5 * np.sin(a * 37 + np.sin(a * 11) * 2)
-    iris = np.array(R.get('iris', (.17, .085, .04)))
+    iris = np.array(R.get('iris', (.21, .105, .05)))
     col = iris * (0.65 + .75 * fib * np.clip((r - pu) / (ir - pu), 0, 1))[..., None] * (1.25 - .9 * np.clip((r / ir - .72) / .28, 0, 1))[..., None]
     col *= (1 + .8 * np.clip(Y / ir, -1, 1) * -1 * .5)[..., None]
     k = np.clip((ir - r) / .02 + .5, 0, 1)[..., None]

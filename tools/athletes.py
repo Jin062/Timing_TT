@@ -163,7 +163,7 @@ def pack(name):
         for p in m['primitives']:
             mat = j['materials'][p['material']]
             a = {k: acc(i) for k, i in p['attributes'].items()}
-            g = dict(p=a['POSITION'], n=a['NORMAL'], o=a['COLOR_0'][:, 0], j=a['JOINTS_0'], w=a['WEIGHTS_0'],
+            g = dict(p=a['POSITION'], n=a['NORMAL'], o=a['COLOR_0'][:, 0], j=a['JOINTS_0'], w=a['WEIGHTS_0'], g=a['COLOR_0'][:, 1],
                      uv=a.get('TEXCOORD_0', np.zeros((len(a['POSITION']), 2))), t=acc(p['indices']).reshape(-1, 3).astype(int))
             colours[mat['name']] = srgb(mat['pbrMetallicRoughness'].get('baseColorFactor', [1, 1, 1]))
             parts[mat['name']] = g
@@ -251,7 +251,7 @@ def pack(name):
                 old, tri, uv = round_uv(g['p'], sel, u, np.clip((t + .02) / (L + .02), 0, 1) * .97 + .015)
                 add('sleeve' + s.upper(), take(g, old), uv, tri, slot=arm[old, k])
         elif n == 'Hair':
-            add('hair', g, np.stack([g['uv'][:, 0], 1 - g['uv'][:, 1]], 1))
+            add('hair', g, np.stack([g['uv'][:, 0], 1 - g['uv'][:, 1]], 1), slot=g['g'] * 255 if g['uv'][:, 0].max() >= 20 else 0)
         elif n == 'Band':
             q = g['p'] - (g['p'].min(0) + g['p'].max(0)) / 2
             tilt = np.polyfit(q[:, 2], q[:, 1], 1)[0]
@@ -307,7 +307,7 @@ def pack(name):
             continue
         im = Image.open(io.BytesIO(view(j['images'][j['textures'][t['index']]['source']]['bufferView']))).convert('RGB')
         if LOW:
-            im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
+            im = im.resize((im.width * 3 // 4, im.height * 3 // 4) if m['name'] == 'Skin' else (im.width // 2, im.height // 2), Image.LANCZOS)
         im.save(OUT / (f'{name}.jpg' if m['name'] == 'Skin' else 'eye.jpg'), quality=86)
         print(name, m['name'], im.size, end=' ')
     print((OUT / f'{name}.bin').stat().st_size // 1024, 'KB', {k: g['t'].shape[0] for k, g in out.items()})

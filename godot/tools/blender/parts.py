@@ -3,6 +3,8 @@ import numpy as np
 import bmesh, bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+import hair as cuts
+from hair import hairline as hairline_of
 
 
 def one_bone(n, names, bone):
@@ -171,20 +173,21 @@ def scalp(P, faces, gi, J):
     return BVHTree.FromPolygons([Vector(P[i]) for i in used], [[m[i] for i in faces[q]] for q in f])
 
 
-def hairline_of(az):  # lowest elevation with hair, by angle round the head (0 = face)
-    a = np.abs((az + np.pi) % (2 * np.pi) - np.pi)
-    return np.interp(a, [0, .5, .85, 1.05, 1.28, 1.42, 1.62, 1.85, 2.3, np.pi], [.80, .74, .52, .20, -.20, -.22, .06, -.30, -.56, -.62])
-
-
 def bald_top(az):      # where a horseshoe of hair ends
     return np.interp(np.abs((az + np.pi) % (2 * np.pi) - np.pi), [1.2, 1.5, 2., np.pi], [-.3, .22, .40, .42])
 
 
 def hair(new_mesh, P, gi, faces, J, names, R):
-    """Hair as many tapered, slightly curved locks laid over a close cap; each lock is a rounded wedge."""
-    rng = np.random.default_rng(R.get('seed', 7))
-    mir = R.get('part', 1)
+    """The haircuts of hair.py; the horseshoe of a bald head and a perm are made here."""
+    style = R.get('style', 'short')
     tree = scalp(P, faces, gi, J)
+    if style not in ('bald', 'perm'):
+        v, n, uv, f, press, _ = cuts.make(tree, P, J, R)
+        ob = new_mesh('Hair', v, f, uv, f, one_bone(len(v), names, 'head'), names)
+        ob.data.normals_split_custom_set_from_vertices([tuple(q) for q in n])
+        ob['press'] = [float(q) for q in press]
+        return ob
+    rng = np.random.default_rng(R.get('seed', 7))
     hd = P[:13380][P[:13380][:, 2] > J['head']['head'][2] + .02]
     top, front, back = hd[:, 2].max(), hd[:, 1].min(), hd[:, 1].max()
     top_y = (front + back) / 2 + .01
@@ -200,46 +203,6 @@ def hair(new_mesh, P, gi, faces, J, names, R):
 
     hairline = hairline_of
     parts = []
-    # cap
-    rings = []
-    for k in np.linspace(0, 1, 16):
-        rings.append(np.array([on(dirv(az, hairline(az) + (np.pi / 2 - .02 - hairline(az)) * k), .0015 + .0085 * min(1, k * 5))[0] for az in np.linspace(0, 2 * np.pi, 56, endpoint=False)]))
-    v, f = loft(rings)
-    f.append(list(range(len(v) - 56, len(v))))
-    parts.append((v, f, 0))
-
-    def lock(az, el, daz, length, w, lift, tipup, crop):
-        """root direction (az, el), sweep direction (daz, down) on the skull, length in metres"""
-        n = 6
-        pts, ups = [], []
-        a, e = az, el
-        for i in range(n):
-            u = i / (n - 1)
-            h = .004 + lift * np.sin(np.pi * min(1, u * .85 + .12)) + tipup * u ** 2
-            p, d = on(dirv(a, e), h)
-            pts.append(p)
-            ups.append(d)
-            st = length / .105 / (n - 1)
-            a += daz[0] * st / max(.35, np.cos(e))
-            e += daz[1] * st
-        pts, ups = np.array(pts), np.array(ups)
-        rs = []
-        for i in range(n):
-            u = i / (n - 1)
-            tan = pts[min(n - 1, i + 1)] - pts[max(0, i - 1)]
-            tan /= np.linalg.norm(tan)
-            sd = np.cross(ups[i], tan)
-            sd /= np.linalg.norm(sd)
-            up = np.cross(tan, sd)
-            ww = w * .74 * (1 - u ** 2.6) ** .8 * (.55 + .45 * min(1, u * 4)) + .0004
-            tt = ww * .36
-            rs.append(np.array([pts[i] + sd * ww * x + up * tt * y for x, y in ((-1, -.2), (-.45, .75), (.45, .75), (1, -.2))]))
-        v, f = loft(rs, close=False)
-        parts.append((v, f, 0))
-    style = R.get('style', 'short')
-    if style in ('bald', 'perm', 'bob', 'buzz', 'ponytail', 'bun', 'twoblock'):
-        parts.clear()
-
     def shell(low, high, lift, az0=-np.pi, az1=np.pi, m=56, k=14):
         rs = []
         full = az1 - az0 > 6.28
@@ -250,9 +213,7 @@ def hair(new_mesh, P, gi, faces, J, names, R):
             f.append(list(range(len(v) - m, len(v))))
         parts.append((v, f, 0))
     crown = lambda az: np.pi / 2 - .02
-    if style == 'buzz':
-        shell(lambda az: hairline(az) + .10, crown, .0040)
-    elif style == 'bald':          # a horseshoe of hair round the back
+    if style == 'bald':          # a horseshoe of hair round the back
         shell(lambda az: hairline(az) + .10, lambda az: bald_top(az) - .06, .0045, np.pi - 1.55, np.pi + 1.55, 48, 10)
     elif style == 'perm':
         shell(hairline, crown, .010)
@@ -268,87 +229,12 @@ def hair(new_mesh, P, gi, faces, J, names, R):
                 v = np.array([q + np.array(i) * r0 for i in ico])
                 f = [[y * 7 + x, y * 7 + (x + 1) % 7, (y + 1) * 7 + (x + 1) % 7, (y + 1) * 7 + x] for y in range(4) for x in range(7)] + [list(range(7))[::-1], list(range(28, 35))]
                 parts.append((v, f, 0))
-    elif style == 'bob':           # a fringe in front, the rest falls straight to the jaw
-        shell(hairline, crown, .012)
-        for lay, (el0, out, ln) in enumerate(((.25, .010, .125), (.60, .015, .150), (1.0, .020, .185))):
-            for az in np.linspace(.62 + .1 * lay, 2 * np.pi - .62 - .1 * lay, 46):
-                az2 = az + rng.uniform(-.03, .03)
-                p0, d = on(dirv(az2, el0), out * .6)
-                p1, _ = on(dirv(az2, el0 * .35 + .02), out)
-                away = np.array([np.sin(az2), -np.cos(az2), 0.])
-                rs = []
-                L = ln * rng.uniform(.95, 1.05)
-                side = np.array([np.cos(az2), np.sin(az2), 0.])
-                for i in range(7):
-                    u = i / 6
-                    z = p0[2] - L * u
-                    q = p0 * (1 - min(1, u * 2.2)) + np.array([p1[0], p1[1], 0]) * min(1, u * 2.2)
-                    q = q + away * (.006 * np.sin(np.pi * u) - .010 * max(0, u - .7) / .3)
-                    q[2] = z
-                    w = .0135 * (.75 + .25 * np.sin(np.pi * min(1, u + .2))) * (1 if i < 6 else .45)
-                    rs.append(np.array([q + side * w * x + away * .0055 * y for x, y in ((-1, -.2), (-.5, .7), (0, 1), (.5, .7), (1, -.2), (0, -.5))]))
-                v, f = loft(rs)
-                parts.append((v, f, 0))
-        for az in np.linspace(-.72, .72, 17):
-            lock(az * .8, 1.15, (az * .12, -1.), .082, .0115, .010, .003, False)
-    elif style in ('ponytail', 'bun'):      # combed back, tied high
-        shell(hairline, crown, .007)
-        for el in (.62, .85, 1.1):
-            for az in np.linspace(-1.25, 1.25, 15):
-                lock(az, el - .25 * abs(az), (.45 * np.sign(az) * min(1, abs(az)), .9), .062, .011, .004, .0, False)
-        knot, d = on(dirv(np.pi, .45), .016)
-        if style == 'bun':
-            up_ = np.cross(d, [1., 0, 0])
-            for j in range(18):               # strands wound round the knot
-                a0 = 2 * np.pi * j / 18
-                rs = []
-                for i in range(9):
-                    b = np.pi * (i / 8 * .92 + .04)
-                    t = a0 + b * .7
-                    rad = np.array([1., 0, 0]) * np.cos(t) + up_ * np.sin(t)
-                    q = knot + d * .012 + (rad * np.sin(b) - d * np.cos(b)) * .036
-                    nrm, sd = (rad * np.sin(b) - d * np.cos(b)), -np.array([1., 0, 0]) * np.sin(t) + up_ * np.cos(t)
-                    w = .0085 * np.sin(b) + .0012
-                    rs.append(np.array([q + sd * w * x + nrm * .005 * y for x, y in ((-1, -.3), (-.5, .6), (.5, .6), (1, -.3))]))
-                v, f = loft(rs, close=False)
-                parts.append((v, f, 0))
-        for j in range(16 if style == 'ponytail' else 0):
-            a0 = 2 * np.pi * j / 16
-            rs = []
-            for i in range(8):
-                u = i / 7
-                c0 = knot + np.array([0, .075 * np.sin(min(1, u * 1.4) * 1.5), .022 * np.sin(np.pi * min(1, u * 1.6)) - .19 * u ** 1.5])
-                r0 = .006 + .018 * np.sin(np.pi * min(1, .12 + u * .8)) * (1 - u ** 4)
-                q = c0 + r0 * np.array([np.cos(a0), .5 * np.sin(a0), .5 * np.sin(a0)])
-                w = .0075 * (1 - u ** 3) + .0008
-                rs.append(np.array([q + w * np.array([np.cos(t), np.sin(t) * .8, np.sin(t) * .4]) for t in np.linspace(0, 2 * np.pi, 6, endpoint=False)]))
-            v, f = loft(rs)
-            parts.append((v, f, 0))
-    else:
-        if style == 'twoblock':         # clipped sides and back, the top left long
-            shell(lambda az: hairline(az) + .10, crown, .0035)
-        for row, el in enumerate(np.linspace(.68, 1.44, 13)):
-            if style == 'twoblock' and el < .86:
-                continue
-            m = int(34 * np.cos(el) + 7)
-            for j in range(m):
-                az = -np.pi + 2 * np.pi * (j + .5 * (row % 2) + rng.uniform(-.2, .2)) / m
-                fr = np.cos(az)
-                if fr > .15:   # the fringe falls forward and to one side
-                    lock(az, el, (mir * .42 + rng.uniform(-.15, .25), -.85), rng.uniform(.050, .074) * R.get('fringe', 1.), rng.uniform(.0095, .0135), rng.uniform(.006, .013), rng.uniform(.0, .012), False)
-                else:
-                    lock(az, el, (.25 * np.sign(az) + rng.uniform(-.25, .25), -.95), rng.uniform(.050, .070), rng.uniform(.010, .014), rng.uniform(.004, .009), rng.uniform(-.001, .006), False)
-        for az in np.linspace(-np.pi, np.pi, 54 if style != 'twoblock' else 0, endpoint=False):
-            for lv in (.08, .28, .48, .70):
-                hl = hairline(az)
-                if hl < .55:
-                    lock(az + rng.uniform(-.05, .05), hl + (.95 - hl) * lv + .15, (rng.uniform(-.2, .2), -1), .034 + .012 * lv, rng.uniform(.0075, .0105), .002, 0, False)
     v, f, _ = join(parts)
     # u runs across a lock (its whole number tells the locks apart), v from root to tip: the shader draws the strands with them
     uv = []
     for k, (pv, pf, _) in enumerate(parts):
         m, i = pf[0][3], np.arange(len(pv))
-        uv.append(np.stack([k % 61 + .05 + .9 * (i % m) / m, .02 + .96 * (i // m) / max(1, len(pv) // m - 1)], 1))
+        uv.append(np.stack([k % 19 + .05 + .9 * (i % m) / m, .02 + .96 * (i // m) / max(1, len(pv) // m - 1)], 1))
     ob = new_mesh('Hair', v, f, np.concatenate(uv), f, one_bone(len(v), names, 'head'), names)
     fix_normals(ob)
     return ob
@@ -417,9 +303,8 @@ def wear(new_mesh, P, gi, faces, J, names, R):
         return (np.array(hit) if hit is not None else C + d * .1) + d * h
     AZ = np.linspace(0, 2 * np.pi, 48, endpoint=False)
     if 'band' in W:
-        lv = lambda az: .50 + .10 * np.cos(az)
-        up = .011 if R.get('style', 'short') in ('short', 'twoblock') else 0.   # over the locks, not under them
-        rs = [np.array([on(az, lv(az) + e, h + (up if h > .005 else 0)) for az in AZ]) for e, h in ((-.115, .003), (-.10, .0100), (0, .0115), (.10, .0100), (.115, .003))]
+        sk = cuts.Skull(tree, P, J)           # a flat elastic band, a little above the pressed hair
+        rs = [sk.at(cuts.direction(AZ, cuts.band_level(AZ) + e), np.full(48, h + .003 * cuts.LOD)) for e, h in ((-.128, .0015), (-.120, .0050), (-.06, .0056), (.06, .0056), (.120, .0050), (.128, .0015))]
         v, f = loft(rs)
         parts.append((v, f, 0))
     if 'cap' in W or 'capback' in W or 'visor' in W:
@@ -427,7 +312,7 @@ def wear(new_mesh, P, gi, faces, J, names, R):
         low = lambda az: .50 + .12 * np.cos(az)
         ring = lambda k, h: np.array([on(az, low(az) + (np.pi / 2 - .01 - low(az)) * k, h) for az in AZ])
         if 'visor' in W:
-            rs = [ring(k, h) for k, h in ((-.03, .012), (0., .026), (.10, .028), (.20, .026), (.23, .014))]
+            rs = [ring(k, h) for k, h in ((-.03, .020), (0., .032), (.10, .034), (.20, .033), (.23, .022))]
             v, f = loft(rs)
         else:
             rs = [ring(k, h) for k, h in ((-.03, .008), (0., .017), (.12, .021), (.3, .023), (.5, .024), (.7, .023), (.87, .021), (.99, .020))]
@@ -464,7 +349,7 @@ def wear(new_mesh, P, gi, faces, J, names, R):
             parts.append((v, f, 1))
         # the frame sits just in front of the brow and the bridge of the nose
         near = hd[(np.abs(hd[:, 2] - E[0][2]) < .022) & (np.abs(hd[:, 0]) < abs(E[0][0]) + .02)]
-        y = near[:, 1].min() + .004
+        y = near[:, 1].min() - .003
         w, h = .0245, .0185
         for s in (1, -1):
             cx = s * (abs(E[0][0]) + .001)

@@ -22026,6 +22026,7 @@ setTimeout(statOpen,3000); document.addEventListener('visibilitychange',()=>{ if
 // the old figure stays, so a match never depends on it.
 const SKN={on:true,dir:'models/',cache:new Map(),ready:new Map(),LEG:.861,ARM:.573,
   white(){ return SKN.wt||(SKN.wt=canvasTex(4,4,(x,W,H)=>{ x.fillStyle='#fff'; x.fillRect(0,0,W,H); })); },
+  hand:[-.10,.4],
   slots:['Trim','Cap','Frame']};
 const sknQ=()=>new T.Quaternion(), SKN_M=new T.Matrix4();
 
@@ -22049,14 +22050,14 @@ function sknLoad(file){ const name=file.split('/').pop(), dir=file.slice(0,-name
   return SKN.cache.get(file); }
 
 // ---- surfaces: the hall's own lights, dimmed where the body shades itself, light bleeding through skin, strands in the hair
-function sknMat(kind,map,pal,flip,sock,gain){ const hair=kind==='hair';
+function sknMat(kind,map,pal,flip,sock,gain,press){ const hair=kind==='hair';
   const low=SET.quality==='low', m=new (low?T.MeshLambertMaterial:T.MeshStandardMaterial)({map:map||null,color:0xffffff});
-  if(!low){ m.roughness={skin:.56,eyes:.18,plain:.62,hair:.5}[kind]||.78; m.metalness=0; }
+  if(!low){ m.roughness={skin:.56,eyes:.18,plain:.62,hair:.72}[kind]||.78; m.metalness=0; }
   if(/^(shirt|sleeve|shorts|plain|hair)/.test(kind)) m.side=T.DoubleSide;
-  m.onBeforeCompile=s=>{ if(pal) s.uniforms.pal={value:pal}; if(flip) s.uniforms.flipU=flip; if(sock) s.uniforms.sock=sock; s.uniforms.gain=gain;
-    s.vertexShader='attribute vec2 shade; varying vec2 vShade;'+(flip?'uniform float flipU;':'')+(hair?'varying vec2 vHair;':'')+(sock?'uniform vec2 sock;':'')+'\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+(sock?'\n if(position.y>.075&&sock.x>1.) transformed=vec3(position.x,.075+(position.y-.075)*sock.x,position.z)+normal*.012*smoothstep(.1,.3,position.y*sock.x);':'')).replace('#include <project_vertex>','#include <project_vertex>'+(kind==='shirt'?'\n if(position.y<1.12){ vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,.03,0.)); gl_Position.z=q.z/q.w*gl_Position.w; }':'')).replace('#include <uv_vertex>','#include <uv_vertex>\n vShade=vec2(shade.x/255.,shade.y);'+(flip?' if(flipU>.5) vUv.x=2.-vUv.x;':'')+(hair?' vHair=uv;':''));
+  m.onBeforeCompile=s=>{ if(pal) s.uniforms.pal={value:pal}; if(flip) s.uniforms.flipU=flip; if(sock) s.uniforms.sock=sock; s.uniforms.gain=gain; if(press) s.uniforms.press=press;
+    s.vertexShader='attribute vec2 shade; varying vec2 vShade;'+(flip?'uniform float flipU;':'')+(hair?'varying vec2 vHair; uniform float press;':'')+(sock?'uniform vec2 sock;':'')+'\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+(hair?'\n transformed-=normal*(shade.y/255.*.045*press);':sock?'\n if(position.y>.075&&sock.x>1.) transformed=vec3(position.x,.075+(position.y-.075)*sock.x,position.z)+normal*.012*smoothstep(.1,.3,position.y*sock.x);':'')).replace('#include <project_vertex>','#include <project_vertex>'+(kind==='shirt'?'\n if(position.y<1.12){ vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,.03,0.)); gl_Position.z=q.z/q.w*gl_Position.w; }':'')).replace('#include <uv_vertex>','#include <uv_vertex>\n vShade=vec2(shade.x/255.,shade.y);'+(flip?' if(flipU>.5) vUv.x=2.-vUv.x;':'')+(hair?' vHair=uv;':''));
     let f=s.fragmentShader.replace('#include <aomap_fragment>',`{ float ao=vShade.x; float up=.5+.5*normal.y;
-      ${kind==='skin'?'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.35,.5,.15))),diffuseColor.rgb,.86); vec3 dim=pow(vec3(ao),vec3(.7,.95,1.05));':'vec3 dim=vec3(.1+.9*ao);'}
+      ${kind==='skin'?'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.35,.5,.15))),diffuseColor.rgb,.80)*vec3(1.,1.02,1.05); vec3 dim=pow(vec3(ao),vec3(.7,.95,1.05));':'vec3 dim=vec3(.1+.9*ao);'}
       reflectedLight.indirectDiffuse*=dim*${kind==='skin'?'1.75':kind==='plain'?'1.2':'1.25'}; reflectedLight.directDiffuse*=mix(vec3(.42),vec3(1.),dim); ${low?'':'reflectedLight.directSpecular*=ao;'}
       float rim=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.55,.68,1.)*rim*ao*(.3+.7*up)*${kind==='eyes'?'0.':'.42'};
       reflectedLight.indirectDiffuse*=gain; reflectedLight.directDiffuse*=gain; ${low?'':'reflectedLight.directSpecular*=gain;'} }`);
@@ -22064,9 +22065,20 @@ function sknMat(kind,map,pal,flip,sock,gain){ const hair=kind==='hair';
     if(sock) f=f.replace('#include <map_fragment>',`if(1.-vUv.y>sock.y) discard;\n#include <map_fragment>`);
     if(pal) f=f.replace('#include <color_fragment>',`#include <color_fragment>\n diffuseColor.rgb=pal[int(vShade.y+.5)];`);
     if(hair) f=f.replace('#include <color_fragment>',`#include <color_fragment>
-      { float v=1.-vHair.y, lock=floor(vHair.x), x=vHair.x*26.+lock*7., i=floor(x), fr=x-i; fr=fr*fr*(3.-2.*fr);
-        float s=mix(fract(sin(i*91.7)*4375.85),fract(sin((i+1.)*91.7)*4375.85),fr); s=mix(.5,s,clamp(1.-fwidth(x)*.7,0.,1.));
-        diffuseColor.rgb*=(.55+.8*s)*(.85+.3*fract(lock*.37))*mix(.6,1.15,smoothstep(0.,.5,v)); }`);
+      #define RND(q) fract(sin((q)*91.7)*4375.85)
+      float strand; { float v=vHair.y, lock=floor(vHair.x), card=step(40.,vHair.x), cap=step(20.,vHair.x)*(1.-card);      // pieces: godot/tools/blender/hair.py
+        float x=(vHair.x-lock)*mix(26.,17.,card)+lock*mix(26.,7.,card), i=floor(x), fine=clamp(1.3-fwidth(x),0.,1.); 
+        float r=mix(.5,RND(i),fine), e=abs(fract(vHair.x)*2.-1.);
+        if(card>.5&&v>1.02-.38*r-.42*e*sqrt(e)) discard; if(cap>.5&&v<.045*r) discard;
+        float w=x*2.3+7.*r, j=floor(w), fr=w-j; fr=fr*fr*(3.-2.*fr); strand=mix(.5,mix(RND(j),RND(j+1.),fr),clamp(1.2-fwidth(w)*.7,0.,1.));
+        diffuseColor.rgb*=(.62+.62*strand)*(.98+.10*RND(lock+3.)*card)*mix(.72+.5*mix(.5,RND(i*.37+floor(v*70.+9.*RND(i+.5))),fine),mix(.88,1.06,smoothstep(0.,.6,v)),1.-cap*step(.0,v)); }`);
+    if(hair&&!low) f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+      #if NUM_DIR_LIGHTS > 0
+      { vec3 q1=dFdx(-vViewPosition), q2=dFdy(-vViewPosition), tg=q1*dFdy(vHair.x)-q2*dFdx(vHair.x); float tl=length(tg);      // light runs across the strands as a band
+        if(tl>1e-9&&vHair.x>40.){ tg=normalize(tg/tl); if(dot(tg,normal)<0.) tg=-tg; vec3 H=normalize(directionalLights[0].direction+normalize(vViewPosition)); float up=saturate(dot(normal,directionalLights[0].direction)*1.4+.2);
+          float a=dot(normalize(tg+normal*(.10*strand-.08)),H), c=dot(normalize(tg+normal*(.24*strand+.05)),H); a=sqrt(max(0.,1.-a*a)); c=sqrt(max(0.,1.-c*c));
+          reflectedLight.directSpecular+=directionalLights[0].color*up*(vec3(.020)*pow(a,70.)+diffuseColor.rgb*.30*pow(c,16.))*(.35+strand); } }
+      #endif`);
     s.fragmentShader='varying vec2 vShade; uniform float gain;'+(hair?'varying vec2 vHair;':'')+(pal?'uniform vec3 pal['+SKN.slots.length+'];':'')+(sock?'uniform vec2 sock;':'')+'\n'+f; };
   m.customProgramCacheKey=()=>'skn'+kind.replace(/[RL]$/,'')+(low?'l':'')+(pal?'p':'')+(flip?'f':''); return m; }
 
@@ -22084,7 +22096,7 @@ class SkinBody{
     const bones=this.rest.map(()=>new T.Bone()), self=this;
     this.sk=new T.Skeleton(bones,bones.map(()=>new T.Matrix4()));
     this.sk.update=function(){ if(this.boneTexture&&self.dirty){ self.dirty=false; this.boneTexture.needsUpdate=true; } };      // boneMatrices are written by write()
-    this.pal=SKN.slots.map(n=>new T.Color(...(h.colours[n]||[1,1,1]))); this.flip={value:0}; this.sock={value:new T.Vector2(1,1)}; this.gain={value:ath.isPreview?.6:1};      // the locker and portrait lights are much stronger than a hall's
+    this.pal=SKN.slots.map(n=>new T.Color(...(h.colours[n]||[1,1,1]))); this.flip={value:0}; this.sock={value:new T.Vector2(1,1)}; this.press={value:0}; this.gain={value:ath.isPreview?.6:1};      // the locker and portrait lights are much stronger than a hall's
     this.mesh={};
     for(const k in M.parts) this.part(k,M.parts[k]);
     this.mats();
@@ -22098,12 +22110,12 @@ class SkinBody{
   cut(H){ const P=H?H.parts:this.M.parts; for(const k of ['hair','band']) if(P[k]){ if(this.mesh[k]) this.mesh[k].geometry=P[k]; else this.part(k,P[k]); } else if(this.mesh[k]&&!H) { this.g.remove(this.mesh[k]); this.mesh[k].material.dispose(); delete this.mesh[k]; } this.mats(); this.dress(); }
   jr(n){ return this.rest[this.id[n]].clone(); }
   mats(){ const M=this.M; this.q=SET.quality; for(const k in this.mesh){ const o=this.mesh[k], old=o.material;
-      const n=null, g=this.gain; o.material=k==='skin'?sknMat('skin',M.skin,n,n,n,g):k==='eyes'?sknMat('eyes',M.eye,n,n,n,g):k==='plain'?sknMat('plain',n,this.pal,n,n,g):k==='hair'?sknMat('hair',n,n,n,n,g):sknMat(k,old&&old.map||SKN.white(),n,this.flip,k==='socks'?this.sock:n,g); if(old&&old.dispose) old.dispose(); } }
+      const n=null, g=this.gain; o.material=k==='skin'?sknMat('skin',M.skin,n,n,n,g):k==='eyes'?sknMat('eyes',M.eye,n,n,n,g):k==='plain'?sknMat('plain',n,this.pal,n,n,g):k==='hair'?sknMat('hair',n,n,n,n,g,this.press):sknMat(k,old&&old.map||SKN.white(),n,this.flip,k==='socks'?this.sock:n,g); if(old&&old.dispose) old.dispose(); } }
   // what the player wears: the same pictures the old figure had on
   dress(){ const a=this.a, m=a.m, put=(k,src)=>{ const mt=this.mesh[k].material, t=src.map||SKN.white(); if(t&&t.wrapS!==T.RepeatWrapping){ t.wrapS=T.RepeatWrapping; t.needsUpdate=true; }
       mt.map=t; mt.color.copy(src.color); if(mt.emissive&&src.emissive){ mt.emissive.copy(src.emissive); if(mt.emissiveMap!==src.emissiveMap){ mt.emissiveMap=src.emissiveMap; mt.needsUpdate=true; } mt.emissiveIntensity=src.emissiveIntensity; } };
     put('shirt',m.torso.material); put('sleeveR',m.sleeveR.material); put('sleeveL',m.sleeveL.material); put('shorts',m.shorts.material);
-    put('socks',m.sockL.material); this.sock.value.set(a.sockLen>.5?1.5:1,a.sockLen<.2?.42:9); if(this.mesh.band){ put('band',a.bandMat); this.mesh.band.visible=!!(a.band&&a.band.visible); }
+    put('socks',m.sockL.material); this.sock.value.set(a.sockLen>.5?1.5:1,a.sockLen<.2?.42:9); if(this.mesh.band){ put('band',a.bandMat); this.mesh.band.visible=!!(a.band&&a.band.visible); this.press.value=this.mesh.band.visible?1:0; }
     if(this.mesh.hair) this.mesh.hair.material.color.copy(a.hairMat.color); this.pal[0].copy(a.trimMat.color); if(a.look&&a.look.cap&&a.look.cap.col) this.pal[1].set(a.look.cap.col); if(a.look&&typeof a.look.visor==='string') this.pal[1].set(a.look.visor);
     this.g.visible=m.torso.visible; }
   fk(n){ const i=this.id[n], p=this.par[i]; this.P[i].copy(this.rest[i]).sub(this.rest[p]).applyQuaternion(this.D[p]).add(this.P[p]); }
@@ -22123,9 +22135,9 @@ class SkinBody{
     // half of the wrist's roll belongs to the forearm
     const i=I['lowerarm_'+s], h=I['hand_'+s], ax=this.P[h].clone().sub(this.P[i]).normalize(), q=Dh.clone().multiply(D[i].clone().invert()); let tw=2*Math.atan2(q.x*ax.x+q.y*ax.y+q.z*ax.z,q.w); tw=Math.atan2(Math.sin(tw),Math.cos(tw));
     D[i].premultiply(sknQ().setFromAxisAngle(ax,tw*.5)); D[h].copy(Dh); }
-  curl(s,Dh,am,thumb){ const f=this.fing[s], hinge=f[0].clone().cross(f[2]).normalize(), I=this.id;
-    ['index','middle','ring','pinky'].forEach((n,j)=>{ let a=0; for(let k=0;k<3;k++){ const b=n+'_0'+(k+1)+'_'+s; a+=am[j][k]; this.fk(b); this.D[I[b]].copy(Dh).multiply(sknQ().setFromAxisAngle(hinge,a)); } });
-    let a=0; for(let k=0;k<3;k++){ const b='thumb_0'+(k+1)+'_'+s; a+=thumb*.5; this.fk(b); this.D[I[b]].copy(Dh).multiply(sknQ().setFromAxisAngle(hinge,a*.6)).multiply(sknQ().setFromAxisAngle(f[0],a*(s==='r'?.5:-.5))); } }
+  curl(s,Dh,am,thumb,close=SKN.hand[0]){ const f=this.fing[s], hinge=f[0].clone().cross(f[2]).normalize(), I=this.id;
+    ['index','middle','ring','pinky'].forEach((n,j)=>{ let a=0; const side=sknQ().setFromAxisAngle(f[2],(s==='r'?1:-1)*close*[1,.25,-.5,-1.15][j]); for(let k=0;k<3;k++){ const b=n+'_0'+(k+1)+'_'+s; a+=am[j][k]; this.fk(b); this.D[I[b]].copy(Dh).multiply(side).multiply(sknQ().setFromAxisAngle(hinge,a)); } });
+    let a=0; const inn=sknQ().setFromAxisAngle(f[2],(s==='r'?0:-1)*SKN.hand[1]); for(let k=0;k<3;k++){ const b='thumb_0'+(k+1)+'_'+s; a+=thumb*[.30,.55,.75][k]; this.fk(b); this.D[I[b]].copy(Dh).multiply(inn).multiply(sknQ().setFromAxisAngle(hinge,a*.6)).multiply(sknQ().setFromAxisAngle(f[0],a*(s==='r'?.5:-.5))); } }
   solve(dt){
     const a=this.a, I=this.id, D=this.D, P=this.P, g=this.g, V3=(x,y,z)=>new T.Vector3(x,y,z), left=!!a.lefty, J=a.joints;
     if(this.q!==SET.quality){ this.mats(); this.dress(); }
@@ -22158,7 +22170,7 @@ class SkinBody{
     this.hold+=((a.serve?1:0)-this.hold)*.15; const md=a.vpose&&a.vpose.Lh||a.celeO&&a.celeO.Lh, fist=md==='fist'?1:0, cu=md==='grip'?1.1:md==='hip'?.7:a.serve&&!a.swing?.12+.58*(a._rx||0):GRIP.free.curl;
     const sl=this.jr('upperarm_l').sub(this.jr('spine_03')).applyQuaternion(chest).add(P[I.spine_03]), lw=j.haL.clone().sub(j.shL).multiplyScalar(this.armL/SKN.ARM).add(sl).lerp(j.haL,this.hold);
     const Dl=sknFrame(ax_(lq,0,1,0),ax_(lq,0,0,1)).multiply(this.handQ); this.reach('l',lw,Dl,j.elL.clone().addScaledVector(j.shL,-.5).addScaledVector(j.haL,-.5));
-    { const c=clamp(cu*.62,.06,1.1), k=c+(1.45-c)*fist; this.curl('l',Dl,[[k*.8,k,k*.7],[k,k,k*.7],[k*1.05,k,k*.7],[k*1.1,k,k*.7]],fist?1.5:.2); }
+    { const c=clamp(cu*.62,a.serve&&!a.swing?.06:.34,1.1), k=c+(1.45-c)*fist; this.curl('l',Dl,[[k*.55,k*.8,k*.6],[k*.8,k,k*.7],[k*.98,k*1.05,k*.75],[k*1.12,k*1.1,k*.75]],fist?1.5:.2+.5*sknStep(.1,.4,c)); }
     for(let k=0;k<2;k++){ const s=k?'r':'l', F=feet[k], Df=F.toe.clone().multiply(sknAxis(1,0,0,F.pitch)), br=this.jr('ball_'+s), an=this.jr('foot_'+s), pv=F.pitch>=0?V3(br.x,0,br.z):V3(an.x,0,an.z);
       this.fk('thigh_'+s); const ank=pv.clone().sub(V3(an.x,0,an.z)).applyQuaternion(F.toe).add(F.p).add(an.clone().sub(pv).applyQuaternion(Df)), kn=(k?j.knR:j.knL).clone().addScaledVector(k?j.hiR:j.hiL,-.5).addScaledVector(F.p,-.5).normalize().add(V3(0,0,.25).applyQuaternion(F.toe));
       this.limb('thigh_'+s,'calf_'+s,'foot_'+s,ank,kn); D[I['foot_'+s]].copy(Df); this.fk('ball_'+s); D[I['ball_'+s]].copy(F.pitch>=0?F.toe:Df); }
@@ -22186,16 +22198,22 @@ const SKN_WHO={beg1:'uncle',beg2:'granny',b6a:'office',b6b:'student',b5a:'secret
 const SKN_CUT={jun:'short',ace:'bob'};      // the haircut that is already on the model
 function sknWho(a){ const L=a.look, st=L&&STORY.find(s=>s.look===L); if(st&&SKN_WHO[st.id]) return [SKN_WHO[st.id],''];
   const h=a.hairStyle||'short', own=a.fem?(a.side&&h==='pony'?'loop':'ace'):(a.side&&h==='short'?'kai':'jun'), cut=/^(short|buzz|twoblock|part|pony|bun|bob)$/.test(h)?h:'short'; return [own,!SKN_CUT[own]||SKN_CUT[own]===cut?'':cut]; }
-function sknDress(a){ if(!SKN.on||!a.sknOn) return; const [w,cut]=sknWho(a); sknWear(a,a===PORT.ath?SKN.dir+'low/'+w:sknDir()+w,cut); if(a.skn) a.skn.dress(); }
+function sknDress(a){ if(!SKN.on||!a.sknOn) return; const [w,cut]=sknWho(a); sknWear(a,(a===PORT.ath&&SKN.port||sknDir())+w,cut); if(a.skn) a.skn.dress(); }
 for(const f of ['setLook','setBody','setOutfit']){ const o=Athlete.prototype[f]; Athlete.prototype[f]=function(...x){ const r=o.apply(this,x); sknDress(this); return r; }; }
 players.forEach(a=>{ a.sknOn=true; sknDress(a); });
 { const pr=pvRefresh; pvRefresh=function(){ const r=pr(); if(PV.ath&&PV.ath.skn) PV.ath.skn.g.visible=PV.mode==='kit'; return r; }; }
-// portraits are drawn in one go, so the light models are fetched ahead, one at a time once the game is up; a portrait asked for before that shows the old figure and is not kept
+// faces need light from where one looks: a soft lamp by the camera of the locker room and of the portraits
+const sknLamp=(sc,cam,i)=>{ const l=new T.DirectionalLight(0xfff1e4,i); l.name='face'; sc.add(l,l.target); const f=()=>{ l.position.copy(cam.position); l.position.y+=.35; l.target.position.set(0,1.1,0); }; return f; };
+{ const pi=pvInit; pvInit=function(){ const had=PV.r, ok=pi(); if(ok&&!had){ const f=sknLamp(PV.sc,PV.cam,.95), rr=PV.r.render.bind(PV.r); PV.r.render=(sc,cam)=>{ if(sc===PV.sc) f(); rr(sc,cam); }; } return ok; }; }
+// portraits are drawn in one go, so the models are fetched ahead, one at a time once the game is up; a portrait asked for before that shows the old figure and is not kept
 { const es=portraitExprSpec; portraitExprSpec=function(...x){ const r=es(...x); return SKN.on?{...r,lookY:r.lookY+.06,camY:r.camY+.03,fov:r.fov*1.05}:r; };     // the new heads sit a little higher
   const po=portraitOf; let done=false;
-  portraitOf=function(c){ const u=po(c); if(!done&&!(PORT.ath&&PORT.ath.skn)) PORT.cache.clear(); return u; };
+  const lamp=()=>{ if(!PORT.r||PORT.lamp) return; PORT.lamp=sknLamp(PORT.sc,PORT.cam,.85); PORT.key.intensity=.7; const rr=PORT.r.render.bind(PORT.r);
+    PORT.r.render=(sc,cam)=>{ const a=PORT.ath; if(PORT.part==='hair'&&a.skn){ const h=a.skn.g.localToWorld(a.skn.P[a.skn.id.head].clone()).add(new T.Vector3(0,.068,.01)); cam.position.copy(h).add(new T.Vector3(.46,.12,-.62)); cam.fov=18; cam.lookAt(h); cam.updateProjectionMatrix(); a.skn.press.value=0; if(a.skn.mesh.band) a.skn.mesh.band.visible=false; }
+      PORT.lamp(); rr(sc,cam); }; };
+  portraitOf=function(c){ PORT.part=c.part; const first=!PORT.r; let u=po(c); lamp(); if(first&&PORT.r){ PORT.cache.clear(); u=po(c); } if(!done&&!(PORT.ath&&PORT.ath.skn)) PORT.cache.clear(); return u; };
   const names=['jun','ace','loop','kai',...['buzz','twoblock','part','pony','bun','bob'].map(h=>'jun@'+h),...['short','buzz','twoblock','part','pony','bun'].map(h=>'ace@'+h),...new Set(Object.values(SKN_WHO))];
-  const go=async()=>{ for(const n of names) await sknLoad(SKN.dir+'low/'+n).catch(()=>{}); done=true; PORT.cache.clear(); for(const k in OFP) delete OFP[k]; if($('gear')&&!$('gear').hidden) renderGear(); };
+  const go=async()=>{ SKN.port=sknDir(); for(const n of names) await sknLoad(SKN.port+n).catch(()=>{}); done=true; PORT.cache.clear(); for(const k in OFP) delete OFP[k]; if($('gear')&&!$('gear').hidden) renderGear(); };
   SKN.fetchAll=()=>SKN.all||(SKN.all=go()); if(SKN.on) setTimeout(SKN.fetchAll,4000); }
 /* ---- src/mods/60-crowd.js ---- */
 // The people in the stands: small modelled figures instead of flat cut-outs. Who reacts, when and for how long is still the

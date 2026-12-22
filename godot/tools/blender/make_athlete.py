@@ -310,7 +310,7 @@ def build(name, out, preview=None):
         ob.parent = rig
         m = ob.modifiers.new('Rig', 'ARMATURE')
         m.object = rig
-    occlusion(objs)
+    occlusion(objs, mouth=P[[i for i in range(mh.BODY_END) if abs(P[i, 0]) < .004 and abs(P[i, 2] - (P[sorted({i for f in gi['helper-l-eye'] for i in faces[f]})][:, 2].mean() - .068)) < .006 and P[i, 1] < J['head']['head'][1] - .04]].mean(0))
     os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
     if preview:
         from preview import render
@@ -320,11 +320,13 @@ def build(name, out, preview=None):
     print('tris', {k: sum(len(p.vertices) - 2 for p in o.data.polygons) for k, o in objs.items()})
 
 
-def occlusion(objs, rays=56, reach=.16):
+def occlusion(objs, rays=56, reach=.16, mouth=None):
     """Vertex colour red: how open a spot is to the light, so chin, eye sockets, ears, fringe and folds keep a soft shade."""
     from mathutils.bvhtree import BVHTree
     V, F = [], []
     for o in objs.values():
+        if o.name == 'Hair' and 'press' in o:        # the same face wears every haircut, so none may leave its shade on it
+            continue
         n = len(V)
         V += [v.co.copy() for v in o.data.vertices]
         F += [[i + n for i in p.vertices] for p in o.data.polygons]
@@ -346,8 +348,15 @@ def occlusion(objs, rays=56, reach=.16):
                 if hit is not None:
                     lost += 1 - hit / reach
             val[i] = 1 - lost / rays
+            if name == 'Body' and abs(v.co.x) > .22:       # creases between the fingers
+                near = sum(tree.ray_cast(p, Vector(d), .022)[3] is not None for d in D[::2])
+                val[i] *= 1 - .55 * near / len(D[::2])
+            elif name == 'Body' and mouth is not None and np.linalg.norm(np.array(v.co) - mouth) < .035:      # the inside of the mouth must not darken the lips of a light model
+                val[i] = max(val[i], .80)
         c = np.ones((len(val), 4), np.float32)
         c[:, :3] = val[:, None]
+        if 'press' in o:
+            c[:, 1] = np.array(o['press']) / .045
         o.data.color_attributes.new('Color', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', c.ravel())
         o.data.color_attributes.active_color = o.data.color_attributes[0]
 

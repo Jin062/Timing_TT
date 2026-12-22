@@ -21,10 +21,17 @@ def person(muscle=.45, weight=0., tall=.35, asian=1., ideal=.55, old=0., female=
                 add(f'{M}universal-{sex}-{age}-{m}-{w}', k)
                 add(f'{M}proportions/{sex}-{age}-{m}-{w}-idealproportions', ideal * k)
                 add(f'{M}height/{sex}-{age}-{m}-{w}-{"max" if tall > 0 else "min"}height', abs(tall) * k)
+    # everybody: slimmer fingers that lie side by side, a shorter forehead, a finer mouth; the young are lean in the face
+    base = dict(hands__hand_fingers_distance_decr=.7, hands__hand_fingers_diameter_decr=.45 if female else .25, hands__hand_fingers_length_incr=.15,
+                forehead__forehead_scale_vert_decr=.35, mouth__mouth_upperlip_volume_decr=.35, mouth__mouth_lowerlip_volume_decr=.30, mouth__mouth_scale_horiz_decr=.10,
+                nose__nose_nostrils_width_decr=.30, nose__nose_point_width_decr=.30, eyes__eye_height2_incr=.35, eyes__eye_bag_decr=.5 * (1 - old))
+    if weight < .3 and old < .3:
+        base.update(head__head_fat_decr=.45, cheek__cheek_bones_incr=.20)
+    face = {**base, **face}
     for k, w in face.items():
         folder, t = k.split('__')
         t = t.replace('_', '-')
-        if folder in ('eyes', 'cheek'):
+        if folder in ('eyes', 'cheek', 'hands'):
             r[f'{folder}/l-{t}'] = r[f'{folder}/r-{t}'] = w
         else:
             r[f'{folder}/{t}'] = w
@@ -34,8 +41,8 @@ def person(muscle=.45, weight=0., tall=.35, asian=1., ideal=.55, old=0., female=
 GREY, WHITE, BLACK = (.17, .165, .16), (.52, .51, .49), (.018, .014, .013)
 # style: short, buzz, bald, bob, perm, ponytail.  wear: band, glasses, shades, cap, capback, visor.  stache, lines: 0..1
 RECIPES = {
-    'jun': dict(shape=person(.42, 0, .3, 1., eyes__eye_scale_incr=.35, eyes__eye_height2_incr=.3, chin__chin_triangle=.35, chin__chin_width_decr=.3,
-                             nose__nose_scale_horiz_decr=.25, nose__nose_greek_incr=.25, head__head_oval=.4, cheek__cheek_volume_decr=.25, mouth__mouth_angles_up=.2),
+    'jun': dict(shape=person(.42, 0, .3, 1., eyes__eye_scale_incr=.55, eyes__eye_height2_incr=.55, eyes__eye_corner2_up=.2, chin__chin_triangle=.25, chin__chin_width_decr=.15, chin__chin_bones_incr=.25, neck__neck_scale_horiz_incr=.2,
+                             nose__nose_scale_horiz_decr=.25, nose__nose_greek_incr=.25, head__head_oval=.4, cheek__cheek_volume_decr=.45, mouth__mouth_angles_up=.25),
                 fit=.8, skin=(.80, .575, .44), hair_color=BLACK, seed=7, brow=1., wear=('band',)),
     'kai': dict(shape=person(.75, 0, .55, .55, eyes__eye_scale_incr=.2, chin__chin_width_incr=.25, chin__chin_prominent_incr=.25, nose__nose_greek_incr=.45,
                              nose__nose_scale_vert_incr=.15, head__head_rectangular=.35, cheek__cheek_bones_incr=.35, cheek__cheek_volume_decr=.35),
@@ -56,10 +63,11 @@ RECIPES = {
                     fit=1., skin=(.74, .53, .41), hair_color=WHITE, seed=3, style='bald', brow=1.5, stache=.8, wear=('glasses',), lines=1.),
     'coach': dict(shape=person(.6, .2, .35, .85, .5, .35, head__head_rectangular=.4, chin__chin_prominent_incr=.3, cheek__cheek_bones_incr=.3),
                   fit=.8, skin=(.68, .45, .32), hair_color=(.03, .028, .027), seed=17, style='buzz', brow=1.3, wear=('cap',), wear_color=(.02, .035, .12), lines=.4),
-    'ace': dict(shape=person(.4, -.2, .2, 1., .7, 0, True, eyes__eye_scale_incr=.4, chin__chin_triangle=.4, head__head_oval=.4),
-                fit=.6, skin=(.83, .61, .48), hair_color=BLACK, seed=26, brow=.8, style='bob', lips=.6),
-    'loop': dict(shape=person(.55, 0., .3, .85, .6, .08, True, cheek__cheek_bones_incr=.35, eyes__eye_corner2_up=.4, chin__chin_width_decr=.2),
-                 fit=.6, skin=(.74, .51, .38), hair_color=(.045, .022, .013), seed=28, brow=.9, style='ponytail', wear=('band',), lips=.7),
+    'ace': dict(shape=person(.4, -.2, .2, 1., .7, 0, True, eyes__eye_scale_incr=.80, eyes__eye_height2_incr=.65, eyes__eye_corner2_up=.35, chin__chin_triangle=.5, chin__chin_width_decr=.3, chin__chin_height_decr=.15, head__head_oval=.4,
+                             nose__nose_scale_horiz_decr=.35, nose__nose_greek_incr=.2, cheek__cheek_volume_decr=.2, mouth__mouth_angles_up=.3, mouth__mouth_scale_horiz_decr=.2),
+                fit=.6, skin=(.83, .61, .48), hair_color=BLACK, seed=26, brow=.8, style='bob', lips=.6, lash=1., wear=('band',)),
+    'loop': dict(shape=person(.55, 0., .3, .85, .6, .08, True, cheek__cheek_bones_incr=.35, eyes__eye_scale_incr=.5, eyes__eye_corner2_up=.4, chin__chin_width_decr=.2),
+                 fit=.6, skin=(.74, .51, .38), hair_color=(.045, .022, .013), seed=28, brow=.9, style='ponytail', wear=('band',), lips=.7, lash=1.),
     'pro': dict(shape=person(.9, -.05, .5, .8, .8, 0, head__head_diamond=.4, cheek__cheek_bones_incr=.5, chin__chin_prominent_incr=.35, eyes__eye_scale_decr=.1, nose__nose_greek_incr=.3),
                 fit=.55, skin=(.74, .52, .39), hair_color=BLACK, seed=52, style='buzz', brow=1.25, wear=('band',)),
 }
