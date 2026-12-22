@@ -8945,6 +8945,7 @@ class Athlete{
     [this.shTilt,this.shTiltV]=spring(this.shTilt,this.shTiltV,clamp(shTiltT,-.12,.12),fast?22:13,powAtk?.72:svFast?.84:1);
     this.fwd=this.fwd||0; this.fwdV=this.fwdV||0; [this.fwd,this.fwdV]=spring(this.fwd,this.fwdV,fwdT,fast?20:this.serve?9:13);
     const stepping=this.feet.some(f=>f.step);
+    if(this.finale&&this.missAt!=null&&t>this.missAt-.02&&t<this.missAt+1.3){ yawT=clamp(yawT,-.5,.5); hipT=clamp(hipT,-.35,.35); }   // a swing at nothing does not spin the body round
     if(this.finale&&!this.serve) hT=Math.max(hT,.69);   // a rally that may be shown again in slow motion: never so low that it reads as sitting
     [this.h,this.hV]=spring(this.h,this.hV,hT+STAND_UP-this.dip-Math.min(.04,speed*.012),fast?(svFast?24:22):14,powAtk?.82:svFast?.86:1);
     this.dip*=Math.pow(.012,dt);
@@ -16378,7 +16379,7 @@ function tickAt(t){
   }
   if(G.phase==='flight'){
     if(G.cpuPlan&&!G.cpuPlan.pre&&t>=(cpuOver(G.cpuPlan)||contactTimeFor(G.cpuPlan.at,G.cpuPlan.kind,G.cpuPlan.power||0))-CPU_TC*(1+.5*(G.cpuPlan.power||0))){ const pl=G.cpuPlan; pl.pre=true;   // a power stroke: a longer, fuller forward swing from the lower wind-up
-      const over=cpuOver(pl), cT=over||contactTimeFor(pl.at,pl.kind,pl.power||0), cp=posAt(G.path,cT-G.pathStart), aim_=over?cp.clone().setY(Math.max(cp.y+.17,.82)):swingPoint(pl.at,pl.kind,pl.power||0,cp), an=animFor(pl.kind,pl.aim,cp,!!(G.inInfo&&G.inInfo.smash),pl.sig);
+      const over=cpuOver(pl); if(over) players[1].missAt=over; const cT=over||contactTimeFor(pl.at,pl.kind,pl.power||0), cp=posAt(G.path,cT-G.pathStart), aim_=over?cp.clone().setY(Math.max(cp.y+.17,.82)):swingPoint(pl.at,pl.kind,pl.power||0,cp), an=animFor(pl.kind,pl.aim,cp,!!(G.inInfo&&G.inInfo.smash),pl.sig);
       players[G.receiver].startSwing(an,(pl.sig&&pl.sig.stroke)||G.stroke,aim_,t,Math.max(CONTACT_LAG,cT-t),true); if(over&&players[G.receiver].swing) players[G.receiver].swing.over=true; }
     if(G.cpuPlan&&t>=G.cpuPlan.at){const pl=G.cpuPlan;G.cpuPlan=null;G.cpuFocus=Math.random()<.55?'spin':'speed';G.cpuPop=!!pl.pop; resolveHit(G.receiver,pl.kind,t,pl.aim,pl.depth,pl.sig,pl.power||0); G.cpuPop=false;}
     if(G.phase==='flight'&&!G.pressed&&!isRemote(G.receiver)&&t>G.tHit+windowFor('cut')[1]+LATE_EXTRA) miss(G.receiver);
@@ -21881,7 +21882,7 @@ const finRate=(c,t)=>{ const x=t-c.hit, d=x<0?clamp(-x/.22,0,1):clamp((x-.05)/.1
 // coil down, burst up off the floor with both arms, drop into a big pump toward the camera, and stay there with the fist up
 const FIN_POSE=(()=>{ const P=(Rrel,pR,Lrel,pL,yaw,lean,h,headP)=>({Rrel,pR,Lrel,pL,yaw,lean,h,headP});
   const low=P([.16,-.40,.06],[.42,-.24,-.20],[-.06,-.36,.18],[-.42,-.26,-.18],.10,.34,-.17,-.30), rest=P([.14,-.44,.10],[.30,-.30,-.12],[-.12,-.42,.10],[-.30,-.30,-.12],0,.06,0,0);
-  const wide=P([.40,-.02,.16],[.50,-.10,-.16],[-.30,.06,.24],[-.46,-.10,-.10],.20,.06,-.05,.10), top=P([.30,.36,.10],[.46,.10,-.10],[-.20,.50,.10],[-.44,.16,-.06],.36,-.14,.03,.34), dip=P([.34,.22,.14],[.48,.02,-.12],[-.25,.36,.16],[-.45,.06,-.06],.46,-.03,-.05,.20),
+  const wide=P([.40,-.02,.16],[.50,-.10,-.16],[-.30,.06,.24],[-.46,-.10,-.10],.20,.06,-.05,.10), top=P([.30,.36,.10],[.46,.10,-.10],[-.20,.50,.10],[-.44,.16,-.06],.36,-.14,.03,.34), dip=P([.36,.08,.18],[.48,-.04,-.14],[-.28,.12,.24],[-.45,-.06,-.10],.62,.08,-.12,.08),
     pump=P([.24,-.04,.20],[.48,-.16,-.22],[-.10,-.28,.24],[-.42,-.28,-.24],.70,.27,-.13,.02), pump2=P([.24,.04,.20],[.48,-.16,-.22],[-.13,-.12,.28],[-.42,-.24,-.20],.62,.08,-.02,.12), batUp=P([.30,.42,.12],[.46,.08,-.10],[-.14,-.10,.26],[-.42,-.26,-.20],.10,-.08,.05,.24), fist=P([.25,.12,.18],[.46,-.14,-.18],[-.20,.42,.20],[-.42,-.02,-.04],.48,-.10,.04,.22);
   return {a:[[0,rest],[.18,low],[.31,wide],[.44,top],[.80,top],[.96,pump],[1.10,fist],[1.24,pump],[1.40,batUp],[1.54,low],[1.72,top],[2.02,top],[2.18,dip],[2.34,top]],
     b:[[0,rest],[.18,low],[.36,fist],[.50,pump],[.66,batUp],[.80,pump],[.92,low],[1.04,wide],[1.18,top],[1.38,dip],[1.56,top],[1.76,dip],[1.94,top],[2.14,dip],[2.32,top]]}; })();
@@ -21947,28 +21948,28 @@ function finWinShot(tall){ const pl=players[FIN.w], f=FWD[FIN.w], hd=pl.m.head.p
 const finNear=(p,l,fov)=>{ const hf=fov*Math.PI/360, pt=Math.asin(clamp((p.y-l.y)/p.distanceTo(l),-1,1)); return pt+hf>.05?p.y/Math.sin(pt+hf)*Math.cos(hf)-.06:0; };
 // chairs, boards or lamps standing in the lower half of the picture, in front of the play
 function finClutter(op,l,fov){ let n=0; camera.position.copy(op); camera.fov=fov; camera.updateProjectionMatrix(); camera.lookAt(l); camera.updateMatrixWorld(); const nr=finNear(op,l,fov), dir=V(); camera.getWorldDirection(dir);
-  for(const x of [-.85,-.5,-.15,.2,.55,.9]) for(const y of [-.95,-.78,-.6]){ const q=V(x,y,.5).unproject(camera).sub(op).normalize(), cs=q.dot(dir), a=op.clone().addScaledVector(q,nr/cs), h=finRay(a,a.clone().add(q),9,.01); if(h&&h.point.y>.06&&Math.abs(h.point.z)<4.5&&Math.sign(op.x)*h.point.x>.95) n++; }
+  for(const x of [-.85,-.5,-.15,.2,.55,.9]) for(const y of [-.95,-.78,-.6]){ const q=V(x,y,.5).unproject(camera).sub(op).normalize(), cs=q.dot(dir), a=op.clone().addScaledVector(q,nr/cs), h=finRay(a,a.clone().add(q),9,.01); if(h&&h.point.y>.06&&Math.abs(h.point.z)<7&&Math.sign(op.x)*h.point.x>.95) n++; }
   return n; }
 // where the replay camera may stand: [side of the table, along the table, height]; null = behind the receiver
-const FIN_WIDE=[[-1,1],[-1,1,1],[-1,-1],[-1,-1,1],[1,1],[1,1,1],[1,-1],[-1,.45],[-1,.45,1],[-1,-.45],[-1,-.45,1]];
+const FIN_WIDE=[[-1,-1],[1,-1],[-1,-.6],[1,-.6],[-1,-1,1],[1,-1,1],[-1,1],[1,1],[-1,.45],[1,.45],[-1,-.3,1]];   // first from the winner's end: the stroke is near and the one who loses it faces us
 // how much of each venue stands in the way at each of those places (w wide, t upright; 1 = the winner at the near end).
 // Looked up, because testing it takes a slow phone too long; measured with finObstacles. A venue not listed is measured on the spot.
 const FIN_SPOTS={
-  busan:{w0:[0,0,.6,0,0,0,.5,4.3,2.1,.9,1.8], w1:[.6,.1,0,0,.9,.9,0,.1,.6,.8,.6], t0:[0,0,.3,0,0,0,.4,.4,.1,1.1,1.5], t1:[0,0,0,0,0,0,0,1.3,1.3,1.8,1.8]},
+  busan:{w0:[.3,.8,.1,.4,.5,0,0,0,5.9,1,.5], w1:[0,0,0,.5,0,0,1.9,1.8,.6,0,1.3], t0:[.1,.5,.4,.1,.1,0,0,0,.8,1.3,.3], t1:[0,0,0,0,0,.5,.3,1,1.1,0,0]},
   shanghai:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0,0,0]},
   sauna:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0,0,0]},
   gym:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0,0,0]},
-  arena:{w0:[.8,.5,.7,1,.3,.6,.4,0,0,0,0], w1:[.8,.8,.8,.7,.4,.3,.3,0,.1,.3,.1], t0:[0,0,.1,0,0,0,0,.1,0,.2,0], t1:[0,0,.1,0,0,0,0,.1,0,.4,.1]},
+  arena:{w0:[.5,.4,0,.1,.6,.1,.8,.3,0,0,0], w1:[.8,.2,.1,0,.4,.3,.9,.3,0,0,0], t0:[1.9,.6,1.4,.2,1.2,.4,1.8,.7,1.2,.5,.5], t1:[1.8,.9,.9,.6,1.3,.6,1.5,.7,1.1,.3,.5]},
   hall:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0,0,0]},
-  palace:{w0:[0,0,0,0,.1,0,0,0,0,0,0], w1:[.1,0,0,0,0,0,0,.1,0,.1,0], t0:[0,0,0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0,0,0]},
-  roof:{w0:[0,.3,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0,.3,0]},
-  paris:{w0:[.3,.2,.3,.3,0,0,0,0,0,0,0], w1:[.4,.4,.3,.1,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0,0,0]},
+  palace:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0,0,0]},
+  roof:{w0:[0,0,0,0,0,0,0,0,0,0,.1], w1:[0,0,.1,0,0,.4,0,0,0,0,0], t0:[0,0,0,0,0,0,0,.3,0,0,0], t1:[0,0,0,0,.4,0,0,0,0,0,.9]},
+  paris:{w0:[.3,0,0,0,.3,0,.2,0,0,0,0], w1:[.3,0,.1,0,.3,0,.6,0,0,0,0], t0:[.4,0,.1,0,.4,0,.7,0,.1,0,.1], t1:[.4,0,.1,0,.4,0,.6,0,0,0,.3]},
   shabby:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0,0,0]},
   esports:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0,0,0]},
-  champ:{w0:[0,0,0,.1,0,0,0,0,0,0,0], w1:[0,.1,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0,0,0]},
-  outdoor:{w0:[0,0,.1,.2,.5,.9,.3,0,0,0,0], w1:[.5,.9,.3,.7,0,0,.1,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0,0,0]},
-  beach:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,.8,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0,0,0]},
-  subway:{w0:[0,0,0,0,0,1.3,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0,0,0]}};
+  champ:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0,0,0]},
+  outdoor:{w0:[.2,.2,0,0,.3,.2,.5,.5,0,0,0], w1:[.2,.2,0,0,.2,.3,.5,.5,0,0,0], t0:[.2,.4,0,0,0,.2,.5,.4,0,0,0], t1:[.6,.3,0,0,.3,0,.3,.4,0,0,0]},
+  beach:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,1.4,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0,0,0]},
+  subway:{w0:[0,0,0,0,0,.4,0,0,0,0,0], w1:[0,0,0,0,0,.4,0,0,0,0,0], t0:[0,1.9,0,2,0,9.9,0,1.9,0,2.3,0], t1:[0,.6,0,.6,0,9.5,0,.6,0,.6,0]}};
 function finObstacles(op,l,fov,R,r){ const chk=[V(0,.8,-1.2),V(0,.8,1.2),V(0,.8,0)]; for(const k of [0,.5,1]){ const f=R[Math.round((R.length-1)*k)]; f.p.forEach(p=>chk.push(V(p[0],1.3,p[1]),V(p[0],.5,p[1]))); }
   return finBlocked(op,chk)+[r.pan[0],r.pan[r.pan.length-1]].reduce((a,q)=>a+finClutter(op,V(l.x,l.y,l.z+q.z),fov),0)*.3; }
 // Court furniture that is carried off for the replay when it stands on the camera's side (whole pieces, never cut ones).
@@ -21976,11 +21977,12 @@ function finLoose(o){ o.traverse(q=>{ q.userData.loose=true; }); o.userData.piec
 // chairs, bags, towel boxes and the umpire's table beside the court count as such pieces in every venue
 function finPieces(){ const g=VEN.groups[VEN.cur]; if(!g||g.userData.pieces) return; g.userData.pieces=true; const B=new T.Box3(), S=V(), C=V(); g.updateMatrixWorld(true);
   for(const o of g.children){ if(o.isInstancedMesh&&o.material.transparent&&!o.userData.piece){ const a=o.instanceMatrix.array; let low=true; for(let i=0;i<o.count;i++) low=low&&a[i*16+13]<.1; if(low) o.userData.piece=true; }   // the soft shadows painted under them go too
-    if(o.isInstancedMesh||o.isLight||o.isSprite||o.userData.piece) continue; B.setFromObject(o); if(B.isEmpty()) continue; B.getSize(S); B.getCenter(C); if(S.x<1.3&&S.z<1.3&&B.max.y<1.7&&B.max.y>.1&&Math.abs(C.x)>1.2&&Math.abs(C.x)<5.2&&Math.abs(C.z)<7.4) finLoose(o); } }
+    if(o.isInstancedMesh||o.isLight||o.isSprite||o.userData.piece) continue; B.setFromObject(o); if(B.isEmpty()) continue; B.getSize(S); B.getCenter(C); if(S.x<1.2&&S.z>4&&B.max.y<1.5&&B.max.y>.1&&Math.abs(C.x)>2.2&&Math.abs(C.x)<8){ finLoose(o); continue; }   // a long board or rail beside the court
+    if(S.x<1.3&&S.z<1.3&&B.max.y<1.7&&B.max.y>.1&&Math.abs(C.x)>1.2&&Math.abs(C.x)<5.2&&Math.abs(C.z)<7.4) finLoose(o); } }
 function finAside(side){ const A=FIN.aside; if(A){ for(const [o,m] of A){ if(m){ o.instanceMatrix.array.set(m); o.instanceMatrix.needsUpdate=true; } else o.visible=true; } FIN.aside=null; }
   const g=side&&VEN.groups[VEN.cur]; if(!g) return; const L=FIN.aside=[];
-  g.traverse(o=>{ if(!o.userData.piece) return; if(o.isInstancedMesh){ const a=o.instanceMatrix.array; L.push([o,a.slice()]); for(let i=0;i<o.count;i++) if(a[i*16+12]*side>1) a.fill(0,i*16,i*16+15); o.instanceMatrix.needsUpdate=true; } else if(o.visible&&o.getWorldPosition(TV3).x*side>1){ o.visible=false; L.push([o,null]); } }); }
-function finReplayShot(tall){ finPieces(); const T0=performance.now(), r=FIN.rp, R=FIN.rec.filter(f=>f.t>=r.a-.02&&f.t<=r.b+.02), z0=FWD[FIN.w].z, S=[]; const LS=1-FIN.w, e2=(r.ev.find(e=>e.type==='racket'&&(e.o.side||0)===LS&&e.t>r.hit+.05)||{}).t, t2=e2||Math.max(r.hit+.2,r.cap-.12), at=t=>R.find(f=>f.t>=t)||R[R.length-1], pz=(t,k)=>{ const z=at(t).p[k][1]; return Math.sign(z)*clamp(Math.abs(z)-.55,.5,2.7); };
+  g.traverse(o=>{ if(!o.userData.piece) return; if(o.isInstancedMesh){ const a=o.instanceMatrix.array; L.push([o,a.slice()]); for(let i=0;i<o.count;i++) if(a[i*16+12]*side>1) a.fill(0,i*16,i*16+15); o.instanceMatrix.needsUpdate=true; } else if(o.visible&&(o.isMesh?new T.Box3().setFromObject(o).getCenter(TV3):o.getWorldPosition(TV3)).x*side>1){ o.visible=false; L.push([o,null]); } }); }
+function finReplayShot(tall){ finPieces(); const T0=performance.now(), r=FIN.rp, R=FIN.rec.filter(f=>f.t>=r.a-.02&&f.t<=r.b+.02), z0=FWD[FIN.w].z, S=[]; const LS=1-FIN.w, e2=(r.ev.find(e=>e.type==='racket'&&(e.o.side||0)===LS&&e.t>r.hit+.05)||{}).t, t2=e2||Math.max(r.hit+.2,r.cap-.12), at=t=>R.find(f=>f.t>=t)||R[R.length-1], pz=(t,k)=>{ const z=at(t).p[k][1]; return Math.sign(z)*clamp(Math.abs(z)-1.4,.3,1.3); };
   const zW=pz(r.hit,FIN.w), zL=pz(t2,LS), fe=at(r.cap-.02), from=r.from=e2||r.hit, zE=e2&&fe.on&&r.cap>t2+.15?clamp(fe.b.z-Math.sign(fe.b.z)*.3,-2.7,2.7):zL, near=(p,z)=>Math.abs(p[1]-z)<1.0;
   // the look-at point drifts with the play: upright, it stays with the winner through the stroke, travels with the ball to the other player, then to where the ball ends, like a vertical sports clip; wide, the middle of all that must be seen
   const bz=R.map(f=>{ if(tall){ const g=(a,b)=>smooth(clamp((f.t-a)/(b-a),0,1)); return f.t<t2+.06?zW+(zL-zW)*g(r.hit+.02,t2-.02):zL+(zE-zL)*g(t2+.06,Math.max(r.cap,t2+.5)); } const Z=[f.p[0][1]+Math.sign(f.p[0][1])*.50,f.p[1][1]+Math.sign(f.p[1][1])*.50]; if(f.on&&f.t<r.cap+.12) Z.push(clamp(f.b.z,-3.3,3.3)); return clamp((Math.min(...Z)+Math.max(...Z))/2,-1.6,1.6); }), tr=R.map((f,i)=>{ let a=0,n=0; for(let j=0;j<R.length;j++) if(Math.abs(R[j].t-f.t)<(tall?.08:.42)){ a+=bz[j]; n++; } return a/n; });
@@ -21990,19 +21992,19 @@ function finReplayShot(tall){ finPieces(); const T0=performance.now(), r=FIN.rp,
     if(!tall&&f.on&&f.b.y>0&&f.b.y<2&&f.t<r.cap+.12&&Math.abs(f.b.z)<3.3&&Math.abs(f.b.x)<(tall?1:1.6)) pts.push(f.b); if(tall&&pts.length) pts.push(V(0,TH,Math.sign(tr[i])*.25)); views.push({l:V(X0,0,tr[i]),pts}); }   // upright: enough of the table to know where we are
   const land=(R.find(f=>f.t>=r.cap-.02&&f.on)||{}).b;
   const known=(FIN_SPOTS[VEN.cur]||{})[(tall?'t':'w')+(z0>0?1:0)];
-  FIN_WIDE.forEach(([sx,sz,hy],ci)=>{ const ly=(hy||.72)+(tall?.24:0); views.forEach(v=>{ v.l.y=ly; }); const op=V(sx*3.3,2.35,z0*sz*1.9), l=V(X0,ly,0), back=op.clone().sub(l).normalize(), fov=tall?46:32; finFit(op,back,fov,views,tall?.93:.90,tall?-.9:-.80,tall?.60:.80,tall?2.1:7);
+  FIN_WIDE.forEach(([sx,sz,hy],ci)=>{ const ly=(hy||.72)+(tall?.42:0); views.forEach(v=>{ v.l.y=ly; }); const op=V(sx*3.3,2.35,z0*sz*1.9), l=V(X0,ly,0), back=op.clone().sub(l).normalize(), fov=tall?46:32; finFit(op,back,fov,views,tall?.93:.90,tall?-.9:-.80,tall?.60:.80,tall?3.8:7);
     let f2=finRoom(op,l,fov); camera.position.copy(op); for(;f2<(tall?Math.max(f2,50):84);f2+=2){ camera.fov=f2; camera.updateProjectionMatrix(); if(finSees(views,.96,-.95,tall?.64:.85)) break; } const miss=finMissed(views)*8;
     camera.position.copy(op); camera.fov=f2; camera.updateProjectionMatrix(); camera.lookAt(l); camera.updateMatrixWorld();
     const hf=R.find(f=>f.t>=r.hit-1e-3)||R[0], hp=V(hf.p[FIN.w][0],1.45,hf.p[FIN.w][1]).project(camera), bp=r.hb.clone().project(camera), hide=bp.z>hp.z?clamp(1-Math.hypot((bp.x-hp.x)*camera.aspect,bp.y-hp.y)/.16,0,1):0;   // the winning contact must not happen behind the winner
     // where the ball comes down must not lie behind the table top: it would look like a bounce on the table
     let blind=0; if(land&&land.y<.5){ const k=(op.y-TH)/(op.y-land.y); if(Math.abs(op.x+(land.x-op.x)*k)<TW/2+.05&&Math.abs(op.z+(land.z-op.z)*k)<HALF+.05) blind=2; }
     const own=known?known[ci]:performance.now()-T0<60?finObstacles(op,l,f2,R,r):1;
-    S.push({p:op,l,fov:f2,own,bad:miss+own+blind+hide*.9+(sx>0?.5:0)+(sz<0?.2:0)+Math.max(0,f2-fov)*.06+(tall?Math.max(0,op.length()-7)*.35:0)}); });
+    S.push({p:op,l,fov:f2,own,bad:miss+own+blind+hide*.9+(sx>0?.2:0)+(sz>0?.5:0)+Math.max(0,f2-fov)*.06+(tall?Math.max(0,op.length()-8.4)*.35:0)}); });
   return S.reduce((a,b)=>b.bad<a.bad?b:a); }
 function finCam(){ if(!FIN.on) return; if(FIN.calm){ const k=FIN.still||(FIN.still={p:camera.position.clone(),q:camera.quaternion.clone(),f:camera.fov}); camera.position.copy(k.p); camera.quaternion.copy(k.q); camera.fov=k.f; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); return; } const w=stW(), h=stH(), asp=w/h, tall=asp<.9, c=finClk();
   if(camera.view&&camera.view.enabled) camera.clearViewOffset(); camera.aspect=asp;
   if(!FIN.shot||FIN.shotTall!==tall){ if(!FIN.shot) FIN.shotT=c; FIN.shotTall=tall; FIN.shot=FIN.ph==='win'?finWinShot(tall):finReplayShot(tall); if(FIN.ph==='replay') finAside(Math.abs(FIN.shot.p.x)>1.5?Math.sign(FIN.shot.p.x):0); }
-  const s=FIN.shot, u=c-FIN.shotT, l=TV2.copy(s.l), dr=FIN.ph==='win'?s.sx*(tall?.02:.08)*u:.05*u, rt=TV1.copy(s.p).sub(s.l).setY(0).normalize().cross(UP);
+  const s=FIN.shot, u=c-FIN.shotT, l=TV2.copy(s.l), dr=FIN.ph==='win'?s.sx*(tall?.06:.19)*u:.05*u, rt=TV1.copy(s.p).sub(s.l).setY(0).normalize().cross(UP);
   if(FIN.ph==='replay'&&FIN.rp){ const P=FIN.rp.pan, t=FIN.rp.t; let i=0; while(i<P.length-2&&P[i+1].t<t) i++; l.z+=P[i].z+(P[i+1].z-P[i].z)*clamp((t-P[i].t)/Math.max(1e-4,P[i+1].t-P[i].t),0,1); }
   camera.position.copy(s.p).addScaledVector(rt,dr); camera.fov=s.fov; if(s.off) camera.setViewOffset(w,h,-s.off*w,0,w,h); camera.updateProjectionMatrix(); camera.lookAt(l);
   // lamps, chairs and boards that stand nearer than the floor at the bottom edge of the picture are left out of the replay
