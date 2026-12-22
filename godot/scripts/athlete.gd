@@ -33,6 +33,7 @@ var next := PackedVector3Array()
 var owed := 0.0
 var half_rate := false              # weak devices: think 30 times a second, draw in between
 var mood := ""                      # "win", "lose", "champ" or "": between points
+var aside := Vector3.ZERO          # from where the motion is worked out to where the player is shown
 var met := {}                       # the stroke being played: when and where it meets the ball
 var stepping := [false, false]
 var give := Vector3.ZERO             # how far the hips move towards the ball because this body's arms are short
@@ -125,7 +126,10 @@ func dress(kit: Dictionary) -> void:
 func place(p: Vector3, yaw: float) -> void:        # put down somewhere, standing ready
 	facing = yaw
 	mood = ""
-	brain.begin(0 if cos(yaw) < 0.0 else 1, hand_ < 0.0, Vector3(p.x, 0, p.z), yaw)
+	# The motion always expects the table ahead. Someone facing away from it is worked out at the other end and shown here.
+	var away := p.z * cos(yaw) > 0.0
+	aside = Vector3(0, 0, p.z * 2.0) if away else Vector3.ZERO
+	brain.begin(0 if cos(yaw) < 0.0 else 1, hand_ < 0.0, Vector3(p.x, 0, p.z) - aside, yaw)
 	last = PackedVector3Array()
 	met = {}
 	owed = 0.0 if cos(yaw) < 0.0 else 1.0 / 60.0       # at half rate the two players take turns
@@ -172,7 +176,7 @@ func set_mood(m: String) -> void:
 # ---------------------------------------------------------------- per frame
 
 func put_node() -> void:
-	position = Vector3(brain.pos.v.x, 0, brain.pos.v.z)
+	position = Vector3(brain.pos.v.x, 0, brain.pos.v.z) + aside
 	rotation.y = facing
 
 
@@ -203,7 +207,7 @@ func tick(now: float, dt: float) -> void:
 			pose[i] = last[i].lerp(next[i], k)
 	meet_ball(now)
 	put_node()
-	position = Vector3(pose[BODY].x, 0, pose[BODY].z)
+	position = Vector3(pose[BODY].x, 0, pose[BODY].z) + aside
 	solve(dt)
 
 
@@ -241,7 +245,7 @@ func meet_ball(now: float) -> void:
 
 func think(t: float, dt: float) -> void:
 	brain.clock = t
-	brain.lookAt.v = brain.lookAt.v.lerp(look, 1.0 - pow(0.7, dt * 60.0))
+	brain.lookAt.v = brain.lookAt.v.lerp(look - aside, 1.0 - pow(0.7, dt * 60.0))
 	brain.update(t, dt)
 	for k in 2:
 		var on: bool = brain.feet[k].step != null
@@ -322,7 +326,7 @@ func solve(dt: float) -> void:
 	var q := PackedVector3Array()             # the frame in model space: +x is the side of the free hand, +z ahead
 	q.resize(N)
 	for i in N:
-		q[i] = inv.basis * pose[i] if i in [BAT_Y, BAT_Z, HEAD_Y, HEAD_Z, FREE_D, FREE_N] else inv * pose[i]
+		q[i] = inv.basis * pose[i] if i in [BAT_Y, BAT_Z, HEAD_Y, HEAD_Z, FREE_D, FREE_N] else inv * (pose[i] + aside)
 	# pelvis and chest: heights scaled to these legs, directions as in the original
 	var leg := (jr("calf_r") - jr("thigh_r")).length() + (jr("foot_r") - jr("calf_r")).length()
 	var hips := (q[HIP_R] + q[HIP_L]) * 0.5
