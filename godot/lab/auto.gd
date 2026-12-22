@@ -8,7 +8,8 @@ func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	for x in a:
 		if x.begins_with("q="): main.set_.quality = int(x.substr(2)); main.apply_quality()
-	if a.has("shots"): shots()
+	if a.has("look"): look()
+	elif a.has("shots"): shots()
 	elif a.has("play"): play(a)
 func adv(secs: float) -> void:   # run the game logic without drawing every frame
 	main.set_process(false)
@@ -39,12 +40,30 @@ func shots() -> void:
 	r.score = [11, 5]; main.finish(0); adv(1.2); await pic("result")
 	get_tree().quit()
 func play(a: PackedStringArray) -> void:
-	main.bot = true; main.set_.replay = true
-	for g in 3:
-		main.set_.level = g; set_meta("sd", 0.05); main.start_match()
-		var tot := 0; var why := {}; var ral := []
-		var cb := func(_w, n, y): why[y] = why.get(y, 0) + 1; ral.append(n)
-		main.rally.point.connect(cb)
-		until(func(): return main.mode == "result", 900.0); main.rally.point.disconnect(cb)
-		print("level ", g, " score ", main.rally.score, " why ", why, " rallies ", ral, " stats ", main.rally.stats)
+	main.bot = true; main.set_.replay = false
+	var g := 1; var sd := 0.05; var n := 6
+	for x in a:
+		if x.begins_with("l="): g = int(x.substr(2))
+		if x.begins_with("sd="): sd = float(x.substr(3))
+		if x == "dbg": set_meta("dbg", 1)
+		if x.begins_with("n="): n = int(x.substr(2))
+	set_meta("sd", sd); main.set_.level = g; main.set_.points = 11
+	var why := {}; var ral := []; var wins := 0; var pts := [0, 0]
+	main.rally.point.connect(func(w, k, y): why[str(w) + y] = why.get(str(w) + y, 0) + 1; ral.append(k); if k == 1 and has_meta("dbg"): var r = main.rally; print("ACE ", w, y, " srv ", r.server, " kind ", r.serve_kind, " v ", r.flight.vel[0], " th ", r.t_hit - r.f_t0, " hit ", r.hit_pos, " pressed ", r.pressed, " ev ", r.flight.events.slice(0, 4).map(func(e): return str(e.type, e.p.snapped(Vector3.ONE * .01)))))
+	for i in n:
+		main.start_match()
+		until(func(): return main.mode == "result", 900.0)
+		wins += int(main.rally.score[0] > main.rally.score[1]); pts[0] += main.rally.score[0]; pts[1] += main.rally.score[1]
+	ral.sort()
+	print("level ", g, " sd ", sd, " wins ", wins, "/", n, " pts ", pts, " rally median ", ral[ral.size() / 2], " p90 ", ral[int(ral.size() * .9)], " max ", ral[-1], " aces ", ral.count(1), " ", why)
+	get_tree().quit()
+func look() -> void:           # one match view, then the same with pieces switched off
+	main.bot = true; main.start_match(); adv(0.1); main.begin_play()
+	var r = main.rally
+	until(func(): return r.state == "rally" and r.to_side == 0 and r.count >= 1 and r.t_hit - r.clk < 0.2 and r.t_hit > 0)
+	main.hud.big = {}
+	await pic("a")
+	main.venue.sun.shadow_enabled = false; await pic("b"); main.venue.sun.shadow_enabled = true
+	for m in main.venue.floor_mats: m.set_shader_parameter("mirror_on", 0.0)
+	await pic("c")
 	get_tree().quit()

@@ -6,6 +6,7 @@ uniform sampler2D mirror : source_color, filter_linear, repeat_disable;
 uniform float mirror_on = 0.0;
 uniform float gloss = 0.35;
 uniform float gain = 1.0;
+uniform float rich = 0.0;           // deepens the red mat and lets it fall off towards the barriers
 uniform float shade = 0.6;
 uniform vec3 lamp_tint : source_color = vec3(1.0, 0.95, 0.88);
 varying vec3 wp;
@@ -13,6 +14,9 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec3 c = texture(baked, UV).rgb * gain;
+	float l = dot(c, vec3(0.3, 0.6, 0.1));
+	float pool = 1.0 - 0.55 * smoothstep(1.5, 8.0, length(wp.xz * vec2(1.35, 1.0)));
+	c = mix(c, max(mix(vec3(l), c, 1.18), 0.0) * pool, rich);
 	float fres = 0.12 + 0.88 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	// lamps overhead leave long soft streaks on a polished floor
 	vec3 v = normalize(wp - CAMERA_POSITION_WORLD);

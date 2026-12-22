@@ -72,9 +72,13 @@ func build_hall() -> void:
 		m.shader = load("res://shaders/floor.gdshader" if n in ["floor", "mat"] else "res://shaders/baked.gdshader")
 		m.set_shader_parameter("baked", load("res://art/arena/arena_%s.png" % n))
 		if n in ["floor", "mat"]:
-			m.set_shader_parameter("gloss", 0.85 if n == "floor" else 0.26)
+			m.set_shader_parameter("gloss", 0.85 if n == "floor" else 0.30)
+			m.set_shader_parameter("gain", 1.6 if n == "floor" else 0.50)
+			m.set_shader_parameter("rich", 0.0 if n == "floor" else 1.0)
 			floor_mats.append(m)
-		elif n != "props" and n != "walls":
+		elif n == "props":
+			m.set_shader_parameter("gain", 0.62)
+		elif n != "walls":
 			m.set_shader_parameter("shade", 0.0)
 			m.set_shader_parameter("gain", 1.15)
 		mi.material_override = m
@@ -111,11 +115,13 @@ func build_crowd() -> void:
 		for p in 3:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true             # without it the Compatibility renderer blacks out the vertex colours
 			mm.use_custom_data = true
 			mm.mesh = (lib.find_child(names[p] + lod, true, false) as MeshInstance3D).mesh
 			mm.instance_count = taken.size()
 			for i in taken.size():
 				mm.set_instance_transform(i, taken[i])
+				mm.set_instance_color(i, Color.WHITE)
 				mm.set_instance_custom_data(i, custom[i])
 			var mi := MultiMeshInstance3D.new()
 			mi.multimesh = mm
@@ -181,11 +187,11 @@ func build_boards() -> void:
 	var pale := Color(0.72, 0.88, 1.0)
 	for s in [-1, 1]:
 		# courtside boards on the barriers, then a ribbon along the stands
-		led(Vector2(14.4, 0.56), Transform3D(Basis(Vector3.UP, -s * PI / 2), Vector3(s * 3.85, 0.40, 0)), navy, pale, 0.0, 9.0, 0.55)
+		led(Vector2(14.4, 0.56), Transform3D(Basis(Vector3.UP, -s * PI / 2), Vector3(s * 3.85, 0.40, 0)), navy, pale, 0.0, 7.2, 0.55)
 		led(Vector2(6.2, 0.56), Transform3D(Basis(Vector3.UP, 0.0 if s < 0 else PI), Vector3(0, 0.40, s * 7.45)), navy, pale, 0.0, 6.2, 0.55)
-		led(Vector2(19.0, 0.44), Transform3D(Basis(Vector3.UP, -s * PI / 2), Vector3(s * 6.10, 1.08, 0)), Color(0.03, 0.10, 0.42), Color(1, 1, 1), 0.5 * s, 9.0, 0.8)
-	led(Vector2(11.2, 0.44), Transform3D(Basis.IDENTITY, Vector3(0, 1.08, -10.5)), Color(0.03, 0.10, 0.42), Color(1, 1, 1), 0.5, 9.0, 0.8)
-	led(Vector2(11.2, 0.44), Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.08, 11.5)), Color(0.03, 0.10, 0.42), Color(1, 1, 1), 0.5, 9.0, 0.8)
+		led(Vector2(19.0, 0.44), Transform3D(Basis(Vector3.UP, -s * PI / 2), Vector3(s * 5.86, 1.08, 0)), Color(0.03, 0.10, 0.42), Color(1, 1, 1), 0.5 * s, 7.0, 0.8)
+	led(Vector2(11.2, 0.44), Transform3D(Basis.IDENTITY, Vector3(0, 1.08, -10.24)), Color(0.03, 0.10, 0.42), Color(1, 1, 1), 0.5, 7.0, 0.8)
+	led(Vector2(11.2, 0.44), Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.08, 11.24)), Color(0.03, 0.10, 0.42), Color(1, 1, 1), 0.5, 7.0, 0.8)
 	# the cube over the table shows the live score
 	board = SubViewport.new()
 	board.size = Vector2i(512, 256)
@@ -205,6 +211,7 @@ func build_boards() -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = q
 		mi.transform = Transform3D(Basis(Vector3.UP, k * PI / 2), Basis(Vector3.UP, k * PI / 2) * Vector3(0, 8.75, 1.77))
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.albedo_texture = board.get_texture()

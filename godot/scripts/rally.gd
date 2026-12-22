@@ -10,9 +10,9 @@ signal game_over(winner: int)
 signal turn(side: int)                                    # whose serve
 
 const LEVELS := [
-	{"skill": 0.80, "perfect": 0.10, "win": [0.062, 0.170], "pace": 1.12, "corner": 0.35, "attack": 0.35},
-	{"skill": 0.885, "perfect": 0.25, "win": [0.052, 0.140], "pace": 1.04, "corner": 0.55, "attack": 0.55},
-	{"skill": 0.945, "perfect": 0.45, "win": [0.044, 0.118], "pace": 0.97, "corner": 0.75, "attack": 0.75}]
+	{"slip": 0.13, "press": 1.5, "perfect": 0.10, "win": [0.062, 0.155], "pace": 1.12, "corner": 0.35, "attack": 0.30},
+	{"slip": 0.07, "press": 1.0, "perfect": 0.28, "win": [0.052, 0.125], "pace": 1.03, "corner": 0.55, "attack": 0.50},
+	{"slip": 0.035, "press": 0.62, "perfect": 0.50, "win": [0.044, 0.105], "pace": 0.95, "corner": 0.80, "attack": 0.75}]
 
 var pl: Array[Athlete] = []
 var human := [true, false]
@@ -46,6 +46,7 @@ var depth := 0
 var stats := {}
 var auto := false            # both sides played by the computer (menu backdrop, tests)
 var last_why := ""
+var heat := 0.0              # how awkward the ball in the air is to return, 0 to about 1
 
 
 func begin(lv: int, points: int, both_cpu: bool) -> void:
@@ -121,7 +122,7 @@ func toss(kind: String) -> void:
 	pl[server].swing("serve", hit_pos, t_hit)
 	pl[server].tossing = true
 	if not human[server]:
-		plan = {"serve_q": randf() * (1.2 - LEVELS[level].skill)}
+		plan = {"serve_q": randf_range(0.0, 0.9 - level * 0.3)}
 
 
 func press(side: int, kind: String) -> void:      # kind: drive, cut, power
@@ -151,6 +152,9 @@ func windows(kind: String) -> Array:
 		w = [w[0] * 0.75, w[1] * 0.72]
 	if chance:
 		w = [w[0] * 1.8, w[1] * 1.5]
+	else:                       # long rallies get tighter
+		var k := 1.0 - minf(0.25, count * 0.010)
+		w = [w[0] * k, w[1] * k]
 	return w
 
 
@@ -234,13 +238,22 @@ func shoot(q: Dictionary) -> void:
 		fault = "long" if e < 0 else "net"
 	if q.has("fault"):
 		fault = q.fault
+		popped = fault == "pop"
+		if popped:
+			fault = ""
+			smash = false
+			time = 0.98
+			top = -60.0
+			to = Vector3(randf_range(-0.35, 0.35), 0, z * 0.95)
+			spin = Flight.spin_for(to - c, top)
 	var v := Flight.solve(c, to, spin, time)
 	if fault == "net":
 		v = Vector3(v.x, v.y - 1.0 - 0.10 * absf(v.z), v.z)
 	elif fault == "long":
 		v = Vector3(v.x * 1.1, v.y + 0.7, v.z * 1.22)
-	launch(side, c, v, spin)
 	chance = popped
+	heat = 0.0 if popped else (0.75 if smash else 0.0) + (0.22 if q.perfect else 0.0) + absf(to.x) * 0.45 + (0.18 if kind == "power" else 0.0) + minf(0.45, count * 0.022)
+	launch(side, c, v, spin)
 	count += 1
 	if human[side]:
 		stats.hits += 1
@@ -281,7 +294,7 @@ func approach() -> void:           # the receiver runs to where the contact suit
 	stroke = "fh" if hit_pos.x * ax(to_side) * 0.6 + rel * 0.4 > -0.06 else "bh"
 	var K: Vector3 = Athlete.STROKES[stroke + "_drive"][2][1][0]
 	var x := hit_pos.x - ax(to_side) * K.x
-	var z := maxf(absf(hit_pos.z) + K.z, Flight.HALF_L + 0.30)
+	var z := maxf(absf(hit_pos.z) + K.z, Flight.HALF_L + (0.14 if absf(hit_pos.z) < 1.25 else 0.28))
 	r.move_to(Vector3(x, 0, fz(to_side) * z), clampf((t_hit - clk) * 0.72, 0.2, 0.62))
 	r.swing(stroke + "_drive", hit_pos, t_hit + 9.0)      # wind-up only; the strike replaces it
 	if not human[to_side]:
@@ -289,24 +302,25 @@ func approach() -> void:           # the receiver runs to where the contact suit
 
 
 func think() -> void:
-	var L: Dictionary = LEVELS[level] if not auto else {"skill": 0.965, "perfect": 0.5, "corner": 0.6, "attack": 0.6}
-	var sp := flight.vel_at(t_hit - f_t0).length()
-	var run := absf(hit_pos.x - pl[to_side].position.x) / maxf(0.2, t_hit - clk)
-	var bad: float = 1.0 - L.skill + maxf(0.0, sp - 6.5) * 0.045 * (1.35 - L.skill) + maxf(0.0, run - 1.6) * 0.10 * (1.35 - L.skill)
+	var L: Dictionary = LEVELS[level] if not auto else {"slip": 0.03, "press": 0.5, "perfect": 0.5, "corner": 0.6, "attack": 0.6}
+	var bad: float = L.slip + heat * heat * 0.42 * L.press
 	if chance:
-		bad *= 0.35
-	var sin_ := top_in()
+		bad = L.slip * 0.4
+	var spin_in := top_in()
 	var kind := "drive"
 	if chance or (hit_pos.y > 1.14 and randf() < L.attack):
 		kind = "power"
-	elif sin_ < -0.35:
+	elif spin_in < -0.35:
 		kind = "cut" if randf() < 0.45 else "drive"
 	elif randf() < 0.10:
 		kind = "cut"
 	elif randf() < L.attack * 0.22:
 		kind = "power"
-	var fail: bool = randf() < bad
-	plan = {"t": t_hit - 0.045, "kind": kind, "fail": fail, "whiff": fail and sp > 7.0 and randf() < 0.45,
+	var slip := ""
+	if randf() < bad:            # beaten outright, forced into a weak high ball, or a plain mistake
+		var d := randf()
+		slip = "whiff" if d < 0.15 + heat * 0.6 else "pop" if d < 0.72 else "net" if d < 0.87 else "long"
+	plan = {"t": t_hit - 0.045, "kind": kind, "slip": slip,
 		"aim": (1 if randf() < 0.5 else -1) if randf() < L.corner else 0, "depth": 1 if randf() < 0.5 else 0, "perfect": randf() < L.perfect}
 
 
@@ -349,12 +363,12 @@ func ai_strike(q: Dictionary) -> void:
 	pressed = true
 	var ct := clk + 0.045
 	var cp := flight.at(ct - f_t0)
-	if q.whiff:
+	if q.slip == "whiff":
 		pl[to_side].swing(stroke_name(q.kind, cp), cp + Vector3(0.16, 0.08, 0), ct)
 		return
-	var p := {"t": ct, "side": to_side, "kind": q.kind, "err": randf_range(-0.4, 0.4), "perfect": q.perfect and not q.fail, "aim": q.aim, "depth": q.depth}
-	if q.fail:
-		p["fault"] = "net" if randf() < 0.55 else "long"
+	var p := {"t": ct, "side": to_side, "kind": q.kind, "err": randf_range(-0.4, 0.4), "perfect": q.perfect and q.slip == "", "aim": q.aim, "depth": q.depth}
+	if q.slip != "":
+		p["fault"] = q.slip
 	pending = p
 	pl[to_side].swing(stroke_name(q.kind, cp), cp, ct)
 
@@ -368,13 +382,21 @@ func do_serve() -> void:
 	var tz: float = (1.12 if fast else 0.62) + (0.12 * depth if human[server] else randf_range(-0.12, 0.12))
 	var to := Vector3(clampf(a * 0.46 + randfn(0, 0.04), -0.62, 0.62), 0, z * clampf(tz, 0.42, 1.24))
 	var top := (240.0 if fast else -290.0) * (1.0 - 0.45 * q)
-	var spin := Flight.spin_for(to - c, top, a * -110.0 * z)
-	var v := Flight.solve_serve(c, to, spin, 0.85 + 0.35 * q if fast else 1.15 + 0.2 * q)
+	var spin := Vector3.ZERO
+	var v := Vector3.ZERO
+	for attempt in 4:             # some wide, short, heavy serves cannot clear the net: ease off until one does
+		spin = Flight.spin_for(to - c, top, a * -110.0 * z)
+		v = Flight.solve_serve(c, to, spin, (0.85 + 0.35 * q if fast else 1.15 + 0.2 * q) * (1.0 + attempt * 0.08))
+		if v != Vector3.ZERO:
+			break
+		top *= 0.7
+		to = Vector3(to.x * 0.7, 0, z * minf(1.1, absf(to.z) + 0.16))
 	count = 0
+	chance = false
+	heat = 0.35 * (1.0 - q)
 	pl[server].tossing = false
 	var s := server
 	launch(s, c, v, spin)
-	chance = false
 	hit.emit(s, {"p": c, "kind": "cut" if not fast else "drive", "smash": false, "perfect": q < 0.35, "speed": v.length(), "err": 0.0, "human": human[s], "popped": false, "top": top, "serve": true})
 	count = 1
 

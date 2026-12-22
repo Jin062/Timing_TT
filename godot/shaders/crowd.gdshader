@@ -40,6 +40,10 @@ void vertex() {
 	float key = clamp(dot(n, to) * 0.6 + 0.4, 0.0, 1.0);
 	float top = clamp(n.y, 0.0, 1.0);
 	float near = 1.0 - smoothstep(6.0, 17.0, length(w.xz));
-	col *= vec3(1.0, 0.92, 0.84) * key * (0.35 + 0.75 * near) + vec3(0.25, 0.38, 0.85) * (0.25 + 0.55 * top);
+	float rim = pow(clamp(1.0 - abs(dot(n, normalize(CAMERA_POSITION_WORLD - w))), 0.0, 1.0), 2.5);
+	col = max(col, vec3(0.03, 0.032, 0.045));
+	col *= vec3(1.0, 0.92, 0.84) * key * (0.75 + 1.3 * near) + vec3(0.35, 0.50, 1.0) * (0.45 + 0.9 * top);
+	col *= 0.62;
+	col += vec3(0.05, 0.08, 0.20) * rim * (0.4 + 0.6 * top);
 }
 void fragment() { ALBEDO = col; }

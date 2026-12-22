@@ -116,6 +116,8 @@ static func solve(from: Vector3, to: Vector3, w: Vector3, time: float, clear := 
 					break
 				p = np
 				t += dt
+			if absf(target.x - p.x) + absf(target.z - p.z) < 0.004 and absf(time - t) < 0.004:
+				break
 			v += Vector3((target.x - p.x) / time, (time - t) * GRAV * 0.55, (target.z - p.z) / time)
 		best = v
 		if signf(from.z) == signf(to.z) or height_at_net(from, v, w) > TABLE_Y + NET_H + R + clear:
@@ -139,23 +141,32 @@ static func height_at_net(p: Vector3, v: Vector3, w: Vector3) -> float:
 ## A serve must touch the server's half first. Searches first-bounce depth and pace for the wanted second landing.
 static func solve_serve(from: Vector3, to: Vector3, w: Vector3, quick: float) -> Vector3:
 	var side := signf(from.z)
-	var best := Vector3.ZERO
-	var best_err := 1e9
-	for i in 9:
-		var z1 := side * lerpf(0.45, 1.22, i / 8.0)
-		for j in 7:
-			var time := lerpf(0.10, 0.27, j / 6.0) * quick
+	var found := []
+	for i in 7:
+		var z1 := side * lerpf(0.45, 1.22, i / 6.0)
+		for j in 6:
+			var time := lerpf(0.10, 0.28, j / 5.0) * quick
 			var first := Vector3(lerpf(from.x, to.x, absf(from.z - z1) / absf(from.z - to.z)), 0, z1)
 			var v := solve(from, first, w, time)
 			var f := run(from, v, w, 1.6, 2, true, 1.0 / 120.0)
-			if f.events.size() < 2 or f.events[0].type != "table" or f.events[1].type != "table" or signf(f.events[1].p.z) == side:
+			if not good_serve(f, side):
 				continue
 			var p: Vector3 = f.events[1].p
-			var err := Vector2(p.x - to.x, p.z - to.z).length()
-			if err < best_err:
-				best_err = err
-				best = v
-	return best
+			var low := 0.0        # a ball that only just clears the net may clip it in the finer simulation
+			for k in range(1, f.pts.size()):
+				if signf(f.pts[k].z) != signf(f.pts[k - 1].z):
+					low = maxf(0.0, TABLE_Y + NET_H + R + 0.018 - f.pts[k].y)
+					break
+			found.append({"v": v, "e": Vector2(p.x - to.x, p.z - to.z).length() + low * 40.0})
+	found.sort_custom(func(m, n): return m.e < n.e)
+	for c in found:
+		if good_serve(run(from, c.v, w, 1.6, 2), side):
+			return c.v
+	return Vector3.ZERO if found.is_empty() else found[0].v
+
+
+static func good_serve(f: Flight, side: float) -> bool:
+	return f.events.size() > 1 and f.events[0].type == "table" and f.events[1].type == "table" and signf(f.events[0].p.z) == side and signf(f.events[1].p.z) != side
 
 
 func at(t: float) -> Vector3:
@@ -186,9 +197,9 @@ func find_hit(side: float) -> float:
 		return -1.0
 	var best := -1.0
 	var bs := 1e9
-	for i in range(i0, mini(pts.size(), int(t_end / DT)), 2):
+	for i in range(i0, mini(pts.size(), int(t_end / DT) - 8), 2):
 		var p := pts[i]
-		var s := absf(absf(p.z) - (HALF_L + 0.34)) + absf(p.y - 0.99) * 1.5
+		var s := absf(absf(p.z) - (HALF_L + 0.34)) + absf(p.y - 0.99) * 1.5 + maxf(0.0, 0.90 - p.y) * 5.0
 		if s < bs:
 			bs = s
 			best = i * DT

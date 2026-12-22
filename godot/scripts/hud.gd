@@ -24,7 +24,7 @@ const PANEL := Color(0.02, 0.035, 0.085, 0.86)
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -74,7 +74,7 @@ func pads() -> Dictionary:        # touch areas; main.gd asks for the same recta
 
 
 func _draw() -> void:
-	if rally == null or cam == null:
+	if rally == null or cam == null or size.y < 10.0:
 		return
 	if live:
 		draw_ring()
@@ -82,7 +82,7 @@ func _draw() -> void:
 		draw_calls()
 		if touch:
 			draw_pads()
-		elif hint != "":
+		elif hint != "" and big.is_empty():
 			var w := B.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
 			slab(Rect2(size.x / 2 - w / 2 - 22, size.y - 58, w + 44, 38), PANEL, 8)
 			text(Vector2(size.x / 2 - w / 2 + 4, size.y - 32), hint, 19, INK)
@@ -94,7 +94,7 @@ func _draw() -> void:
 
 
 func draw_score() -> void:
-	var k := clampf(size.y / 720.0, 0.62, 1.3)
+	var k := clampf(minf(size.y / 720.0, size.x / 900.0), 0.6, 1.4) * 1.2
 	draw_set_transform(Vector2(24, 20) * k, 0, Vector2(k, k))
 	for i in 2:
 		var y := i * 42.0
@@ -166,8 +166,8 @@ func draw_calls() -> void:
 func draw_big() -> void:
 	var t: float = big.t
 	var a := smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(big.life - 0.25, big.life, t))
-	var s := int(minf(size.y * 0.105, size.x * 0.075))
-	var y := size.y * 0.33
+	var s := int(minf(size.y * 0.085, size.x * 0.065))
+	var y := size.y * 0.84
 	var x := (1.0 - pow(minf(1.0, t / 0.22), 0.5)) * -60.0
 	slab(Rect2(-40, y - s * 1.05, size.x + 80, s * (1.5 if big.sub == "" else 2.05)), Color(0.01, 0.02, 0.06, 0.66 * a), 0)
 	text(Vector2(x, y), big.text, s, Color(INK, a), F, size.x, HORIZONTAL_ALIGNMENT_CENTER)

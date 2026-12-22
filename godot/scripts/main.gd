@@ -7,7 +7,9 @@ var hud: Hud
 var sfx: Sfx
 var cam: Camera3D
 var ui: Control
+var fill: OmniLight3D          # a soft light beside the lens, so faces read in close-ups
 var ball: MeshInstance3D
+var ghost: MeshInstance3D
 var ball_mat: StandardMaterial3D
 var ball_shadow: MeshInstance3D
 var blobs: Array[MeshInstance3D] = []
@@ -71,6 +73,13 @@ func _ready() -> void:
 	cam.far = 60
 	add_child(cam)
 	cam.make_current()
+	fill = OmniLight3D.new()
+	fill.omni_range = 9.0
+	fill.omni_attenuation = 0.7
+	fill.light_color = Color(1.0, 0.93, 0.86)
+	fill.light_specular = 0.25
+	fill.position = Vector3(0.7, 0.35, 0)
+	cam.add_child(fill)
 	sfx = Sfx.new()
 	add_child(sfx)
 	sfx.volume = set_.volume
@@ -83,7 +92,7 @@ func _ready() -> void:
 	hud.touch = DisplayServer.is_touchscreen_available()
 	layer.add_child(hud)
 	ui = Control.new()
-	ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(ui)
 	rally.hit.connect(on_hit)
@@ -161,6 +170,16 @@ func build_ball() -> void:
 	ball.material_override = ball_mat
 	ball.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ball)
+	ghost = MeshInstance3D.new()          # the ball stays readable when the near player's body is in front of it
+	ghost.mesh = s
+	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var gm := StandardMaterial3D.new()
+	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gm.albedo_color = Color(1, 1, 1, 0.8)
+	gm.no_depth_test = true
+	ghost.material_override = gm
+	add_child(ghost)
 	ball_shadow = soft_quad(0.16, Color(0, 0, 0, 0.75))
 	for k in 2:
 		blobs.append(soft_quad(1.25, Color(0, 0, 0, 0.55)))
@@ -215,7 +234,10 @@ func update_fx(dt: float) -> void:
 	var h := clampf((rally.ball.y - gy) / 0.9, 0, 1)
 	ball_shadow.scale = Vector3.ONE * lerpf(0.5, 1.4, h)
 	(ball_shadow.material_override as StandardMaterial3D).albedo_color.a = lerpf(0.85, 0.18, h)
+	ball.visible = mode != "result"
 	ball_shadow.visible = ball.visible
+	ghost.position = rally.ball
+	ghost.visible = mode == "play" and rally.state in ["toss", "rally"] and rally.ball.y > Flight.TABLE_Y
 	for k in 2:
 		blobs[k].position = Vector3(rally.pl[k].position.x, 0.010, rally.pl[k].position.z)
 		(blobs[k].material_override as StandardMaterial3D).albedo_color.a = 0.62 if set_.quality == 0 else 0.34
@@ -420,6 +442,8 @@ func go_on() -> void:
 
 
 func finish(w: int) -> void:
+	hud.tag = ""
+	after_point = {}
 	mode = "result"
 	t_mode = 0.0
 	rally.state = "idle"
@@ -515,6 +539,7 @@ func view(p: Vector3, look: Vector3, fov: float, dt: float, stiff: float, cut :=
 		j = Vector3(sin(clock * 91.0), sin(clock * 73.0 + 1.0), 0) * shake
 		shake *= exp(-dt * 16.0)
 	cam.position = cam_pos + j
+	fill.light_energy = 0.35 if mode == "play" and after_point.is_empty() else 1.1
 	cam.look_at(cam_look)
 	var s := get_viewport().get_visible_rect().size
 	var asp := s.x / maxf(1.0, s.y)
@@ -529,7 +554,7 @@ func camera_play(dt: float) -> void:
 		view(a.position + Vector3(1.0, 1.55, -s * 2.0), a.position + Vector3(0, 1.32, 0), 34, dt, 4.0, after_point.t - dt <= 0.45)
 		return
 	var x := rally.pl[0].position.x
-	view(Vector3(x * 0.42, 2.62, 5.35), Vector3(x * 0.20, 0.84, -0.55), 37, dt, 5.0, after_point.is_empty() and cam_pos.z < 0)
+	view(Vector3(x * 0.40, 3.05, 5.35), Vector3(x * 0.20, 0.80, -0.42), 37, dt, 5.0, after_point.is_empty() and cam_pos.z < 0)
 
 
 func camera_menu(dt: float) -> void:
@@ -558,7 +583,7 @@ func camera_result(dt: float) -> void:
 	var w := rally.finished()
 	var a := rally.pl[maxi(0, w)]
 	var ang := 0.35 + t_mode * 0.10
-	view(a.position + Vector3(sin(ang) * 2.7, 1.15, cos(ang) * 2.7), a.position + Vector3(0.55, 1.28, 0), 40, dt, 4.0, t_mode < 0.1)
+	view(a.position + Vector3(sin(ang) * 2.7, 1.15, cos(ang) * 2.7), a.position + Vector3(-0.62, 1.28, 0), 40, dt, 4.0, t_mode < 0.1)
 
 
 # ---------------------------------------------------------------- input
@@ -686,7 +711,7 @@ func column() -> VBoxContainer:
 	g.gradient.set_color(0, Color(0.005, 0.01, 0.03, 0.88))
 	g.gradient.set_color(1, Color(0.005, 0.01, 0.03, 0.0))
 	shade.texture = g
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.anchor_right = 0.62
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(shade)
