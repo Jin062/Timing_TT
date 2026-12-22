@@ -12496,7 +12496,7 @@ function pathHorizV(path,t){
 // ---- one physics for every flight (realistic Earth gravity, Magnus dip/lift, quadratic air drag & spin bounce kick) ----
 // Each segment keeps its start, end and duration (so timing windows stay fair & exact), while launch speed, air braking,
 // topspin late-dip, backspin Magnus lift/check, and low topspin bounce kick behave like a real 2.7 g table tennis ball.
-const PHYS={G:3.85,drag:.46,corTop:.605,cor0:.83,corBack:.87,corFloor:.72};
+const PHYS={G:3.85,drag:.46,corTop:.595,cor0:.83,corBack:.87,corFloor:.72};
 function physPath(path,o){
   o=o||{}; const segs=path&&path.segs; if(!segs||!segs.length) return path;
   const info=path.info||{}, top=info.top||0, str=Math.min(2,(info.str==null?1:info.str)*(o.spin||1));
@@ -12748,7 +12748,7 @@ function shotPath(hitter,from,kind,speed,q){
   const d1_xz=Math.hypot(bounce.x-from.x,bounce.z-from.z), d2_xz=Math.hypot(hp.p.x-bounce.x,hp.p.z-bounce.z);
   const spinMag=q.chance?.2:q.smash?.35:clamp((q.spin||1)*(1+.35*(q.loop||0))+(q.chop?.35:0),.5,2);
   const pwK=k==='drive'&&!q.smash?clamp(q.power||0,0,1):0;   // a charged drive leaves the racket much faster and brakes in the air
-  const dragA=clamp(airDragFor(d1_xz,spinMag,q.smash)*(q.smash?2.3:k==='cut'?.35:k==='drive'?.6+3.4*pwK:1),.06,q.smash?2.6:1.9), dragB=airDragFor(d2_xz,spinMag,q.smash);
+  const dragA=clamp(airDragFor(d1_xz,spinMag,q.smash)*(q.smash?1.25:k==='cut'?.35:k==='drive'?.6+2.0*pwK:1),.06,1.5), dragB=airDragFor(d2_xz,spinMag,q.smash);
   // Magnus vertical dip (>0 late topspin dive, <0 backspin lift/glide) scaled cleanly to real drag
   if(q.chance) dip=0;
   else if(q.smash) dip=.04;
@@ -12770,7 +12770,7 @@ function shotPath(hitter,from,kind,speed,q){
   if(k==='drive'&&!q.chance&&!q.smash&&!q.block) sB.dip=clamp(.09+.06*(q.loop||0)+.08*pwK+(q.perfect?.02:0),.09,.2);
   const ext=hp.p.clone().add(V((hp.p.x-c.x)*.8,0,dz*1.1)); ext.y=.03;
   if(sideG){ sA.bend=V(-sideG.cs*sideG.bA,0,0); sA.bendMax=sideG.bA*1.04; }
-  else if(curl){ const bowK=isMildSide?.3:.72; sA.bend=V(-curl*bowK*sx,0,0); sB.bend=V(-curl*(isMildSide?.04:.13)*kick,0,0); }
+  else if(curl){ const bowK=k!=='side'?.14:isMildSide?.3:.72; sA.bend=V(-curl*bowK*sx,0,0); sB.bend=V(-curl*(isMildSide?.04:.13)*kick,0,0); }
   if(curl&&!smashSide&&!q.chance&&sA.bend){ const dA=sA.dragK, dB=sB.dragK, uE=dA>1e-3?dA/((1+dA)*Math.log(1+dA)):1, uS=dB>1e-3?dB/Math.log(1+dB):1;
     const vB=((bounce.x-from.x)*uE-4*sA.bend.x)/T1, acc=curl*(isMildSide?1.0:1.45)*(sideG?1:kick), T22=.5*acc*T2*T2, lo=Math.max(-.95,-1.3-bounce.x), hi=Math.min(.95,1.3-bounce.x);
     // the table's friction takes from the sideways speed what it takes from the forward speed; a ball that would run too wide first loses its curve
