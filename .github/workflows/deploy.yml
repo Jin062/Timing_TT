@@ -3,7 +3,7 @@ name: Deploy to Cloudflare Pages
 on:
   push:
     branches: [main]
-    paths: ["public/**", "tools/**", ".github/workflows/deploy.yml"]
+    paths: ["public/**", "tools/**", "src/**", ".github/workflows/deploy.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -28,6 +28,7 @@ jobs:
       - name: Move the game script out of index.html (cached, compiled while downloading)
         if: steps.files.outputs.ok == 'true'
         run: |
+          python3 tools/mods.py --check
           python3 tools/split.py public dist
           grep -q '<script src="js/app\.' dist/index.html
           # AI Studio drops reference videos into public/assets/aistudio (not used by the game);

@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<!-- build 1.4.277 2026-12-20T21:55Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
+<!-- build 1.5.0 2026-12-22T03:30Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
 <meta name="description" content="타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요. 설치 없이 브라우저에서 바로.">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:type" content="website">
@@ -12,8 +12,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="타이밍 탁구"><script>/* PWA: install as an app (own site only, never inside a portal frame) */(function(){try{var h=location.hostname;if(!('serviceWorker' in navigator)||window.top!==window.self||new URLSearchParams(location.search).has('portal'))return;if(h!=='timing-tabletennis.pages.dev'&&!h.endsWith('.timing-tabletennis.pages.dev'))return;addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})});}catch(e){}})();</script>
 <meta property="og:url" content="https://timing-tabletennis.pages.dev/">
 <link rel="canonical" href="https://timing-tabletennis.pages.dev/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "타이밍 탁구 3D", "alternateName": "Timing Table Tennis 3D", "url": "https://timing-tabletennis.pages.dev/", "image": "https://timing-tabletennis.pages.dev/og.jpg", "description": "타이밍만 맞추면 되는 3D 탁구 게임. 설치 없이 브라우저에서 바로 플레이하세요.", "genre": ["Sports", "Table tennis"], "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "inLanguage": ["ko", "en", "ja", "zh-Hans", "zh-Hant"], "playMode": ["SinglePlayer", "MultiPlayer"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='28' fill='%23161d44'/%3E%3Cg transform='rotate(-38 50 70)'%3E%3Crect x='44' y='80' width='13' height='30' rx='4' fill='%23d6b07a'/%3E%3Cellipse cx='50' cy='58' rx='27' ry='29' fill='%23ef4b3f'/%3E%3C/g%3E%3Ccircle cx='86' cy='34' r='18' fill='none' stroke='%23ffd25c' stroke-width='4'/%3E%3Ccircle cx='86' cy='34' r='9' fill='%23ff9b3d'/%3E%3C/svg%3E">
-<link id="fontsCss" rel="stylesheet" href="fonts/fonts.css?v=1.4.277">
+<link id="fontsCss" rel="stylesheet" href="fonts/fonts.css?v=1.5.0">
 <style>#csPv{position:relative}
 #csPv>.p3c{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:2;display:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #csPv.case>.p3c{display:block}
@@ -3227,7 +3228,7 @@ body.pracmode .techtoast,body.tutmode .techtoast{top:calc(var(--hudTop,56px) + 5
     </div>
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.277 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.5.0 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -3528,7 +3529,7 @@ SOFTWARE.</pre>
   function fail(why){ if(shown) return; var b=document.getElementById('boot'); if(!b||/\bready\b/.test(b.className)) return; shown=true;
     var st=document.getElementById('bootStep'); if(st) st.textContent='불러오지 못했어요 ('+why+') · 페이지를 새로고침해 보세요'; try{ console.error('boot failed:',why); }catch(e){} }
   function retryFontsCss(lnk){ if(!lnk||lnk.dataset.retried==='2') return; var n=(+lnk.dataset.retried||0)+1; lnk.dataset.retried=String(n);
-    setTimeout(function(){ try{ var base=String(lnk.getAttribute('href')||'fonts/fonts.css').split('?')[0]; lnk.href=base+'?v=1.4.277&r='+n; }catch(e){} }, 350*n); }
+    setTimeout(function(){ try{ var base=String(lnk.getAttribute('href')||'fonts/fonts.css').split('?')[0]; lnk.href=base+'?v=1.5.0&r='+n; }catch(e){} }, 350*n); }
   window.addEventListener('error',function(e){ var t=e.target;
     if(t&&t!==window){
       var tag=String(t.tagName||'').toUpperCase();
@@ -5139,6 +5140,92 @@ try{ Object.assign(I18N.en.t,{
   '프리시전 위크':'Precision Week','위클리 에이스':'Weekly Ace','투어 연승전':'Tour Win Streak','위클리 챔프':'Weekly Champ','볼박스 캠프':'Ball-Box Camp','트레이닝 에이스':'Training Ace',
   '스토리 챌린지':'Story Challenge','스테이지 브레이커':'Stage Breaker','스매시 오픈':'Smash Open','파워 스매셔':'Power Smasher','클러치 포커스':'Clutch Focus','포커스 마스터':'Focus Master'
 }); }catch(e){}
+/*MODS-TEXT-BEGIN (tools/mods.py)*/
+/* ---- src/mods/05-text.js ---- */
+// Strings added by the modules: Korean source -> English, Japanese, Simplified Chinese, Traditional Chinese.
+// mt('... {n} ...',{n:3}) translates first and fills in the numbers afterwards.
+const MOD_TX={
+'오늘의 챌린지':["Daily challenge","今日のチャレンジ","今日挑战","今日挑戰"],
+'모두가 같은 상대, 같은 경기장, 같은 장비로 겨뤄요.':["Everyone plays the same opponent, venue and gear.","全員が同じ相手、同じ会場、同じ用具で競います。","所有人使用相同的对手、场馆和装备一较高下。","所有人使用相同的對手、場館和裝備一較高下。"],
+'오늘의 상대':["Today's opponent","今日の相手","今日对手","今日對手"],
+'경기장':["Venue","会場","场馆","場館"],
+'7점 먼저 따면 승리':["First to 7 points","7点先取","先得7分获胜","先得7分獲勝"],
+'규칙':["Rules","ルール","规则","規則"],
+'오늘 최고 점수':["Today's best","今日のベスト","今日最高分","今日最高分"],
+'{n}점':["{n} pts","{n}点","{n}分","{n}分"],
+'오늘 {n}번 더 할 수 있어요':["{n} tries left today","今日はあと{n}回","今天还可挑战{n}次","今天還可挑戰{n}次"],
+'오늘 기회를 다 썼어요. 내일 새 상대가 와요.':["No tries left. A new opponent arrives tomorrow.","今日の挑戦は終了。明日は新しい相手が来ます。","今天的机会已用完，明天会有新对手。","今天的機會已用完，明天會有新對手。"],
+'도전하기':["Play","挑戦する","开始挑战","開始挑戰"],
+'점수 공유하기':["Share score","スコアを共有","分享分数","分享分數"],
+'점수를 복사했어요. 붙여 넣어 보내 주세요.':["Copied. Paste it to a friend.","コピーしました。貼り付けて送ってください。","已复制，粘贴发给好友吧。","已複製，貼上傳給好友吧。"],
+'친구 점수 {n}점':["Friend's score: {n}","友だちのスコア {n}点","好友得分 {n}分","好友得分 {n}分"],
+'친구 점수를 넘었어요!':["You beat your friend's score!","友だちのスコアを超えました！","你超过了好友的分数！","你超過了好友的分數！"],
+'최고 {a}점 · {b}번 남음':["Best {a} · {b} left","ベスト{a}点 · 残り{b}回","最高{a}分 · 剩{b}次","最高{a}分 · 剩{b}次"],
+'챌린지 점수':["Challenge score","チャレンジスコア","挑战得分","挑戰得分"],
+'한 번 더 도전':["Try again","もう一度挑戦","再次挑战","再次挑戰"],
+'메인으로 돌아가기':["Back to menu","メニューへ戻る","返回主菜单","返回主選單"],
+'시즌 보상':["Season rewards","シーズン報酬","赛季奖励","賽季獎勵"],
+'시즌 {n}':["Season {n}","シーズン{n}","第{n}赛季","第{n}賽季"],
+'프로스트':["Frost","フロスト","霜寒","霜寒"],'블로섬':["Blossom","ブロッサム","繁花","繁花"],'미드나잇':["Midnight","ミッドナイト","午夜","午夜"],'엠버':["Ember","エンバー","余烬","餘燼"],
+'{n}일 남음':["{n} days left","残り{n}日","剩余{n}天","剩餘{n}天"],
+'시즌 포인트':["Season points","シーズンポイント","赛季积分","賽季積分"],
+'경기에서 얻는 XP만큼 쌓이고, 오늘의 챌린지를 처음 끝내면 {n}점을 더 받아요. 보상은 꾸미기 아이템이라 실력에는 영향이 없어요.':["You earn as many points as XP, plus {n} for finishing your first daily challenge of the day. Rewards are cosmetic and never affect play.","獲得XPと同じだけ貯まり、今日のチャレンジを初めて終えると{n}点追加。報酬は見た目だけで、強さには影響しません。","积分与获得的经验值相同，每天首次完成挑战额外获得{n}分。奖励均为外观，不影响实力。","積分與獲得的經驗值相同，每天首次完成挑戰額外獲得{n}分。獎勵均為外觀，不影響實力。"],
+'다음 보상까지 {n}점':["{n} pts to next reward","次の報酬まで{n}点","距下个奖励{n}分","距下個獎勵{n}分"],
+'모든 보상을 받았어요':["All rewards earned","すべての報酬を獲得","已获得全部奖励","已獲得全部獎勵"],
+'새 시즌 보상':["New season reward","新しいシーズン報酬","新赛季奖励","新賽季獎勵"],
+'착용':["Equip","装着","装备","裝備"],'착용 중':["Equipped","装着中","已装备","已裝備"],'받음':["Owned","獲得済み","已获得","已獲得"],
+'광고 보고 받기':["Watch ad to get","広告を見て獲得","看广告领取","看廣告領取"],
+'공':["Ball","ボール","球","球"],'유니폼':["Uniform","ユニフォーム","球衣","球衣"],'엣지 테이프':["Edge tape","サイドテープ","护边胶带","護邊膠帶"],'그립 테이프':["Grip tape","グリップテープ","手胶","手膠"],
+'시즌 한정 보상이에요.':["A season reward.","シーズン限定の報酬です。","赛季限定奖励。","賽季限定獎勵。"],
+'얼음 결정 공':["Ice Crystal ball","氷晶ボール","冰晶球","冰晶球"],'눈보라 공':["Blizzard ball","吹雪ボール","暴雪球","暴雪球"],'오로라 공':["Aurora ball","オーロラボール","极光球","極光球"],
+'꽃비 공':["Petal Rain ball","花の雨ボール","花雨球","花雨球"],'자두 공':["Plum ball","プラムボール","李子球","李子球"],'새싹 공':["Sprout ball","若葉ボール","新芽球","新芽球"],
+'별밤 공':["Starry Night ball","星夜ボール","星夜球","星夜球"],'민트 네온 공':["Mint Neon ball","ミントネオンボール","薄荷霓虹球","薄荷霓虹球"],'심해 공':["Deep Sea ball","深海ボール","深海球","深海球"],
+'용암 공':["Lava ball","溶岩ボール","熔岩球","熔岩球"],'숯불 공':["Charcoal ball","炭火ボール","炭火球","炭火球"],'구리 공':["Copper ball","銅ボール","铜球","銅球"],
+'서리 줄':["Frost line","霜ライン","霜线","霜線"],'빙하':["Glacier","氷河","冰川","冰川"],'설원':["Snowfield","雪原","雪原","雪原"],'겨울 니트':["Winter knit","冬ニット","冬日针织","冬日針織"],
+'꽃잎 줄':["Petal line","花びらライン","花瓣线","花瓣線"],'자줏빛':["Magenta","マゼンタ","紫红","紫紅"],'벚나무':["Cherry wood","桜の木","樱木","櫻木"],'봄 체크':["Spring check","春チェック","春日格纹","春日格紋"],
+'새벽 줄':["Dawn line","夜明けライン","黎明线","黎明線"],'청록 빛':["Teal light","ティールの光","青绿光","青綠光"],'밤하늘':["Night sky","夜空","夜空","夜空"],'먹구름':["Storm cloud","雨雲","乌云","烏雲"],
+'불씨 줄':["Ember line","残り火ライン","火星线","火星線"],'마그마':["Magma","マグマ","岩浆","岩漿"],'그을린 나무':["Charred wood","焦がし木","焦木","焦木"],'벽난로':["Fireplace","暖炉","壁炉","壁爐"],
+'추위를 가르는 은빛 날개 무늬예요.':["Silver wings that cut through the cold.","寒さを切り裂く銀の翼。","划破寒意的银色羽翼。","劃破寒意的銀色羽翼。"],
+'짙은 물빛 위로 파란 날개가 펼쳐져요.':["Blue wings open over deep water tones.","深い水色に青い翼が広がります。","深邃水色上展开的蓝色羽翼。","深邃水色上展開的藍色羽翼。"],
+'보랏빛 바탕을 분홍 속도선이 가로질러요.':["Pink speed lines across violet.","紫の地をピンクのスピードラインが走ります。","粉色速度线划过紫色底。","粉色速度線劃過紫色底。"],
+'자두색 바탕에 꽃잎 같은 줄무늬가 흘러요.':["Petal-like stripes flow over plum.","プラム色に花びらのような縞が流れます。","李子色底上流动的花瓣条纹。","李子色底上流動的花瓣條紋。"],
+'검은 바탕에 민트빛 물결이 지나가요.':["A mint wave crosses the black.","黒地をミントの波が横切ります。","薄荷色波浪掠过黑底。","薄荷色波浪掠過黑底。"],
+'어둠 속에 청록 초승달이 떠 있어요.':["A teal crescent hangs in the dark.","闇に浮かぶ青緑の三日月。","黑暗中悬着青绿新月。","黑暗中懸著青綠新月。"],
+'올리브빛 바탕에 노을색 리본이 감겨요.':["Sunset ribbons wrap an olive base.","オリーブ地に夕焼け色のリボン。","橄榄底上缠绕晚霞色丝带。","橄欖底上纏繞晚霞色絲帶。"],
+'검은 바탕을 붉은 불티가 가르며 올라가요.':["Red sparks slash up through black.","黒地を赤い火花が駆け上がります。","红色火花划破黑底向上飞舞。","紅色火花劃破黑底向上飛舞。"],
+'눈꽃 날개':["Snow Wing","スノーウィング","雪花之翼","雪花之翼"],'깊은 얼음':["Deep Ice","ディープアイス","深冰","深冰"],'꽃바람':["Flower Gale","花嵐","花风","花風"],'자두꽃':["Plum Blossom","プラムの花","李花","李花"],
+'민트 물결':["Mint Wave","ミントウェーブ","薄荷波浪","薄荷波浪"],'초승달':["Crescent","三日月","新月","新月"],'노을 리본':["Sunset Ribbon","夕焼けリボン","晚霞丝带","晚霞絲帶"],'불티':["Sparks","火の粉","火花","火花"],
+'개인정보 안내':["Privacy","プライバシー","隐私说明","隱私說明"],'닫기':["Close","閉じる","关闭","關閉"]};
+const mt=(s,o)=>{ const n={en:0,ja:1,zh:2,zht:3}[LANG]; let r=n!=null&&MOD_TX[s]?MOD_TX[s][n]:trS(s); if(o) for(const k in o) r=r.split('{'+k+'}').join(o[k]); return r; };
+/* ---- src/mods/06-text-more.js ---- */
+// Strings of the game itself that had no translation yet (1.5.0): opponent styles, balance and overdrive, tape names.
+Object.assign(MOD_TX,{
+'내 밸런스':["My balance","自分のバランス","我的平衡","我的平衡"],'밸런스':["Balance","バランス","平衡","平衡"],'상대 밸런스':["Rival balance","相手のバランス","对手平衡","對手平衡"],
+'강타 방식 전환':["Switch power style","強打の切り替え","切换强击方式","切換強擊方式"],'강타 방식 전환 (V)':["Switch power style (V)","強打の切り替え (V)","切换强击方式 (V)","切換強擊方式 (V)"],
+'장비':["Gear","用具","装备","裝備"],'장비 · 공략 보기':["Gear and tips","用具と攻略を見る","查看装备与攻略","查看裝備與攻略"],'상대 장비 · 공략 보기':["Rival gear and tips","相手の用具と攻略を見る","查看对手装备与攻略","查看對手裝備與攻略"],'상대 장비':["Rival gear","相手の用具","对手装备","對手裝備"],
+'리얼 아이 모드 전환':["Toggle Real Eye mode","リアルアイモード切替","切换真实之眼模式","切換真實之眼模式"],'리얼 아이 모드 전환 (회전 색/라벨 숨기기)':["Toggle Real Eye mode (hide spin colours and labels)","リアルアイモード切替(回転の色とラベルを隠す)","切换真实之眼模式(隐藏旋转颜色和标签)","切換真實之眼模式(隱藏旋轉顏色和標籤)"],
+'회전표시':["Spin display","回転表示","旋转显示","旋轉顯示"],'판정선(타이밍 원) 켜기/끄기':["Timing ring on/off","判定リングのオン/オフ","开关判定圈","開關判定圈"],
+'0 / 16 발견':["0 / 16 found","0 / 16 発見","已发现 0 / 16","已發現 0 / 16"],'랜덤':["Random","ランダム","随机","隨機"],
+'양핸드 루퍼':["Two-wing looper","両ハンドドライブ型","两面拉弧圈","兩面拉弧圈"],'롱핌플 수비':["Long-pips defender","粒高カット型","长胶防守","長膠防守"],'숏핌플 속공':["Short-pips attacker","表ソフト速攻型","正胶快攻","正膠快攻"],'변칙·안티':["Anti-spin trickster","アンチ変則型","反胶怪球手","防弧怪球手"],'일펜 포핸드':["Penhold forehand","日本式ペンフォア","日直正手","日直正手"],'서브·3구':["Serve and attack","サーブ・3球目","发球抢攻","發球搶攻"],'서브·3구 마술사':["Serve magician","サーブの魔術師","发球魔术师","發球魔術師"],
+'서브 득점률':["Serve points won","サーブ得点率","发球得分率","發球得分率"],'리시브 득점률':["Receive points won","レシーブ得点率","接发球得分率","接發球得分率"],'소금방':["Salt room","塩の部屋","盐房","鹽房"],'얼음방':["Ice room","氷の部屋","冰房","冰房"],
+'전술 랠리':["Tactical rally","戦術ラリー","战术对拉","戰術對拉"],
+'판정선':["Timing ring","判定リング","判定圈","判定圈"],'판정선 (타이밍 원)':["Timing ring","判定リング","判定圈","判定圈"],'공 둘레의 타이밍 원을 켜거나 꺼요 · 끄면 공만 보고 쳐야 해요':["Shows the ring around the ball. Without it you read the ball alone.","ボールの周りのリングを表示します。オフならボールだけを見て打ちます。","显示球周围的圆圈。关闭后只能看球击打。","顯示球周圍的圓圈。關閉後只能看球擊打。"],
+'색 · 라벨 표시':["colours and labels","色とラベル表示","颜色与标签","顏色與標籤"],'회전 색 · 라벨 표시':["Spin colours and labels","回転の色とラベル表示","旋转颜色与标签","旋轉顏色與標籤"],
+'끄면 리얼 아이 모드: 스윙·공 줄무늬·바운드로만 회전을 읽고 승리 시 핑 +20%':["Off is Real Eye mode: read spin from the swing, stripes and bounce only. Wins pay +20% Ping.","オフでリアルアイモード。スイング、縞、バウンドだけで回転を読み、勝利時のピンが+20%。","关闭即真实之眼模式：仅凭挥拍、球纹和弹跳判断旋转，获胜时乒币+20%。","關閉即真實之眼模式：僅憑揮拍、球紋和彈跳判斷旋轉，獲勝時乒幣+20%。"],
+'클릭하면 미리 보기 · 감기 버튼을 눌러야 1개씩 써요':["Click to preview. One roll is used only when you press Wrap.","クリックで試着。巻くボタンを押すと1個使います。","点击预览，按下缠绕按钮才会消耗1个。","點擊預覽，按下纏繞按鈕才會消耗1個。"],
+'샴페인 골드':["Champagne gold","シャンパンゴールド","香槟金","香檳金"],'매트 카본':["Matte carbon","マットカーボン","哑光碳纤","啞光碳纖"],'화이트 프로':["White pro","ホワイトプロ","专业白","專業白"],'매트 블랙':["Matte black","マットブラック","哑光黑","啞光黑"],'로얄 블루':["Royal blue","ロイヤルブルー","皇家蓝","皇家藍"],'네온 라임':["Neon lime","ネオンライム","霓虹青柠","霓虹青檸"],'버건디 프로':["Burgundy pro","バーガンディプロ","专业酒红","專業酒紅"],
+'길게 눌렀다 뗄 때':["Hold, then release","長押しして離すとき","长按后松开时","長按後鬆開時"],'점착':["Tacky","粘着","粘性","黏性"],'텐션':["Tensor","テンション","张力","張力"],'육각 카본':["Hex carbon","六角カーボン","六角碳纤","六角碳纖"],
+'미디엄핌플':["Medium pips","中粒","中胶","中膠"],'안티스핀':["Anti-spin","アンチスピン","防弧胶皮","防弧膠皮"],
+'나이지리아 · 그린 이글':["Nigeria · Green Eagle","ナイジェリア · グリーンイーグル","尼日利亚 · 绿鹰","奈及利亞 · 綠鷹"],'미국 · 스타 앤 스트라이프':["USA · Stars and Stripes","アメリカ · 星条旗","美国 · 星条","美國 · 星條"],'인도 · 삼색 물결':["India · Tricolour Wave","インド · 三色の波","印度 · 三色波浪","印度 · 三色波浪"],'이집트 · 파라오':["Egypt · Pharaoh","エジプト · ファラオ","埃及 · 法老","埃及 · 法老"],'포르투갈 · 나비가토르':["Portugal · Navigator","ポルトガル · 航海者","葡萄牙 · 航海家","葡萄牙 · 航海家"],'잉글랜드 · 세인트 조지':["England · St George","イングランド · 聖ジョージ","英格兰 · 圣乔治","英格蘭 · 聖喬治"],'슬로베니아 · 알프스':["Slovenia · Alps","スロベニア · アルプス","斯洛文尼亚 · 阿尔卑斯","斯洛維尼亞 · 阿爾卑斯"],'홍콩 · 바우히니아':["Hong Kong · Bauhinia","香港 · バウヒニア","香港 · 洋紫荆","香港 · 洋紫荊"]});
+{ const n={en:0,ja:1,zh:2,zht:3}[LANG]; if(n!=null) for(const [k,v] of Object.entries(MOD_TX)) if(I18N[LANG].t[k]==null) I18N[LANG].t[k]=v[n]; }
+// the "tactical rally" chapter of the guide, replaced as a whole in the other languages (before the page is translated)
+{ const G8={
+en:['Balance, target zones and overdrive','Three systems make rallies against the computer more tactical. They all work with the normal controls.',['Balance','Bars under the score show both players\' balance. Move your rival side to side or back and forth, hit perfect or power shots, and it drops. At 0 their next return floats up as a <b>high yellow ball</b> you can smash. Perfect hits and good defence restore yours.'],['Target zone','A glowing ring marks the open space. Aim the bounce into it with the arrow keys to hurt their balance and fill overdrive faster.'],['Overdrive (OD)','The middle bar fills as you rally. When it is full, a power shot, smash or perfect loop becomes much faster and heavier, or a slightly mistimed return is saved for half the bar.'],['Bonus Ping','Target hits, balance breaks and overdrive points pay up to 80 extra Ping after the match.']],
+ja:['バランス、ターゲット、オーバードライブ','コンピューター戦のラリーを面白くする3つの仕組みです。いつもの操作だけで発動します。',['バランス','スコアの下のバーが両者のバランスです。左右や前後に揺さぶり、パーフェクトや強打を決めると相手が減ります。0になると次の返球が<b>高い黄色のチャンスボール</b>になります。パーフェクトや良い守備で自分は回復します。'],['ターゲット','空いた場所に光る輪が出ます。矢印キーでそこにバウンドさせると、バランスを大きく削りオーバードライブが早くたまります。'],['オーバードライブ (OD)','中央のバーはラリーでたまります。満タンで強打、スマッシュ、パーフェクトドライブを打つと球が速く重くなり、少しずれた返球も半分使って救えます。'],['ボーナスピン','ターゲット命中、バランス崩し、オーバードライブ得点で最大80ピン追加。']],
+zh:['平衡、目标区与超速','三个系统让与电脑的对拉更有策略，普通操作即可触发。',['平衡','比分下方的横条显示双方平衡。左右或前后调动对手、打出完美或强力击球都会削减它。降到0时，对手下一个回球会变成<b>高高的黄色机会球</b>。完美击球和成功防守可恢复自己的平衡。'],['目标区','发光圆圈标出空当。用方向键让球弹在圈内，可大幅削减平衡并更快积攒超速。'],['超速 (OD)','中间的横条随对拉积攒。满格时强击、扣杀或完美弧圈会更快更转，略微失误的回球也能消耗一半救回。'],['额外乒币','命中目标、打破平衡和超速得分，赛后最多额外获得80乒币。']],
+zht:['平衡、目標區與超速','三個系統讓與電腦的對拉更有策略，普通操作即可觸發。',['平衡','比分下方的橫條顯示雙方平衡。左右或前後調動對手、打出完美或強力擊球都會削減它。降到0時，對手下一個回球會變成<b>高高的黃色機會球</b>。完美擊球和成功防守可恢復自己的平衡。'],['目標區','發光圓圈標出空檔。用方向鍵讓球彈在圈內，可大幅削減平衡並更快累積超速。'],['超速 (OD)','中間的橫條隨對拉累積。滿格時強擊、扣殺或完美弧圈會更快更轉，略微失誤的回球也能消耗一半救回。'],['額外乒幣','命中目標、打破平衡和超速得分，賽後最多額外獲得80乒幣。']]}[LANG], el=document.getElementById('ht-tactics');
+  if(G8&&el) el.innerHTML=`<h3><span class="num">8</span>${G8[0]}</h3><p class="htlead">${G8[1]}</p><ul class="htlist">${G8.slice(2).map(x=>`<li><b>${x[0]}</b> · ${x[1]}</li>`).join('')}</ul>`; }
+/*MODS-TEXT-END*/
 const trS=(()=>{
   if(LANG==='ko') return s=>s;
   const D=I18N[LANG], HG=/[가-힣]/, cache=new Map(), missing=new Set(); window.__i18nMissing=missing;
@@ -5262,7 +5349,7 @@ SET.scoreFx='big'; SET.pops=true;
 function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))}catch(e){}}
 try{ if(!localStorage.getItem('tt3d-mig-hud1')){ if(!COARSE&&SET.pads==='on'){ SET.pads='auto'; saveSet(); } localStorage.setItem('tt3d-mig-hud1','1'); } }catch(e){}
 SET.lang=LANG;
-const APP_VERSION='1.4.277';
+const APP_VERSION='1.5.0';
 // saves: settings, gear, story progress, best rally, tutorial flag (all localStorage 'tt3d-*'). A patch that changes
 // their shape adds a step here keyed on the version that wrote them; never drop or rename a key without migrating.
 (()=>{ let from=null; try{ from=localStorage.getItem('tt3d-ver'); localStorage.setItem('tt3d-ver',APP_VERSION); }catch(e){} })();
@@ -9929,6 +10016,7 @@ function shortsBuild(m,hips,knees,lK,joints){ const S=_sf, N=SHD.N, seat=m.short
     for(let i=0;i<5;i++){ const v=k[i]; o[i*3]=v.x; o[i*3+1]=v.y; o[i*3+2]=v.z; } o[15]=q.x; o[16]=q.y; o[17]=q.z; o[18]=q.w; o[19]=q2.x; o[20]=q2.y; o[21]=q2.w; o[22]=lK; }
   if(!seat.geometry.userData.M) seat.geometry=shortsDyn(SHD.MS);
   for(const L of [m.shortL,m.shortR]) if(!L.geometry.userData.M) L.geometry=shortsDyn(SHD.ML);
+  for(const o of [seat,m.shortL,m.shortR]){ const ol=o.userData.ol; if(ol&&ol.geometry!==o.geometry) ol.geometry=o.geometry; }   // 1.5.0: the outline kept the old unit-size shape for a moment and showed as a black ring round the table
   if(joints){ joints.hiL.visible=false; joints.hiR.visible=false; }
   const q=seat.quaternion; S.xv.set(1,0,0).applyQuaternion(q); S.yv.set(0,1,0).applyQuaternion(q); S.zv.set(0,0,1).applyQuaternion(q);
   const sz=seat.scale.z/.54, hm=hips[0].clone().lerp(hips[1],.5); S.O.copy(hm);
@@ -21688,6 +21776,243 @@ function previewUnlockAll(){
     try{ metaHome(); }catch(e){}
   }catch(e){}
 }
+/*MODS-BEGIN (tools/mods.py)*/
+/* ---- src/mods/10-grade.js ---- */
+// Broadcast colour grade. It runs inside every material's own shader (three.js "custom tone mapping"), so there is no
+// extra render pass and it costs a few instructions per pixel even on the cheapest phones.
+//  - colours that used to clip (salmon floors, cyan table tops) roll off smoothly and keep their hue
+//  - very saturated areas are calmed down the way film does it, so large floors stop shouting over the ball
+//  - a gentle S-curve, cooler shadows and warmer lights
+//  - "house lights down": indoors the stands get darker with distance, so the table and the players stand out
+// renderer.toneMappingExposure carries two numbers: whole part = how dark the stands get (0-9), fraction = exposure / 2.
+const GRADE={on:true,v:{        // venue: [exposure, stands 0-9]
+  arena:[.78,6],champ:[.80,5],shanghai:[.88,6],paris:[.92,4],esports:[.90,5],hall:[.92,3],gym:[.92,3],shabby:[.96,2],
+  sauna:[.93,2],subway:[.96,3],palace:[.93,2],roof:[1.02,2],outdoor:[.94,0],beach:[.92,0],busan:[.94,0]}};
+T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\(\s*vec3 color\s*\)\s*\{\s*return color;\s*\}/,`
+vec3 CustomToneMapping( vec3 color ) {
+  float stands = floor( toneMappingExposure ) * .1;
+  vec3 c = max( color, 0. ) * ( fract( toneMappingExposure ) * 2. );
+  float far = smoothstep( 8.5, 15., 1. / gl_FragCoord.w );
+  c *= 1. - stands * far;
+  float m = max( c.r, max( c.g, c.b ) );
+  float k = m > .7 ? ( .7 + .3 * ( 1. - exp( ( .7 - m ) / .3 ) ) ) / m : 1.;
+  c *= k;
+  c = mix( c, c * c * ( 3. - 2. * c ), .32 );
+  float l = dot( c, vec3( .299, .587, .114 ) );
+  float sat = max( c.r, max( c.g, c.b ) ) - min( c.r, min( c.g, c.b ) );
+  c = mix( vec3( l ), c, 1.1 - .42 * smoothstep( .35, .95, sat ) );
+  c *= 1. - .1 * smoothstep( .5, .95, sat );
+  c += mix( vec3( -.004, .0, .016 ), vec3( .012, .004, -.010 ), smoothstep( .1, .8, l ) );
+  return clamp( c, 0., 1. );
+}`);
+GRADE.ok=/float stands/.test(T.ShaderChunk.tonemapping_pars_fragment);
+if(GRADE.ok) renderer.toneMapping=T.CustomToneMapping;
+function gradeVenue(){ if(!GRADE.ok) return; const g=GRADE.v[VEN.cur]||[.92,2]; renderer.toneMappingExposure=GRADE.on?g[1]+Math.min(.495,g[0]/2+.0001):.5; }
+{ const av=applyVenue; applyVenue=function(n){ const r=av(n); gradeVenue(); return r; }; }
+// marks the player reads (ring, landing spot, target zone) keep their exact colours
+[ballMat,ringMat,landMat,tactRingMat,tactDotMat].forEach(m=>{ m.toneMapped=false; });
+/* ---- src/mods/20-season.js ---- */
+// Seasons: 42 days each, everything free. Season points = the XP a player earns, so there is nothing new to learn.
+// Rewards are looks only (balls, tape, uniforms), never strength. No Ping here: the server wallet decides what may pay
+// Ping (supabase/wallet.sql). Two extra looks open with a rewarded ad, shown only where an ad network is running.
+const SS_START=Date.UTC(2026,11,21)/864e5, SS_LEN=42, SS_AT=[300,800,1500,2400,3500,4800,6200,7800], SS_BONUS_AT=[600,3000], SS_DAILY=150;
+const SS_THEMES=(()=>{
+  const dark='rgba(0,0,0,.72)';
+  const kit=(id,name,ref,base,trim,num,shorts)=>['kit',{id,v2:id,rar:'legend',name,ref,base,trim,tip:trim,num,sl:[base,base],shorts,band:trim,em:trim,emInk:shorts,nameInk:'#ffffff',nameEdge:dark,glow:0,aiKit:id}];
+  const ball=(id,name,o)=>['ball',{id,name,desc:'시즌 한정 보상이에요.',band:null,...o}];
+  const tape=(k,id,name,css)=>[k,{id,name,css}];
+  return [
+  {name:'프로스트',c:'#8fd0ff',free:[
+    tape('edge','ss1e1','서리 줄','linear-gradient(90deg,#dff3ff,#8fd0ff,#ffffff,#8fd0ff,#dff3ff)'),
+    ball('ss1b1','얼음 결정 공',{grad:['#7fb8e6','#eef9ff','#6aa6dc'],frost:'#ffffff',ring:'#e6f7ff',seam:'#3d6f9c',em:0x14304a}),
+    tape('grip','ss1g1','겨울 니트','repeating-linear-gradient(45deg,#c33b45 0 3px,#f4f1ea 3px 5px,#2c4a7a 5px 8px)'),
+    kit('ss1a','눈꽃 날개','추위를 가르는 은빛 날개 무늬예요.','#06303a','#a9b4e6','#f2f5ff','#052830'),
+    tape('edge','ss1e2','빙하','linear-gradient(90deg,#0f3a5c,#3fa0d8,#c9f0ff,#3fa0d8,#0f3a5c)'),
+    ball('ss1b2','눈보라 공',{grad:['#23406e','#5f8fc8','#dcecff'],dots:'#ffffff',ring:'#cfe4ff',seam:'#16294a',em:0x0e1f3a}),
+    tape('grip','ss1g2','설원','linear-gradient(135deg,#dfe9f5,#ffffff 50%,#c2d4e8)'),
+    kit('ss1b','깊은 얼음','짙은 물빛 위로 파란 날개가 펼쳐져요.','#08344a','#3c62e6','#e8f1ff','#062a3c')],
+   bonus:[ball('ss1b3','오로라 공',{grad:['#0f5a50','#3ee6c0','#6a5cff'],dots:'#ffffff',ring:'#dffff6',seam:'#0a2f3a',em:0x0a3a34}),tape('edge','ss1e3','설원','linear-gradient(90deg,#f7fbff,#cfe0f0,#f7fbff)')]},
+  {name:'블로섬',c:'#ff8fc4',free:[
+    tape('edge','ss2e1','꽃잎 줄','linear-gradient(90deg,#ffd9e8,#ff8fc4,#fff3f8,#ff8fc4,#ffd9e8)'),
+    ball('ss2b1','꽃비 공',{grad:['#ff9ecb','#ffe9f3','#e77ab4'],dots:'#ffffff',ring:'#fff0f7',seam:'#9c2a66',em:0x3a0c24}),
+    tape('grip','ss2g1','봄 체크','repeating-linear-gradient(45deg,#ffd0e2 0 4px,#ffffff 4px 7px,#9fd8b0 7px 10px)'),
+    kit('ss2a','꽃바람','보랏빛 바탕을 분홍 속도선이 가로질러요.','#3b0a5c','#e44fd0','#ffe6fb','#33084f'),
+    tape('edge','ss2e2','자줏빛','linear-gradient(90deg,#4a0f3c,#c23a8a,#ffb0dc,#c23a8a,#4a0f3c)'),
+    ball('ss2b2','자두 공',{grad:['#3c0f3a','#8f2f72','#5a1850'],ring:'#ffd0ea',seam:'#250822',em:0x2a0a24}),
+    tape('grip','ss2g2','벚나무','repeating-linear-gradient(90deg,#6a3040 0 3px,#8f4a58 3px 7px)'),
+    kit('ss2b','자두꽃','자두색 바탕에 꽃잎 같은 줄무늬가 흘러요.','#3a1a1e','#f0468c','#ffeaf2','#301418')],
+   bonus:[ball('ss2b3','새싹 공',{grad:['#4f9a4a','#c8f0a0','#76c065'],ring:'#f0ffe0',seam:'#25502a',em:0x12300f}),tape('edge','ss2e3','벚나무','linear-gradient(90deg,#6a3040,#c98a98,#6a3040)')]},
+  {name:'미드나잇',c:'#5fe0c8',free:[
+    tape('edge','ss3e1','새벽 줄','linear-gradient(90deg,#101a30,#5b6fc0,#f0b8a0,#5b6fc0,#101a30)'),
+    ball('ss3b1','별밤 공',{grad:['#0c1230','#26326e','#101a40'],dots:'#fff6d0',ring:'#cfd8ff',seam:'#8fa0e0',em:0x141c44}),
+    tape('grip','ss3g1','먹구름','linear-gradient(135deg,#23272f,#4a515e 50%,#23272f)'),
+    kit('ss3a','민트 물결','검은 바탕에 민트빛 물결이 지나가요.','#121214','#4fd8c0','#dffcf5','#0e0e10'),
+    tape('edge','ss3e2','청록 빛','linear-gradient(90deg,#06302e,#22c8b0,#c8fff4,#22c8b0,#06302e)'),
+    ball('ss3b2','민트 네온 공',{base:'#0f141a',band:'#4ff0d0',ring:'#e4fff9',seam:'#4ff0d0',em:0x063028}),
+    tape('grip','ss3g2','밤하늘','linear-gradient(135deg,#0d1430,#2a3a80 50%,#0d1430)'),
+    kit('ss3b','초승달','어둠 속에 청록 초승달이 떠 있어요.','#141414','#46c4e0','#e2faff','#101010')],
+   bonus:[ball('ss3b3','심해 공',{grad:['#03202e','#0a5a70','#04283a'],dots:'#8ff0ff',ring:'#b8f4ff',seam:'#02141e',em:0x052a36}),tape('edge','ss3e3','밤하늘','linear-gradient(90deg,#0d1430,#3a4a9a,#0d1430)')]},
+  {name:'엠버',c:'#ff7a4a',free:[
+    tape('edge','ss4e1','불씨 줄','linear-gradient(90deg,#2a0c06,#e0481a,#ffc08a,#e0481a,#2a0c06)'),
+    ball('ss4b1','용암 공',{grad:['#3a0a06','#e0401a','#ff9a3a'],flame:'#ffd08a',ring:'#ffe0c0',seam:'#2a0604',em:0x5a1a06}),
+    tape('grip','ss4g1','그을린 나무','repeating-linear-gradient(90deg,#2a1c14 0 3px,#4a3224 3px 7px)'),
+    kit('ss4a','노을 리본','올리브빛 바탕에 노을색 리본이 감겨요.','#33400a','#ff9a5a','#fff4e0','#2b3608'),
+    tape('edge','ss4e2','마그마','repeating-linear-gradient(45deg,#1a1210 0 4px,#e0481a 4px 6px)'),
+    ball('ss4b2','숯불 공',{base:'#1c1614',band:'#ff5a2a',ring:'#ffd0b8',seam:'#ff5a2a',em:0x3a1004}),
+    tape('grip','ss4g2','벽난로','linear-gradient(135deg,#5a1a10,#b8482a 50%,#5a1a10)'),
+    kit('ss4b','불티','검은 바탕을 붉은 불티가 가르며 올라가요.','#161414','#f03a30','#ffe6e2','#121010')],
+   bonus:[ball('ss4b3','구리 공',{grad:['#6a3416','#e09a62','#8a4a24'],ring:'#ffe2cc',seam:'#4a220e',em:0x3a1c0a}),tape('edge','ss4e3','벽난로','linear-gradient(90deg,#5a1a10,#d0603a,#5a1a10)')]}];
+})();
+const SS_BY={ball:[BALLS,BALL_BY],edge:[EDGES,EDGE_BY],grip:[GRIPS,GRIP_BY],kit:[KITS,KIT_BY]}, SS_KIND={ball:'공',edge:'엣지 테이프',grip:'그립 테이프',kit:'유니폼'};
+for(const th of SS_THEMES) for(const [k,x] of [...th.free,...th.bonus]){ x.reward=x.id; if(k==='kit') x.grp='v2'; SS_BY[k][0].push(x); SS_BY[k][1][x.id]=x; }
+
+const dayNum=()=>{ const d=new Date(); return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5; };
+function ssNow(){ const d=Math.max(0,dayNum()-SS_START), s=Math.floor(d/SS_LEN); return {s,left:SS_LEN-d%SS_LEN,th:SS_THEMES[s%SS_THEMES.length]}; }
+// saved as tt3d-season: {s: season, sp: points, own: [item ids], eq: {slot: id}, dc: {d: day, n: tries, best, w: 'my:opp'}}
+const ssClean=v=>{ v=v&&typeof v==='object'?v:{}; const o={s:+v.s||0,sp:Math.max(0,Math.floor(+v.sp||0)),own:Array.isArray(v.own)?v.own.filter(x=>typeof x==='string'&&/^ss\d/.test(x)):[],eq:v.eq&&typeof v.eq==='object'?v.eq:{},dc:null};
+  const c=v.dc; if(c&&typeof c==='object'&&/^\d{8}$/.test(c.d)) o.dc={d:c.d,n:+c.n||0,best:Math.min(1000,+c.best||0),done:!!c.done,w:/^\d+:\d+$/.test(c.w)?c.w:''}; return o; };
+let SEAS=ssClean(accJ(localStorage.getItem('tt3d-season')));
+function ssSave(){ try{ localStorage.setItem('tt3d-season',JSON.stringify(SEAS)); }catch(e){} }
+function ssRoll(){ const n=ssNow(); if(SEAS.s!==n.s){ SEAS.s=n.s; SEAS.sp=0; ssSave(); } return n; }
+function ssMerge(a,b){ a=ssClean(a); b=ssClean(b); const hi=a.s!==b.s?(a.s>b.s?a:b):(a.sp>=b.sp?a:b), o={...hi,own:[...new Set([...a.own,...b.own])],eq:a.eq};
+  if(a.dc&&b.dc&&a.dc.d===b.dc.d){ const t=a.dc.best>=b.dc.best?a.dc:b.dc; o.dc={...t,n:Math.max(a.dc.n,b.dc.n),done:a.dc.done||b.dc.done}; } else o.dc=!a.dc||(b.dc&&b.dc.d>a.dc.d)?b.dc:a.dc;
+  return o; }
+if(!ACC_KEYS.includes('tt3d-season')) ACC_KEYS.push('tt3d-season');
+accMerge=(f=>function(local,cloud){ const m=f(local,cloud), a=accJ(local['tt3d-season']), b=accJ(cloud['tt3d-season']); if(a&&b) m['tt3d-season']=JSON.stringify(ssMerge(a,b)); return m; })(accMerge);
+achGot=(f=>function(id){ return typeof id==='string'&&/^ss\d/.test(id)?PREVIEW_UNLOCK_ALL||SEAS.own.includes(id):f(id); })(achGot);
+kitHow=(f=>function(k){ return k&&/^ss\d/.test(k.id)?mt('시즌 보상'):f(k); })(kitHow);
+
+// Gear is loaded and checked before the modules run, so season items are unknown at that moment and fall back to the
+// default. They are remembered here and put back on.
+function ssEquip(k,id){ const g=G.mainGear0||GEAR[0]; g[k]=id; GEAR[0][k]=id; saveGear(); if(k==='kit') applyKits(); else applyPaddleLook(0); }
+saveGear=(f=>function(){ const own=G.mainGear0, eq={}; for(const k in SS_BY){ const v=(own&&own[k])||GEAR[0][k]; if(/^ss\d/.test(v||'')) eq[k]=v; }
+  if(JSON.stringify(eq)!==JSON.stringify(SEAS.eq)){ SEAS.eq=eq; ssSave(); }
+  if(G.daily&&own){ const loan=GEAR[0]; GEAR[0]={...loan,blade:own.blade,fh:own.fh,bh:own.bh,fhCol:own.fhCol,bhCol:own.bhCol}; try{ f(); }finally{ GEAR[0]=loan; } } else f(); })(saveGear);
+{ let any=false; for(const k in SS_BY){ const id=SEAS.eq[k]; if(id&&SS_BY[k][1][id]&&achGot(id)&&GEAR[0][k]!==id){ GEAR[0][k]=id; any=true; } }
+  if(any) setTimeout(()=>{ try{ saveGear(); applyKits(); applyPaddleLook(0); }catch(e){ console.warn('[season]',e); } },0); }
+
+const SS_GOT={pts:0,items:[]};   // what the match just finished added (shown on the result screen)
+function ssAdd(n){ const S=ssRoll(); n=Math.max(0,Math.round(n)); if(!n) return; SEAS.sp+=n; SS_GOT.pts+=n;
+  S.th.free.forEach(([k,x],i)=>{ if(SEAS.sp>=SS_AT[i]&&!SEAS.own.includes(x.id)){ SEAS.own.push(x.id); SS_GOT.items.push([k,x]); } }); ssSave(); }
+xpAdd=(f=>function(n){ try{ ssAdd(n); }catch(e){ console.warn('[season]',e); } return f(n); })(xpAdd);
+
+const ssSwatch=([k,x])=>k==='kit'?`<span class="sssw kit"><img src="kits/${x.aiKit}_front.webp" alt="" loading="lazy"></span>`:k==='ball'?`<span class="sssw"><img src="${ballPreview(x.id)}" alt=""></span>`:`<span class="sssw tape"><i style="background:${x.css}"></i></span>`;
+function modDialog(id,label){ let d=$(id); if(d) return d; d=document.createElement('div'); d.id=id; d.className='moddlg'; d.hidden=true; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label',label);
+  d.innerHTML='<div class="modcard" tabindex="-1"></div>'; document.body.appendChild(d); d.back=null;
+  d.close=()=>{ d.hidden=true; if(d.back&&d.back.isConnected&&HOME.kbd) d.back.focus(); modHome(); };
+  d.open=()=>{ d.back=document.activeElement; d.hidden=false; d.firstChild.scrollTop=0; d.firstChild.focus({preventScroll:true}); };
+  d.addEventListener('click',e=>{ if(e.target===d||e.target.closest('[data-x]')) d.close(); });
+  d.addEventListener('keydown',e=>{ if(e.key!=='Tab') return; const f=[...d.querySelectorAll('button:not([disabled])')], a=document.activeElement; if(!f.length) return;
+    if(e.shiftKey&&(a===f[0]||a===d.firstChild)){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&a===f[f.length-1]){ e.preventDefault(); f[0].focus(); } });
+  window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!d.hidden){ e.stopImmediatePropagation(); d.close(); } },true); return d; }
+function ssRender(){ const S=ssRoll(), d=modDialog('ssDlg',mt('시즌 보상')), nx=SS_AT.find((v,i)=>SEAS.sp<v), ads=ADS.can();
+  const cell=([k,x],at,ad)=>{ const own=SEAS.own.includes(x.id), on=GEAR[0][k]===x.id, open=SEAS.sp>=at;
+    const act=own?(k==='ball'||k==='kit'?`<button data-eq="${k}:${x.id}" ${on?'disabled':''}>${mt(on?'착용 중':'착용')}</button>`:`<em>✓ ${mt('받음')}</em>`)
+      :ad&&open?`<button data-ad="${k}:${x.id}">▶ ${mt('광고 보고 받기')}</button>`:`<em>${at.toLocaleString('en-US')}</em>`;
+    return `<li class="${own?'own':open?'open':'lock'}">${ssSwatch([k,x])}<b>${mt(x.name)}</b><small>${mt(SS_KIND[k])}</small>${act}</li>`; };
+  d.style.setProperty('--sc',S.th.c);
+  d.firstChild.innerHTML=`<header><div><small>${mt('시즌 {n}',{n:S.s+1})} · ${mt('{n}일 남음',{n:S.left})}</small><h2>${mt(S.th.name)}</h2></div><button class="modx" data-x aria-label="${mt('닫기')}">✕</button></header>
+    <div class="ssprog"><div><span>${mt('시즌 포인트')}</span><b>${SEAS.sp.toLocaleString('en-US')}</b><em>${nx?mt('다음 보상까지 {n}점',{n:(nx-SEAS.sp).toLocaleString('en-US')}):mt('모든 보상을 받았어요')}</em></div><i class="modbar"><u style="width:${Math.min(100,SEAS.sp/SS_AT[7]*100)}%"></u></i></div>
+    <ul class="ssgrid">${S.th.free.map((it,i)=>cell(it,SS_AT[i])).join('')}${ads?S.th.bonus.map((it,i)=>cell(it,SS_BONUS_AT[i],true)).join(''):''}</ul>
+    <p class="modnote">${mt('경기에서 얻는 XP만큼 쌓이고, 오늘의 챌린지를 처음 끝내면 {n}점을 더 받아요. 보상은 꾸미기 아이템이라 실력에는 영향이 없어요.',{n:SS_DAILY})}</p>`;
+  return d; }
+function ssOpen(){ const d=ssRender(); if(!d.wired){ d.wired=true; d.addEventListener('click',async e=>{ const q=e.target.closest('[data-eq]'), a=e.target.closest('[data-ad]');
+    if(q){ const [k,id]=q.dataset.eq.split(':'); ssEquip(k,id); ssRender(); }
+    else if(a){ a.disabled=true; const [,id]=a.dataset.ad.split(':'), ok=await ADS.rewarded('season'); if(ok){ if(!SEAS.own.includes(id)) SEAS.own.push(id); ssSave(); stat('ad'); } else toast2(adFailMsg()); ssRender(); } }); }
+  d.open(); }
+/* ---- src/mods/30-daily.js ---- */
+// Daily challenge: everyone gets the same opponent, venue and gear for the calendar day, three tries, and a score out of
+// 1000 to compare with friends. It is an ordinary match against the computer, set up from the date.
+const DC_TRIES=3, DC_LV=[2,0,1,1,2,2,3], DC_LOAN={blade:'ARDEN Pine 5',fh:'ARDEN Soft',bh:'ARDEN Soft',fhCol:'red',bhCol:'black'};   // by weekday, Sunday first
+const DC_SITE='https://timing-tabletennis.pages.dev/';
+const dcDay=()=>dayKey().replace(/-/g,'');
+const dcRand=s=>{ let h=2166136261; for(const c of s) h=Math.imul(h^c.charCodeAt(0),16777619)>>>0; return ()=>{ h=(h+0x6D2B79F5)>>>0; let t=Math.imul(h^(h>>>15),h|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; };
+function dcSpec(day){ const r=dcRand('tt'+day), st=Object.keys(CPU_STYLE_PRESETS), vn=Object.keys(VENUES), wd=new Date(+day.slice(0,4),+day.slice(4,6)-1,+day.slice(6)).getDay();
+  return {day,lv:DC_LV[wd],style:st[Math.floor(r()*st.length)],venue:vn[Math.floor(r()*vn.length)],first:r()<.5?0:1}; }
+function dcState(){ const d=dcDay(); if(!SEAS.dc||SEAS.dc.d!==d) SEAS.dc={d,n:0,best:0,done:false,w:''}; return SEAS.dc; }
+const dcGrade=n=>n>=900?'S':n>=750?'A':n>=550?'B':n>=350?'C':'D';
+function dcScore(){ const S=G.stat||{}, hits=(S.hits&&S.hits[0])||0, perf=(S.perf&&S.perf[0])||0, me=G.score[0], op=G.score[1], won=G.winner===0;
+  const match=won?400+Math.min(210,30*Math.max(0,me-op)):Math.min(240,me*40);
+  return Math.min(1000,Math.round(match+(hits?perf/hits:0)*250*Math.min(1,hits/12)+Math.min(20,S.maxR||0)*7)); }
+// a friend's shared link: ?c=20261222-742
+const DC_FRIEND=(()=>{ try{ const m=/^(\d{8})-(\d{1,4})$/.exec(new URLSearchParams(location.search).get('c')||''); return m&&+m[2]<=1000?{d:m[1],n:+m[2]}:null; }catch(e){ return null; } })();
+const dcFriend=()=>DC_FRIEND&&DC_FRIEND.d===dcDay()?DC_FRIEND.n:null;
+
+startGame=(f=>function(first){
+  const d=pick.daily&&pick.mode==='cpu'?pick.daily:null; if(!d){ G.daily=null; return f(first); }
+  // the match may not start yet (an ad first): then nothing is used up and the borrowed gear goes back
+  const was=G.stat, own=G.mainGear0||{...GEAR[0]}, rnd=Math.random, venue=SET.venue, cond=SET.cond;
+  G.mainGear0=null; Object.assign(GEAR[0],own,DC_LOAN); G.daily=d; SET.venue=d.venue; SET.cond='venue';   // the venue's own trait, no random cards
+  Math.random=dcRand('gear'+d.day);
+  try{ f(d.first); }finally{ Math.random=rnd; SET.venue=venue; SET.cond=cond; }
+  if(G.stat===was){ Object.assign(GEAR[0],own); G.daily=null; return; }
+  G.mainGear0=own; const st=dcState(); if(st.d===d.day){ st.n++; ssSave(); } stat('daily');
+})(startGame);
+goHome=(f=>function(s){ G.daily=null; return f(s); })(goHome);
+cpuAdapt=(f=>function(lv){ return G.daily?0:f(lv); })(cpuAdapt);           // the self-adjusting difficulty would make it unfair
+cpuAdaptNote=(f=>function(lv,won){ if(!G.daily) f(lv,won); })(cpuAdaptNote);
+function dcPlay(){ const st=dcState(); if(st.n>=DC_TRIES){ toast2(mt('오늘 기회를 다 썼어요. 내일 새 상대가 와요.')); return false; }
+  const s=dcSpec(st.d); pick={mode:'cpu',lv:s.lv,tg:7,cpuStyle:s.style,daily:s}; startGame(s.first); return true; }
+document.addEventListener('click',e=>{ if(!G.daily||G.phase!=='over'||!e.target.closest||!e.target.closest('#again')) return; e.stopImmediatePropagation(); e.preventDefault(); if(dcState().n>=DC_TRIES||dcDay()!==G.daily.day) goHome('main'); else dcPlay(); },true);
+
+async function dcShare(score,line){ const day=dcDay(), link=portalKind()?'':'\n'+DC_SITE+'?c='+day+'-'+score;
+  const t=`${trS('타이밍 탁구')} · ${mt('오늘의 챌린지')} ${+day.slice(4,6)}/${+day.slice(6)}\n${mt('{n}점',{n:score})} (${dcGrade(score)})${line?' · '+line:''}${link}`; stat('share');
+  if(COARSE&&navigator.share){ try{ await navigator.share({text:t}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(t); }catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); }catch(_){} a.remove(); }
+  toast2(mt('점수를 복사했어요. 붙여 넣어 보내 주세요.')); }
+
+function dcOpen(){ const st=dcState(), s=dcSpec(st.d), left=Math.max(0,DC_TRIES-st.n), fr=dcFriend(), d=modDialog('dcDlg',mt('오늘의 챌린지'));
+  d.style.setProperty('--sc','#ff9b3d');
+  d.firstChild.innerHTML=`<header><div><small>${+st.d.slice(4,6)}/${+st.d.slice(6)}</small><h2>${mt('오늘의 챌린지')}</h2></div><button class="modx" data-x aria-label="${mt('닫기')}">✕</button></header>
+    <p class="modnote">${mt('모두가 같은 상대, 같은 경기장, 같은 장비로 겨뤄요.')}</p>
+    <dl class="dcinfo"><div><dt>${mt('오늘의 상대')}</dt><dd>${trS(CPU_STYLE_PRESETS[s.style].name)} · ${trS(['쉬움','보통','어려움','프로'][s.lv])}</dd></div><div><dt>${mt('경기장')}</dt><dd>${trS(VENUES[s.venue].name)}</dd></div><div><dt>${mt('규칙')}</dt><dd>${mt('7점 먼저 따면 승리')}</dd></div></dl>
+    ${fr!=null?`<p class="dcfr">${mt('친구 점수 {n}점',{n:fr})}</p>`:''}
+    ${st.done?`<div class="dcbest"><span>${mt('오늘 최고 점수')}</span><b>${st.best}</b><em>${dcGrade(st.best)}</em></div>`:''}
+    <p class="dcleft">${left?mt('오늘 {n}번 더 할 수 있어요',{n:left}):mt('오늘 기회를 다 썼어요. 내일 새 상대가 와요.')}</p>
+    <div class="modbtns">${left?`<button class="modgo" data-dc="go">${mt('도전하기')}</button>`:''}${st.done?`<button class="${left?'modsub':'modgo'}" data-dc="share">${mt('점수 공유하기')}</button>`:''}</div>`;
+  if(!d.wired){ d.wired=true; d.addEventListener('click',e=>{ const b=e.target.closest('[data-dc]'); if(!b) return; if(b.dataset.dc==='go'){ d.hidden=true; if(!dcPlay()) d.close(); } else { const c=dcState(); dcShare(c.best,c.w); } }); }
+  d.open(); }
+
+// ---- result screen: the challenge score first, then what the season gained ----
+metaAfter=(f=>function(rm,ctx){
+  SS_GOT.pts=0; SS_GOT.items=[]; let dc=null;
+  if(G.daily&&G.mode==='cpu'){ const st=dcState(), n=dcScore(); dc={n,first:!st.done,rec:n>st.best}; if(st.d===G.daily.day){ if(!st.done){ st.done=true; try{ ssAdd(SS_DAILY); }catch(e){} } if(n>=st.best){ st.best=n; st.w=G.score[0]+':'+G.score[1]; } ssSave(); } }
+  f(rm,ctx); if(G&&G.mode!=='demo'&&!G.tut) stat('match');
+  let box=$('modRes'); if(!box){ box=document.createElement('div'); box.id='modRes'; $('resGrid').before(box); box.addEventListener('click',e=>{ if(e.target.closest('[data-share]')) dcShare(+box.dataset.n,`${G.score[0]}:${G.score[1]}`); }); }
+  const show=(dc||SS_GOT.pts>0)&&!$('resGrid').hidden&&G.mode!=='2p'; box.hidden=!show; if(!show) return;
+  const fr=dcFriend(), nx=SS_AT.find(v=>SEAS.sp<v); box.dataset.n=dc?dc.n:0; box.style.setProperty('--sc',ssNow().th.c);
+  box.innerHTML=(dc?`<div class="mrdc"><span>${mt('챌린지 점수')}</span><b>${dc.n}</b><em>${dcGrade(dc.n)}</em>${fr!=null?`<small>${dc.n>fr?mt('친구 점수를 넘었어요!'):mt('친구 점수 {n}점',{n:fr})}</small>`:''}<button data-share>${mt('점수 공유하기')}</button></div>`:'')
+    +`<div class="mrss"><span>${mt('시즌 포인트')} <b>+${SS_GOT.pts}</b></span><i class="modbar"><u style="width:${Math.min(100,SEAS.sp/SS_AT[7]*100)}%"></u></i><small>${nx?mt('다음 보상까지 {n}점',{n:nx-SEAS.sp}):mt('모든 보상을 받았어요')}</small></div>`
+    +SS_GOT.items.map(it=>`<div class="mrgot">${ssSwatch(it)}<span><small>${mt('새 시즌 보상')}</small><b>${mt(it[1].name)}</b></span></div>`).join('');
+  if(dc) $('again').textContent=mt(dcState().n<DC_TRIES?'한 번 더 도전':'메인으로 돌아가기');
+})(metaAfter);
+
+// ---- home: two cards under the modes ----
+function modHome(){ const mg=document.querySelector('#home .modegrid'); if(!mg) return; let el=$('modToday');
+  if(!el){ el=document.createElement('div'); el.id='modToday'; el.innerHTML='<button id="dcOpen"><b></b><small></small></button><button id="ssOpen"><b></b><small></small><i class="modbar"><u></u></i></button>'; mg.after(el);
+    $('dcOpen').addEventListener('click',dcOpen); $('ssOpen').addEventListener('click',ssOpen);
+    const g=$('guideOpen'), sm=document.querySelector('#home .hsmall'); if(g&&sm&&$('homeTechOpen')&&$('homeTechOpen').hidden){ g.className='hsbtn'; g.innerHTML=trS('게임 설명'); sm.prepend(g); } }
+  const S=ssRoll(), st=dcState(), left=Math.max(0,DC_TRIES-st.n), fr=dcFriend(); el.hidden=!REC.games&&fr==null; el.style.setProperty('--sc',S.th.c);
+  const put=(id,b,s)=>{ const e=$(id), x=e.querySelector('b'), y=e.querySelector('small'); if(x.textContent!==b) x.textContent=b; if(y.textContent!==s) y.textContent=s; };
+  put('dcOpen',mt('오늘의 챌린지'),st.done?mt('최고 {a}점 · {b}번 남음',{a:st.best,b:left}):fr!=null?mt('친구 점수 {n}점',{n:fr}):trS(CPU_STYLE_PRESETS[dcSpec(st.d).style].name));
+  put('ssOpen',`${mt('시즌 {n}',{n:S.s+1})} · ${mt(S.th.name)}`,`${mt('{n}일 남음',{n:S.left})}`); $('ssOpen').querySelector('u').style.width=Math.min(100,SEAS.sp/SS_AT[7]*100)+'%'; }
+metaHome=(f=>function(){ f(); try{ modHome(); }catch(e){ console.warn('[today]',e); } })(metaHome);
+if(DC_FRIEND&&!portalKind()) setTimeout(()=>{ if(dcFriend()!=null&&!$('home').hidden&&HOME.screen==='main'&&REC.games) dcOpen(); },2500);
+/* ---- src/mods/40-stat.js ---- */
+// Anonymous daily counts for the owner (supabase/stats.sql): how many people opened the game today, how many came back
+// the next day, how many matches were played. The browser itself decides "first time today" and sends only the name of a
+// counter, never an id, so visits cannot be tied to a person or to each other. Own site only; if the server part is not
+// installed it stops until the next visit.
+const STAT={on:/^https:$/.test(location.protocol)&&/(^|\.)timing-tabletennis\.pages\.dev$/.test(location.hostname)&&!portalKind(),q:[],t:0};
+function stat(k){ if(!STAT.on) return; STAT.q.push(k); clearTimeout(STAT.t); STAT.t=setTimeout(statSend,1500); }
+function statSend(){ const k=STAT.q.splice(0,20); if(!k.length||!STAT.on) return;
+  fetch(SUPA.url+'/rest/v1/rpc/tt_stat',{method:'POST',keepalive:true,headers:{apikey:SUPA.key,Authorization:'Bearer '+SUPA.key,'Content-Type':'application/json'},body:JSON.stringify({k})}).then(r=>{ if(!r.ok) STAT.on=false; }).catch(()=>{ STAT.on=false; }); }
+function statOpen(){ if(!STAT.on) return; try{ const v=accJ(localStorage.getItem('tt3d-visit'))||{}, t=dayNum(); if(v.last===t) return;
+    const k=['open']; if(v.first==null){ if(REC.games) v.first=t-999; else { v.first=t; k.push('new'); } } else if(t-v.first===1) k.push('d1'); else if(t-v.first===7) k.push('d7');
+    v.last=t; localStorage.setItem('tt3d-visit',JSON.stringify(v)); k.forEach(stat); }catch(e){} }
+setTimeout(statOpen,3000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) statOpen(); });
+{ const n=$('contactNote'); if(n&&!portalKind()){ const a=document.createElement('a'); a.href='privacy.html'; a.target='_blank'; a.rel='noopener'; a.textContent=mt('개인정보 안내'); n.append(' · ',a); } }
+/*MODS-END*/
 previewUnlockAll();
 requestAnimationFrame(frame);
 boot();
@@ -22629,4 +22954,79 @@ html:root body #gear#gear .gnote{
   background:rgba(255,255,255,.035)!important;
   border-radius:10px!important;
 }
-</style></body></html>
+</style>
+<style id="modsCss">
+/* ---- src/mods/10-hud.css ---- */
+/* match HUD: the balance panel no longer sits on the opponent's head. Large screens keep the labels without the box;
+   phones show it as thin bars along the bottom edge of the scoreboard */
+.tacthud{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;top:calc(var(--hudTop,50px) + 3px);width:min(440px,calc(100vw - 24px));padding:2px 6px}
+.tact-lbl{text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.tact-bar{background:rgba(6,10,22,.62)}
+.tact-od{background:rgba(8,12,24,.6);padding:3px 8px}
+.condchip{margin-top:30px}
+@media (max-width:960px),(max-height:500px){
+  .tacthud{top:calc(var(--hudTop,50px) - 3px);width:min(424px,calc(100vw - 40px));gap:6px;padding:0;grid-template-columns:1fr 64px 1fr}
+  .tacthud .tact-lbl{display:none}
+  .tact-od{padding:0;min-width:0;border:0;background:none;gap:2px;flex-direction:column-reverse}
+  .tact-od .tod-top{display:none}
+  .tact-od .tod-bar,.tact-bar{height:5px;box-shadow:0 0 0 1px rgba(6,10,22,.7)}
+  .tact-od.ready{background:none;box-shadow:none;animation:none}
+  .tact-od.ready .tod-top{display:block;padding:3px 8px;border-radius:8px;background:rgba(8,12,24,.85);color:#ffd25c}
+  .condchip{margin-top:9px;left:auto;right:0;transform:none}
+}
+@media (max-width:600px){.condchip{margin-top:42px;right:0;flex-direction:row}}
+/* ---- src/mods/20-ui.css ---- */
+/* today's challenge and season cards */
+#modToday{--sc:#8fd0ff;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+#modToday[hidden]{display:none}
+#modToday button{font:inherit;position:relative;display:flex;flex-direction:column;gap:3px;justify-content:center;min-height:58px;padding:9px 12px 10px;border:0;text-align:left;cursor:pointer;color:#f2f5fc;background:rgba(20,28,56,.92);border-radius:14px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--k) 55%,transparent)}
+#dcOpen{--k:#ff9b3d}#ssOpen{--k:var(--sc)}
+#modToday button:hover,#modToday button:focus-visible{background:rgba(38,50,94,.96);box-shadow:inset 0 0 0 1.5px var(--k)}
+#modToday b{color:var(--k);font-size:15.5px;font-weight:800;line-height:1.15;word-break:keep-all}
+#modToday small{font-size:13px;line-height:1.25;color:#c4cde0;word-break:keep-all}
+.modbar{border-radius:3px;display:block;height:5px;background:rgba(255,255,255,.14);overflow:hidden}
+.modbar u{display:block;height:100%;background:var(--sc,#8fd0ff)}
+/* dialogs */
+.moddlg{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(5,8,18,.74)}
+.moddlg[hidden]{display:none}
+.modcard{box-sizing:border-box;width:min(640px,100%);max-height:100%;overflow:auto;padding:20px;color:#f2f5fc;background:#121a35;border-radius:18px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sc) 55%,transparent);outline:0;word-break:keep-all}
+#dcDlg .modcard{width:min(440px,100%)}
+.modcard header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.modcard header small{font-size:13px;font-weight:700;color:var(--sc)}
+.modcard h2{margin:2px 0 0;font-family:var(--hd,inherit);font-size:26px;line-height:1.15}
+.modx{font:inherit;font-size:18px;width:44px;height:44px;margin:-8px -8px 0 0;border:0;background:none;color:#c4cde0;cursor:pointer}
+.modnote{margin:12px 0 0;font-size:13.5px;line-height:1.5;color:#b8c2d8}
+.ssprog{margin:14px 0}.ssprog>div{display:flex;align-items:baseline;gap:8px;margin-bottom:7px;font-size:13.5px;color:#c4cde0}
+.ssprog b{font-family:var(--digits);font-size:20px;color:#fff}.ssprog em{margin-left:auto;font-style:normal}
+.ssgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ssgrid li{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;text-align:center;border-radius:12px;background:rgba(255,255,255,.045)}
+.ssgrid li.own,.ssgrid li.open{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px var(--sc)}
+.ssgrid li.lock .sssw{opacity:.62}
+.ssgrid b{font-size:14px;line-height:1.2}.ssgrid small{font-size:12px;color:#aab5cf}
+.ssgrid em{font-style:normal;font-size:12.5px;line-height:32px;color:#c4cde0}
+.ssgrid button{font:inherit;font-size:13px;font-weight:700;min-height:32px;width:100%;padding:4px;border:0;border-radius:9px;cursor:pointer;color:#0b1020;background:var(--sc)}
+.ssgrid button[disabled]{background:rgba(255,255,255,.14);color:#dbe3f5;cursor:default}
+.sssw{display:flex;align-items:center;justify-content:center;width:64px;height:60px;flex:none}
+.sssw img{max-width:52px;max-height:52px}.sssw.kit img{border-radius:8px;width:52px;height:56px;max-height:none;object-fit:cover}
+.sssw.tape i{border-radius:3px;width:54px;height:16px;transform:rotate(-14deg)}
+.dcinfo{border-radius:12px;overflow:hidden;margin:14px 0;display:grid;gap:1px}
+.dcinfo div{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;background:rgba(255,255,255,.055)}
+.dcinfo dt{color:#b8c2d8;font-size:14px}.dcinfo dd{margin:0;font-weight:700;font-size:14.5px;text-align:right}
+.dcbest{display:flex;align-items:baseline;gap:10px}.dcbest b{font-family:var(--digits);font-size:34px;line-height:1}.dcbest em{font-style:normal;font-size:22px;font-weight:800;color:var(--sc)}
+.dcfr{margin:0 0 10px;font-weight:700;color:var(--sc)}.dcleft{margin:12px 0;font-size:14px;color:#c4cde0}
+.modbtns{display:flex;gap:8px}.modbtns button{border-radius:12px;font:inherit;flex:1;min-height:48px;font-size:16px;font-weight:800;border:0;cursor:pointer}
+.modgo{background:var(--sc);color:#1c0f02}.modsub{background:rgba(255,255,255,.13);color:#fff}
+.moddlg button:focus-visible,#modRes button:focus-visible{outline:3px solid #9fd8ff;outline-offset:2px}
+/* result screen */
+#modRes{margin:0 0 10px;display:grid;gap:8px;text-align:left}#modRes[hidden]{display:none}
+.mrdc,.mrss,.mrgot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.055)}
+.mrdc{box-shadow:inset 0 0 0 1.5px rgba(255,155,61,.6)}.mrdc b{font-family:var(--digits);font-size:30px;line-height:1}.mrdc em{font-style:normal;font-size:22px;font-weight:800;color:#ff9b3d}
+.mrdc small{font-size:13px;color:#ffcf9f}.mrdc button{font:inherit;margin-left:auto;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:#ff9b3d;color:#1c0f02;font-weight:800;font-size:14px;cursor:pointer}
+.mrss{font-size:13px;color:#c4cde0}.mrss b{font-family:var(--digits);color:#fff}.mrss .modbar{border-radius:3px;flex:1;min-width:80px}
+.mrgot{padding:4px 12px}.mrgot .sssw{height:48px}.mrgot .sssw img{max-height:42px}.mrgot small{display:block;font-size:12px;color:#c4cde0}
+@media (max-width:560px){.modcard{padding:16px}.ssgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ssgrid li{padding:8px 6px}}
+/* long labels (English and Japanese) stay inside the result buttons */
+html body .cardbtns .go{min-width:0;white-space:normal!important;line-height:1.15;overflow-wrap:anywhere;text-align:center!important}
+html:not(:lang(ko)) body .cardbtns .go{font-size:15px!important}
+html body .toast2{z-index:220}
+</style><!--modsCss--></body></html>

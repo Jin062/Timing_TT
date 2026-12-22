@@ -12,4 +12,19 @@ The source and build scripts live elsewhere (ttrepo, `bash rk/build.sh <ver>`).
   `js/app.<hash>.js` (immutable cache, compiled while downloading). Keep writing patches against the full
   `public/index.html`; never commit the split form.
 
+## Modules (1.5.0)
+
+New features live as readable source in `src/mods/` and are put into `public/index.html` by `python3 tools/mods.py`
+(the deploy stops if they do not match). Edit there, never between the `MODS-BEGIN` / `MODS-END` markers.
+
+- `05-text.js` strings in five languages, `10-grade.js` colour grade, `10-hud.css` match HUD
+- `20-season.js` 42-day seasons, `30-daily.js` daily challenge and score sharing, `40-stat.js` anonymous daily counts
+- `tools/season_kits.py` makes the season uniforms, `tools/portal.py` makes the zip for CrazyGames / Poki
+- `supabase/stats.sql` must be run once in Supabase before the daily counts work; the query to read them is in the file
+- The game before 1.5.0 is kept in the branch `backup/original-1.4.277`
+
+**A full release built elsewhere (ttrepo) does not contain the modules.** After replacing `public/`, restore
+`public/privacy.html`, `public/sitemap.xml` and `public/kits/ss*`, then run `python3 tools/mods.py`.
+The one fix made directly in the page is marked `1.5.0:` in `shortsBuild`.
+
 Release: replace `public/` with the contents of `timing-tabletennis-<ver>.zip`, commit "<ver>", push.
