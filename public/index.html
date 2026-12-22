@@ -7417,14 +7417,16 @@ const tactDotMat=new T.MeshBasicMaterial({color:0x4ce6ff,transparent:true,opacit
 { const r1=new T.Mesh(new T.RingGeometry(.19,.245,28),tactRingMat); r1.rotation.x=-Math.PI/2; r1.renderOrder=6;
   const r2=new T.Mesh(new T.CircleGeometry(.19,28),tactDotMat); r2.rotation.x=-Math.PI/2; r2.renderOrder=5;
   tactRingG.add(r1,r2); scene.add(tactRingG); }
-// my racket seen through my own body: on a backhand the back hides the hit, so the blade shows faintly where something covers it
+// my racket seen through my own body: on a backhand the back hides the hit, so where something covers it the racket is drawn flat, in its own rubber colour
 // (drawn only where it is behind something), the way the ball already does
 const SEE=(()=>{ const g=new T.Group(), M=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:T.DoubleSide,depthWrite:false,depthFunc:T.GreaterDepth});
-  const f=new T.Mesh(new T.CircleGeometry(.074,28),M(0x14161c,.6)), r=new T.Mesh(new T.RingGeometry(.072,.081,32),M(0xffffff,.8)), h=new T.Mesh(new T.PlaneGeometry(.026,.09),M(0x14161c,.6));
-  h.position.y=-.115; for(const m of [f,r,h]){ m.renderOrder=4; g.add(m); } g.visible=false; g.userData={k:0,o:[.6,.8,.6]}; scene.add(g); return g; })();
+  const f=new T.Mesh(new T.CircleGeometry(.074,28),M(0xd0262f,.92)), r=new T.Mesh(new T.RingGeometry(.073,.083,32),M(0x0d0e12,.95)), h=new T.Mesh(new T.PlaneGeometry(.028,.09),M(0xc89a63,.92));
+  h.position.y=-.115; for(const m of [f,r,h]){ m.renderOrder=4; g.add(m); } g.visible=false; g.userData={k:0,o:[.92,.95,.92]}; scene.add(g); return g; })();
+function rubberTone(m){ const c=m.map&&m.map.image; if(m.userData.tone==null||m.userData.toneOf!==c) try{ const k=document.createElement('canvas'); k.width=k.height=1; const x=k.getContext('2d'); x.drawImage(c,0,0,1,1); const d=x.getImageData(0,0,1,1).data; m.userData.tone=new T.Color(d[0]/255,d[1]/255,d[2]/255).multiply(m.color).getHex(); }catch(e){ m.userData.tone=m.color.getHex(); } m.userData.toneOf=c; return m.userData.tone; }
 function seeTick(dt){ const pl=players[0], on=!!(pl&&(pl.swing?pl.swing.tHit==null||now()-pl.swing.tHit<.06:pl.prep&&G.receiver===0)&&!isCPU(0)&&G.mode!=='demo'&&(G.phase==='flight'||G.phase==='toss'||G.phase==='fail'));
   const u=SEE.userData; u.k=clamp(u.k+(on?dt*9:-dt*6),0,1); SEE.visible=u.k>.01; if(!SEE.visible) return;
   const b=pl.bladeAt(); pl.paddle.getWorldQuaternion(SEE.quaternion); SEE.position.copy(b).add(TV1.copy(camera.position).sub(b).setLength(.1));   // 10 cm nearer than the blade: never drawn over the racket itself
+  const pp=pl.padParts, side=TV1.set(0,0,1).applyQuaternion(SEE.quaternion).dot(TV2.copy(camera.position).sub(b))>0?pp&&pp.red:pp&&pp.blk; if(side) SEE.children[0].material.color.setHex(rubberTone(side.material[0]));
   SEE.children.forEach((m,i)=>{ m.material.opacity=u.o[i]*u.k; }); }
 const flashMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,side:T.DoubleSide,depthTest:false});
 const flash=new T.Mesh(new T.RingGeometry(.6,1,40),flashMat); flash.renderOrder=11; scene.add(flash); flash.userData.t=-9;
@@ -8380,7 +8382,7 @@ class Athlete{
     const an=A.q.angleTo(want); if(ts>=.07&&an<.06){ S.face=null; return null; }
     const rate=ts<0?clamp(an/Math.max(.02,-ts-.015),6,28):ts<.07?6:15; if(an>1e-5) A.q.slerp(want,Math.min(1,rate*dt/an)); return raw.copy(A.q); }
   bodyTurn(t){ const S=this.swing; if(!S||S.serve||!S.face) return 0; const p=S.kind==='smash'?1:clamp(((S.power||0)-.3)/.5,0,1); if(p<=0) return 0; const ts=t-(S.tHit!=null?S.tHit:S.face.at);
-    const c=ts<0?-Math.sin(Math.PI*clamp((ts+.13)/.13,0,1))*.6:Math.sin(Math.PI*clamp(ts/.3,0,1)); return (S.stroke==='bh'?-.38:.24)*p*c; }
+    const c=ts<0?-Math.sin(Math.PI*clamp((ts+.13)/.13,0,1))*.6:Math.sin(Math.PI*clamp(ts/.3,0,1)); return (S.stroke==='bh'?-.5:.4)*p*c; }
   bladeAt(){ this.paddle.updateMatrixWorld(true); return this.paddle.localToWorld(V(0,.165,0)); }
   markBlade(t){ if(!this.swing&&!this.prep&&!this.serve){ this._bl=null; return; } const b=this.bladeAt(), o=this._bl;
     this._bl={p:b,t,v:o&&t>o.t?b.clone().sub(o.p).divideScalar(t-o.t):o?o.v:V()}; }
@@ -8392,19 +8394,20 @@ class Athlete{
   // The last stretch of a swing: from where the blade is, round behind the ball and forward through it, arriving at the contact.
   reachBall(t,at,p,contact){ const S=this.swing; if(!S||S.meetP) return; const left=at-t; if(left>(S.serve?.07:S.kind==='smash'||(S.power||0)>.5?.1:.085)||left<-.001) return;
     if(contact){ S.meetP=p.clone(); S.tHit=t; S.out=S.b1?p.clone().sub(S.b1).multiplyScalar(2/Math.max(.03,t-S.bT)).clampLength(0,7):V(); this.bladeTo(p,t,5);
-      for(let k=0;k<3&&S.reach;k++){ const e=p.clone().sub(this.bladeAt()); if(e.length()<.02||S.reach.length()>.49) break; S.reach.add(e).clampLength(0,.5); S.reach.y=Math.min(S.reach.y,.28); S.meet.set(0,0,0); this.bladeTo(p,t,5); }   // what the arm still lacks, the body makes up
+      for(let k=0,room=.12;k<3&&S.reach;k++){ const e=p.clone().sub(this.bladeAt()); if(e.length()<.02||S.reach.length()>.49||room<.01) break; e.clampLength(0,room); room-=e.length(); S.reach.add(e).clampLength(0,.5); S.reach.y=Math.min(S.reach.y,.28); S.meet.set(0,0,0); this.bladeTo(p,t,5); }   // what the arm still lacks, the body makes up
       return; }
     if(!S.b0){ const o=this._bl; if(!o||t-o.t>.06) return; const T_=at-o.t, d=o.p.distanceTo(p); S.b0=o.p.clone(); S.bT=o.t; S.tAt=at;
       { const e=p.clone().sub(this.shR), L=e.length(), far=L-(this.pen?.50:.60); S.reach=far>0?e.multiplyScalar(Math.min(.45,far)/L):V(); S.reach.y=Math.min(S.reach.y,.28);
-        S.wt=S.serve?0:S.kind==='smash'?.13:/^(drive|hookIn|hookOut|banana|strawberry|flick)$/.test(S.kind)?.03+.08*(S.power||0):0; }
+        S.wt=S.serve?0:S.kind==='smash'?.2:/^(drive|hookIn|hookOut|banana|strawberry|flick)$/.test(S.kind)?.03+.12*(S.power||0):0; }
       if(S.serve) S.b1=o.p.clone().addScaledVector(o.v.clone().clampLength(0,6),T_*.5);
       else { const up=/chop|cut|push/.test(S.kind)?-.45:S.kind==='smash'?-.25:/drive|hook|banana/.test(S.kind)?.55:.1;
-        S.b1=p.clone().addScaledVector(this.f.clone().addScaledVector(UP,up).normalize(),-clamp(d*.55,.08,S.kind==='smash'||(S.power||0)>.5?.38:.26)); } }
+        S.b1=p.clone().addScaledVector(this.f.clone().addScaledVector(UP,up).normalize(),-clamp(d*.55,.08,S.kind==='smash'||(S.power||0)>.5?.46:.24)); } }
     const u=clamp((t-S.bT)/(at-S.bT),0,1), g=S.b0.clone().multiplyScalar((1-u)*(1-u)).addScaledVector(S.b1,2*u*(1-u)).addScaledVector(p,u*u);
-    this.bladeTo(g,t,3,.015); }
-  // After the contact the blade goes on the way it was going, and over .12 s hands over to the stroke's own follow-through.
-  driveOn(t){ const S=this.swing, ts=t-S.tHit; if(ts>=.12){ S.meetP=null; return; }
-    const w=smooth(ts/.12), g=S.meetP.clone().addScaledVector(S.out,.05*(1-Math.exp(-ts/.05))).lerp(this.bladeAt(),w); this.bladeTo(g,t,3,.012); }
+    this.bladeTo(g,t,3,.015);
+    if(S.reach&&!S.serve){ const e=g.clone().sub(this.bladeAt()); if(e.length()>.02){ S.reach.add(e.clampLength(0,.08)).clampLength(0,.5); S.reach.y=Math.min(S.reach.y,.28); } } }   // the arm falls short of the path: the body starts to make it up
+  // After the contact the blade goes on the way it was going, and over .13-.2 s hands over to the stroke's own follow-through.
+  driveOn(t){ const S=this.swing, ts=t-S.tHit, hard=S.kind==='smash'||(S.power||0)>.5, T_=hard?.2:.13; if(ts>=T_){ S.meetP=null; return; }
+    const w=smooth(ts/T_), g=S.meetP.clone().addScaledVector(S.out,(hard?.085:.05)*(1-Math.exp(-ts/(hard?.075:.05)))).lerp(this.bladeAt(),w); this.bladeTo(g,t,3,.012); }
   update(t,dt){
     if(typeof G!=='undefined'&&typeof players!=='undefined'&&players.includes(this)){ const ph=G.phase; if(ph!==this._gph){ this._gph=ph; this._phT=t; this._arrT=null; this._wb=0; this._wp=0; }   /* (patch_btw) main match players only — never ambient/preview athletes */
       const free_=!this.prep&&!this.swing&&!(this.serve&&this.serve.kind), on_=free_&&!G.tut&&(ph==='fail'||ph==='pause'||ph==='serveWait'); let rt=0;
@@ -8941,7 +8944,7 @@ class Athlete{
       // there the elbow whips round in a frame or two. The hand goes round in front of the shoulder instead
       else if(L<.27){ const fw=this.ry(this.f,this.yaw), q=d.clone().addScaledVector(fw,(.27-L)*1.2); handTarget=this.shR.clone().addScaledVector(q.normalize(),.27); } }
     { const P=this.prep; if(P&&!this.swing&&!this.serve&&P.contact&&P.at&&!(P.high&&P.contact.y>=1.5)&&!P.chopper&&!P.cb&&!(P.cutK>.5)&&!window.__NOPRE){   // (patch_preswing) the forward swing starts as the ball arrives
-        const fw=smooth(clamp((t-(P.at-(P.high?.16:.14)))/(P.high?.13:.11),0,1))*(P.short?.25:P.high?.38:.4)*(1-.85*clamp(P.chance?1:this.charge||0,0,1));   // a loaded stroke waits behind the ball and lets go at the hit
+        const fw=smooth(clamp((t-(P.at-(P.high?.16:.14)))/(P.high?.13:.11),0,1))*(P.short?.12:P.high?.18:.15)*(1-.6*clamp(P.chance?1:this.charge||0,0,1));   // a loaded stroke waits behind the ball and lets go at the hit
         
         if(P.high&&fw>0&&P.stroke==='fh'){ const hd=this.strokeDirs('fh','smash','hit'), w_=Math.min(1,fw/.38)*.7; dirs=[dirs[0].clone().lerp(hd[0],w_).normalize(),dirs[1].clone().lerp(hd[1],w_).normalize()]; }   /* (patch_smash) the racket lays forward as it comes, not held up like a torch */  if(fw>0){ if(handDirect) handDirect=handDirect.clone().lerp(P.contact,fw); else handTarget=handTarget.clone().lerp(P.contact,fw); } } }
     if(this.celeO&&this.celeO.T&&!handDirect) handTarget=handTarget.clone().lerp(this.celeO.T,this.celeO.k);   // a celebration overrides the between-strokes racket rules (1.4.109)
@@ -14229,9 +14232,9 @@ function hitFx(side,perfect,power,smash,p,dir,kind,atkTier=0){
   if(!perfect){
     const heavyRally=smash||power>=.45||atkTier>=1||(kind==='drive'&&(G.rally||0)>=4);
     if(!heavyRally) return;
-    const isPow=smash||power>=.65||atkTier>=2;
+    const isPow=smash||power>=.45||atkTier>=2;
     G.shake={t0:performance.now()/1000,dur:smash?.085:isPow?.068:.052,amp:smash?.028:isPow?.016:.008,kx:kx*(smash?.022:isPow?.013:.007),ky:ky*(smash?.014:isPow?.009:.005)};
-    if(G.mode!=='online'&&!HSTOP.to){ const r=rawT(); HSTOP.from=r; HSTOP.to=r+(smash?.055:isPow?.046:hum?.014:0); }
+    if(G.mode!=='online'&&!HSTOP.to){ const r=rawT(); HSTOP.from=r; HSTOP.to=r+(smash?.066:isPow?.046:hum?.014:0); }
     juiceRing(p,smash?1.15:isPow?.92:.62);
     sound('impact',{p,v:smash?.62:isPow?.38:.2});
     if(SET.quality!=='low') sparks(p,smash?16:isPow?10:5,smash?0xffe08a:0xfff0cc,smash?2.8:2.1,dir);
@@ -16394,7 +16397,7 @@ function tickAt(t){
       if(lk) pl.lookAt.lerp(lk,gLock?.55:G.phase==='pause'?.12:.3);
       const mS=pl.swing&&pl.swing.meet?pl.swing:null;
       if(mS&&mS.meetP&&t-mS.tHit<.002) return;   // held on the contact (hit-stop): the very same picture
-      if(mS&&mS.meetP) mS.meet=null;
+      if(mS&&(mS.meetP||!hit||hit.side!==pi)) mS.meet=null;
       if(hit&&hit.p&&hit.side===pi&&pl.swing&&hit.at-t<.13) pl.faceFor(pl.swing,t,hit.at);   // before the pose, so that it turns from the angle last drawn
       const t0=t-dt, n=Math.max(1,Math.ceil(dt*60-1e-6)), sdt=dt/n; pl._ownSmear=true;
       for(let k=1;k<=n;k++) pl.update(t0+k*sdt,sdt);
@@ -16464,7 +16467,7 @@ function tickAt(t){
     ring.quaternion.copy(camera.quaternion); core.quaternion.copy(camera.quaternion);
   }
   if(landMat.opacity>0){const a=t-land.userData.t;landMat.opacity=Math.max(0,.9-a*.8);land.scale.setScalar(1+a*1.5)}
-  const fa=t-flash.userData.t; { const v=flash.userData.v, D=.08+.05*v; flashMat.opacity=fa<D?(1-fa/D)*(.6+.3*v):0; flash.scale.setScalar(.036+fa*(.35+.5*v)); }   // gone before the ball reaches the net, and bigger the harder the hit flash.quaternion.copy(camera.quaternion);
+  const fa=t-flash.userData.t; { const v=flash.userData.v, D=.08+.05*v; flashMat.opacity=fa<D?(1-fa/D)*(.6+.3*v):0; flash.scale.setScalar(.036+fa*(.35+.5*v)); }   /* gone before the ball reaches the net, and bigger the harder the hit */ flash.quaternion.copy(camera.quaternion);
   sparkTick(t);
 
   // WTT broadcast-style reactive camera: agile lateral pan, shoulder sightline peeking, vertical arc breathing & serve/rally depth
