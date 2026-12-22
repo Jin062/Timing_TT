@@ -20371,6 +20371,12 @@ const CUI=(()=>{
     let ey=y+88; if(shown(ad)){ button(ad,12,ey,w-24,44,12,'#2e6f52'); fit(txt(ad.querySelector('span')),w/2,ey+16,w-44,13,700,BODY,INK,'center'); fit(txt($('hsAdLeft')),w/2,ey+32,w-44,11,500,BODY,'#cfe9da','center'); ey+=52; }
     if(shown(note)) fit(txt(note),14,ey+6,w-28,11,500,BODY,SUB); return h; }
 
+  // the two plain lists behind the first screen: versus and practice
+  const LISTS=['versus','train'];
+  const list=()=>document.querySelector(`#home .hscreen[data-screen="${HOME.screen}"]`);
+  function head(y,w){ const sc=list(), back=sc.querySelector('.back'); button(back,0,y,40,40,10,PANEL); text('‹',20,y+19,`700 24px ${BODY}`,INK,'center'); fit(txt(sc.querySelector('h2')),52,y+21,w-52,24,400,HEAD,INK); return 40; }
+  function cards(y,w){ const els=[...list().querySelectorAll('button:not(.back)')].filter(el=>shown(el)&&!el.closest('[hidden]')); let h=0; for(const el of els){ card(el,0,y+h,w,76); h+=84; } return Math.max(0,h-8); }
+
   // ----- layout -----
   function column(X,Y,w,s,blocks,gap){ M={s,x:X,y:Y}; x.save(); x.translate(X,Y); x.scale(s,s); let y=0; for(const f of blocks) y+=f(y,w)+gap; x.restore(); return (y-gap)*s; }
   function measure(w,blocks,gap){ const keep=hits; hits=[]; x.save(); x.globalAlpha=0; const h=column(0,0,w,1,blocks,gap); x.restore(); hits=keep; return h; }
@@ -20381,6 +20387,9 @@ const CUI=(()=>{
     const tall=H>W*1.05, pad=W<700?10:22;
     // the court stays visible: only the menu's side is darkened
     const g=x.createLinearGradient(0,0,tall?0:W,0); g.addColorStop(0,'rgba(8,10,22,.72)'); g.addColorStop(tall?1:.45,tall?'rgba(8,10,22,.72)':'rgba(8,10,22,0)'); x.fillStyle=tall?'rgba(8,10,22,.8)':g; x.fillRect(0,0,W,H);
+    if(LISTS.includes(HOME.screen)){ const w=Math.min(398,W-pad*2), all=[title,head,cards], h=measure(w,all,10);
+      if(tall||h>H-pad*2&&W<700){ maxScroll=Math.max(0,h+pad+56-H); scroll=clamp(scroll,0,maxScroll); column((W-w)/2,56-scroll,w,1,all,10); }
+      else column(pad,pad,w,Math.min(1,(H-pad*2)/h),all,10); return; }
     const left=[title,profile,modes,tools], side=[level,goals,calendar];
     if(tall){ const w=Math.min(420,W-pad*2), s=1, all=[...left,...side], h=measure(w,all,10), top=56; maxScroll=Math.max(0,h+top+pad-H); scroll=clamp(scroll,0,maxScroll); column((W-w)/2,top-scroll,w,s,all,10); }
     else if(H<560){ // held sideways: modes and tools side by side, so nothing needs scrolling
@@ -20393,10 +20402,11 @@ const CUI=(()=>{
   }
 
   // ----- state, input -----
-  function signature(){ const h=$('home'), p=h.querySelector('.hpanel'), a=$('hside'); return [innerWidth,innerHeight,devicePixelRatio,p&&p.textContent,a&&a.textContent,$('homeAvatar').getAttribute('src'),h.querySelectorAll('img').length,[...h.querySelectorAll('[hidden]')].length,document.documentElement.lang].join('|'); }
-  let last=0;
+  function signature(){ const h=$('home'), p=h.querySelector('.hpanel'), a=$('hside'); return [HOME.screen,innerWidth,innerHeight,devicePixelRatio,p&&p.textContent,a&&a.textContent,$('homeAvatar').getAttribute('src'),h.querySelectorAll('img').length,[...h.querySelectorAll('[hidden]')].length,document.documentElement.lang].join('|'); }
+  let last=0, cur='';
   function tick(t){ requestAnimationFrame(tick);
-    const want=!$('home').hidden&&HOME.screen==='main'&&!document.body.classList.contains('mtour');
+    const want=!$('home').hidden&&(HOME.screen==='main'||LISTS.includes(HOME.screen))&&!document.body.classList.contains('mtour');
+    if(want&&HOME.screen!==cur){ cur=HOME.screen; scroll=0; focus=-1; hover=down=null; dirty=true; }
     if(want!==on){ on=want; cv.style.display=on?'block':'none'; document.body.classList.toggle('cui',on); dirty=true; hover=down=null; focus=-1; scroll=0; }
     if(!on) return;
     if(t-last>300){ last=t; const s=signature(); if(s!==sig){ sig=s; dirty=true; } }
