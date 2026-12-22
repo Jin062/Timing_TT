@@ -237,7 +237,7 @@ def hair(new_mesh, P, gi, faces, J, names, R):
         v, f = loft(rs, close=False)
         parts.append((v, f, 0))
     style = R.get('style', 'short')
-    if style in ('bald', 'perm', 'bob', 'buzz', 'ponytail'):
+    if style in ('bald', 'perm', 'bob', 'buzz', 'ponytail', 'bun', 'twoblock'):
         parts.clear()
 
     def shell(low, high, lift, az0=-np.pi, az1=np.pi, m=56, k=14):
@@ -291,13 +291,28 @@ def hair(new_mesh, P, gi, faces, J, names, R):
                 parts.append((v, f, 0))
         for az in np.linspace(-.72, .72, 17):
             lock(az * .8, 1.15, (az * .12, -1.), .082, .0115, .010, .003, False)
-    elif style == 'ponytail':      # combed back, tied high
+    elif style in ('ponytail', 'bun'):      # combed back, tied high
         shell(hairline, crown, .007)
         for el in (.62, .85, 1.1):
             for az in np.linspace(-1.25, 1.25, 15):
                 lock(az, el - .25 * abs(az), (.45 * np.sign(az) * min(1, abs(az)), .9), .062, .011, .004, .0, False)
         knot, d = on(dirv(np.pi, .45), .016)
-        for j in range(16):
+        if style == 'bun':
+            up_ = np.cross(d, [1., 0, 0])
+            for j in range(18):               # strands wound round the knot
+                a0 = 2 * np.pi * j / 18
+                rs = []
+                for i in range(9):
+                    b = np.pi * (i / 8 * .92 + .04)
+                    t = a0 + b * .7
+                    rad = np.array([1., 0, 0]) * np.cos(t) + up_ * np.sin(t)
+                    q = knot + d * .012 + (rad * np.sin(b) - d * np.cos(b)) * .036
+                    nrm, sd = (rad * np.sin(b) - d * np.cos(b)), -np.array([1., 0, 0]) * np.sin(t) + up_ * np.cos(t)
+                    w = .0085 * np.sin(b) + .0012
+                    rs.append(np.array([q + sd * w * x + nrm * .005 * y for x, y in ((-1, -.3), (-.5, .6), (.5, .6), (1, -.3))]))
+                v, f = loft(rs, close=False)
+                parts.append((v, f, 0))
+        for j in range(16 if style == 'ponytail' else 0):
             a0 = 2 * np.pi * j / 16
             rs = []
             for i in range(8):
@@ -310,7 +325,11 @@ def hair(new_mesh, P, gi, faces, J, names, R):
             v, f = loft(rs)
             parts.append((v, f, 0))
     else:
+        if style == 'twoblock':         # clipped sides and back, the top left long
+            shell(lambda az: hairline(az) + .10, crown, .0035)
         for row, el in enumerate(np.linspace(.68, 1.44, 13)):
+            if style == 'twoblock' and el < .86:
+                continue
             m = int(34 * np.cos(el) + 7)
             for j in range(m):
                 az = -np.pi + 2 * np.pi * (j + .5 * (row % 2) + rng.uniform(-.2, .2)) / m
@@ -319,7 +338,7 @@ def hair(new_mesh, P, gi, faces, J, names, R):
                     lock(az, el, (mir * .42 + rng.uniform(-.15, .25), -.85), rng.uniform(.050, .074) * R.get('fringe', 1.), rng.uniform(.0095, .0135), rng.uniform(.006, .013), rng.uniform(.0, .012), False)
                 else:
                     lock(az, el, (.25 * np.sign(az) + rng.uniform(-.25, .25), -.95), rng.uniform(.050, .070), rng.uniform(.010, .014), rng.uniform(.004, .009), rng.uniform(-.001, .006), False)
-        for az in np.linspace(-np.pi, np.pi, 54, endpoint=False):
+        for az in np.linspace(-np.pi, np.pi, 54 if style != 'twoblock' else 0, endpoint=False):
             for lv in (.08, .28, .48, .70):
                 hl = hairline(az)
                 if hl < .55:
@@ -399,7 +418,7 @@ def wear(new_mesh, P, gi, faces, J, names, R):
     AZ = np.linspace(0, 2 * np.pi, 48, endpoint=False)
     if 'band' in W:
         lv = lambda az: .50 + .10 * np.cos(az)
-        up = .011 if R.get('style', 'short') == 'short' else 0.   # over the locks, not under them
+        up = .011 if R.get('style', 'short') in ('short', 'twoblock') else 0.   # over the locks, not under them
         rs = [np.array([on(az, lv(az) + e, h + (up if h > .005 else 0)) for az in AZ]) for e, h in ((-.115, .003), (-.10, .0100), (0, .0115), (.10, .0100), (.115, .003))]
         v, f = loft(rs)
         parts.append((v, f, 0))

@@ -5,16 +5,20 @@ The .bin holds a JSON header and small typed arrays that src/mods/50-athlete.js 
   magic 'TTA1', u32 header length, header, then the arrays (offsets in the header, 4-byte aligned)
 Everything that has one plain colour is one draw call ("plain", coloured by slot). The shirt and the shorts get the texture
 layout of the original game's kits (u goes round the body from the chest, v from hem to neck), so every kit just fits.
-usage: python3 tools/athletes.py [name ...]
+The shoes stay the original game's (they carry its shoe shop), so they are left out here.
+usage: python3 tools/athletes.py <folder with .glb files> [low]
+  low: the lightened versions (godot/tools/blender/lighten.py), written to public/models/low
+  a file called <who>@<haircut>.glb only gives that person's hair and headband
 """
 import io, json, pathlib, struct, sys
 import numpy as np
 from PIL import Image
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC, OUT = ROOT / 'godot/art/athletes', ROOT / 'public/models'
+SRC, LOW = pathlib.Path(sys.argv[1]), 'low' in sys.argv[2:]
+OUT = ROOT / 'public/models' / ('low' if LOW else '')
 KIND = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 WIDE = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
-PLAIN = ['Hair', 'Trim', 'Gum', 'Midsole', 'Upper', 'ShoeCollar', 'Socks', 'Band', 'Cap', 'Frame']     # slot numbers, shared with the game
+PLAIN = ['Trim', 'Cap', 'Frame']     # slot numbers, shared with the game
 SEAM = 140.5        # share of the upper arm (0-255) where the shirt stops and the sleeve begins; the game's shader cuts at the same number
 # heights of the rows of the original torso mesh (its v counts rows, not height)
 ROWS = [0, .06, .14, .3, .52, .7, .8, .86, .9, .935, .962, .984, 1]
@@ -52,6 +56,7 @@ def weld(p):
 
 
 def smooth(g, f, times):
+    times = max(2, times // 4) if LOW else times
     at = weld(g['p'])
     n, e = at.max() + 1, at[np.concatenate([g['t'][:, [0, 1]], g['t'][:, [1, 2]], g['t'][:, [2, 0]]])]
     e = np.concatenate([e, e[:, ::-1]])
@@ -111,7 +116,7 @@ def soften(g, bones, times):
     g['j'], g['w'] = j, np.take_along_axis(W, j, 1)
 
 
-def covered(g, cloths):
+def covered(g, cloths, hip):
     """body triangles that lie right under cloth all round: never seen, and they would poke through when the arm moves"""
     p, n, hid = g['p'], g['n'] / np.linalg.norm(g['n'], axis=1, keepdims=True), np.zeros(len(g['p']), bool)
     for c, thick in cloths:
@@ -132,10 +137,10 @@ def covered(g, cloths):
             t = (e2[near] * q).sum(1) / det
             hid[i] |= bool(((u > -.02) & (v > -.02) & (u + v < 1.04) & (t > 0) & (t < thick)).any())
     at, t = weld(p), g['t']
-    for _ in range(2):                                    # stay clear of the edge of the cloth
+    for k in range(2):                                    # stay clear of the edge of the cloth (the light mesh: one wide ring, at the legs only)
         open_ = np.zeros(at.max() + 1, bool)
         open_[at[t[(~hid[t]).any(1)]]] = True
-        hid &= ~open_[at]
+        hid &= ~open_[at] if not LOW else ~open_[at] | (p[:, 1] > hip) | (k > 0)
     return hid[t].all(1)
 
 
@@ -162,6 +167,11 @@ def pack(name):
                      uv=a.get('TEXCOORD_0', np.zeros((len(a['POSITION']), 2))), t=acc(p['indices']).reshape(-1, 3).astype(int))
             colours[mat['name']] = srgb(mat['pbrMetallicRoughness'].get('baseColorFactor', [1, 1, 1]))
             parts[mat['name']] = g
+    for n in ('Gum', 'Midsole', 'Upper', 'ShoeCollar'):
+        parts.pop(n)
+    who, _, cut = name.partition('@')
+    if cut:
+        parts = {n: g for n, g in parts.items() if n in ('Hair', 'Band')}
     out = {}
 
     def add(key, g, uv=None, tri=None, slot=0):
@@ -176,10 +186,18 @@ def pack(name):
     def take(g, idx):
         return {k: v[idx] if k != 't' else v for k, v in g.items()}
 
-    for n in ('Jersey', 'Shorts'):
-        soften(parts[n], len(bones), 10 if n == 'Jersey' else 4)
-    hid = covered(parts['Skin'], [(parts['Jersey'], .06), (parts['Shorts'], .07), (parts['Socks'], .03)])
-    parts['Skin']['t'] = parts['Skin']['t'][~hid]
+    if not cut:
+        q, hip = parts['Jersey']['p'].copy(), at['thigh_r'][1]          # the shirt ends at the hips: longer, it would drape between the thighs of a crouching player
+        low, end = q[:, 1].min(), hip - .005
+        top = at['spine_01'][1]
+        if low < end:
+            q += parts['Jersey']['n'] * [1, 0, 1] * (np.clip((top - q[:, 1]) / (top - low), 0, 1) * .012)[:, None]
+            q[:, 1] = np.where(q[:, 1] < top, top - (top - q[:, 1]) * (top - end) / (top - low), q[:, 1])
+        parts['Jersey']['p'] = q
+        for n in ('Jersey', 'Shorts'):
+            soften(parts[n], len(bones), 10 if n == 'Jersey' else 4)
+        hid = covered(parts['Skin'], [(parts['Jersey'], .06), (parts['Shorts'], .07), (parts['Socks'], .03)], hip)
+        parts['Skin']['t'] = parts['Skin']['t'][~hid]
     for n, g in parts.items():
         if n in ('Skin', 'Eyes'):
             g['uv'] = np.stack([g['uv'][:, 0], 1 - g['uv'][:, 1]], 1)
@@ -217,6 +235,19 @@ def pack(name):
                 u = np.arctan2(q @ x, q @ z) / (2 * np.pi) % 1
                 old, tri, uv = round_uv(g['p'], sel, u, np.clip((t + .02) / (L + .02), 0, 1) * .97 + .015)
                 add('sleeve' + s.upper(), take(g, old), uv, tri, slot=arm[old, k])
+        elif n == 'Hair':
+            add('hair', g, np.stack([g['uv'][:, 0], 1 - g['uv'][:, 1]], 1))
+        elif n == 'Band':
+            q = g['p'] - (g['p'].min(0) + g['p'].max(0)) / 2
+            tilt = np.polyfit(q[:, 2], q[:, 1], 1)[0]
+            v = q[:, 1] - tilt * q[:, 2]
+            old, tri, uv = round_uv(g['p'], g['t'], np.arctan2(q[:, 0], q[:, 2]) / (2 * np.pi) % 1, (v - v.min()) / np.ptp(v))
+            add('band', take(g, old), uv, tri)
+        elif n == 'Socks':
+            y, side = g['p'][:, 1], np.sign(g['p'][:, 0])
+            u = np.arctan2(np.abs(g['p'][:, 0]) - at['foot_l'][0], g['p'][:, 2] - at['foot_l'][2]) / (2 * np.pi) % 1
+            old, tri, uv = round_uv(g['p'], g['t'], u, 1 - np.clip((y - at['foot_l'][1]) / (y.max() - at['foot_l'][1]), 0, 1))   # the sock pictures have the cuff at 0
+            add('socks', take(g, old), uv, tri)
         elif n == 'Shorts':
             y = g['p'][:, 1]
             # round each leg on the outside; the inside of the thigh takes the plain cloth of the front and the back, not a side stripe
@@ -229,10 +260,8 @@ def pack(name):
         else:
             if n not in PLAIN:
                 sys.exit(f'{name}: material {n} is not in PLAIN')
-            if n == 'Hair':
-                g['uv'] = np.stack([g['uv'][:, 0], 1 - g['uv'][:, 1]], 1)
             add('plain', g, slot=PLAIN.index(n))
-    blob, head = b'', dict(bones=bones, parent=parent, rest=[[round(float(x), 5) for x in r] for r in rest], colours=colours, parts={})
+    blob, head = b'', dict(parts={}) if cut else dict(bones=bones, parent=parent, rest=[[round(float(x), 5) for x in r] for r in rest], colours=colours, parts={})
     lo = min(g['p'].min() for g in out.values())
     hi = max(g['p'].max() for g in out.values())
     head['range'] = [float(lo), float(hi)]
@@ -257,16 +286,18 @@ def pack(name):
     h = json.dumps(head, separators=(',', ':')).encode()
     h += b' ' * (-(len(h) + 8) % 4)
     (OUT / f'{name}.bin').write_bytes(b'TTA1' + struct.pack('<I', len(h)) + h + blob)
-    for m in j['materials']:
+    for m in [] if cut else j['materials']:
         t = m['pbrMetallicRoughness'].get('baseColorTexture')
         if not t:
             continue
         im = Image.open(io.BytesIO(view(j['images'][j['textures'][t['index']]['source']]['bufferView']))).convert('RGB')
+        if LOW:
+            im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
         im.save(OUT / (f'{name}.jpg' if m['name'] == 'Skin' else 'eye.jpg'), quality=86)
         print(name, m['name'], im.size, end=' ')
     print((OUT / f'{name}.bin').stat().st_size // 1024, 'KB', {k: g['t'].shape[0] for k, g in out.items()})
 
 
 OUT.mkdir(parents=True, exist_ok=True)
-for name in sys.argv[1:] or sorted(p.stem for p in SRC.glob('*.glb')):
+for name in sorted(p.stem for p in SRC.glob('*.glb')):
     pack(name)

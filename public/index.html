@@ -22017,14 +22017,16 @@ setTimeout(statOpen,3000); document.addEventListener('visibilitychange',()=>{ if
 // serves; its simple parts are only no longer drawn. After every update the joints it worked out are handed to a skinned
 // body (public/models, packed by tools/athletes.py), whose bones are put in the same place. If a model cannot be loaded
 // the old figure stays, so a match never depends on it.
-const SKN={on:true,dir:'models/',cache:new Map(),flat:false,LEG:.861,ARM:.573,
-  slots:['Hair','Trim','Gum','Midsole','Upper','ShoeCollar','Socks','Band','Cap','Frame']};
+const SKN={on:true,dir:'models/',cache:new Map(),ready:new Map(),LEG:.861,ARM:.573,
+  white(){ return SKN.wt||(SKN.wt=canvasTex(4,4,(x,W,H)=>{ x.fillStyle='#fff'; x.fillRect(0,0,W,H); })); },
+  slots:['Trim','Cap','Frame']};
 const sknQ=()=>new T.Quaternion(), SKN_M=new T.Matrix4();
 
 // ---- loading
-function sknLoad(name){
-  if(!SKN.cache.has(name)) SKN.cache.set(name,(async()=>{
-    const r=await fetch(SKN.dir+name+'.bin'); if(!r.ok) throw new Error('model '+name+' '+r.status);
+const sknDir=()=>SKN.dir+(SET.quality==='low'||(SET.quality==='mid'&&(COARSE||LOW_HW))?'low/':'');
+function sknLoad(file){ const name=file.split('/').pop(), dir=file.slice(0,-name.length);
+  if(!SKN.cache.has(file)) SKN.cache.set(file,(async()=>{
+    const r=await fetch(file+'.bin'); if(!r.ok) throw new Error('model '+name+' '+r.status);
     const b=await r.arrayBuffer(), dv=new DataView(b); if(dv.getUint32(0)!==0x54544131) throw new Error('model '+name+': not a TTA1 file');
     const hl=dv.getUint32(4,true), h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl))), o0=8+hl, [lo,hi]=h.range, parts={};
     for(const k in h.parts){ const p=h.parts[k], g=new T.BufferGeometry(), n=p.n, q=new Uint16Array(b,o0+p.p,n*3), P=new Float32Array(n*3), u=new Int16Array(b,o0+p.uv,n*2), U=new Float32Array(n*2);
@@ -22034,29 +22036,31 @@ function sknLoad(name){
       g.setAttribute('normal',new T.BufferAttribute(new Int8Array(b,o0+p.nm,n*4),4,true));
       g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(b,o0+p.j,n*4),4)); g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(b,o0+p.w,n*4),4,true));
       g.setAttribute('shade',new T.BufferAttribute(new Uint8Array(b,o0+p.o,n*2),2)); g.setIndex(new T.BufferAttribute(new Uint16Array(b,o0+p.x,p.i),1)); parts[k]=g; }
-    const tex=f=>new T.TextureLoader().loadAsync(SKN.dir+f).then(t=>{ t.anisotropy=4; t.flipY=true; return t; });
-    const [skin,eye]=await Promise.all([tex(name+'.jpg'),SKN.eye||(SKN.eye=tex('eye.jpg'))]);
-    return {name,h,parts,skin,eye}; })().catch(e=>{ SKN.cache.delete(name); throw e; }));
-  return SKN.cache.get(name); }
+    const tex=f=>new T.TextureLoader().loadAsync(f).then(t=>{ t.anisotropy=4; t.flipY=true; return t; });
+    const [skin,eye]=name.includes('@')?[]:await Promise.all([tex(file+'.jpg'),SKN.eye||(SKN.eye=tex(dir+'eye.jpg'))]);
+    const M={file,name,h,parts,skin,eye}; SKN.ready.set(file,M); return M; })().catch(e=>{ SKN.cache.delete(file); throw e; }));
+  return SKN.cache.get(file); }
 
 // ---- surfaces: the hall's own lights, dimmed where the body shades itself, light bleeding through skin, strands in the hair
-function sknMat(kind,map,pal,flip){
+function sknMat(kind,map,pal,flip,sock,gain){ const hair=kind==='hair';
   const low=SET.quality==='low', m=new (low?T.MeshLambertMaterial:T.MeshStandardMaterial)({map:map||null,color:0xffffff});
-  if(!low){ m.roughness={skin:.56,eyes:.18,plain:.62}[kind]||.78; m.metalness=0; }
-  if(/^(shirt|sleeve|shorts|plain)/.test(kind)) m.side=T.DoubleSide;
-  m.onBeforeCompile=s=>{ if(pal) s.uniforms.pal={value:pal}; if(flip) s.uniforms.flipU=flip;
-    s.vertexShader='attribute vec2 shade; varying vec2 vShade;'+(flip?'uniform float flipU;':'')+(pal?'varying vec2 vHair;':'')+'\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n vShade=vec2(shade.x/255.,shade.y);'+(flip?' if(flipU>.5) vUv.x=2.-vUv.x;':'')+(pal?' vHair=uv;':''));
+  if(!low){ m.roughness={skin:.56,eyes:.18,plain:.62,hair:.5}[kind]||.78; m.metalness=0; }
+  if(/^(shirt|sleeve|shorts|plain|hair)/.test(kind)) m.side=T.DoubleSide;
+  m.onBeforeCompile=s=>{ if(pal) s.uniforms.pal={value:pal}; if(flip) s.uniforms.flipU=flip; if(sock) s.uniforms.sock=sock; s.uniforms.gain=gain;
+    s.vertexShader='attribute vec2 shade; varying vec2 vShade;'+(flip?'uniform float flipU;':'')+(hair?'varying vec2 vHair;':'')+(sock?'uniform vec2 sock;':'')+'\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+(sock?'\n if(position.y>.075&&sock.x>1.) transformed=vec3(position.x,.075+(position.y-.075)*sock.x,position.z)+normal*.012*smoothstep(.1,.3,position.y*sock.x);':'')).replace('#include <uv_vertex>','#include <uv_vertex>\n vShade=vec2(shade.x/255.,shade.y);'+(flip?' if(flipU>.5) vUv.x=2.-vUv.x;':'')+(hair?' vHair=uv;':''));
     let f=s.fragmentShader.replace('#include <aomap_fragment>',`{ float ao=vShade.x; float up=.5+.5*normal.y;
       ${kind==='skin'?'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.35,.5,.15))),diffuseColor.rgb,.86); vec3 dim=pow(vec3(ao),vec3(.7,.95,1.05));':'vec3 dim=vec3(.1+.9*ao);'}
       reflectedLight.indirectDiffuse*=dim*${kind==='skin'?'1.75':kind==='plain'?'1.2':'1.25'}; reflectedLight.directDiffuse*=mix(vec3(.42),vec3(1.),dim); ${low?'':'reflectedLight.directSpecular*=ao;'}
-      float rim=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.55,.68,1.)*rim*ao*(.3+.7*up)*${kind==='eyes'?'0.':'.42'}; }`);
+      float rim=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.55,.68,1.)*rim*ao*(.3+.7*up)*${kind==='eyes'?'0.':'.42'};
+      reflectedLight.indirectDiffuse*=gain; reflectedLight.directDiffuse*=gain; ${low?'':'reflectedLight.directSpecular*=gain;'} }`);
     if(kind==='shirt'||kind.startsWith('sleeve')) f=f.replace('#include <map_fragment>',`if(vShade.y${kind==='shirt'?'>=':'<'}140.5) discard;\n#include <map_fragment>`);     // the seam of the sleeve
-    if(pal) f=f.replace('#include <color_fragment>',`#include <color_fragment>
-      int sl=int(vShade.y+.5); diffuseColor.rgb=pal[sl];
-      if(sl==0){ float v=1.-vHair.y, lock=floor(vHair.x), x=vHair.x*26.+lock*7., i=floor(x), fr=x-i; fr=fr*fr*(3.-2.*fr);
+    if(sock) f=f.replace('#include <map_fragment>',`if(1.-vUv.y>sock.y) discard;\n#include <map_fragment>`);
+    if(pal) f=f.replace('#include <color_fragment>',`#include <color_fragment>\n diffuseColor.rgb=pal[int(vShade.y+.5)];`);
+    if(hair) f=f.replace('#include <color_fragment>',`#include <color_fragment>
+      { float v=1.-vHair.y, lock=floor(vHair.x), x=vHair.x*26.+lock*7., i=floor(x), fr=x-i; fr=fr*fr*(3.-2.*fr);
         float s=mix(fract(sin(i*91.7)*4375.85),fract(sin((i+1.)*91.7)*4375.85),fr); s=mix(.5,s,clamp(1.-fwidth(x)*.7,0.,1.));
         diffuseColor.rgb*=(.55+.8*s)*(.85+.3*fract(lock*.37))*mix(.6,1.15,smoothstep(0.,.5,v)); }`);
-    s.fragmentShader='varying vec2 vShade;'+(pal?'varying vec2 vHair; uniform vec3 pal['+SKN.slots.length+'];':'')+'\n'+f; };
+    s.fragmentShader='varying vec2 vShade; uniform float gain;'+(hair?'varying vec2 vHair;':'')+(pal?'uniform vec3 pal['+SKN.slots.length+'];':'')+(sock?'uniform vec2 sock;':'')+'\n'+f; };
   m.customProgramCacheKey=()=>'skn'+kind.replace(/[RL]$/,'')+(low?'l':'')+(pal?'p':'')+(flip?'f':''); return m; }
 
 // ---- the body
@@ -22073,23 +22077,28 @@ class SkinBody{
     const bones=this.rest.map(()=>new T.Bone()), self=this;
     this.sk=new T.Skeleton(bones,bones.map(()=>new T.Matrix4()));
     this.sk.update=function(){ if(this.boneTexture&&self.dirty){ self.dirty=false; this.boneTexture.needsUpdate=true; } };      // boneMatrices are written by write()
-    this.pal=SKN.slots.map(n=>new T.Color(...(h.colours[n]||[1,1,1]))); this.flip={value:0}; this.mesh={};
-    for(const k in M.parts){ const o=new T.SkinnedMesh(M.parts[k],null); this.mesh[k]=o;
-      o.bindMode='detached'; o.bind(this.sk,new T.Matrix4()); o.frustumCulled=false; o.castShadow=true; o.receiveShadow=false; o.raycast=()=>{}; o.userData.skn=true; this.g.add(o); }
+    this.pal=SKN.slots.map(n=>new T.Color(...(h.colours[n]||[1,1,1]))); this.flip={value:0}; this.sock={value:new T.Vector2(1,1)}; this.gain={value:ath.isPreview?.6:1};      // the locker and portrait lights are much stronger than a hall's
+    this.mesh={};
+    for(const k in M.parts) this.part(k,M.parts[k]);
     this.mats();
     const f=this.fing={}; for(const s of ['r','l']){ const d=this.jr('middle_01_'+s).sub(this.jr('hand_'+s)).normalize(), th=this.jr('index_01_'+s).sub(this.jr('pinky_01_'+s)); th.addScaledVector(d,-th.dot(d)).normalize(); f[s]=[d,th,d.clone().cross(th).multiplyScalar(s==='r'?-1:1)]; }
     this.batQ=sknFrame(f.r[0].clone().multiplyScalar(.62).addScaledVector(f.r[1],.78),f.r[2]).invert(); this.handQ=sknFrame(f.l[0],f.l[2]).invert();
     const L=(a,b)=>this.jr(a).distanceTo(this.jr(b)); this.leg=L('calf_r','thigh_r')+L('foot_r','calf_r'); this.armL=L('lowerarm_r','upperarm_r')+L('hand_r','lowerarm_r');
     this.mid0=this.jr('upperarm_l').add(this.jr('upperarm_r')).multiplyScalar(.5); this.hip0=this.jr('thigh_l').add(this.jr('thigh_r')).multiplyScalar(.5);
     this.chestQ=sknFrame(this.mid0.clone().sub(this.hip0),this.jr('upperarm_l').sub(this.jr('upperarm_r'))).invert(); }
+  part(k,geo){ const o=new T.SkinnedMesh(geo,null); this.mesh[k]=o; o.bindMode='detached'; o.bind(this.sk,new T.Matrix4()); o.frustumCulled=false; o.castShadow=true; o.receiveShadow=false; o.raycast=()=>{}; o.userData.skn=true; this.g.add(o); }
+  // another haircut (and the headband that fits over it): the parts of a <who>@<haircut> file
+  cut(H){ const P=H?H.parts:this.M.parts; for(const k of ['hair','band']) if(P[k]){ if(this.mesh[k]) this.mesh[k].geometry=P[k]; else this.part(k,P[k]); } else if(this.mesh[k]&&!H) { this.g.remove(this.mesh[k]); this.mesh[k].material.dispose(); delete this.mesh[k]; } this.mats(); this.dress(); }
   jr(n){ return this.rest[this.id[n]].clone(); }
-  mats(){ const M=this.M; this.q=SET.quality==='low'; for(const k in this.mesh){ const o=this.mesh[k], old=o.material;
-      o.material=k==='skin'?sknMat('skin',M.skin):k==='eyes'?sknMat('eyes',M.eye):k==='plain'?sknMat('plain',null,this.pal):sknMat(k,old&&old.map,null,this.flip); if(old&&old.dispose) old.dispose(); } }
+  mats(){ const M=this.M; this.q=SET.quality; for(const k in this.mesh){ const o=this.mesh[k], old=o.material;
+      const n=null, g=this.gain; o.material=k==='skin'?sknMat('skin',M.skin,n,n,n,g):k==='eyes'?sknMat('eyes',M.eye,n,n,n,g):k==='plain'?sknMat('plain',n,this.pal,n,n,g):k==='hair'?sknMat('hair',n,n,n,n,g):sknMat(k,old&&old.map||SKN.white(),n,this.flip,k==='socks'?this.sock:n,g); if(old&&old.dispose) old.dispose(); } }
   // what the player wears: the same pictures the old figure had on
-  dress(){ const a=this.a, m=a.m, put=(k,src)=>{ const mt=this.mesh[k].material, t=src.map||null; if(t&&t.wrapS!==T.RepeatWrapping){ t.wrapS=T.RepeatWrapping; t.needsUpdate=true; }
-      if((mt.map||null)!==t){ if(!mt.map!==!t) mt.needsUpdate=true; mt.map=t; } mt.color.copy(src.color); if(mt.emissive&&src.emissive){ mt.emissive.copy(src.emissive); if(mt.emissiveMap!==src.emissiveMap){ mt.emissiveMap=src.emissiveMap; mt.needsUpdate=true; } mt.emissiveIntensity=src.emissiveIntensity; } };
+  dress(){ const a=this.a, m=a.m, put=(k,src)=>{ const mt=this.mesh[k].material, t=src.map||SKN.white(); if(t&&t.wrapS!==T.RepeatWrapping){ t.wrapS=T.RepeatWrapping; t.needsUpdate=true; }
+      mt.map=t; mt.color.copy(src.color); if(mt.emissive&&src.emissive){ mt.emissive.copy(src.emissive); if(mt.emissiveMap!==src.emissiveMap){ mt.emissiveMap=src.emissiveMap; mt.needsUpdate=true; } mt.emissiveIntensity=src.emissiveIntensity; } };
     put('shirt',m.torso.material); put('sleeveR',m.sleeveR.material); put('sleeveL',m.sleeveL.material); put('shorts',m.shorts.material);
-    const c=(n,col)=>this.pal[SKN.slots.indexOf(n)].copy(col); c('Trim',a.trimMat.color); c('Hair',a.hairMat.color); c('Band',a.bandMat.color); c('Upper',a.shoeM.up.color); c('Midsole',a.shoeM.sole.color); c('Gum',a.shoeM.gum.color); }
+    put('socks',m.sockL.material); this.sock.value.set(a.sockLen>.5?1.5:1,a.sockLen<.2?.42:9); if(this.mesh.band){ put('band',a.bandMat); this.mesh.band.visible=!!(a.band&&a.band.visible); }
+    if(this.mesh.hair) this.mesh.hair.material.color.copy(a.hairMat.color); this.pal[0].copy(a.trimMat.color); if(a.look&&a.look.cap&&a.look.cap.col) this.pal[1].set(a.look.cap.col); if(a.look&&typeof a.look.visor==='string') this.pal[1].set(a.look.visor);
+    this.g.visible=m.torso.visible; }
   fk(n){ const i=this.id[n], p=this.par[i]; this.P[i].copy(this.rest[i]).sub(this.rest[p]).applyQuaternion(this.D[p]).add(this.P[p]); }
   limb(a,b,c,target,pole){ const I=this.id, A=this.P[I[a]], r1=this.jr(b).sub(this.jr(a)), r2=this.jr(c).sub(this.jr(b)), l1=r1.length(), l2=r2.length(), d=target.clone().sub(A);
     const L=clamp(d.length(),Math.abs(l1-l2)+.02,(l1+l2)*.998); d.normalize(); const x=(l1*l1-l2*l2+L*L)/(2*L), h=Math.sqrt(Math.max(0,l1*l1-x*x)), q=pole.clone().addScaledVector(d,-pole.dot(d));
@@ -22109,7 +22118,7 @@ class SkinBody{
     let a=0; for(let k=0;k<3;k++){ const b='thumb_0'+(k+1)+'_'+s; a+=thumb*.5; this.fk(b); this.D[I[b]].copy(Dh).multiply(sknQ().setFromAxisAngle(hinge,a*.6)).multiply(sknQ().setFromAxisAngle(f[0],a*(s==='r'?.5:-.5))); } }
   solve(dt){
     const a=this.a, I=this.id, D=this.D, P=this.P, g=this.g, V3=(x,y,z)=>new T.Vector3(x,y,z), left=!!a.lefty, J=a.joints;
-    if(this.q!==(SET.quality==='low')) this.mats();
+    if(this.q!==SET.quality){ this.mats(); this.dress(); }
     g.position.set(a.pos.x,0,a.pos.z); g.rotation.y=Math.atan2(a.f.x,a.f.z); g.scale.x=left?-1:1; this.flip.value=left?1:0; g.updateMatrix();
     const inv=SKN_M.copy(g.matrix).invert().clone(), at=v=>v.clone().applyMatrix4(inv), dir=v=>{ const e=inv.elements; return V3(e[0]*v.x+e[4]*v.y+e[8]*v.z,e[1]*v.x+e[5]*v.y+e[9]*v.z,e[2]*v.x+e[6]*v.y+e[10]*v.z); };
     const j={}; for(const n in J) j[n]=at(J[n].position);
@@ -22143,26 +22152,41 @@ class SkinBody{
     for(let k=0;k<2;k++){ const s=k?'r':'l', F=feet[k], Df=F.toe.clone().multiply(sknAxis(1,0,0,F.pitch)), br=this.jr('ball_'+s), an=this.jr('foot_'+s), pv=F.pitch>=0?V3(br.x,0,br.z):V3(an.x,0,an.z);
       this.fk('thigh_'+s); const ank=pv.clone().sub(V3(an.x,0,an.z)).applyQuaternion(F.toe).add(F.p).add(an.clone().sub(pv).applyQuaternion(Df)), kn=(k?j.knR:j.knL).clone().addScaledVector(k?j.hiR:j.hiL,-.5).addScaledVector(F.p,-.5).normalize().add(V3(0,0,.25).applyQuaternion(F.toe));
       this.limb('thigh_'+s,'calf_'+s,'foot_'+s,ank,kn); D[I['foot_'+s]].copy(Df); this.fk('ball_'+s); D[I['ball_'+s]].copy(F.pitch>=0?F.toe:Df); }
-    this.write(); }
+    this.write();
+    g.updateMatrix(); for(const [w,s2,on] of [[a.wbR,'r',a.wbR.visible],[a.wbL,'l',a.wbL.visible]]) if(on){ const e=P[I['lowerarm_'+s2]], h=P[I['hand_'+s2]]; limb(w,e.clone().lerp(h,.76).applyMatrix4(g.matrix),e.clone().lerp(h,.95).applyMatrix4(g.matrix),a.fem?.031:.036); } }
   write(){ const B=this.sk.boneMatrices, one=new T.Vector3(1,1,1), v=new T.Vector3(); for(let i=0;i<this.rest.length;i++){ v.copy(this.rest[i]).applyQuaternion(this.D[i]).negate().add(this.P[i]); SKN_M.compose(v,this.D[i],one).toArray(B,i*16); } this.dirty=true; }
   dispose(){ if(this.g.parent) this.g.parent.remove(this.g); this.sk.dispose(); for(const k in this.mesh) this.mesh[k].material.dispose(); }
 }
 
 // ---- in the game
-function sknHide(a){ // the old parts stay in the scene (rules, shadows on the floor and pop-ups read them) but are on no layer
-  a.root.traverse(o=>{ if(!(o.isMesh||o.isLine)||o.userData.skn||o.layers.mask===0) return; for(let p=o;p&&p!==a.root;p=p.parent) if(p===a.paddle) return; o.layers.mask=0; o.userData.sknHid=true; }); }
+function sknHide(a){ // the old parts stay in the scene (rules, shadows on the floor and pop-ups read them) but are on no layer. The racket, the shoes and the wristbands are still the original ones
+  const keep=new Set([a.paddle,a.m.footL,a.m.footR,a.wbR,a.wbL]);
+  a.root.traverse(o=>{ if(!(o.isMesh||o.isLine)||o.userData.skn||o.layers.mask===0) return; for(let p=o;p&&p!==a.root;p=p.parent) if(keep.has(p)) return; o.layers.mask=0; o.userData.sknHid=true; }); }
 function sknShow(a){ a.root.traverse(o=>{ if(o.userData.sknHid){ o.layers.mask=1; o.userData.sknHid=false; } }); }
-function sknWear(a,name){ if(a.sknName===name) return; a.sknName=name; if(!name){ if(a.skn){ a.skn.dispose(); a.skn=null; sknShow(a); } return; }
-  sknLoad(name).then(M=>{ if(a.sknName!==name) return; if(a.skn) a.skn.dispose(); const b=a.skn=new SkinBody(a,M); a.root.add(b.g); b.dress(); a.sknN=0; }).catch(e=>{ console.warn('[skin]',e.message); if(a.sknName===name) a.sknName=null; }); }
+function sknWear(a,file,cut){ const key=file+'@'+cut; if(a.sknKey===key) return; a.sknKey=key;
+  const put=(M,H)=>{ if(a.sknKey!==key) return; if(!a.skn||a.skn.M!==M){ if(a.skn) a.skn.dispose(); a.skn=new SkinBody(a,M); a.root.add(a.skn.g); a.sknN=0; } a.skn.cut(H); };
+  const files=[file].concat(cut?[file+'@'+cut]:[]), now=files.map(f=>SKN.ready.get(f)); if(now.every(Boolean)){ put(...now); return; }
+  Promise.all(files.map(sknLoad)).then(r=>put(...r)).catch(e=>{ console.warn('[skin]',e.message); if(a.sknKey===key) a.sknKey=null; }); }
+CEL.on=CEL.olOn=false;       // the comic shading and outlines belonged to the old figures
 { const pp=perfParts; perfParts=function(a){ const L=pp(a); return a.skn?L.filter(x=>!x.o.userData.sknHid&&!x.o.userData.skn):L; }; }      // (it would put the hidden parts back on their layer)
 { const up=Athlete.prototype.update;
-  Athlete.prototype.update=function(t,dt){ up.call(this,t,dt); const b=this.skn; if(!b) return; if((this.sknN=(this.sknN||0)+1)%20===1){ sknHide(this); b.dress(); } b.solve(dt); }; }
+  Athlete.prototype.update=function(t,dt){ if(this.isPreview&&!this.sknOn){ this.sknOn=true; sknDress(this); } up.call(this,t,dt); const b=this.skn; if(!b) return; if((this.sknN=(this.sknN||0)+1)%20===1){ sknHide(this); sknDress(this); } b.g.visible=this.m.torso.visible; b.solve(dt); }; }
 // who is who: every story opponent has a body and a face of their own, everybody else is one of four athletes
 const SKN_WHO={beg1:'uncle',beg2:'granny',b6a:'office',b6b:'student',b5a:'secretary',b5b:'boss',b4a:'office',b4b:'grandpa',b3a:'kai',b3b:'loop',b2a:'coach',b2b:'ace',b1a:'pro',b1b:'kai',semi1:'jun',semi2:'kai',pro1:'pro',pro2:'kai'};
-function sknWho(a){ const L=a.look, st=L&&STORY.find(s=>s.look===L); return st&&SKN_WHO[st.id]||(a.fem?(a.side?'loop':'ace'):(a.side?'kai':'jun')); }
-function sknDress(a){ if(!SKN.on||!a.sknOn) return; sknWear(a,sknWho(a)); if(a.skn) a.skn.dress(); }
+const SKN_CUT={jun:'short',ace:'bob'};      // the haircut that is already on the model
+function sknWho(a){ const L=a.look, st=L&&STORY.find(s=>s.look===L); if(st&&SKN_WHO[st.id]) return [SKN_WHO[st.id],''];
+  const h=a.hairStyle||'short', own=a.fem?(a.side&&h==='pony'?'loop':'ace'):(a.side&&h==='short'?'kai':'jun'), cut=/^(short|buzz|twoblock|part|pony|bun|bob)$/.test(h)?h:'short'; return [own,!SKN_CUT[own]||SKN_CUT[own]===cut?'':cut]; }
+function sknDress(a){ if(!SKN.on||!a.sknOn) return; const [w,cut]=sknWho(a); sknWear(a,a===PORT.ath?SKN.dir+'low/'+w:sknDir()+w,cut); if(a.skn) a.skn.dress(); }
 for(const f of ['setLook','setBody','setOutfit']){ const o=Athlete.prototype[f]; Athlete.prototype[f]=function(...x){ const r=o.apply(this,x); sknDress(this); return r; }; }
 players.forEach(a=>{ a.sknOn=true; sknDress(a); });
+{ const pr=pvRefresh; pvRefresh=function(){ const r=pr(); if(PV.ath&&PV.ath.skn) PV.ath.skn.g.visible=PV.mode==='kit'; return r; }; }
+// portraits are drawn in one go, so the light models are fetched ahead, one at a time once the game is up; a portrait asked for before that shows the old figure and is not kept
+{ const es=portraitExprSpec; portraitExprSpec=function(...x){ const r=es(...x); return SKN.on?{...r,lookY:r.lookY+.06,camY:r.camY+.03,fov:r.fov*1.05}:r; };     // the new heads sit a little higher
+  const po=portraitOf; let done=false;
+  portraitOf=function(c){ const u=po(c); if(!done&&!(PORT.ath&&PORT.ath.skn)) PORT.cache.clear(); return u; };
+  const names=['jun','ace','loop','kai',...['buzz','twoblock','part','pony','bun','bob'].map(h=>'jun@'+h),...['short','buzz','twoblock','part','pony','bun'].map(h=>'ace@'+h),...new Set(Object.values(SKN_WHO))];
+  const go=async()=>{ for(const n of names) await sknLoad(SKN.dir+'low/'+n).catch(()=>{}); done=true; PORT.cache.clear(); for(const k in OFP) delete OFP[k]; if($('gear')&&!$('gear').hidden) renderGear(); };
+  SKN.fetchAll=()=>SKN.all||(SKN.all=go()); if(SKN.on) setTimeout(SKN.fetchAll,4000); }
 /*MODS-END*/
 previewUnlockAll();
 requestAnimationFrame(frame);

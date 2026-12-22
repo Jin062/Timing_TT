@@ -6,7 +6,7 @@ import bpy, bmesh
 from mathutils import Matrix, Vector
 import mh
 import paint
-from recipes import RECIPES
+from recipes import RECIPES, HAIRCUTS
 
 S = .1  # MakeHuman works in decimetres
 
@@ -169,7 +169,8 @@ def rim(ob, width, inward=.004):  # folds the open edges of a garment inwards so
 
 
 def build(name, out, preview=None):
-    R = RECIPES[name]
+    name, _, haircut = name.partition('@')            # 'jun@bob': the same person with another haircut (the web game lets the player choose)
+    R = dict(RECIPES[name], **HAIRCUTS[haircut]) if haircut else RECIPES[name]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     v0, uvs, faces, fuv, groups = mh.load_obj()
     v = mh.shape(v0, R['shape'])

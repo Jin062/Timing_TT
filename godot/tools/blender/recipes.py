@@ -63,3 +63,11 @@ RECIPES = {
     'pro': dict(shape=person(.9, -.05, .5, .8, .8, 0, head__head_diamond=.4, cheek__cheek_bones_incr=.5, chin__chin_prominent_incr=.35, eyes__eye_scale_decr=.1, nose__nose_greek_incr=.3),
                 fit=.55, skin=(.74, .52, .39), hair_color=BLACK, seed=52, style='buzz', brow=1.25, wear=('band',)),
 }
+
+# the haircuts of the web game's character screen, for the two players a person can be (jun, ace)
+HAIRCUTS = {
+    'short': dict(style='short', fringe=1., part=1), 'buzz': dict(style='buzz'), 'twoblock': dict(style='twoblock', fringe=1.05, part=-1), 'part': dict(style='short', fringe=.72, part=-1, seed=33),
+    'pony': dict(style='ponytail'), 'bun': dict(style='bun'), 'bob': dict(style='bob'), 'bald': dict(style='bald'),
+}
+for _h in HAIRCUTS.values():
+    _h['wear'] = ('band',)
