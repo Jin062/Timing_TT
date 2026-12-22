@@ -16210,12 +16210,13 @@ function atbDyn(a,b){ const A=a.split(';'), B=b.split(';'); let n=0; if(A.length
 // ---------- camera (WTT broadcast perspective: lower sightline + tighter telephoto compression) ----------
 let camBase={y:2.46,z:4.42,fov:33,ly:.82,lz:-.32};
 const _camBaseV=new T.Vector3(), _camBackV=new T.Vector3(), _camPts=[];
+const PHL=matchMedia('(orientation:landscape) and (max-height:500px) and (min-width:540px)');   // a phone held sideways: its own HUD places, see #phoneLand
 function layout(){
   const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false);
   // In a match the touch buttons float over the bottom of the court. The picture is drawn as if the window were taller
   // by their height and the top of it cut off, so the play sits in the clear area above the buttons.
   const play=!document.body.classList.contains('home')&&!document.body.classList.contains('boot');
-  const d=play?Math.round(Math.min(h*.25,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hudBot'))||0)*.5)):0;
+  const d=play?PHL.matches?72:Math.round(Math.min(h*.25,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hudBot'))||0)*.5)):0;
   camera.aspect=w/(h+d);
   // WTT broadcast baseline (~19 deg desktop, ~21 deg tablet, ~23.5 deg portrait mobile): table fills frame, net & spin arcs pop
   camBase=camera.aspect<.9?{y:3.0,z:4.85,fov:56,ly:.74,lz:-.6}/* (patch_portcam) higher and further back: the near player filled the lower half */:camera.aspect<1.4?{y:2.72,z:4.68,fov:39,ly:.78,lz:-.34}:{y:2.46,z:4.42,fov:33,ly:.82,lz:-.32};
@@ -16604,9 +16605,11 @@ function tickAt(t){
     if(isLob){ const sg=G.path.segs[0]; _camPts.push(posAt(G.path,sg.t0+sg.T*.5)); }   // keep lob apex visible
     _camBaseV.copy(camera.position); _camBackV.copy(_camBaseV).sub(camLook).normalize();
     const maxD=isLob?8.5:5.2; let need=maxD;
+    // on a phone held sideways the near edge of the table stays above the serve panel, or above the shot buttons
+    const phl=PHL.matches&&SET.cam!=='high', edge=phl?-1+2*(G.phase==='serveWait'&&G.server===0?106:76)/innerHeight:0, edgeUp=()=>!phl||(proj.set(0,TH,HALF).project(camera),proj.y>edge);
     for(let d=0;d<=maxD;d+=.15){
       camera.position.copy(_camBaseV).addScaledVector(_camBackV,d); camera.lookAt(camLook); camera.updateMatrixWorld();
-      if(_camPts.every(q=>{ proj.copy(q).project(camera); return Math.abs(proj.x)<.92&&proj.y<.88&&proj.y>-.93; })){ need=d; break; }
+      if(_camPts.every(q=>{ proj.copy(q).project(camera); return Math.abs(proj.x)<.92&&proj.y<.88&&proj.y>-.93; })&&edgeUp()){ need=d; break; }
     }
     G.camFit=(G.camFit||0)+(need-(G.camFit||0))*(1-Math.exp(-dt*(need>(G.camFit||0)?5.2:1.8)));
     camera.position.copy(_camBaseV).addScaledVector(_camBackV,G.camFit);
@@ -23052,5 +23055,110 @@ html:root body #gear#gear .gnote{
   box-shadow:none!important;
   background:rgba(255,255,255,.035)!important;
   border-radius:10px!important;
+}
+</style>
+<style id="phoneLand">
+/* A phone held sideways. The middle belongs to the play: score and balance stand top left, like on a TV broadcast, the
+   small tools top right, the shot buttons under the thumbs, and the serve panel lies along the bottom edge. */
+@media (orientation:landscape) and (max-height:500px) and (min-width:540px){
+  html{--pl-l:calc(env(safe-area-inset-left,0px) + 10px);--pl-r:calc(env(safe-area-inset-right,0px) + 10px);--pl-t:calc(env(safe-area-inset-top,0px) + 6px);--pl-b:calc(env(safe-area-inset-bottom,0px) + 6px);--pl-w:clamp(214px,35vw,310px)}
+  html body:not(.home):not(.boot) .wrap{grid-template-columns:var(--pl-w) 1fr;grid-template-rows:auto 1fr auto;gap:4px;padding:var(--pl-t) var(--pl-r) var(--pl-b) var(--pl-l)}
+  html body:not(.home):not(.boot) .wrap>header{grid-column:2;grid-row:1;justify-self:end}
+  html:root body:not(.home):not(.boot) .hdr-r .iconbtn{height:40px!important;min-height:40px!important} html:root body:not(.home):not(.boot) :is(#muteBtn,#fsBtn){width:42px!important}
+  html:root body:not(.home):not(.boot) #board.board{grid-column:1;grid-row:1;justify-self:start;align-self:start;width:var(--pl-w)!important;min-width:0!important;max-width:none!important;min-height:0;height:36px;padding:0 8px!important;gap:6px!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  html:root body:not(.home):not(.boot) #board .side{gap:6px!important;min-width:0}
+  html:root body:not(.home):not(.boot) #board .score{width:34px!important;min-width:34px!important;height:28px!important}
+  html:root body:not(.home):not(.boot) #board .name{font-size:12px!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html:root body:not(.home):not(.boot) #board .mid{min-width:0}
+  html body:not(.home):not(.boot) .pads{grid-row:3}
+  html body .tacthud{left:var(--pl-l);top:calc(var(--pl-t) + 39px);transform:none;width:var(--pl-w);box-sizing:border-box;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;padding:4px 8px}
+  html body .tact-lbl span{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html body .tact-od{min-width:58px;padding:2px 6px}
+  html body .flowb{left:var(--pl-l);top:calc(var(--pl-t) + 80px);padding:4px 10px 4px 8px}
+  html body .flowb i{font-size:20px} html body .flowb b{font-size:11px}
+  html:root body .bigscore{top:20%;gap:8px} html:root body .bigscore b{width:84px;height:66px;font-size:44px;border-radius:16px}
+  /* tools: symbol over a small label */
+  html body .cuebar{left:auto;right:var(--pl-r);top:calc(var(--pl-t) + 44px);height:42px;padding:0 3px;gap:0}
+  html body .cuebar .cbbtn{flex-direction:column;justify-content:center;gap:2px;width:48px;height:40px;padding:0;box-sizing:border-box}
+  html body .cuebar .cbbtn svg{width:16px;height:16px}
+  html body .cuebar .cbbtn span:not(.cbkbd){font-size:9px;line-height:1.1;max-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html body .cuebar .cbkbd,html body .cuebar .cbsep{display:none}
+  html body .scoutpop{left:auto;right:var(--pl-r);top:calc(var(--pl-t) + 90px)}
+  html body .techtoast{right:var(--pl-r);top:calc(var(--pl-t) + 90px)}
+  /* shot buttons */
+  html:root body:not(.home):not(.boot) .pads.touch{flex-wrap:nowrap}
+  html:root body:not(.home):not(.boot) .pads.touch .pserve{order:0;flex:none;display:grid;grid-template-columns:52px 118px 52px;gap:5px} html:root body:not(.home):not(.boot) .pads.touch .pserve .pad{width:auto}
+  html:root body:not(.home):not(.boot) .pads.touch .pserve .pad{min-height:42px}
+  html:root body:not(.home):not(.boot) .pads.touch .pshot{grid-template-columns:repeat(2,clamp(88px,12.5vw,112px))}
+  html:root body:not(.home):not(.boot) .pads.touch .pshot .pad{min-height:62px}
+  html body:not(.home):not(.boot):not(.tutmode) .pads.touch .pshot .pad.serveonly{display:none}
+  html body:not(.home):not(.boot) .swipe{left:calc(50% + 4px);bottom:var(--pl-b);font-size:11px;max-width:calc(100% - 480px);line-height:1.3;border-radius:12px}
+  html body .shotmeter{right:var(--pl-r);bottom:auto;top:calc(var(--pl-t) + 90px);padding:5px 9px} html body.tutmode .shotmeter{top:calc(var(--pl-t) + 92px)}
+  /* serve panel: along the bottom edge, in place of the shot buttons it repeats */
+  html body:has(#svCard:not([hidden])) .pads,html body:has(#svCard:not([hidden])) .swipe,html body:has(#svCard:not([hidden])) .shotmeter{visibility:hidden}
+  html body .svcard{left:50%;bottom:var(--pl-b);width:min(760px,calc(100vw - var(--pl-l) - var(--pl-r)));max-width:none;padding:4px 7px 6px;border-radius:12px}
+  html body .svcard .svc-head{padding-bottom:3px;font-size:11px;line-height:1.1;flex-wrap:nowrap;white-space:nowrap;overflow:hidden} html body .svcard .svc-head b{font-size:12px}
+  html body .svcard .svc-body:not(.svc-motview){flex-wrap:nowrap;gap:6px;height:62px}
+  html body .svcard .svc-body:not(.svc-motview) .svc-kinds{flex:1 1 0;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  html body .svcard .svc-k{padding:2px} html body .svcard .svc-k kbd,html body .svcard .svc-mot kbd{display:none}
+  html body .svcard .svc-k svg{width:20px;height:20px}
+  html body .svcard .svc-map{flex:none;gap:0} html body .svcard .svc-map svg{width:80px;height:50px} html body .svcard .svc-cap{font-size:9px;line-height:12px}
+  html body .svcard .svc-mot{flex:0 0 76px;width:76px;min-width:0;padding:2px 6px}
+  html body .svcard .svc-mot>span:first-of-type{display:none}
+  html body .svcard .svc-body:not(.svc-motview) .svc-fire{flex:0 0 clamp(84px,13vw,112px)} html body .svcard .svc-body:not(.svc-motview) .svc-fire span{display:none}
+  /* motion picker: two rows of motions, toss heights and done beside them */
+  html:root body .svcard .svc-body.svc-motview{flex-wrap:nowrap;gap:6px;height:108px}
+  html:root body .svcard .svc-mlist{flex:1 1 0;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr);gap:4px;max-height:none;overflow:visible}
+  html:root body .svcard .svc-mt{min-height:0;padding:2px;gap:0;position:relative} html:root body .svcard .svc-mt svg{width:16px;height:16px} html:root body .svcard .svc-mt b{font-size:11px;line-height:1.15} html:root body .svcard .svc-mt small{font-size:9px;line-height:1.1}
+  html:root body .svcard .svc-hide{position:absolute;right:3px;top:3px;font-size:6px;margin:0}
+  html:root body .svcard .svc-toss{flex:0 0 88px;display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:4px} html:root body .svcard .svc-tb{min-height:0;padding:0 6px} html:root body .svcard .svc-tb small{font-size:9px} html:root body .svcard .svc-tb svg{height:20px}
+  html:root body .svcard .svc-done{flex:0 0 72px;min-width:0} html:root body .svcard .svc-done span{display:none}
+  /* tutorial and practice card: a narrow column on the left, clear of the buttons */
+  html:root body.tutmode:not(.home):not(.boot) #tut.tut{left:var(--pl-l)!important;right:auto!important;top:var(--pl-t)!important;transform:none!important;width:clamp(230px,38vw,320px)!important;max-width:none!important;max-height:calc(100% - 74px)!important;overflow:auto;box-sizing:border-box;padding:8px 12px!important;font-size:12px}
+  html:root body .tut p{font-size:12px!important;line-height:1.35!important;margin:4px 0!important} html:root body .tut .tutdemo .tdtxt{display:none}
+  html:root body .tut .tutdemo{padding:4px 8px!important;display:flex!important;align-items:center;justify-content:space-between} html:root body .tut .tutdemo[hidden]{display:none!important}
+  html:root body .tut .tutprog{margin-top:4px} html:root body .tutsay,html:root body .tutsay.first{left:calc(50% + 19vw)!important;right:auto!important;top:112px!important;bottom:auto!important;transform:translateX(-50%)!important;max-width:calc(56vw - 20px)!important;font-size:16px!important;white-space:nowrap}
+  html:root body:not(.home):not(.boot) .pads:not(.touch){flex-wrap:nowrap;justify-content:space-between} html:root body:not(.home):not(.boot) .pads:not(.touch) .pgrp{flex:none} html:root body:not(.home):not(.boot) .pads:not(.touch) .pgrp:first-child{margin-left:0}
+  /* result: title and score share one row, the numbers stand side by side, the buttons keep a row of their own */
+  html:root body:has(#menu:not([hidden])) :is(.tacthud,.cuebar,.flowb,.shotmeter,.swipe,.spintag){visibility:hidden!important} html:root body:has(#menu:not([hidden])) #board.board{opacity:0;pointer-events:none}
+  html:root body:has(#menu.isover:not([hidden])) .wrap>header{visibility:hidden}
+  html:root body #menu{padding:var(--pl-t) var(--pl-r) var(--pl-b) var(--pl-l)!important;box-sizing:border-box}
+  html:root body #menu.isover>.card{max-height:100%;width:min(860px,100%);max-width:none;margin:auto}
+  html:root body #menu.isover #resHero{grid-template-columns:auto auto 1fr!important;align-items:center;justify-items:start;gap:0 34px!important;padding:8px 22px 0 44px!important}
+  html:root body #menu.isover .rwl{font-size:24px!important;height:auto;padding-top:5px!important;padding-bottom:5px!important}
+  html:root body #menu.isover .rwl::before,html:root body #menu.isover .rwl::after{top:8px;height:30px}
+  html:root body #menu.isover .rscore{margin:0;gap:8px} html:root body #menu.isover .rscore span{width:58px;height:42px;font-size:27px}
+  html:root body #menu.isover .rsub{margin:0;justify-self:end}
+  html:root body #menu.isover #resGrid{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)!important;padding:10px 14px 0!important;gap:8px!important}
+  html:root body #menu.isover .rcol{gap:6px} html:root body #menu.isover .rcol:first-child{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start} html:root body #menu.isover .rstats{gap:6px}
+  html:root body #menu.isover .rbox{padding:6px 12px} html:root body #menu.isover .rbox h4{margin-bottom:2px;font-size:12px!important}
+  html:root body #menu.isover .rtile{padding:6px 10px} html:root body #menu.isover .rtile small{font-size:11px} html:root body #menu.isover .rtile b{font-size:clamp(16px,2.5vw,21px)!important;white-space:nowrap;margin-top:1px}
+  html:root body #menu.isover #resPing{font-size:22px}
+  html:root body #menu.isover .rgl{gap:4px} html:root body #menu.isover .rgl .gitem{padding:4px 8px}
+  html:root body #menu.isover .card>*:not(#resHero):not(#resGrid){margin-left:14px;margin-right:14px}
+  html:root body #menu.isover>.card>.cardbtns{margin-top:6px!important;margin-bottom:0!important;padding:4px 0 8px;gap:8px!important;background:rgb(16,20,38)}
+  html:root body #menu.isover>.card>.cardbtns .go{min-height:42px;padding:4px 10px;font-size:15px!important;white-space:nowrap} html:root body #menu.isover>.card>.cardbtns #again{font-size:18px!important}
+  html:root body #menu #czEsc{display:none}
+  /* pause: everything on one screen, two buttons a row */
+  html:root body #menu:not(.isover)>.card{padding:12px 16px 14px!important;gap:8px!important;max-width:520px!important;max-height:100%!important;margin:auto}
+  html:root body #menu:not(.isover)>.card h2{font-size:24px!important;margin:0!important} html:root body #menu:not(.isover)>.card #menuText{margin:0!important}
+  html:root body #menu:not(.isover)>.card>.cardbtns{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:4px 0 0!important}
+  html:root body #menu:not(.isover)>.card>.cardbtns .go{min-height:46px!important;height:auto!important;margin:0!important;width:auto!important;padding:6px 10px!important} html:root body #menu:not(.isover)>.card>.cardbtns .go[hidden]{display:none!important}
+  html:root body #menu:not(.isover)>.card>.cardbtns #resume{grid-column:1/-1;min-height:56px!important}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:540px) and (max-width:739px){
+  html:root body .tact-lbl span{display:none} html:root body .tact-lbl{justify-content:flex-end} html:root body .tact-side.r .tact-lbl{justify-content:flex-start}
+  html:root body:not(.home):not(.boot) .swipe{left:var(--pl-l);transform:none;bottom:calc(var(--pl-b) + 47px);max-width:124px;text-align:left;font-size:10px;padding:3px 8px}
+  html{--pl-w:clamp(178px,31vw,240px)}
+  html:root body .cuebar .cbbtn{width:44px} html:root body .cuebar .cbbtn span:not(.cbkbd){max-width:43px}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:540px) and (max-width:639px){
+  html:root body .cuebar .cbbtn{width:40px} html:root body .cuebar .cbbtn span:not(.cbkbd){max-width:40px;letter-spacing:-.04em}
+  html:root body:not(.home):not(.boot) #board.has-rally .mid-rally{display:none}
+  html:root body #menu.isover .rtile{padding:6px 7px} html:root body #menu.isover .rtile small{font-size:10px;white-space:nowrap;letter-spacing:-.03em}
+  html:root body #menu.isover #resGrid{padding:8px 10px 0!important;gap:6px!important} html:root body #menu.isover .rbox{padding:5px 8px}
+  html:root body #menu.isover .rgl .gitem{padding:3px 6px} html:root body #menu.isover .rgl .gitem *{font-size:9.5px!important;white-space:nowrap;letter-spacing:-.02em} html:root body #menu.isover .rcol:first-child{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  html:root body #menu.isover .rping{display:block} html:root body #menu.isover .rping span{display:block;text-align:left;font-size:10px;line-height:1.3}
+  html:root body #menu.isover .rlv{gap:6px} html:root body #menu.isover .xpnum,html:root body #menu.isover .xpnum *{font-size:10px!important;white-space:nowrap}
 }
 </style></body></html>
