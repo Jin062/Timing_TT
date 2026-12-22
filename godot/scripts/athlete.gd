@@ -1,21 +1,22 @@
 class_name Athlete
 extends Node3D
-## A player: the skinned model plus a small full-body solver. Every frame it is told where the racket should be; the
-## trunk turns, the arm follows by inverse kinematics, and the feet step on their own when the body moves away from them.
-## "Player space" is (right, up, forward), so one stroke table serves both ends of the table.
+## A player: the skinned model, moved by the motion code of the original web game. "brain" (scripts/motion/motion.gd) is
+## that code carried over line by line: it decides how the player walks, steps, winds up, swings, serves and reacts, and
+## says where the joints, the racket and the shoes are. solve() puts this model's own bones into that position.
 
-## Every stroke, serve and celebration is a recording of the original web game's players (art/motion/clips.json,
-## 60 frames a second). A frame is 55 numbers: 14 points as (right, up, forward) - hips, shoulders, elbows, hands, knees
-## and feet (right one first), head, racket - then the blade axis, the forehand face's normal, where the head points,
-## and trunk yaw, hip yaw, pelvis height, lean.
-
-const N := 55
+const Motion := preload("res://scripts/motion/motion.gd")
+const V3 := preload("res://scripts/motion/v3.gd")
+const Node3 := preload("res://scripts/motion/node3.gd")
 const LAG := 0.06             # from the key press to the ball leaving the racket, as in the original
-const HOLD := -0.10           # a wind-up waits here for the key
-const LEG := 0.861            # leg and arm length of the recorded players
+const PLAN := 0.14            # a computer player starts the forward swing this long before contact
+const SERVE_LEAD := 0.2       # and a server this long
+const LEG := 0.861            # leg and arm length of the original players
 const ARM := 0.573
-static var clips := {}        # stroke -> [{a: first frame, n: frames, f: numbers, c: contact point}]
+const JOINTS := ["hiR", "hiL", "shR", "shL", "elR", "elL", "haR", "haL", "knR", "knL"]
+enum {HIP_R, HIP_L, SH_R, SH_L, EL_R, EL_L, HA_R, HA_L, KN_R, KN_L, BAT, BAT_Y, BAT_Z, HEAD_Y, HEAD_Z, FREE, FREE_D, FREE_N,
+	FOOT_L, FOOT_R, TOE_L, TOE_R, MISC, BODY, N}      # what one frame of the body holds, all in world space
 
+var brain: Motion
 var skel: Skeleton3D
 var racket: Node3D
 var id := {}
@@ -24,38 +25,18 @@ var parent := PackedInt32Array()
 var D: Array[Basis] = []            # rotation of each bone away from its rest pose, in model space
 var P := PackedVector3Array()       # posed joint positions
 var fingers := {}
-
-var home := Vector3.ZERO
-var goal := Vector3.ZERO
-var speed := 0.0
 var facing := 0.0
 var look := Vector3(0, 1, 0)
-var pose := PackedFloat32Array()    # the frame the body is in now
-var stroke := ""
-var s_t0 := 0.0                     # time of contact
-var s_point := Vector3.ZERO         # contact point, world
-var s_from := PackedFloat32Array()   # the frame being blended away from
-var s_t := 0.0                      # place in the clip, seconds from contact
-var s_clip := {}
-var s_live := false                 # true once the key was pressed; before that the wind-up waits
-var s_off := Vector3.ZERO           # how far the ball is from where the recorded player met it
-var blend := 1.0
-var blend_len := 0.12
-var now_t := 0.0
-var serve_clip := {}
-var power := 0.0
-var mood := ""                      # "win", "lose", "" ; played between points
-var mood_t := 0.0
-var cele := "fist"
-var tossing := false
-var free_hand := Vector3.ZERO       # world target of the free hand while tossing
-var idle_seed := 0.0
-var feet := [Vector3.ZERO, Vector3.ZERO]
-var foot_from := [Vector3.ZERO, Vector3.ZERO]
-var foot_t := [1.0, 1.0]
-var foot_len := 0.17
-var hop := 0.0
-var clock := 0.0
+var pose := PackedVector3Array()    # the frame shown now
+var last := PackedVector3Array()    # the two newest frames of the brain, when it runs slower than the picture
+var next := PackedVector3Array()
+var owed := 0.0
+var half_rate := false              # weak devices: think 30 times a second, draw in between
+var mood := ""                      # "win", "lose", "champ" or "": between points
+var met := {}                       # the stroke being played: when and where it meets the ball
+var stepping := [false, false]
+var give := Vector3.ZERO             # how far the hips move towards the ball because this body's arms are short
+var holding := 0.0                  # 1 while the free hand carries the ball
 var materials := {}
 var hand_ := 1.0                    # -1: left-handed
 var body: Node3D                   # holds skeleton and racket; mirrored for a left-hander
@@ -79,10 +60,8 @@ func setup(model: PackedScene, bat: PackedScene, kit: Dictionary, left := false)
 	racket = bat.instantiate()
 	body.add_child(racket)
 	dress(kit)
-	load_clips()
-	pose = clips["ready"][0].f.duplicate()
-	set_serve("pend")
-	idle_seed = randf() * 9.0
+	brain = Motion.new()
+	brain.begin(0, left)
 	for s in ["r", "l"]:
 		var f: Vector3 = (jr("middle_01_" + s) - jr("hand_" + s)).normalized()
 		var th: Vector3 = jr("index_01_" + s) - jr("pinky_01_" + s)
@@ -143,220 +122,159 @@ func dress(kit: Dictionary) -> void:
 
 # ---------------------------------------------------------------- what the match asks for
 
-func place(p: Vector3, yaw: float) -> void:
-	position = p
-	home = p
-	goal = p
+func place(p: Vector3, yaw: float) -> void:        # put down somewhere, standing ready
 	facing = yaw
-	rotation.y = yaw
-	for k in 2:
-		feet[k] = foot_home(k)
-		foot_t[k] = 1.0
+	mood = ""
+	brain.begin(0 if cos(yaw) < 0.0 else 1, hand_ < 0.0, Vector3(p.x, 0, p.z), yaw)
+	last = PackedVector3Array()
+	met = {}
+	owed = 0.0 if cos(yaw) < 0.0 else 1.0 / 60.0       # at half rate the two players take turns
+	put_node()
 
 
-func move_to(p: Vector3, secs: float) -> void:
-	goal = p
-	speed = clampf((p - position).length() / maxf(secs, 0.08), 0.6, 6.5)
+func walk_to(p: Vector3, now: float, secs := 0.7) -> void:
+	brain.moveTo(V3.of(p), now, secs, true)
 
 
-static func load_clips() -> void:
-	if not clips.is_empty():
-		return
-	var raw: Dictionary = (load("res://art/motion/clips.json") as JSON).data
-	for k: String in raw:
-		var f := PackedFloat32Array(raw[k].f)
-		var c := {"a": int(raw[k].a), "n": f.size() / N, "f": f}
-		c["c"] = racket_in(frame_at(c, 0.0))
-		var n := k.get_slice("#", 0)
-		if not clips.has(n):
-			clips[n] = []
-		clips[n].append(c)
+func run_to(p: Vector3, now: float, secs: float) -> void:
+	brain.moveTo(V3.of(p), now, secs)
 
 
-static func vec(f: PackedFloat32Array, i: int) -> Vector3:
-	return Vector3(f[i * 3], f[i * 3 + 1], f[i * 3 + 2])
+func stand_for(ball: Vector3, stroke: String) -> Vector3:
+	return brain.standFor(V3.of(ball), stroke).v
 
 
-static func racket_in(f: PackedFloat32Array) -> Vector3:      # centre of the blade
-	return vec(f, 13) + vec(f, 14).normalized() * 0.165
+func wind_up(contact: Vector3, stroke: String, at_time: float, now: float) -> void:
+	brain.startPrep(V3.of(contact), stroke, at_time, now)
 
 
-static func frame_at(c: Dictionary, t: float) -> PackedFloat32Array:
-	var x := clampf(t * 60.0 - c.a, 0.0, c.n - 1.0)
-	var i := int(x)
-	var j := mini(i + 1, c.n - 1)
-	return mix(c.f.slice(i * N, i * N + N), c.f.slice(j * N, j * N + N), x - i)
-
-
-static func mix(a: PackedFloat32Array, b: PackedFloat32Array, k: float) -> PackedFloat32Array:
-	var r := PackedFloat32Array()
-	r.resize(N)
-	for i in N:
-		r[i] = a[i] + (b[i] - a[i]) * k
-	return r
-
-
-static func pick(kind: String, height: float) -> Dictionary:  # the recorded take whose contact was nearest in height
-	load_clips()
-	var best: Dictionary = clips[kind][0]
-	for c: Dictionary in clips[kind]:
-		if absf(c.c.y - height) < absf(best.c.y - height):
-			best = c
-	return best
-
-
-func set_serve(style: String) -> void:
-	serve_clip = clips["serve_" + style][0]
-
-
-func ready_for(kind: String, contact: Vector3, at_time: float) -> void:   # wind up and wait for the key
-	swing(kind, contact, at_time)
-	s_live = false
-
-
-func swing(kind: String, contact: Vector3, at_time: float, pw := 0.0) -> void:
-	var clip: Dictionary = serve_clip if kind == "serve" else pick(kind, contact.y)
-	if stroke != kind or s_live:
-		s_clip = clip
-		start_blend(clampf((at_time - now_t) * 0.8, 0.03, 0.14))
-		s_t = maxf(now_t - at_time, -0.10) if at_time - now_t < 0.12 else now_t - at_time
-	stroke = kind
-	s_t0 = at_time
-	s_point = contact
-	s_live = true
-	power = pw
-
-
-func start_blend(secs: float) -> void:
-	s_from = pose.duplicate()
-	blend = 0.0
-	blend_len = secs
-
-
-func hop_now() -> void:
-	hop = 1.0
+## kind: drive, hookIn, hookOut, flick, banana, strawberry, cut, chop, push, chopBlock, smash, counter, block
+func swing(kind: String, stroke: String, contact: Vector3, now: float, lead: float, extra := {}) -> void:
+	brain.startSwing(kind, stroke, V3.of(contact), now, lead, extra.get("pre", false))
+	for k: String in extra:
+		brain.swing[k] = extra[k]
 
 
 func set_mood(m: String) -> void:
 	if m != mood:
-		start_blend(0.18)
-	mood = m
-	mood_t = 0.0
-	cele = ["fist", "cho", "tap", "nod"].pick_random()
+		mood = m
+		var t: float = brain.clock
+		var dir: float = [1.0, -1.0].pick_random()
+		match m:
+			"win":
+				brain.react = Motion.bag({"kind": "win", "style": ["fistUp", "cho", "cho", "nodWalk"].pick_random(), "t0": t, "dir": dir})
+			"lose":
+				brain.react = Motion.bag({"kind": "lose", "style": ["sighUp", "headShake", "briefReset"].pick_random(), "t0": t, "dir": dir})
+			_:
+				brain.react = null
 
 
 # ---------------------------------------------------------------- per frame
 
-func to_player(world: Vector3) -> Vector3:    # world -> (right, up, forward)
-	var q := to_local(world)
-	return Vector3(-q.x * hand_, q.y, q.z)
-
-
-func target_frame(now: float, dt: float) -> PackedFloat32Array:
-	if stroke != "":
-		var left := s_t0 - now
-		if not s_live:
-			s_t = minf(-left, HOLD)
-			if left < -0.30:                    # the ball went by
-				stroke = ""
-				start_blend(0.25)
-		elif left > dt and s_t < 0.0:
-			s_t += -s_t * dt / (left + dt)      # whatever is left of the forward swing fits the time left
-		else:
-			s_t = maxf(s_t + dt, now - s_t0)
-		if stroke != "" and s_t > (s_clip.n - 1 + s_clip.a) / 60.0:
-			stroke = ""
-			start_blend(0.22)
-		if stroke != "":
-			var f := frame_at(s_clip, s_t)
-			if s_t <= 0.0:
-				s_off = to_player(s_point) - s_clip.c
-				s_off = s_off.limit_length(0.45)
-			var w := exp(-s_t * s_t * (14.0 if s_t < 0.0 else 9.0))
-			for i in 3:
-				f[39 + i] += s_off[i] * w
-				f[21 - 3 + i] += s_off[i] * w               # the hand and half of the elbow follow the racket
-				f[12 + i] += s_off[i] * w * 0.5
-			var give := s_off * w * Vector3(0.22, 0.40, 0.22)  # the body helps: it leans and bends towards the ball
-			for j in 4:
-				for i in 3:
-					f[j * 3 + i] += give[i]
-			return f
-	if tossing:
-		return frame_at(serve_clip, -10.0)
-	match mood:
-		"win":
-			return frame_at(clips["cele_" + cele][0], minf(mood_t, 1.45))
-		"lose":
-			return frame_at(clips["cele_nod"][0], 0.80)
-		"champ":
-			return frame_at(clips["cele_point"][0], minf(mood_t, 0.62 + 0.10 * sin(mood_t * 5.0)))
-	return clips["ready"][0].f
+func put_node() -> void:
+	position = Vector3(brain.pos.v.x, 0, brain.pos.v.z)
+	rotation.y = facing
 
 
 func tick(now: float, dt: float) -> void:
-	clock += dt
-	mood_t += dt
-	# body travel
-	var d := goal - position
-	d.y = 0
-	var step := speed * dt
-	var before := position
-	if d.length() > 0.002:
-		position += d.normalized() * minf(step, d.length())
-	var v := (position - before) / maxf(dt, 1e-4)
-	rotation.y = lerp_angle(rotation.y, facing, 1.0 - exp(-dt * 8.0))
-	hop = maxf(0.0, hop - dt * 4.2)
-	now_t = now
-	var want := target_frame(now, dt)
-	blend = minf(1.0, blend + dt / blend_len)
-	pose = mix(s_from, want, smoothstep(0.0, 1.0, blend)) if blend < 1.0 else want
-	solve(v, dt)
+	if dt <= 0.0:
+		return
+	if mood == "champ" and brain.react == null:          # the winner goes on celebrating
+		brain.react = Motion.bag({"kind": "cele", "id": ["point", "fist", "cho"].pick_random(), "t0": now, "dir": 1.0})
+	var gap := 1.0 / 30.0 if half_rate else 0.0
+	owed += dt
+	if last.is_empty() or owed >= gap:
+		var span := owed
+		owed = fmod(owed, gap) if gap > 0.0 else 0.0
+		span -= owed
+		if last.is_empty():
+			span = maxf(span, 0.001)
+		var n := ceili(span * (32.0 if half_rate else 60.0) - 0.05)
+		for k in range(1, maxi(n, 1) + 1):
+			think(now - owed - span + span * k / maxi(n, 1), span / maxi(n, 1))
+		last = next if not next.is_empty() else read()
+		next = read()
+	pose = next
+	if half_rate:
+		var k := clampf(owed / gap, 0.0, 1.0)
+		pose = PackedVector3Array()
+		pose.resize(N)
+		for i in N:
+			pose[i] = last[i].lerp(next[i], k)
+	meet_ball(now)
+	put_node()
+	position = Vector3(pose[BODY].x, 0, pose[BODY].z)
+	solve(dt)
 
 
-func foot_home(k: int) -> Vector3:          # 0 right, 1 left
-	var s := Vector3(-0.35 if k == 0 else 0.35, 0, -0.08 if k == 0 else 0.10)
-	var c := {}
-	var t := 0.0
-	if stroke != "" and s_t > -0.45:
-		c = s_clip
-	elif tossing or stroke == "serve":
-		c = serve_clip
-		t = -10.0
-	if not c.is_empty():
-		var p := vec(frame_at(c, t), 10 + k)
-		s = Vector3(-p.x, 0, p.z)
-	elif mood != "":
-		s = Vector3(signf(s.x) * 0.22, 0, s.z * 0.4)
-	s.x *= hand_
-	return position + Basis(Vector3.UP, rotation.y) * s
+## A key press leaves 0.06 s for the forward swing, and the original's arm often had not arrived by then. The racket is led
+## to the ball so that it is there at the moment of contact, and let go again during the follow-through.
+func meet_ball(now: float) -> void:
+	var s = brain.swing
+	if s != null and s.t0 != met.get("t0"):
+		met = {"t0": s.t0, "at": s.t0 + s.tc, "c": s.c.v, "tc": maxf(s.tc, 0.02), "off": Vector3.ZERO}
+	if met.is_empty():
+		return
+	var left: float = met.at - now
+	var off: Vector3 = met.off
+	if left > 0.0:
+		var bat := pose[BAT] + pose[BAT_Y] * 0.165
+		off = (met.c - bat) * smoothstep(0.0, 1.0, 1.0 - left / met.tc)
+	elif not met.has("hit"):
+		var bat := pose[BAT] + pose[BAT_Y] * 0.165
+		met["hit"] = true
+		off = (met.c - bat).limit_length(0.6)
+	else:
+		off *= 1.0 - smoothstep(0.0, 0.16, -left)
+	if left > 0.0 or not met.has("shown"):
+		met.off = off
+		if left <= 0.0:
+			met["shown"] = true
+	if off.length_squared() < 1e-6:
+		return
+	if pose == next:
+		pose = pose.duplicate()
+	pose[BAT] += off
+	pose[HA_R] += off
+	pose[EL_R] += off * 0.5
 
 
-func step_feet(v: Vector3, dt: float) -> void:
-	var fast := clampf(v.length() / 3.0, 0, 1)
-	foot_len = lerpf(0.21, 0.12, fast)
+func think(t: float, dt: float) -> void:
+	brain.clock = t
+	brain.lookAt.v = brain.lookAt.v.lerp(look, 1.0 - pow(0.7, dt * 60.0))
+	brain.update(t, dt)
 	for k in 2:
-		if foot_t[k] < 1.0:
-			foot_t[k] = minf(1.0, foot_t[k] + dt / foot_len)
-			if foot_t[k] >= 1.0:
-				stepped.emit(feet[k], fast)
+		var on: bool = brain.feet[k].step != null
+		if stepping[k] and not on:
+			stepped.emit(brain.feet[k].p.v, clampf(brain.vel.v.length() / 3.0, 0.0, 1.0))
+		stepping[k] = on
+
+
+func read() -> PackedVector3Array:
+	var b := brain
+	var o := PackedVector3Array()
+	o.resize(N)
+	for i in JOINTS.size():
+		o[i] = b.joints[JOINTS[i]].position.v
+	var q: Quaternion = b.paddle.quaternion.q
+	o[BAT] = b.paddle.position.v
+	o[BAT_Y] = q * Vector3.UP
+	o[BAT_Z] = q * Vector3.BACK
+	q = b.m.head.quaternion.q
+	o[HEAD_Y] = q * Vector3.UP
+	o[HEAD_Z] = q * Vector3.BACK
+	var h: Dictionary = b.freeHand
+	o[FREE] = h.e.v
+	o[FREE_D] = h.d.v
+	o[FREE_N] = h.n.v
 	for k in 2:
-		var o := 1 - k
-		var h := foot_home(k) + v * 0.10
-		var err: float = Vector2(h.x - feet[k].x, h.z - feet[k].z).length()
-		if foot_t[k] >= 1.0 and foot_t[o] >= 0.75 and err > lerpf(0.09, 0.13, fast):
-			var eo: float = (foot_home(o) + v * 0.10 - feet[o]).length()
-			if err >= eo or foot_t[o] < 1.0:
-				foot_from[k] = feet[k]
-				feet[k] = h
-				foot_t[k] = 0.0
-
-
-func foot_pos(k: int) -> Vector3:
-	var t := smoothstep(0.0, 1.0, foot_t[k])
-	var p: Vector3 = foot_from[k].lerp(feet[k], t) if foot_t[k] < 1.0 else feet[k]
-	p.y = sin(foot_t[k] * PI) * 0.055 if foot_t[k] < 1.0 else 0.0
-	return p
+		o[FOOT_L + k] = b.shoes.p[k].v
+		o[TOE_L + k] = Vector3(sin(b.shoes.yaw[k]), b.shoes.pitch[k], cos(b.shoes.yaw[k]))
+	var held := 1.0 if b.serve != null else 0.0
+	holding += (held - holding) * 0.15
+	o[MISC] = Vector3(h.curl, 1.0 if h.fist else 0.0, holding)
+	o[BODY] = b.pos.v
+	return o
 
 
 # ---------------------------------------------------------------- the solver
@@ -399,106 +317,111 @@ func limb(a: String, b: String, c: String, target: Vector3, pole: Vector3) -> vo
 	P[id[c]] = C
 
 
-func at(i: int) -> Vector3:                 # a point of the current frame in model space
-	return Vector3(-pose[i * 3], pose[i * 3 + 1], pose[i * 3 + 2])
-
-
-func solve(v: Vector3, dt: float) -> void:
+func solve(dt: float) -> void:
 	var inv := body.global_transform.affine_inverse()
-	var breathe := sin(clock * 1.9 + idle_seed) * 0.006
-	var bob := absf(sin(clock * 5.2 + idle_seed)) * 0.014 if mood == "" and stroke == "" else 0.0
-	step_feet(v, dt)
-	var fr := inv * foot_pos(0)
-	var fl := inv * foot_pos(1)
-	# pelvis and chest: heights scaled to these legs, directions taken as recorded
+	var q := PackedVector3Array()             # the frame in model space: +x is the side of the free hand, +z ahead
+	q.resize(N)
+	for i in N:
+		q[i] = inv.basis * pose[i] if i in [BAT_Y, BAT_Z, HEAD_Y, HEAD_Z, FREE_D, FREE_N] else inv * pose[i]
+	# pelvis and chest: heights scaled to these legs, directions as in the original
 	var leg := (jr("calf_r") - jr("thigh_r")).length() + (jr("foot_r") - jr("calf_r")).length()
-	var hips := (at(0) + at(1)) * 0.5
-	var chst := (at(2) + at(3)) * 0.5
+	var hips := (q[HIP_R] + q[HIP_L]) * 0.5
+	var chst := (q[SH_R] + q[SH_L]) * 0.5
 	var pel: int = id["pelvis"]
 	D[id["Root"]] = Basis.IDENTITY
 	P[id["Root"]] = jr("Root")
-	var hv := at(1) - at(0)
+	var hv := q[HIP_L] - q[HIP_R]
 	var hy := atan2(-hv.z, hv.x)
 	var up := (chst - hips).normalized()
 	var right0 := (jr("upperarm_l") - jr("upperarm_r")).normalized()
 	var up0 := ((jr("upperarm_l") + jr("upperarm_r")) * 0.5 - (jr("thigh_l") + jr("thigh_r")) * 0.5).normalized()
-	var side := clampf(-(inv.basis * v).x * 0.045, -0.16, 0.16)
-	var chest := frame(up, at(3) - at(2)) * frame(up0, right0).transposed() * Basis(Vector3.BACK, side) * Basis(Vector3.RIGHT, breathe * 2.0)
-	var tw := atan2(-chest.x.z, chest.x.x)
+	var chest := frame(up, q[SH_L] - q[SH_R]) * frame(up0, right0).transposed()
 	var ln := Vector2(up.x, up.z).length()
-	D[pel] = Basis(Vector3.UP, hy) * Basis(Vector3.RIGHT, ln * 0.45) * Basis(Vector3.BACK, side * 0.4)
-	var y := (hips.y - 0.05) * (leg / LEG) + jr("foot_r").y - bob + sin(hop * PI) * 0.045
+	D[pel] = Basis(Vector3.UP, hy) * Basis(Vector3.RIGHT, ln * 0.45) * Basis(Vector3.BACK, clampf(asin(clampf(hv.normalized().y, -1, 1)), -0.3, 0.3))
+	var ratio := leg / LEG           # long legs bend a little more in the crouch, so the trunk stays low over the table
+	ratio = lerpf(minf(1.0, ratio), ratio, smoothstep(0.68, 0.90, hips.y))
+	var y := (hips.y - 0.05) * ratio + jr("foot_r").y
 	var hip_mid := Vector3(hips.x, minf(y, jr("thigh_r").y - 0.015), hips.z)
-	P[pel] = hip_mid + D[pel] * (jr("pelvis") - (jr("thigh_l") + jr("thigh_r")) * 0.5)
 	var qa := Quaternion(D[pel].orthonormalized())
 	var qb := Quaternion(chest.orthonormalized())
 	var bends := {"spine_01": 0.45, "spine_02": 0.80, "spine_03": 1.0}
-	for n: String in bends:
-		fk(n)
-		D[id[n]] = Basis(qa.slerp(qb, bends[n]))
+	# the racket is where the original has it; the shoulders go over the same spot, and closer if these arms are shorter
+	var ax := q[BAT_Y].normalized()
+	var nn := (q[BAT_Z] - ax * q[BAT_Z].dot(ax)).normalized()
+	var centre := q[BAT] + ax * 0.165
+	var arm_len := (jr("lowerarm_r") - jr("upperarm_r")).length() + (jr("hand_r") - jr("lowerarm_r")).length()
+	for pass_ in 2:
+		P[pel] = hip_mid + D[pel] * (jr("pelvis") - (jr("thigh_l") + jr("thigh_r")) * 0.5)
+		for n: String in bends:
+			fk(n)
+			D[id[n]] = Basis(qa.slerp(qb, bends[n]))
+		if pass_ == 0:
+			var s3 := P[id["spine_03"]]
+			var mid := s3 + chest * ((jr("upperarm_l") + jr("upperarm_r")) * 0.5 - jr("spine_03"))
+			var off := chst - mid
+			off.y = -short_legs(q, hip_mid + Vector3(off.x, 0, off.z), leg * 0.985)
+			var sh_r := s3 + chest * (jr("upperarm_r") - jr("spine_03")) + off
+			var w: Vector3 = centre - ax * 0.118 - bat_hand(ax, nn) * (fingers["r"][0] * 0.070 + fingers["r"][2] * 0.026)
+			var to: Vector3 = w - sh_r
+			var over: float = to.length() - arm_len * 0.97
+			hip_mid += off
+			var want := Vector3.ZERO
+			if over > 0.0:
+				want = to.normalized() * minf(over, 0.32)
+			give = give.lerp(want, 1.0 - exp(-dt * 70.0))
+			hip_mid += give
 	fk("neck_01")
-	# head: looks at the ball, within what a neck can do
-	var hp := P[id["neck_01"]] + chest * Vector3(0, 0.12, 0.02)
-	var lk := (inv * look - hp).normalized()
-	if mood == "lose":
-		lk = Vector3(0.05, -0.55, 0.8).normalized()
-	elif mood != "":
-		lk = at(16).normalized()
-	var yaw := clampf(wrapf(atan2(lk.x, lk.z) - tw, -PI, PI), -1.05, 1.05) + tw
-	var pit := clampf(-asin(clampf(lk.y, -1, 1)), -0.55, 0.62)
-	var hb := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pit)
-	var prev: Basis = get_meta("hb", hb)
-	hb = Basis(Quaternion(prev).slerp(Quaternion(hb), 1.0 - exp(-dt * 14.0)))
-	set_meta("hb", hb)
+	var hz := q[HEAD_Z].normalized()
+	var hx := q[HEAD_Y].cross(hz).normalized()
+	var hb := Basis(hx, hz.cross(hx), hz)
 	D[id["neck_01"]] = Basis(Quaternion(chest.orthonormalized()).slerp(Quaternion(hb), 0.45))
 	fk("head")
 	D[id["head"]] = hb
-	# racket and its arm
-	var ax := at(14).normalized()
-	var nn := at(15)
-	nn = (nn - ax * nn.dot(ax)).normalized()
-	arm("r", at(13) + ax * 0.165, ax, nn, at(4) - (at(2) + at(6)) * 0.5)
-	# free arm, from this body's own shoulder
+	arm("r", centre, ax, nn, q[EL_R] - (q[SH_R] + q[HA_R]) * 0.5)
+	# free arm: the original's gesture from this body's own shoulder; exactly the original's place while it holds the ball
 	var grow := ((jr("lowerarm_l") - jr("upperarm_l")).length() + (jr("hand_l") - jr("lowerarm_l")).length()) / ARM
 	var sh := P[id["spine_03"]] + chest * (jr("upperarm_l") - jr("spine_03"))
-	var lt := sh + (at(7) - at(3)) * grow
-	var la := (at(7) - at(5)).normalized()
-	var ln2 := Vector3(-0.75, -0.55, 0.1)
-	if tossing:
-		lt = inv * free_hand
-		la = Vector3(-0.35, 0.05, 0.93)
-		ln2 = Vector3(0, 1, 0)
-	elif absf(la.dot(ln2.normalized())) > 0.85:
-		ln2 = Vector3(-0.3, 0.1, -0.9)
-	hand("l", lt, la, ln2, at(5) - (at(3) + at(7)) * 0.5)
+	var lt := (sh + (q[FREE] - q[SH_L]) * grow).lerp(q[FREE], pose[MISC].z)
+	hand("l", lt, q[FREE_D], q[FREE_N], q[EL_L] - (q[SH_L] + q[HA_L]) * 0.5, pose[MISC].x, pose[MISC].y)
 	# legs
 	for k in 2:
-		var s := "r" if k == 0 else "l"
-		var sg := -1.0 if k == 0 else 1.0
+		var s := "l" if k == 0 else "r"
+		var fp := q[FOOT_L + k]
+		var t := pose[TOE_L + k]
+		var td := (inv.basis * Vector3(t.x, 0, t.z)).normalized()
+		var toe := Basis(Vector3.UP, atan2(td.x, td.z))
 		fk("thigh_" + s)
-		var fp := fr if k == 0 else fl
-		var lift := fp.y
-		var toe := Basis(Vector3.UP, sg * 0.30 + tw * 0.16)
-		var heel := 0.0
-		if mood == "":
-			heel = 0.14 + (0.25 if foot_t[k] < 1.0 else 0.0) + (0.22 if (tw > 0.35 and k == 0) or (tw < -0.45 and k == 1) else 0.0)
-		var Df := toe * Basis(Vector3.RIGHT, heel)
+		var Df := toe * Basis(Vector3.RIGHT, t.y)
 		var ball_r := jr("ball_" + s)
 		var ank_r := jr("foot_" + s)
-		var ground := Vector3(ball_r.x, 0, ball_r.z)
-		var sole := Vector3(fp.x, lift, fp.z) + toe * Vector3(0, 0, 0.07)
-		var ank := sole + Df * (ank_r - ground) + Vector3(0, 0.0, 0)
-		limb("thigh_" + s, "calf_" + s, "foot_" + s, ank, toe * Vector3(sg * 0.22, 0, 1.0))
+		var pivot := Vector3(ball_r.x, 0, ball_r.z) if t.y >= 0.0 else Vector3(ank_r.x, 0, ank_r.z)     # heel up turns on the ball of the foot, toe up on the heel
+		var ank := fp + toe * (pivot - Vector3(ank_r.x, 0, ank_r.z)) + Df * (ank_r - pivot)
+		var kn := q[KN_L if k == 0 else KN_R] - (q[HIP_L if k == 0 else HIP_R] + fp) * 0.5
+		limb("thigh_" + s, "calf_" + s, "foot_" + s, ank, kn.normalized() + toe * Vector3(0, 0, 0.25))
 		D[id["foot_" + s]] = Df
 		fk("ball_" + s)
-		D[id["ball_" + s]] = toe
+		D[id["ball_" + s]] = toe if t.y >= 0.0 else Df
 	write()
+
+
+func short_legs(q: PackedVector3Array, hip: Vector3, reach_: float) -> float:   # how much lower the hips must be for both feet to stay down
+	var d := 0.0
+	for k in 2:
+		var h := hip + (jr("thigh_l") - jr("thigh_r")) * (0.5 if k == 0 else -0.5)
+		var a := q[FOOT_L + k] + Vector3(0, jr("foot_l").y, 0)
+		var flat := Vector2(h.x - a.x, h.z - a.z).length()
+		d = maxf(d, h.y - a.y - sqrt(maxf(0.04, reach_ * reach_ - flat * flat)))
+	return minf(d, 0.14)
+
+
+func bat_hand(ax: Vector3, nn: Vector3) -> Basis:       # how the hand sits round the handle
+	var f: Array = fingers["r"]
+	return frame(ax, nn) * frame((f[0] * 0.62 + f[1] * 0.78).normalized(), f[2]).transposed()
 
 
 func arm(s: String, centre: Vector3, ax: Vector3, nn: Vector3, pole: Vector3) -> void:
 	var f: Array = fingers[s]
-	var a0: Vector3 = (f[0] * 0.62 + f[1] * 0.78).normalized()
-	var Dh := frame(ax, nn) * frame(a0, f[2]).transposed()
+	var Dh := bat_hand(ax, nn)
 	var wrist: Vector3 = centre - ax * 0.118 - Dh * (f[0] * 0.070 + f[2] * 0.026)
 	reach(s, wrist, Dh, pole)
 	# if the arm was too short the racket goes where the hand really is
@@ -507,12 +430,12 @@ func arm(s: String, centre: Vector3, ax: Vector3, nn: Vector3, pole: Vector3) ->
 	curl(s, Dh, [[0.35, 0.30, 0.20], [0.95, 1.15, 0.7], [1.05, 1.2, 0.75], [1.1, 1.2, 0.8]], 0.55)
 
 
-func hand(s: String, wrist: Vector3, dir: Vector3, palm: Vector3, pole: Vector3) -> void:
+func hand(s: String, wrist: Vector3, dir: Vector3, palm_n: Vector3, pole: Vector3, bend: float, fist: float) -> void:
 	var f: Array = fingers[s]
-	var Dh := frame(dir, palm) * frame(f[0], f[2]).transposed()
+	var Dh := frame(dir, palm_n) * frame(f[0], f[2]).transposed()
 	reach(s, wrist, Dh, pole)
-	var g := 1.45 if (mood == "win" and cele != "nod") or mood == "champ" else 0.10 if tossing else 0.32
-	curl(s, Dh, [[g * 0.8, g, g * 0.7], [g, g, g * 0.7], [g * 1.05, g, g * 0.7], [g * 1.1, g, g * 0.7]], 0.2 if g < 1.0 else 1.5)
+	var g := lerpf(clampf(bend * 0.62, 0.06, 1.1), 1.45, fist)
+	curl(s, Dh, [[g * 0.8, g, g * 0.7], [g, g, g * 0.7], [g * 1.05, g, g * 0.7], [g * 1.1, g, g * 0.7]], lerpf(0.2, 1.5, fist))
 
 
 func reach(s: String, wrist: Vector3, Dh: Basis, pole: Vector3) -> void:

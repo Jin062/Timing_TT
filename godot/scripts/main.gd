@@ -460,6 +460,7 @@ func recast(body: String, kit: Dictionary, hair: String, left: bool, tier: int) 
 	for mi: MeshInstance3D in a.racket.find_children("*", "MeshInstance3D", true, false):
 		mi.layers = 1 | 4
 	a.place(old.position, old.facing)
+	a.half_rate = set_.quality == 0
 	rally.pl[1] = a
 	old.queue_free()
 
@@ -509,9 +510,7 @@ func _process(dt: float) -> void:
 				a.visible = not bat.visible
 			var me := rally.pl[0]
 			me.look = cam.position
-			me.facing = 0.0
 			for a in rally.pl:
-				a.goal = a.position
 				a.tick(rally.clk, dt)
 			rally.ball = Vector3(0, -1, 0)
 			camera_locker(dt)
@@ -572,13 +571,13 @@ func finish(w: int) -> void:
 	t_mode = 0.0
 	rally.state = "idle"
 	hud.live = false
-	rally.pl[w].set_mood("champ")
-	rally.pl[1 - w].set_mood("lose")
 	if w == 0 and stage >= 0 and stage == int(set_.story):
 		set_.story = stage + 1
 		save_settings()
-	rally.pl[w].facing = 0.0
-	rally.pl[w].goal = rally.pl[w].position
+	rally.tell()
+	rally.pl[w].place(rally.pl[w].position, 0.0)
+	rally.pl[w].set_mood("champ")
+	rally.pl[1 - w].set_mood("lose")
 	venue.thrill(1.0)
 	if venue.look.crowd > 0.0:
 		sfx.applause(20)
@@ -944,8 +943,8 @@ func pose_for(what: String) -> void:       # the player steps forward to show th
 	mode = "locker"
 	set_meta("show", what)
 	rally.state = "idle"
-	rally.pl[0].stroke = ""
-	rally.pl[0].tossing = false
+	rally.tell()
+	rally.pl[0].place(rally.pl[0].position, 0.0)
 	rally.pl[0].set_mood("champ" if what == "kit" else "")
 
 
@@ -1208,6 +1207,8 @@ func apply_quality() -> void:
 	vp.scaling_3d_scale = res_scale
 	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][set_.quality]
 	vp.mesh_lod_threshold = [6.0, 2.0, 1.0][set_.quality]
+	for a in rally.pl:
+		a.half_rate = set_.quality == 0
 
 
 func governor(dt: float) -> void:       # keeps slow devices smooth by lowering the 3D resolution, never the game speed

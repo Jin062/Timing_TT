@@ -1,0 +1,1 @@
+cd /tmp/port; node patch.cjs 2>&1 | grep Error; node gd.cjs /home/user/Timing_TT/godot/scripts/motion/motion.gd 2>&1 | grep -E "Error" | cut -c1-900; sed -i "s/CELE, R.id).f(/CELE, R.id).f.call(/" /home/user/Timing_TT/godot/scripts/motion/motion.gd; python3 /tmp/port/splice.py /home/user/Timing_TT/godot/scripts/motion/motion.gd /tmp/port/fast.gd; bash /tmp/chk.sh $1

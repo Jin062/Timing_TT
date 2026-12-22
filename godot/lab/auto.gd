@@ -1,6 +1,8 @@
 extends Node
 # developer tool: "-- shots" takes pictures of each stage, "-- play" lets a bot play a whole match quickly and prints the result
 var main
+var gaps = null        # how far the ball was from the racket at each stroke
+var due := {}
 func pic(n: String) -> void:
 	for i in 2: await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_jpg("/tmp/ath/g_%s.jpg" % n, 0.9)
@@ -22,7 +24,13 @@ func _ready() -> void:
 func adv(secs: float) -> void:   # run the game logic without drawing every frame
 	main.set_process(false)
 	var n := int(secs * 60)
-	for i in n: bot(); main._process(1.0 / 60)
+	for i in n:
+		bot()
+		var was := [main.rally.pl[0].racket_centre(), main.rally.pl[1].racket_centre()] if gaps != null else []
+		main._process(1.0 / 60)
+		if gaps != null and not due.is_empty():
+			var c: Vector3 = due.p; var k: int = due.k
+			gaps.append([c.distance_to(Geometry3D.get_closest_point_to_segment(c, was[k], main.rally.pl[k].racket_centre())), due.n, k]); due = {}
 func bot() -> void:
 	var r = main.rally
 	if main.mode != "play" or not r.human[0]: return
@@ -60,6 +68,8 @@ func play(a: PackedStringArray) -> void:
 		if x.begins_with("gear="): ge = Array(x.substr(5).split(",")).map(func(v): return int(v))
 	main.set_.blade = ge[0]; main.set_.fh = ge[1]; main.set_.bh = ge[2]; main.wear()
 	set_meta("sd", sd); main.set_.level = mini(g, 2); main.set_.points = 11; main.stage = g - 10 if g >= 10 else -1
+	gaps = []; if a.has("half"): main.set_.quality = 0; main.apply_quality()
+	main.rally.hit.connect(func(k, i): var w = main.rally.pl[k].brain.swing; due = {"p": i.p, "k": k, "n": ("you " if k == 0 else "cpu ") + (w.stroke + " " + w.kind) if w != null else "none"}; if a.has("why"): var b = main.rally.pl[k].brain; print("why ", due.n, " tc %.3f late %.3f" % [w.tc, main.rally.clk - w.t0 - w.tc], " c-now ", (w.c.v - i.p).snapped(Vector3.ONE * .01), " feet from place ", (b.standFor(w.c, w.stroke).v - b.pos.v).snapped(Vector3.ONE * .01), " bat ", (main.rally.pl[k].racket_centre() - i.p).snapped(Vector3.ONE * .01), " reach ", snappedf(main.rally.reach_v, .1), " pw ", w.power, " moving ", b.move != null))
 	var why := {}; var ral := []; var wins := 0; var pts := [0, 0]
 	main.rally.point.connect(func(w, k, y): why[str(w) + y] = why.get(str(w) + y, 0) + 1; ral.append(k); if k == 1 and has_meta("dbg"): var r = main.rally; print("ACE ", w, y, " srv ", r.server, " kind ", r.serve_kind, " v ", r.flight.vel[0], " th ", r.t_hit - r.f_t0, " hit ", r.hit_pos, " at ", r.pl[r.server].position, " lp ", r.pl[r.server].goal, " pressed ", r.pressed, " ev ", r.flight.events.slice(0, 4).map(func(e): return str(e.type, e.p.snapped(Vector3.ONE * .01)))))
 	for i in n:
@@ -68,6 +78,9 @@ func play(a: PackedStringArray) -> void:
 		if main.stage >= 0: main.stage = g - 10
 		wins += int(main.rally.score[0] > main.rally.score[1]); pts[0] += main.rally.score[0]; pts[1] += main.rally.score[1]
 	ral.sort()
+	var by := {}
+	for x in gaps: by[x[1]] = by.get(x[1], []) + [x[0]]
+	for k in by: var q: Array = by[k]; q.sort(); print("gap %-16s n %3d median %.3f p90 %.3f max %.3f" % [k, q.size(), q[q.size() / 2], q[int(q.size() * .9)], q[-1]])
 	print("level ", g, " sd ", sd, " wins ", wins, "/", n, " pts ", pts, " rally median ", ral[ral.size() / 2], " p90 ", ral[int(ral.size() * .9)], " max ", ral[-1], " aces ", ral.count(1), " ", why)
 	get_tree().quit()
 func look() -> void:           # one match view, then the same with pieces switched off

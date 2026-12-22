@@ -2,6 +2,8 @@ class_name Rally
 extends Node3D
 ## The match itself: serve, flight, timing, the computer opponent, points and games. Knows nothing about menus or cameras.
 
+const V3 := preload("res://scripts/motion/v3.gd")
+
 signal said(side: int, text: String, tone: String)       # short call-outs over a player
 signal hit(side: int, info: Dictionary)
 signal missed(side: int)
@@ -43,6 +45,7 @@ var event_i := 0
 var ball := Vector3(0, 1, 0)
 var ball_v := Vector3.ZERO
 var serve_kind := "drive"
+var serve_style := "pend"
 var toss_quality := 0.0
 var chance := false
 var aim := 0
@@ -50,6 +53,11 @@ var depth := 0
 var stats := {}
 var auto := false            # both sides played by the computer (menu backdrop, tests)
 var last_why := ""
+var G := {}                 # what the players' motion code wants to know about the match, in the original's words
+var toss_ := {}              # the serve in progress: from, to, start time, length, height, moment of the hit
+var ask := ""                # a serve asked for before the server stood ready
+var reach_v := 0.0          # how fast the receiver has to run, m/s
+var jam := 0.0              # 1: the ball comes straight at the body
 var heat := 0.0              # how awkward the ball in the air is to return, 0 to about 1
 
 
@@ -64,10 +72,33 @@ func begin(sk: Dictionary, points: int, both_cpu: bool) -> void:
 	stats = {"perfect": 0, "hits": 0, "best": 0, "winners": 0, "misses": 0}
 	flight = null
 	for k in 2:
-		pl[k].set_mood("")
-		pl[k].stroke = ""
 		pl[k].place(Vector3(0, 0, 2.05 if k == 0 else -2.05), PI if k == 0 else 0.0)
+	tell()
 	next_serve()
+
+
+const PHASE := {"idle": "pause", "wait": "serveWait", "toss": "toss", "rally": "flight", "dead": "pause"}
+
+
+func tell() -> void:                # keeps both players' motion code up to date
+	G.phase = PHASE[state]
+	G.server = server
+	G.receiver = to_side
+	G.speed = 1.0
+	G.tut = false
+	for key: String in ["inInfo", "cpuPlan"]:
+		G[key] = G.get(key)
+	G.chop = [false, false] if human[1] or skill.get("cut", 0.1) < 0.6 else [false, true]
+	var held = {"kind": charge.kind} if not charge.is_empty() else null
+	for k in 2:
+		var b := pl[k].brain
+		b.G = G
+		b.CHARGE = [held, null]
+		b.mates = [pl[0].brain, pl[1].brain]
+		b.in_match = state != "idle"
+		b.clock = clk
+	if human[0]:
+		pl[0].brain.charge = charged()
 
 
 func ax(side: int) -> float:
@@ -106,38 +137,79 @@ func next_serve() -> void:
 	var r := 1 - server
 	for k in 2:
 		pl[k].set_mood("")
-		pl[k].tossing = false
-	pl[server].set_serve(my_serve if human[server] else skill.get("serves", ["pend", "std", "hook"]).pick_random())
-	pl[server].move_to(Vector3(hx(server) * -0.42, 0, fz(server) * (1.54 + pl[server].serve_clip.c.z)), 0.7)     # the ball is met behind the end line
-	pl[r].move_to(Vector3(hx(r) * -0.18, 0, fz(r) * 2.12), 0.7)
+	G.inInfo = null
+	G.cpuPlan = null
+	toss_ = {}
+	ask = ""
+	tell()
+	var st: String = my_serve if human[server] else skill.get("serves", ["pend", "std", "hook"]).pick_random()
+	serve_style = "" if st == "std" else st
+	var S := pl[server].brain
+	S.prep = null
+	S.swing = null
+	S.serve = Athlete.Motion.bag({"kind": null, "t0": 0.0})
+	var spot := Vector3(hx(server) * -0.55, 0, fz(server) * 2.07)     # the original's backhand corner
+	pl[server].walk_to(spot, clk, maxf(0.8, pl[server].position.distance_to(spot) / 0.9))
+	var o := pl[r].brain
+	o.prep = null
+	o.swing = null
+	o.serve = null
+	o.receiving = true
+	pl[r].walk_to(Vector3(hx(r) * -0.1, 0, fz(r) * 1.92), clk)
 	turn.emit(server)
 
 
-func palm_spot(side: int) -> Vector3:
-	var c: Vector3 = pl[side].serve_clip.c        # tossed from straight below where this serve meets the ball
-	return pl[side].to_global(Vector3(-c.x * pl[side].hand_, minf(c.y - 0.02, 0.98), c.z))
-
-
+## The toss as in the original: from the open palm, a little in towards the body, and down to where this serve meets it.
 func toss(kind: String) -> void:
 	if state != "wait":
 		return
+	var S := pl[server].brain
+	if not S._svReady or S.move != null:       # still walking to the spot: the toss waits
+		ask = kind
+		return
+	ask = ""
 	serve_kind = kind
 	state = "toss"
 	t_state = clk
 	pressed = false
-	flight = Flight.run(palm_spot(server) + Vector3(0, 0.05, 0), Vector3(0, 3.05, 0), Vector3.ZERO, 1.2, -1, false)
-	f_t0 = clk
+	flight = null
 	event_i = 99
-	# the strike: when the ball has come back down to chest-low height
-	for i in range(80, flight.pts.size()):
-		if flight.pts[i].y < clampf(pl[server].serve_clip.c.y, 1.0, 1.12):
-			t_hit = clk + i * Flight.DT
-			break
-	hit_pos = flight.at(t_hit - f_t0)
-	pl[server].swing("serve", hit_pos, t_hit)
-	pl[server].tossing = true
+	var long := 0.62
+	var tall := 0.34
+	var hit_k := 0.9
+	var high: bool = not human[server] and randf() < 0.18
+	if high:
+		long = 1.28
+		tall = 1.9
+		hit_k = 0.975
+	elif serve_style in ["tomahawk", "rtomahawk"]:
+		long = 0.74
+		tall = 0.5
+	var pre := 0.40 if human[server] else 0.0        # time to get ready for the second press
+	var from := pl[server].palm()
+	var start := from
+	var right := Vector3(hx(server), 0, 0)
+	if serve_style == "bhserve":              # carried across to the backhand side first
+		from += right * (0.14 - (from - pl[server].position).dot(right))
+		pre = maxf(pre, 0.4)
+	var to := from.lerp(Vector3(pl[server].position.x, from.y, pl[server].position.z), 0.14 if serve_style == "bhserve" else 0.34)
+	to += right * (-0.04 if serve_style == "rpend" else 0.02 if serve_style == "pend" else 0.0)
+	to.y = maxf(0.81, from.y - (0.055 if high else 0.03))
+	toss_ = {"start": start, "from": from, "to": to, "t0": clk + pre, "T": long, "H": tall, "at": clk, "swung": false}
+	t_hit = clk + pre + long * hit_k
+	hit_pos = toss_pos(t_hit)
+	for key: String in ["kind", "t0", "style", "aim", "T", "high", "squat"]:
+		S.serve[key] = {"kind": "cut" if kind == "cut" else kind, "t0": toss_.t0, "style": serve_style if serve_style != "" else null, "aim": aim * ax(server) if human[server] else 0.0,
+			"T": long, "high": high, "squat": serve_style in ["tomahawk", "rtomahawk", "hook"]}[key]
 	if not human[server]:
 		plan = {"serve_q": randf_range(0.0, clampf(0.15 + skill.slip * 5.5, 0.15, 0.9))}
+
+
+func toss_pos(t: float) -> Vector3:
+	if t < toss_.t0:
+		return toss_.start.lerp(toss_.from, smoothstep(0.0, 1.0, (t - toss_.at) / maxf(0.05, toss_.t0 - toss_.at)))
+	var k := clampf((t - toss_.t0) / toss_.T, 0.0, 1.0)
+	return toss_.from.lerp(toss_.to, k) + Vector3(0, toss_.H * 4.0 * k * (1.0 - k), 0)
 
 
 ## The original controls: a tap in time is an ordinary stroke; holding the key while the ball is on its way winds up, and
@@ -173,7 +245,7 @@ func press(side: int, kind: String, pw := 0.0) -> void:      # kind: drive, cut,
 		toss(kind if kind in ["cut", "knuckle"] else "drive")
 		return
 	if state == "toss" and server == side and not pressed:
-		if clk - t_state > 0.30:
+		if clk > toss_.t0 + 0.05:
 			pressed = true
 			toss_quality = clampf(absf(clk - t_hit) / 0.16, 0.0, 1.0)
 			said.emit(side, "perfect" if toss_quality < 0.35 else "good" if toss_quality < 1.0 else "weak", "good")
@@ -209,29 +281,61 @@ func windows(kind: String) -> Array:
 
 func strike(side: int, kind: String, dt: float, pw := 0.0) -> void:
 	var w := windows(kind)
+	var late: bool = absf(dt) > w[1]
+	# an early press starts a slightly longer swing, a late one a quicker one, so the ball is met near the best spot
 	var ct := clk + Athlete.LAG
+	if late and dt > 0.0:
+		ct = clk + 0.055
+	elif not late and not chance:
+		var off := absf(dt) * (0.45 if dt < 0.0 else 0.3)
+		if kind == "cut" and dt > 0.0:
+			off = minf(off, 0.03)
+		ct = maxf(clk + 0.035, t_hit + Athlete.LAG + signf(dt) * off)
 	var cp := flight.at(ct - f_t0)
-	if absf(dt) > w[1]:
+	var tz := ""
+	if not late and absf(dt) > w[0] and not chance:      # a little early: short and compact; a little late: a full, high loop
+		tz = "rise" if dt < 0.0 else "heavy"
+	var how := {"power": pw if kind != "power" else maxf(pw, 0.7), "aim": aim * hx(side)}
+	if tz != "":
+		how["tz"] = tz
+		how["tzZ"] = 0.35 + 0.65 * clampf((absf(dt) - w[0]) / maxf(0.01, w[1] - w[0]), 0.0, 1.0)
+	if late:
 		stats.misses += 1
-		pl[side].swing(stroke_name(kind, cp), cp + Vector3(0, 0, fz(side) * -0.1), ct)
+		var aim_at := hit_pos + Vector3(0, 0.03, 0) if dt < 0.0 else (hit_pos - Vector3(0, 0.06, 0)).lerp(cp, 0.25)
+		show_swing(side, kind, aim_at, ct, how)
 		said.emit(side, "early" if dt < 0 else "late", "bad")
 		missed.emit(side)
 		return
 	var err := clampf(dt / w[1], -1, 1)
 	pending = {"t": ct, "side": side, "kind": kind, "err": err, "perfect": absf(dt) <= w[0], "aim": aim, "depth": depth, "pw": pw}
-	pl[side].swing(stroke_name(kind, cp), cp, ct, 1.0 if kind == "power" else 0.0)
+	show_swing(side, kind, cp, ct, how)
 
 
-func stroke_name(kind: String, cp: Vector3) -> String:
+func show_swing(side: int, kind: String, cp: Vector3, ct: float, how: Dictionary) -> void:
+	var n := stroke_name(kind, cp)
+	if how.get("tz") == "rise":
+		if n in ["cut", "chop"]:
+			n = "push"
+		elif n == "drive" and absf(cp.z) < Flight.HALF_L + 0.45:
+			n = "banana" if stroke == "bh" else "flick"
+	if n == "smash":
+		how.aim = 0.0
+	how["jam"] = jam
+	how["stretch"] = clampf((reach_v - 1.55) / 1.1, 0.0, 1.0)
+	pl[side].swing(n, stroke, cp, clk, ct - clk, how)
+
+
+func stroke_name(kind: String, cp: Vector3) -> String:      # which of the original's strokes answers this ball
+	var dz := absf(cp.z) - Flight.HALF_L
 	if kind == "cut":
-		return stroke + ("_chop" if absf(cp.z) > 2.05 else "_cut")
-	if stroke == "fh" and (cp.y > 1.16 or (chance and kind == "power")):
-		return "fh_smash"
-	if absf(cp.z) < 1.22:
-		return stroke + "_flick"
-	if not pending.is_empty() and pending.aim != 0:       # wide balls are often hooked, as before
-		return stroke + ("_hookin" if pending.aim * hx(to_side) < 0 else "_hookout")
-	return stroke + "_drive"
+		if top_in() > 0.3 and not chance and dz < 0.62 and cp.y < 1.25:
+			return "chopBlock"
+		return "chop" if dz > 0.7 and cp.y < 1.3 else "push" if dz < 0.45 and cp.y < 1.12 else "cut"
+	if cp.y > 1.5:
+		return "smash"
+	if not chance and cp.y < 1.12 and dz < 0.22:
+		return "banana" if stroke == "bh" else "flick"
+	return "drive"
 
 
 func top_in() -> float:           # +1 heavy topspin, -1 heavy backspin, seen from the ball's own travel
@@ -322,6 +426,7 @@ func shoot(q: Dictionary) -> void:
 	heat = 0.0 if popped else (0.75 if smash else 0.0) + (0.22 if q.perfect else 0.0) + absf(to.x) * 0.45 + (0.18 if kind == "power" else 0.0) + minf(0.45, count * 0.022)
 	if not g.is_empty() and not popped:           # a quick or heavy ball is harder to return, a slow light one easier
 		heat = maxf(0.0, heat + (1.0 / g.time - 1.0) * 1.5 + (g.top - 1.0) * 0.8)
+	G.inInfo = Athlete.Motion.bag({"kind": "cut" if kind == "cut" else "drive", "smash": smash, "chance": popped, "lob": false, "top": clampf(top / 330.0, -1.0, 1.0), "sx": 0.0})
 	launch(side, c, v, spin)
 	count += 1
 	if human[side]:
@@ -345,12 +450,19 @@ func launch(side: int, c: Vector3, v: Vector3, spin: Vector3) -> void:
 	var legal: bool = flight.landed_in(rs) if count > 0 else serve_ok()
 	var th := flight.find_hit(rs) if legal else -1.0
 	t_hit = f_t0 + th if th > 0 else -1.0
-	var me := pl[side]
-	me.move_to(Vector3(clampf(me.position.x * 0.45, -0.5, 0.5) - hx(side) * 0.12, 0, fz(side) * 2.12), 0.55)
+	var me := pl[side].brain        # back to the ready place once the follow-through is mostly done
+	var ready = V3.of(Vector3(hx(side) * -0.1, 0, fz(side) * (1.92 + minf(0.7, count * 0.08))))
+	if chance:
+		pl[side].run_to(ready.v + Vector3(0, 0, fz(side) * [0.12, 0.65, 1.2].pick_random()), clk, 0.72)
+	elif G.chop[side]:
+		pl[side].run_to(ready.v + Vector3(0, 0, fz(side) * 1.15), clk, 0.72)
+	else:
+		me.pendMove = {"p": ready, "at": clk + 0.06, "dur": 0.40}
+	G.cpuPlan = null
+	tell()
 	if th > 0:
 		hit_pos = flight.at(th)
 		approach()
-	pl[to_side].hop_now()
 
 
 func serve_ok() -> bool:
@@ -361,11 +473,16 @@ func approach() -> void:           # the receiver runs to where the contact suit
 	var r := pl[to_side]
 	var rel := (hit_pos.x - r.position.x) * hx(to_side)
 	stroke = "fh" if hit_pos.x * hx(to_side) * 0.6 + rel * 0.4 > -0.06 else "bh"
-	var K: Vector3 = Athlete.pick(stroke + "_drive", hit_pos.y).c
-	var x := hit_pos.x - hx(to_side) * K.x
-	var z := maxf(absf(hit_pos.z) + K.z, Flight.HALF_L + (0.14 if absf(hit_pos.z) < 1.25 else 0.28))
-	r.move_to(Vector3(x, 0, fz(to_side) * z), clampf((t_hit - clk) * 0.72, 0.2, 0.62))
-	r.ready_for(stroke_name("drive", hit_pos), hit_pos, t_hit + Athlete.LAG)
+	var left := t_hit - clk
+	var spot := r.stand_for(flight.at(t_hit + Athlete.LAG - f_t0), stroke)
+	reach_v = Vector2(spot.x - r.position.x, spot.z - r.position.z).length() / maxf(0.3, left)
+	jam = 1.0 if absf(hit_pos.x - r.position.x) < 0.13 and not chance else 0.0
+	r.brain.receiving = false
+	r.run_to(spot, clk, clampf(left * 0.70, 0.20, 0.55))
+	r.wind_up(hit_pos, stroke, t_hit, clk)
+	r.brain.dip = 0.055                       # the split step as the opponent strikes
+	r.brain.prep.jam = jam
+	r.brain.prep.stretch = clampf((reach_v - 1.62) / 1.1, 0.0, 1.0) if not chance else 0.0
 	if not human[to_side]:
 		think()
 
@@ -389,7 +506,8 @@ func think() -> void:
 	if randf() < bad:            # beaten outright, forced into a weak high ball, or a plain mistake
 		var d := randf()
 		slip = "whiff" if d < 0.15 + heat * 0.6 else "pop" if d < 0.72 else "net" if d < 0.87 else "long"
-	plan = {"t": t_hit - Athlete.LAG, "kind": kind, "slip": slip,
+	G.cpuPlan = Athlete.Motion.bag({"kind": {"cut": "cut", "power": "drive"}.get(kind, "drive"), "power": 0.8 if kind == "power" else 0.0})
+	plan = {"t": t_hit + Athlete.LAG - Athlete.PLAN, "kind": kind, "slip": slip,
 		"aim": (1 if randf() < 0.5 else -1) if randf() < L.corner else 0, "depth": 1 if randf() < 0.5 else 0, "perfect": randf() < L.perfect}
 
 
@@ -399,16 +517,18 @@ func tick(dt: float) -> void:
 		"wait":
 			ball = pl[server].palm()
 			ball_v = Vector3.ZERO
-			pl[server].tossing = true
-			pl[server].free_hand = palm_spot(server) + Vector3(0, -0.06, 0)
-			if not human[server] and clk - t_state > 1.25:
-				toss("knuckle" if randf() < skill.get("knuckle", 0.08) else "cut" if randf() < 0.55 else "drive")
+			if not human[server] and ask == "" and clk - t_state > 1.25:
+				ask = "knuckle" if randf() < skill.get("knuckle", 0.08) else "cut" if randf() < 0.55 else "drive"
+			if ask != "":
+				toss(ask)
 		"toss":
-			ball = flight.at(clk - f_t0)
-			var up := clampf((clk - t_state) / 0.25, 0, 1)
-			pl[server].free_hand = palm_spot(server) + Vector3(0, -0.06 + 0.16 * up, 0)
-			if clk - t_state > 0.42:
-				pl[server].tossing = false
+			ball = toss_pos(clk)
+			if clk < toss_.t0 + 0.05:
+				ball = pl[server].palm().lerp(ball, smoothstep(0.0, 1.0, (clk - toss_.t0 + 0.05) / 0.10))
+			pl[server].brain.ballInHand = V3.of(toss_pos(clk)) if clk - toss_.t0 < 0.12 else null
+			if not toss_.swung and clk >= t_hit - Athlete.SERVE_LEAD:
+				toss_.swung = true
+				pl[server].swing(serve_style if serve_style != "" else "cut" if serve_kind != "drive" else "drive", "fh", hit_pos, clk, t_hit - clk, {"pre": true})
 			if clk >= t_hit:
 				do_serve()
 		"rally":
@@ -425,21 +545,23 @@ func tick(dt: float) -> void:
 		"dead":
 			fly()
 	for k in 2:
-		pl[k].look = ball if state != "dead" else pl[1 - k].position + Vector3(0, 1.4, 0)
+		pl[k].look = ball if state != "dead" else pl[k].position + Vector3(sin(pl[k].facing) * 2.2, 1.48, cos(pl[k].facing) * 2.2)
+	tell()
 
 
 func ai_strike(q: Dictionary) -> void:
 	pressed = true
-	var ct := clk + Athlete.LAG
+	var ct := clk + Athlete.PLAN
 	var cp := flight.at(ct - f_t0)
+	var how := {"pre": true, "power": 0.8 if q.kind == "power" else 0.0, "aim": q.aim * hx(to_side)}
 	if q.slip == "whiff":
-		pl[to_side].swing(stroke_name(q.kind, cp), cp + Vector3(0.16, 0.08, 0), ct)
+		show_swing(to_side, q.kind, cp + Vector3(0.16, 0.08, 0), ct, how)
 		return
 	var p := {"t": ct, "side": to_side, "kind": q.kind, "err": randf_range(-0.4, 0.4), "perfect": q.perfect and q.slip == "", "aim": q.aim, "depth": q.depth}
 	if q.slip != "":
 		p["fault"] = q.slip
 	pending = p
-	pl[to_side].swing(stroke_name(q.kind, cp), cp, ct)
+	show_swing(to_side, q.kind, cp, ct, how)
 
 
 func do_serve() -> void:
@@ -464,7 +586,7 @@ func do_serve() -> void:
 	count = 0
 	chance = false
 	heat = 0.35 * (1.0 - q)
-	pl[server].tossing = false
+	G.inInfo = Athlete.Motion.bag({"kind": "drive" if fast else "knuckle" if serve_kind == "knuckle" else "cut", "smash": false, "chance": false, "lob": false, "top": clampf(top / 330.0, -1.0, 1.0), "sx": absf(a) * 0.4})
 	var s := server
 	launch(s, c, v, spin)
 	hit.emit(s, {"p": c, "kind": "cut" if not fast else "drive", "smash": false, "perfect": q < 0.35, "speed": v.length(), "err": 0.0, "human": human[s], "popped": false, "top": top, "serve": true})
@@ -516,10 +638,12 @@ func award(w: int, why: String) -> void:
 	stats.best = maxi(stats.best, count)
 	if w == 0 and why == "winner":
 		stats.winners += 1
+	for a in pl:
+		a.brain.prep = null
 	pl[w].set_mood("win")
 	pl[1 - w].set_mood("lose")
-	for k in 2:
-		pl[k].stroke = ""
+	G.cpuPlan = null
+	tell()
 	pending = {}
 	charge = {}
 	plan = {}
