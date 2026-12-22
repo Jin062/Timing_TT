@@ -1,0 +1,150 @@
+// Skinned players. The game's own Athlete class still decides everything about how a player moves, holds the racket and
+// serves; its simple parts are only no longer drawn. After every update the joints it worked out are handed to a skinned
+// body (public/models, packed by tools/athletes.py), whose bones are put in the same place. If a model cannot be loaded
+// the old figure stays, so a match never depends on it.
+const SKN={on:true,dir:'models/',cache:new Map(),flat:false,LEG:.861,ARM:.573,
+  slots:['Hair','Trim','Gum','Midsole','Upper','ShoeCollar','Socks','Band','Cap','Frame']};
+const sknQ=()=>new T.Quaternion(), SKN_M=new T.Matrix4();
+
+// ---- loading
+function sknLoad(name){
+  if(!SKN.cache.has(name)) SKN.cache.set(name,(async()=>{
+    const r=await fetch(SKN.dir+name+'.bin'); if(!r.ok) throw new Error('model '+name+' '+r.status);
+    const b=await r.arrayBuffer(), dv=new DataView(b); if(dv.getUint32(0)!==0x54544131) throw new Error('model '+name+': not a TTA1 file');
+    const hl=dv.getUint32(4,true), h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl))), o0=8+hl, [lo,hi]=h.range, parts={};
+    for(const k in h.parts){ const p=h.parts[k], g=new T.BufferGeometry(), n=p.n, q=new Uint16Array(b,o0+p.p,n*3), P=new Float32Array(n*3), u=new Int16Array(b,o0+p.uv,n*2), U=new Float32Array(n*2);
+      for(let i=0;i<n*3;i++) P[i]=lo+(hi-lo)*q[i]/65535;
+      for(let i=0;i<n*2;i++) U[i]=u[i]/32767*p.us;
+      g.setAttribute('position',new T.BufferAttribute(P,3)); g.setAttribute('uv',new T.BufferAttribute(U,2));
+      g.setAttribute('normal',new T.BufferAttribute(new Int8Array(b,o0+p.nm,n*4),4,true));
+      g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(b,o0+p.j,n*4),4)); g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(b,o0+p.w,n*4),4,true));
+      g.setAttribute('shade',new T.BufferAttribute(new Uint8Array(b,o0+p.o,n*2),2)); g.setIndex(new T.BufferAttribute(new Uint16Array(b,o0+p.x,p.i),1)); parts[k]=g; }
+    const tex=f=>new T.TextureLoader().loadAsync(SKN.dir+f).then(t=>{ t.anisotropy=4; t.flipY=true; return t; });
+    const [skin,eye]=await Promise.all([tex(name+'.jpg'),SKN.eye||(SKN.eye=tex('eye.jpg'))]);
+    return {name,h,parts,skin,eye}; })().catch(e=>{ SKN.cache.delete(name); throw e; }));
+  return SKN.cache.get(name); }
+
+// ---- surfaces: the hall's own lights, dimmed where the body shades itself, light bleeding through skin, strands in the hair
+function sknMat(kind,map,pal,flip){
+  const low=SET.quality==='low', m=new (low?T.MeshLambertMaterial:T.MeshStandardMaterial)({map:map||null,color:0xffffff});
+  if(!low){ m.roughness={skin:.56,eyes:.18,plain:.62}[kind]||.78; m.metalness=0; }
+  if(/^(shirt|sleeve|shorts|plain)/.test(kind)) m.side=T.DoubleSide;
+  m.onBeforeCompile=s=>{ if(pal) s.uniforms.pal={value:pal}; if(flip) s.uniforms.flipU=flip;
+    s.vertexShader='attribute vec2 shade; varying vec2 vShade;'+(flip?'uniform float flipU;':'')+(pal?'varying vec2 vHair;':'')+'\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n vShade=vec2(shade.x/255.,shade.y);'+(flip?' if(flipU>.5) vUv.x=2.-vUv.x;':'')+(pal?' vHair=uv;':''));
+    let f=s.fragmentShader.replace('#include <aomap_fragment>',`{ float ao=vShade.x; float up=.5+.5*normal.y;
+      ${kind==='skin'?'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.35,.5,.15))),diffuseColor.rgb,.86); vec3 dim=pow(vec3(ao),vec3(.7,.95,1.05));':'vec3 dim=vec3(.1+.9*ao);'}
+      reflectedLight.indirectDiffuse*=dim*${kind==='skin'?'1.75':kind==='plain'?'1.2':'1.25'}; reflectedLight.directDiffuse*=mix(vec3(.42),vec3(1.),dim); ${low?'':'reflectedLight.directSpecular*=ao;'}
+      float rim=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.55,.68,1.)*rim*ao*(.3+.7*up)*${kind==='eyes'?'0.':'.42'}; }`);
+    if(kind==='shirt'||kind.startsWith('sleeve')) f=f.replace('#include <map_fragment>',`if(vShade.y${kind==='shirt'?'>=':'<'}140.5) discard;\n#include <map_fragment>`);     // the seam of the sleeve
+    if(pal) f=f.replace('#include <color_fragment>',`#include <color_fragment>
+      int sl=int(vShade.y+.5); diffuseColor.rgb=pal[sl];
+      if(sl==0){ float v=1.-vHair.y, lock=floor(vHair.x), x=vHair.x*26.+lock*7., i=floor(x), fr=x-i; fr=fr*fr*(3.-2.*fr);
+        float s=mix(fract(sin(i*91.7)*4375.85),fract(sin((i+1.)*91.7)*4375.85),fr); s=mix(.5,s,clamp(1.-fwidth(x)*.7,0.,1.));
+        diffuseColor.rgb*=(.55+.8*s)*(.85+.3*fract(lock*.37))*mix(.6,1.15,smoothstep(0.,.5,v)); }`);
+    s.fragmentShader='varying vec2 vShade;'+(pal?'varying vec2 vHair; uniform vec3 pal['+SKN.slots.length+'];':'')+'\n'+f; };
+  m.customProgramCacheKey=()=>'skn'+kind.replace(/[RL]$/,'')+(low?'l':'')+(pal?'p':'')+(flip?'f':''); return m; }
+
+// ---- the body
+const sknFrame=(a,n,out)=>{ // x = a, z = the part of n across a
+  const x=a.clone().normalize(), z=n.clone().addScaledVector(x,-n.dot(x)); if(z.lengthSq()<1e-10) z.set(.3,.8,.5).cross(x).negate(); z.normalize();
+  return (out||sknQ()).setFromRotationMatrix(SKN_M.makeBasis(x,z.clone().cross(x),z)); };
+const sknAxis=(x,y,z,a)=>sknQ().setFromAxisAngle(new T.Vector3(x,y,z),a), sknStep=(a,b,v)=>{ v=clamp((v-a)/(b-a),0,1); return v*v*(3-2*v); };
+
+class SkinBody{
+  constructor(ath,M){
+    this.a=ath; this.M=M; const h=M.h; this.id={}; h.bones.forEach((b,i)=>this.id[b]=i);
+    this.par=h.parent; this.rest=h.rest.map(r=>new T.Vector3(...r)); this.P=this.rest.map(r=>r.clone()); this.D=this.rest.map(()=>sknQ());
+    this.g=new T.Group(); this.g.name='skin'; this.give=new T.Vector3(); this.hold=0;
+    const bones=this.rest.map(()=>new T.Bone()), self=this;
+    this.sk=new T.Skeleton(bones,bones.map(()=>new T.Matrix4()));
+    this.sk.update=function(){ if(this.boneTexture&&self.dirty){ self.dirty=false; this.boneTexture.needsUpdate=true; } };      // boneMatrices are written by write()
+    this.pal=SKN.slots.map(n=>new T.Color(...(h.colours[n]||[1,1,1]))); this.flip={value:0}; this.mesh={};
+    for(const k in M.parts){ const o=new T.SkinnedMesh(M.parts[k],null); this.mesh[k]=o;
+      o.bindMode='detached'; o.bind(this.sk,new T.Matrix4()); o.frustumCulled=false; o.castShadow=true; o.receiveShadow=false; o.raycast=()=>{}; o.userData.skn=true; this.g.add(o); }
+    this.mats();
+    const f=this.fing={}; for(const s of ['r','l']){ const d=this.jr('middle_01_'+s).sub(this.jr('hand_'+s)).normalize(), th=this.jr('index_01_'+s).sub(this.jr('pinky_01_'+s)); th.addScaledVector(d,-th.dot(d)).normalize(); f[s]=[d,th,d.clone().cross(th).multiplyScalar(s==='r'?-1:1)]; }
+    this.batQ=sknFrame(f.r[0].clone().multiplyScalar(.62).addScaledVector(f.r[1],.78),f.r[2]).invert(); this.handQ=sknFrame(f.l[0],f.l[2]).invert();
+    const L=(a,b)=>this.jr(a).distanceTo(this.jr(b)); this.leg=L('calf_r','thigh_r')+L('foot_r','calf_r'); this.armL=L('lowerarm_r','upperarm_r')+L('hand_r','lowerarm_r');
+    this.mid0=this.jr('upperarm_l').add(this.jr('upperarm_r')).multiplyScalar(.5); this.hip0=this.jr('thigh_l').add(this.jr('thigh_r')).multiplyScalar(.5);
+    this.chestQ=sknFrame(this.mid0.clone().sub(this.hip0),this.jr('upperarm_l').sub(this.jr('upperarm_r'))).invert(); }
+  jr(n){ return this.rest[this.id[n]].clone(); }
+  mats(){ const M=this.M; this.q=SET.quality==='low'; for(const k in this.mesh){ const o=this.mesh[k], old=o.material;
+      o.material=k==='skin'?sknMat('skin',M.skin):k==='eyes'?sknMat('eyes',M.eye):k==='plain'?sknMat('plain',null,this.pal):sknMat(k,old&&old.map,null,this.flip); if(old&&old.dispose) old.dispose(); } }
+  // what the player wears: the same pictures the old figure had on
+  dress(){ const a=this.a, m=a.m, put=(k,src)=>{ const mt=this.mesh[k].material, t=src.map||null; if(t&&t.wrapS!==T.RepeatWrapping){ t.wrapS=T.RepeatWrapping; t.needsUpdate=true; }
+      if((mt.map||null)!==t){ if(!mt.map!==!t) mt.needsUpdate=true; mt.map=t; } mt.color.copy(src.color); if(mt.emissive&&src.emissive){ mt.emissive.copy(src.emissive); if(mt.emissiveMap!==src.emissiveMap){ mt.emissiveMap=src.emissiveMap; mt.needsUpdate=true; } mt.emissiveIntensity=src.emissiveIntensity; } };
+    put('shirt',m.torso.material); put('sleeveR',m.sleeveR.material); put('sleeveL',m.sleeveL.material); put('shorts',m.shorts.material);
+    const c=(n,col)=>this.pal[SKN.slots.indexOf(n)].copy(col); c('Trim',a.trimMat.color); c('Hair',a.hairMat.color); c('Band',a.bandMat.color); c('Upper',a.shoeM.up.color); c('Midsole',a.shoeM.sole.color); c('Gum',a.shoeM.gum.color); }
+  fk(n){ const i=this.id[n], p=this.par[i]; this.P[i].copy(this.rest[i]).sub(this.rest[p]).applyQuaternion(this.D[p]).add(this.P[p]); }
+  limb(a,b,c,target,pole){ const I=this.id, A=this.P[I[a]], r1=this.jr(b).sub(this.jr(a)), r2=this.jr(c).sub(this.jr(b)), l1=r1.length(), l2=r2.length(), d=target.clone().sub(A);
+    const L=clamp(d.length(),Math.abs(l1-l2)+.02,(l1+l2)*.998); d.normalize(); const x=(l1*l1-l2*l2+L*L)/(2*L), h=Math.sqrt(Math.max(0,l1*l1-x*x)), q=pole.clone().addScaledVector(d,-pole.dot(d));
+    if(q.length()>1e-4) q.normalize(); else q.set(0,0,-1);
+    const B=A.clone().addScaledVector(d,x).addScaledVector(q,h), C=A.clone().addScaledVector(d,L), n1=q.clone().cross(d), n0=a.startsWith('thigh')?new T.Vector3(1,0,0):r1.clone().cross(r2);
+    sknFrame(B.clone().sub(A),n1,this.D[I[a]]).multiply(sknFrame(r1,n0).invert()); sknFrame(C.clone().sub(B),n1,this.D[I[b]]).multiply(sknFrame(r2,n0).invert());
+    this.P[I[b]].copy(B); this.P[I[c]].copy(C); }
+  reach(s,wrist,Dh,pole){ const I=this.id, D=this.D, sg=s==='r'?-1:1, cl=I['clavicle_'+s]; this.fk('clavicle_'+s); const chest=D[I.spine_03];
+    const sh=this.jr('upperarm_'+s).sub(this.jr('clavicle_'+s)).applyQuaternion(chest).add(this.P[cl]), to=wrist.clone().sub(sh).applyQuaternion(chest.clone().invert()).normalize();
+    D[cl].copy(chest).multiply(sknAxis(0,1,0,clamp(to.x*sg<.6?-sg*to.z*.16:0,-.2,.2))).multiply(sknAxis(0,0,1,sg*clamp(to.y*.35+.12,0,.38)));
+    this.fk('upperarm_'+s); this.limb('upperarm_'+s,'lowerarm_'+s,'hand_'+s,wrist,pole.clone().normalize().add(new T.Vector3(sg*.10,-.12,-.06).applyQuaternion(chest)));
+    // half of the wrist's roll belongs to the forearm
+    const i=I['lowerarm_'+s], h=I['hand_'+s], ax=this.P[h].clone().sub(this.P[i]).normalize(), q=Dh.clone().multiply(D[i].clone().invert()); let tw=2*Math.atan2(q.x*ax.x+q.y*ax.y+q.z*ax.z,q.w); tw=Math.atan2(Math.sin(tw),Math.cos(tw));
+    D[i].premultiply(sknQ().setFromAxisAngle(ax,tw*.5)); D[h].copy(Dh); }
+  curl(s,Dh,am,thumb){ const f=this.fing[s], hinge=f[0].clone().cross(f[2]).normalize(), I=this.id;
+    ['index','middle','ring','pinky'].forEach((n,j)=>{ let a=0; for(let k=0;k<3;k++){ const b=n+'_0'+(k+1)+'_'+s; a+=am[j][k]; this.fk(b); this.D[I[b]].copy(Dh).multiply(sknQ().setFromAxisAngle(hinge,a)); } });
+    let a=0; for(let k=0;k<3;k++){ const b='thumb_0'+(k+1)+'_'+s; a+=thumb*.5; this.fk(b); this.D[I[b]].copy(Dh).multiply(sknQ().setFromAxisAngle(hinge,a*.6)).multiply(sknQ().setFromAxisAngle(f[0],a*(s==='r'?.5:-.5))); } }
+  solve(dt){
+    const a=this.a, I=this.id, D=this.D, P=this.P, g=this.g, V3=(x,y,z)=>new T.Vector3(x,y,z), left=!!a.lefty, J=a.joints;
+    if(this.q!==(SET.quality==='low')) this.mats();
+    g.position.set(a.pos.x,0,a.pos.z); g.rotation.y=Math.atan2(a.f.x,a.f.z); g.scale.x=left?-1:1; this.flip.value=left?1:0; g.updateMatrix();
+    const inv=SKN_M.copy(g.matrix).invert().clone(), at=v=>v.clone().applyMatrix4(inv), dir=v=>{ const e=inv.elements; return V3(e[0]*v.x+e[4]*v.y+e[8]*v.z,e[1]*v.x+e[5]*v.y+e[9]*v.z,e[2]*v.x+e[6]*v.y+e[10]*v.z); };
+    const j={}; for(const n in J) j[n]=at(J[n].position);
+    const ax_=(q,x,y,z)=>dir(V3(x,y,z).applyQuaternion(q)), pq=a.paddle.quaternion, hq=a.m.head.quaternion, lq=a.hand3.L.palm.quaternion;
+    const feet=[a.m.footL,a.m.footR].map(f=>{ const yw=f.rotation.y, td=V3(Math.sin(yw),0,Math.cos(yw)), p=at(f.position.clone().addScaledVector(td,-.05)); p.y-=.033; const t=dir(td); return {p,pitch:f.rotation.x,toe:sknAxis(0,1,0,Math.atan2(t.x,t.z))}; });
+    // pelvis and chest: heights scaled to these legs, directions as in the original
+    const hips=j.hiR.clone().add(j.hiL).multiplyScalar(.5), chst=j.shR.clone().add(j.shL).multiplyScalar(.5), hv=j.hiL.clone().sub(j.hiR), up=chst.clone().sub(hips).normalize();
+    const chest=sknFrame(up,j.shL.clone().sub(j.shR)).multiply(this.chestQ), pel=I.pelvis;
+    D[I.Root].identity(); P[I.Root].copy(this.rest[I.Root]);
+    D[pel].copy(sknAxis(0,1,0,Math.atan2(-hv.z,hv.x))).multiply(sknAxis(1,0,0,Math.hypot(up.x,up.z)*.45)).multiply(sknAxis(0,0,1,clamp(Math.asin(clamp(hv.clone().normalize().y,-1,1)),-.3,.3)));
+    let ratio=this.leg/SKN.LEG; { const lo=Math.min(1,ratio); ratio=lo+(ratio-lo)*sknStep(.68,.90,hips.y); }
+    const hm=V3(hips.x,Math.min((hips.y-.05)*ratio+this.jr('foot_r').y,this.jr('thigh_r').y-.015),hips.z), qa=D[pel];
+    const ax=ax_(pq,0,1,0).normalize(), nn=ax_(pq,0,0,1); nn.addScaledVector(ax,-nn.dot(ax)).normalize();
+    const centre=at(a.paddle.position).addScaledVector(ax,.165), Dh=sknFrame(ax,nn).multiply(this.batQ), f=this.fing.r;
+    const wr=centre.clone().addScaledVector(ax,-.118).sub(f[0].clone().multiplyScalar(.070).addScaledVector(f[2],.026).applyQuaternion(Dh));
+    for(let pass=0;pass<2;pass++){
+      P[pel].copy(this.jr('pelvis').sub(this.hip0).applyQuaternion(D[pel]).add(hm));
+      for(const [n,k] of [['spine_01',.45],['spine_02',.8],['spine_03',1]]){ this.fk(n); D[I[n]].copy(qa).slerp(chest,k); }
+      if(!pass){ const s3=P[I.spine_03], off=chst.clone().sub(this.mid0.clone().sub(this.jr('spine_03')).applyQuaternion(chest).add(s3)); let low=0;
+        for(let k=0;k<2;k++){ const h=this.jr('thigh_l').sub(this.jr('thigh_r')).multiplyScalar(k?-.5:.5).add(hm), fx=h.x+off.x-feet[k].p.x, fz=h.z+off.z-feet[k].p.z, R=this.leg*.985; low=Math.max(low,h.y-feet[k].p.y-this.jr('foot_l').y-Math.sqrt(Math.max(.04,R*R-fx*fx-fz*fz))); }
+        off.y=-Math.min(low,.14); const sr=this.jr('upperarm_r').sub(this.jr('spine_03')).applyQuaternion(chest).add(s3).add(off), to=wr.clone().sub(sr), over=to.length()-this.armL*.97;
+        hm.add(off); this.give.lerp(over>0?to.normalize().multiplyScalar(Math.min(over,.32)):V3(0,0,0),1-Math.exp(-dt*70)); hm.add(this.give); } }
+    this.fk('neck_01'); const hz=ax_(hq,0,0,1).normalize(), hx=ax_(hq,0,1,0).cross(hz).normalize(), hb=sknQ().setFromRotationMatrix(SKN_M.makeBasis(hx,hz.clone().cross(hx),hz));
+    D[I.neck_01].copy(chest).slerp(hb,.45); this.fk('head'); D[I.head].copy(hb);
+    this.reach('r',wr,Dh,j.elR.clone().addScaledVector(j.shR,-.5).addScaledVector(j.haR,-.5)); this.curl('r',Dh,[[.35,.30,.20],[.95,1.15,.7],[1.05,1.2,.75],[1.1,1.2,.8]],.55);
+    // free arm: the original's gesture from this body's own shoulder; exactly the original's place while it holds the ball
+    this.hold+=((a.serve?1:0)-this.hold)*.15; const md=a.vpose&&a.vpose.Lh||a.celeO&&a.celeO.Lh, fist=md==='fist'?1:0, cu=md==='grip'?1.1:md==='hip'?.7:a.serve&&!a.swing?.12+.58*(a._rx||0):GRIP.free.curl;
+    const sl=this.jr('upperarm_l').sub(this.jr('spine_03')).applyQuaternion(chest).add(P[I.spine_03]), lw=j.haL.clone().sub(j.shL).multiplyScalar(this.armL/SKN.ARM).add(sl).lerp(j.haL,this.hold);
+    const Dl=sknFrame(ax_(lq,0,1,0),ax_(lq,0,0,1)).multiply(this.handQ); this.reach('l',lw,Dl,j.elL.clone().addScaledVector(j.shL,-.5).addScaledVector(j.haL,-.5));
+    { const c=clamp(cu*.62,.06,1.1), k=c+(1.45-c)*fist; this.curl('l',Dl,[[k*.8,k,k*.7],[k,k,k*.7],[k*1.05,k,k*.7],[k*1.1,k,k*.7]],fist?1.5:.2); }
+    for(let k=0;k<2;k++){ const s=k?'r':'l', F=feet[k], Df=F.toe.clone().multiply(sknAxis(1,0,0,F.pitch)), br=this.jr('ball_'+s), an=this.jr('foot_'+s), pv=F.pitch>=0?V3(br.x,0,br.z):V3(an.x,0,an.z);
+      this.fk('thigh_'+s); const ank=pv.clone().sub(V3(an.x,0,an.z)).applyQuaternion(F.toe).add(F.p).add(an.clone().sub(pv).applyQuaternion(Df)), kn=(k?j.knR:j.knL).clone().addScaledVector(k?j.hiR:j.hiL,-.5).addScaledVector(F.p,-.5).normalize().add(V3(0,0,.25).applyQuaternion(F.toe));
+      this.limb('thigh_'+s,'calf_'+s,'foot_'+s,ank,kn); D[I['foot_'+s]].copy(Df); this.fk('ball_'+s); D[I['ball_'+s]].copy(F.pitch>=0?F.toe:Df); }
+    this.write(); }
+  write(){ const B=this.sk.boneMatrices, one=new T.Vector3(1,1,1), v=new T.Vector3(); for(let i=0;i<this.rest.length;i++){ v.copy(this.rest[i]).applyQuaternion(this.D[i]).negate().add(this.P[i]); SKN_M.compose(v,this.D[i],one).toArray(B,i*16); } this.dirty=true; }
+  dispose(){ if(this.g.parent) this.g.parent.remove(this.g); this.sk.dispose(); for(const k in this.mesh) this.mesh[k].material.dispose(); }
+}
+
+// ---- in the game
+function sknHide(a){ // the old parts stay in the scene (rules, shadows on the floor and pop-ups read them) but are on no layer
+  a.root.traverse(o=>{ if(!(o.isMesh||o.isLine)||o.userData.skn||o.layers.mask===0) return; for(let p=o;p&&p!==a.root;p=p.parent) if(p===a.paddle) return; o.layers.mask=0; o.userData.sknHid=true; }); }
+function sknShow(a){ a.root.traverse(o=>{ if(o.userData.sknHid){ o.layers.mask=1; o.userData.sknHid=false; } }); }
+function sknWear(a,name){ if(a.sknName===name) return; a.sknName=name; if(!name){ if(a.skn){ a.skn.dispose(); a.skn=null; sknShow(a); } return; }
+  sknLoad(name).then(M=>{ if(a.sknName!==name) return; if(a.skn) a.skn.dispose(); const b=a.skn=new SkinBody(a,M); a.root.add(b.g); b.dress(); a.sknN=0; }).catch(e=>{ console.warn('[skin]',e.message); if(a.sknName===name) a.sknName=null; }); }
+{ const pp=perfParts; perfParts=function(a){ const L=pp(a); return a.skn?L.filter(x=>!x.o.userData.sknHid&&!x.o.userData.skn):L; }; }      // (it would put the hidden parts back on their layer)
+{ const up=Athlete.prototype.update;
+  Athlete.prototype.update=function(t,dt){ up.call(this,t,dt); const b=this.skn; if(!b) return; if((this.sknN=(this.sknN||0)+1)%20===1){ sknHide(this); b.dress(); } b.solve(dt); }; }
+// who is who: every story opponent has a body and a face of their own, everybody else is one of four athletes
+const SKN_WHO={beg1:'uncle',beg2:'granny',b6a:'office',b6b:'student',b5a:'secretary',b5b:'boss',b4a:'office',b4b:'grandpa',b3a:'kai',b3b:'loop',b2a:'coach',b2b:'ace',b1a:'pro',b1b:'kai',semi1:'jun',semi2:'kai',pro1:'pro',pro2:'kai'};
+function sknWho(a){ const L=a.look, st=L&&STORY.find(s=>s.look===L); return st&&SKN_WHO[st.id]||(a.fem?(a.side?'loop':'ace'):(a.side?'kai':'jun')); }
+function sknDress(a){ if(!SKN.on||!a.sknOn) return; sknWear(a,sknWho(a)); if(a.skn) a.skn.dress(); }
+for(const f of ['setLook','setBody','setOutfit']){ const o=Athlete.prototype[f]; Athlete.prototype[f]=function(...x){ const r=o.apply(this,x); sknDress(this); return r; }; }
+players.forEach(a=>{ a.sknOn=true; sknDress(a); });
