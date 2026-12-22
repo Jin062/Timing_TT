@@ -10,6 +10,12 @@ const GRADE={on:true,v:{        // venue: [exposure, stands 0-9]
   sauna:[.93,2],subway:[.96,3],palace:[.93,2],roof:[1.02,2],outdoor:[.94,0],beach:[.92,0],busan:[.94,0]}};
 T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\(\s*vec3 color\s*\)\s*\{\s*return color;\s*\}/,`
 vec3 CustomToneMapping( vec3 color ) {
+  if( toneMappingExposure >= 10. ) {            // low quality: the same look in a handful of steps (the full one took a fifth of a frame)
+    vec3 c = color * ( fract( toneMappingExposure ) * 2. );
+    c *= 1. - floor( toneMappingExposure - 10. ) * .1 * clamp( .154 / gl_FragCoord.w - 1.3, 0., 1. );
+    c *= .86 / max( .86, max( c.g, max( c.r, c.b ) ) );       // too bright: scaled down, so it keeps its hue
+    return mix( vec3( dot( c, vec3( .299, .587, .114 ) ) ), c, .9 );
+  }
   float stands = floor( toneMappingExposure ) * .1;
   vec3 c = max( color, 0. ) * ( fract( toneMappingExposure ) * 2. );
   float far = smoothstep( 8.5, 15., 1. / gl_FragCoord.w );
@@ -27,7 +33,8 @@ vec3 CustomToneMapping( vec3 color ) {
 }`);
 GRADE.ok=/float stands/.test(T.ShaderChunk.tonemapping_pars_fragment);
 if(GRADE.ok) renderer.toneMapping=T.CustomToneMapping;
-function gradeVenue(){ if(!GRADE.ok) return; const g=GRADE.v[VEN.cur]||[.92,2]; renderer.toneMappingExposure=GRADE.on?g[1]+Math.min(.495,g[0]/2+.0001):.5; }
+function gradeVenue(){ if(!GRADE.ok) return; const g=GRADE.v[VEN.cur]||[.92,2]; renderer.toneMappingExposure=GRADE.on?g[1]+Math.min(.495,g[0]/2+.0001)+(SET.quality==='low'?10:0):.5; }
+{ const as=applySettings; applySettings=function(...x){ const r=as(...x); gradeVenue(); return r; }; }
 { const av=applyVenue; applyVenue=function(n){ const r=av(n); gradeVenue(); return r; }; }
 // marks the player reads (ring, landing spot, target zone) keep their exact colours
 [ballMat,ringMat,landMat,tactRingMat,tactDotMat].forEach(m=>{ m.toneMapped=false; });

@@ -97,6 +97,20 @@ def soften(g, bones, times):
     g['j'], g['w'] = j, np.take_along_axis(W, j, 1)
 
 
+def share(g, bones, rest):
+    """the upper arm turns about its own length little by little: near the shoulder its weight goes to a second bone that only swings"""
+    W = np.zeros((len(g['p']), len(bones)))
+    np.add.at(W, (np.arange(len(W))[:, None], g['j'].astype(int)), g['w'])
+    for s in 'rl':
+        up, lo, sw = (bones.index(f'{b}_{s}') for b in ('upperarm', 'lowerarm', 'upswing'))
+        d = rest[lo] - rest[up]
+        t = np.clip((g['p'] - rest[up]) @ d / (d @ d), 0, 1)
+        W[:, sw] = W[:, up] * (1 - t)
+        W[:, up] *= t
+    j = np.argsort(-W, 1)[:, :4]
+    g['j'], g['w'] = j, np.take_along_axis(W, j, 1)
+
+
 def covered(g, cloths, hip):
     """body triangles that lie right under cloth all round: never seen, and they would poke through when the arm moves"""
     p, n, hid = g['p'], g['n'] / np.linalg.norm(g['n'], axis=1, keepdims=True), np.zeros(len(g['p']), bool)
@@ -139,6 +153,11 @@ def pack(name):
     parent = [bones.index(j['nodes'][up[i]]['name']) if j['nodes'][up[i]]['name'] in bones else -1 for i in skin['joints']]
     rest = np.linalg.inv(ibm)[:, :3, 3]
     at = {b: rest[i] for i, b in enumerate(bones)}
+    for b in 'rl':
+        i = bones.index(f'upperarm_{b}')
+        bones.append(f'upswing_{b}')
+        parent.append(parent[i])
+        rest = np.vstack([rest, rest[i]])
     parts, colours = {}, {}
     for m in j['meshes']:
         for p in m['primitives']:
@@ -172,11 +191,26 @@ def pack(name):
         low, end = q[:, 1].min(), hip - .005
         top = at['spine_01'][1]
         if low < end:
-            q += parts['Jersey']['n'] * [1, 0, 1] * (np.clip((top - q[:, 1]) / (top - low), 0, 1) * .012)[:, None]
+            q += parts['Jersey']['n'] * [1, 0, 1] * (np.clip((top - q[:, 1]) / (top - low), 0, 1) * (.02 if LOW else .014))[:, None]
             q[:, 1] = np.where(q[:, 1] < top, top - (top - q[:, 1]) * (top - end) / (top - low), q[:, 1])
+        w, t = weld(q), parts['Jersey']['t']                    # a straight hem (thinning the mesh out leaves it in teeth)
+        e = np.sort(w[np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])], 1)
+        edge, times = np.unique(e, axis=0, return_counts=True)
+        rim = np.isin(w, edge[times == 1]) & (q[:, 1] < (end + top) / 2)
+        q[rim, 1] = end
         parts['Jersey']['p'] = q
+        for b in 'rl':                                          # and it hangs from the hips: half of what follows the thighs goes to the pelvis
+            g, th = parts['Jersey'], bones.index(f'thigh_{b}')
+            g['w'], g['j'] = np.where(g['j'] == th, .5, 1) * g['w'], g['j'].astype(int)
+            lost = 1 - g['w'].sum(1)
+            k = g['w'].argmin(1)
+            on = (lost > 1e-3) & (g['w'][np.arange(len(k)), k] < 1e-3)
+            g['j'][on, k[on]], g['w'][on, k[on]] = bones.index('pelvis'), lost[on]
+            g['w'] = g['w'] / g['w'].sum(1, keepdims=True)
         for n in ('Jersey', 'Shorts'):
-            soften(parts[n], len(bones), 10 if n == 'Jersey' else 4)
+            soften(parts[n], len(bones), (32 if LOW else 14) if n == 'Jersey' else 4)
+        for n in ('Jersey', 'Skin'):
+            share(parts[n], bones, rest)
         hid = covered(parts['Skin'], [(parts['Jersey'], .06), (parts['Shorts'], .07), (parts['Socks'], .03)], hip)
         parts['Skin']['t'] = parts['Skin']['t'][~hid]
     for n, g in parts.items():
@@ -186,7 +220,7 @@ def pack(name):
         elif n == 'Jersey':
             arm = np.zeros((len(g['p']), 2))
             for k, s in enumerate('rl'):
-                ids = [i for i, b in enumerate(bones) if b in (f'upperarm_{s}', f'lowerarm_{s}')]
+                ids = [i for i, b in enumerate(bones) if b in (f'upperarm_{s}', f'upswing_{s}', f'lowerarm_{s}')]
                 arm[:, k] = (np.isin(g['j'], ids) * g['w']).sum(1)
             arm = np.round(smooth(g, arm, 14) * 255)
             hang(g, arm.max(1) / 255, at)

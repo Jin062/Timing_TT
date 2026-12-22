@@ -2,9 +2,16 @@
 // original crowdReact/crowdPoses; only what is drawn is new. A stand costs at most six draw calls (three poses, near and far),
 // and the clapping and jumping happen in the vertex shader. Seats further than FAN.near metres get the light figures.
 const FAN={near:8.6,geo:null,time:{value:0},crowds:[],poses:['FanSit','FanUp','FanClap'],of:[0,1,1,2]};
+const FAN_TONES=`vec3 SHIRT(float k){ int i=int(k*11.99); return i==0?vec3(.34,.05,.06):i==1?vec3(.05,.10,.28):i==2?vec3(.52,.53,.56):i==3?vec3(.035,.037,.045):i==4?vec3(.46,.36,.20):i==5?vec3(.07,.18,.15):i==6?vec3(.20,.12,.22):i==7?vec3(.12,.24,.36):i==8?vec3(.30,.17,.11):i==9?vec3(.20,.21,.24):i==10?vec3(.44,.42,.38):vec3(.07,.075,.10); }
+    vec3 SKIN(float k){ int i=int(k*4.99); return i==0?vec3(.62,.41,.30):i==1?vec3(.54,.34,.24):i==2?vec3(.32,.18,.115):i==3?vec3(.68,.47,.36):vec3(.58,.38,.28); }
+    vec3 HAIR(float k){ int i=int(k*4.99); return i==0?vec3(.018,.014,.013):i==1?vec3(.035,.022,.015):i==2?vec3(.10,.055,.028):i==3?vec3(.20,.195,.19):vec3(.022,.018,.017); }`;
 function fanMat(pose,lite,gain){
   return new T.ShaderMaterial({uniforms:{time:FAN.time,gain:{value:gain},one:{value:new T.Vector3()}},defines:{POSE:pose,...(lite?{LITE:1}:{})},extensions:{derivatives:true},
   vertexShader:`attribute vec3 spot; uniform float time; uniform vec3 one; varying vec3 lit; varying vec3 cool; varying vec3 vSpot; varying vec4 who;
+    #ifdef LITE
+      varying vec3 tSkin; varying vec3 tShirt; varying vec3 tHair; varying vec3 tPants; varying float cuff;
+      ${FAN_TONES}
+    #endif
     void main(){
       #ifdef USE_INSTANCING
         vec3 s=instanceColor; mat4 M=modelMatrix*instanceMatrix;
@@ -26,17 +33,22 @@ function fanMat(pose,lite,gain){
       float rim=pow(clamp(1.-abs(dot(n,normalize(cameraPosition-w))),0.,1.),2.5);
       float deep=POSE==0?mix(.55,1.,smoothstep(.35,.95,p.y)):mix(.45,1.,smoothstep(.3,1.2,p.y));      // the row in front keeps the light off their legs
       lit=(vec3(1.,.92,.84)*key*(.42+.95*near)+vec3(.3,.42,.85)*(.24+.55*top))*1.05*deep; cool=vec3(.05,.08,.2)*rim*(.3+.6*top)*deep;
+      #ifdef LITE
+        tSkin=SKIN(who.y); tShirt=SHIRT(who.x); tHair=HAIR(who.z)+.012; tPants=mix(vec3(.02,.024,.04),vec3(.10,.095,.09),fract(who.w*9.)); cuff=who.z>.55?.5:.33;
+      #endif
       gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
   fragmentShader:`uniform float gain; varying vec3 lit; varying vec3 cool; varying vec3 vSpot; varying vec4 who;
-    vec3 SHIRT(float k){ int i=int(k*11.99); return i==0?vec3(.34,.05,.06):i==1?vec3(.05,.10,.28):i==2?vec3(.52,.53,.56):i==3?vec3(.035,.037,.045):i==4?vec3(.46,.36,.20):i==5?vec3(.07,.18,.15):i==6?vec3(.20,.12,.22):i==7?vec3(.12,.24,.36):i==8?vec3(.30,.17,.11):i==9?vec3(.20,.21,.24):i==10?vec3(.44,.42,.38):vec3(.07,.075,.10); }
-    vec3 SKIN(float k){ int i=int(k*4.99); return i==0?vec3(.62,.41,.30):i==1?vec3(.54,.34,.24):i==2?vec3(.32,.18,.115):i==3?vec3(.68,.47,.36):vec3(.58,.38,.28); }
-    vec3 HAIR(float k){ int i=int(k*4.99); return i==0?vec3(.018,.014,.013):i==1?vec3(.035,.022,.015):i==2?vec3(.10,.055,.028):i==3?vec3(.20,.195,.19):vec3(.022,.018,.017); }
+    #ifdef LITE
+      varying vec3 tSkin; varying vec3 tShirt; varying vec3 tHair; varying vec3 tPants; varying float cuff;
+    #else
+      ${FAN_TONES}
+    #endif
     void main(){ float x=abs(vSpot.x), y=vSpot.y, z=vSpot.z;                 // sideways, height, depth on the upright body (the face is at about -0.12)
-      vec3 skin=SKIN(who.y), hair=HAIR(who.z), c=SHIRT(who.x), pants=mix(vec3(.02,.024,.04),vec3(.10,.095,.09),fract(who.w*9.));
       #ifdef LITE
-        if(x>(who.z>.55?.5:.33)) c=skin; else if(y<.99&&x<.36) c=pants;
-        if(y>1.56&&x<.16) c=y>(z<-.05?1.795:1.665)?hair+.012:z<-.06&&abs(y-1.727)<.006&&abs(x-.031)<.012?hair:skin;
+        vec3 c=y>.99||x>.36?(x>cuff?tSkin:tShirt):tPants;
+        if(y>1.56&&x<.16) c=y>(z<-.05?1.795:1.665)?tHair:z<-.06&&abs(y-1.727)<.006&&abs(x-.031)<.012?tHair:tSkin;
       #else
+        vec3 skin=SKIN(who.y), hair=HAIR(who.z), c=SHIRT(who.x), pants=mix(vec3(.02,.024,.04),vec3(.10,.095,.09),fract(who.w*9.));
         vec3 shirt=c, other=SHIRT(fract(who.x*5.+who.w)); float px=max(fwidth(y),.002), style=who.w;
         if(style<.25) c=mix(other,shirt,smoothstep(.035,.035+px,x+step(0.,z)));                                  // an open jacket, stripes, a chest band
         else if(style<.4) c=mix(shirt,other,smoothstep(.3,.6,abs(fract(y*14.)-.5)*2.)*clamp(1.-px*30.,0.,1.)+.5*clamp(px*30.,0.,1.));

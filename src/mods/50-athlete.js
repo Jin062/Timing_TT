@@ -32,7 +32,7 @@ function sknMat(kind,map,pal,flip,sock,gain){ const hair=kind==='hair';
   if(!low){ m.roughness={skin:.56,eyes:.18,plain:.62,hair:.5}[kind]||.78; m.metalness=0; }
   if(/^(shirt|sleeve|shorts|plain|hair)/.test(kind)) m.side=T.DoubleSide;
   m.onBeforeCompile=s=>{ if(pal) s.uniforms.pal={value:pal}; if(flip) s.uniforms.flipU=flip; if(sock) s.uniforms.sock=sock; s.uniforms.gain=gain;
-    s.vertexShader='attribute vec2 shade; varying vec2 vShade;'+(flip?'uniform float flipU;':'')+(hair?'varying vec2 vHair;':'')+(sock?'uniform vec2 sock;':'')+'\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+(sock?'\n if(position.y>.075&&sock.x>1.) transformed=vec3(position.x,.075+(position.y-.075)*sock.x,position.z)+normal*.012*smoothstep(.1,.3,position.y*sock.x);':'')).replace('#include <uv_vertex>','#include <uv_vertex>\n vShade=vec2(shade.x/255.,shade.y);'+(flip?' if(flipU>.5) vUv.x=2.-vUv.x;':'')+(hair?' vHair=uv;':''));
+    s.vertexShader='attribute vec2 shade; varying vec2 vShade;'+(flip?'uniform float flipU;':'')+(hair?'varying vec2 vHair;':'')+(sock?'uniform vec2 sock;':'')+'\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+(sock?'\n if(position.y>.075&&sock.x>1.) transformed=vec3(position.x,.075+(position.y-.075)*sock.x,position.z)+normal*.012*smoothstep(.1,.3,position.y*sock.x);':'')).replace('#include <project_vertex>','#include <project_vertex>'+(kind==='shirt'?'\n if(position.y<1.12){ vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,.03,0.)); gl_Position.z=q.z/q.w*gl_Position.w; }':'')).replace('#include <uv_vertex>','#include <uv_vertex>\n vShade=vec2(shade.x/255.,shade.y);'+(flip?' if(flipU>.5) vUv.x=2.-vUv.x;':'')+(hair?' vHair=uv;':''));
     let f=s.fragmentShader.replace('#include <aomap_fragment>',`{ float ao=vShade.x; float up=.5+.5*normal.y;
       ${kind==='skin'?'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.35,.5,.15))),diffuseColor.rgb,.86); vec3 dim=pow(vec3(ao),vec3(.7,.95,1.05));':'vec3 dim=vec3(.1+.9*ao);'}
       reflectedLight.indirectDiffuse*=dim*${kind==='skin'?'1.75':kind==='plain'?'1.2':'1.25'}; reflectedLight.directDiffuse*=mix(vec3(.42),vec3(1.),dim); ${low?'':'reflectedLight.directSpecular*=ao;'}
@@ -93,8 +93,11 @@ class SkinBody{
     this.P[I[b]].copy(B); this.P[I[c]].copy(C); }
   reach(s,wrist,Dh,pole){ const I=this.id, D=this.D, sg=s==='r'?-1:1, cl=I['clavicle_'+s]; this.fk('clavicle_'+s); const chest=D[I.spine_03];
     const sh=this.jr('upperarm_'+s).sub(this.jr('clavicle_'+s)).applyQuaternion(chest).add(this.P[cl]), to=wrist.clone().sub(sh).applyQuaternion(chest.clone().invert()).normalize();
-    D[cl].copy(chest).multiply(sknAxis(0,1,0,clamp(to.x*sg<.6?-sg*to.z*.16:0,-.2,.2))).multiply(sknAxis(0,0,1,sg*clamp(to.y*.35+.12,0,.38)));
+    D[cl].copy(chest).multiply(sknAxis(0,1,0,clamp(to.x*sg<.6?-sg*to.z*.16:0,-.2,.2))).multiply(sknAxis(0,0,1,sg*clamp(to.y*.35+.12,-.17,.38)));
     this.fk('upperarm_'+s); this.limb('upperarm_'+s,'lowerarm_'+s,'hand_'+s,wrist,pole.clone().normalize().add(new T.Vector3(sg*.10,-.12,-.06).applyQuaternion(chest)));
+    // the arm's turn about its own length grows from the shoulder to the elbow, so the sleeve does not wring
+    { const u=I['upperarm_'+s], w=I['upswing_'+s], ax=this.jr('lowerarm_'+s).sub(this.jr('upperarm_'+s)).normalize(), q=chest.clone().invert().multiply(D[u]), t=2*Math.atan2(q.x*ax.x+q.y*ax.y+q.z*ax.z,q.w);
+      D[w].copy(D[u]).multiply(sknQ().setFromAxisAngle(ax,-.85*Math.atan2(Math.sin(t),Math.cos(t)))); this.P[w].copy(this.P[u]); }
     // half of the wrist's roll belongs to the forearm
     const i=I['lowerarm_'+s], h=I['hand_'+s], ax=this.P[h].clone().sub(this.P[i]).normalize(), q=Dh.clone().multiply(D[i].clone().invert()); let tw=2*Math.atan2(q.x*ax.x+q.y*ax.y+q.z*ax.z,q.w); tw=Math.atan2(Math.sin(tw),Math.cos(tw));
     D[i].premultiply(sknQ().setFromAxisAngle(ax,tw*.5)); D[h].copy(Dh); }
