@@ -7214,7 +7214,7 @@ ballMat.onBeforeCompile=sh=>{
 };
 const ball=new T.Mesh(new T.SphereGeometry(BALL_R*1.6,20,14),ballMat);
 { const xr=new T.Mesh(new T.SphereGeometry(BALL_R*1.6*1.08,16,12),new T.MeshBasicMaterial({color:0xfff6e2,transparent:true,opacity:.95,depthWrite:false,depthFunc:T.GreaterDepth})); xr.renderOrder=5; xr.raycast=()=>{}; xr.castShadow=false; ball.add(xr);
-  const rim=new T.Mesh(xr.geometry,new T.MeshBasicMaterial({color:0x14161c,transparent:true,opacity:.6,depthWrite:false,side:T.BackSide})); rim.raycast=()=>{}; rim.scale.setScalar(1.22/1.08); ball.add(rim);
+  const rim=new T.Mesh(xr.geometry,new T.MeshBasicMaterial({color:0x14161c,transparent:true,opacity:.85,depthWrite:false,side:T.BackSide})); rim.raycast=()=>{}; rim.scale.setScalar(1.4/1.08); ball.add(rim);
   const xo=new T.Mesh(new T.SphereGeometry(BALL_R*1.6*1.42,16,12),new T.MeshBasicMaterial({color:0x14161c,transparent:true,opacity:.75,depthWrite:false,depthFunc:T.GreaterDepth})); xo.renderOrder=4.5; xo.raycast=()=>{}; xr.add(xo); ball.userData.xray=xr; xr.material.map=ballTex; xr.material.color.setHex(0xffffff); xr.scale.setScalar(1/1.08); xo.scale.setScalar(.95); }   /* (patch_xrayball) ball seen through your own player */
 let ballSkin='orange';
 function applyBallLook(side){
@@ -12496,12 +12496,12 @@ function pathHorizV(path,t){
 // ---- one physics for every flight (realistic Earth gravity, Magnus dip/lift, quadratic air drag & spin bounce kick) ----
 // Each segment keeps its start, end and duration (so timing windows stay fair & exact), while launch speed, air braking,
 // topspin late-dip, backspin Magnus lift/check, and low topspin bounce kick behave like a real 2.7 g table tennis ball.
-const PHYS={G:3.85,drag:.46,corTop:.64,cor0:.83,corBack:.87,corFloor:.72};
+const PHYS={G:3.85,drag:.46,corTop:.62,cor0:.83,corBack:.87,corFloor:.72};
 function physPath(path,o){
   o=o||{}; const segs=path&&path.segs; if(!segs||!segs.length) return path;
   const info=path.info||{}, top=info.top||0, str=Math.min(2,(info.str==null?1:info.str)*(o.spin||1));
   // Magnus vertical pull: heavy topspin adds downward acceleration; heavy backspin provides upward lift (flat chop glide)
-  const mul=info.smash?1.05:clamp(1+.44*top*str,.46,1.88)*(top<-.3?.92:1), G0=PHYS.G*mul, gLo=PHYS.G*.40, gHi=PHYS.G*2.7;
+  const mul=info.smash?1.05:clamp(1+.44*top*str,.46,1.88)*(top<-.3?1.08:1), G0=PHYS.G*mul, gLo=PHYS.G*.40, gHi=PHYS.G*2.7;
   const corBase=top>.3?Math.max(.56,PHYS.corTop-.08*Math.max(0,str-1)):top<-.3?(info.depth==='short'?.78:PHYS.corBack):PHYS.cor0;
   const cor=corBase*(o.cor||1);   // heavy topspin bites & skids low; short backspin settles softly instead of popping up
   const D=segs.map(g=>g.b.clone().sub(g.a)), Y=segs.map(g=>g.b.y);              // displacements and end heights, before anything moves
@@ -12525,7 +12525,7 @@ function physPath(path,o){
       g.arc=(info.lob||info.chance)?Math.max(g.arc,physArc):physArc;
     }else if(g.end==='hit'&&before){
       // after the bounce, up to the contact: the time is fixed, the contact height follows from the bounce
-      if(gWas) gk=clamp(gk,gWas*.68,gWas*1.5);                                  // the same ball falls about as fast after the bounce as before it
+      if(gWas) gk=clamp(gk*(g.dive||1),gWas*.68,gWas*1.55);                                  // the same ball falls about as fast after the bounce as before it
       const want=Y[k], yEnd=g.a.y+v0*T0-.5*gk*T0*T0, lo=Math.max(TH-.3,want-(info.chance?.05:.15)), hi=Math.min(2.3,want+(info.smash?.42:info.depth==='short'&&top<-.2?.09:.12)), y=clamp(yEnd,lo,hi);
       if(Math.abs(y-yEnd)>1e-4){ const v1=clamp((y-g.a.y)/T0+.5*gk*T0,v0*.68,v0*1.12); gk=clamp(2*(v1*T0-(y-g.a.y))/(T0*T0),gLo,gHi); }   // spin and angle change how high it jumps before the pull has to
       g.b.y=y; g.arc=gk*T0*T0/8;
@@ -12657,7 +12657,7 @@ function shotPath(hitter,from,kind,speed,q){
       const zn=Math.min(3.55,Math.max(Math.abs(hp.p.z)+.82,2.82)); hp.p.z=FWD[hitter].z*zn; hp.p.y=rand(.76,.88); }
     // Real table-bounce horizontal spin friction/kick (vPostB / vPreB):
     // topspin bites & accelerates forward; flat/block loses ~10% to friction; backspin brakes sharply on the table!
-    if(q.smash) bounceKick=beatKick=.88;
+    if(q.smash){ bounceKick=.93; beatKick=.88; }
     else if(q.block) bounceKick=.88;
     else if(kind==='cut'){
       const backM=clamp((sb-1)*.10+(inTop>.3?inStr*.06:0),0,.14);
@@ -12668,7 +12668,7 @@ function shotPath(hitter,from,kind,speed,q){
       bounceKick=clamp(.94+.03*spE+.03*lpE,.90,1);
     }else{
       beatKick=clamp(1.05+.07*spE+.08*lpE+(isOpenLoop?.04:0)+(q.perfect?.03:0),1.02,1.22);
-      bounceKick=clamp(1.045+.02*spE+.02*lpE+(q.perfect?.01:0),1.03,1.075);
+      bounceKick=clamp(1.068+.02*spE+.02*lpE+(q.perfect?.01:0),1.06,1.08);
     }
     T2=.28;   // exact T2 solved right after final hp & dragK below
   }
@@ -12764,13 +12764,13 @@ function shotPath(hitter,from,kind,speed,q){
   const sB=seg(bounce,hp.p,T2,a2,'hit'); sB.dragK=dragB;
   let beat0=T1o+T2;
   if(!q.chance&&beatKick) beat0=T1o+bounceTFor(wideRun?Math.hypot(wideRun,hp.p.z-bounce.z):d2_xz,segEndHorizV({...sA,dragK:airDragFor(d1_xz,spinMag,q.smash)})*beatKick,dragB,q.smash?.10:.11,.48);   // the beat: as if the air braked it the usual way
-  if(pwK) beat0*=1-.11*pwK; if(q.smash) beat0*=1.025; if(k==='drive') beat0*=.965; else if(k==='cut') beat0*=1.008; else if(k==='side') beat0*=.915;   // the ball now keeps less speed on the table, so the next one would come later
+  if(pwK) beat0*=1-.085*pwK; if(q.smash) beat0*=1.025; if(k==='drive') beat0*=.965; else if(k==='cut') beat0*=1.008; else if(k==='side') beat0*=.928;   // the ball now keeps less speed on the table, so the next one would come later
   if(q.loop>0&&k!=='cut'&&!q.smash) sB.corK=clamp(.86-.10*q.loop,.74,.88);
   else if(k==='cut') sB.corK=q.chop?.88:q.chopBlock?.82:(dp==='short'?.84:.92);
   if(k==='drive'&&!q.chance&&!q.smash&&!q.block) sB.dip=clamp(.09+.06*(q.loop||0)+.08*pwK+(q.perfect?.02:0),.09,.2);
   const ext=hp.p.clone().add(V((hp.p.x-c.x)*.8,0,dz*1.1)); ext.y=.03;
   if(sideG){ sA.bend=V(-sideG.cs*sideG.bA,0,0); sA.bendMax=sideG.bA*1.04; }
-  else if(curl){ const bowK=isMildSide?.2:.46; sA.bend=V(-curl*bowK*sx,0,0); sB.bend=V(-curl*(isMildSide?.04:.13)*kick,0,0); }
+  else if(curl){ const bowK=isMildSide?.24:.56; sA.bend=V(-curl*bowK*sx,0,0); sB.bend=V(-curl*(isMildSide?.04:.13)*kick,0,0); }
   if(curl&&!smashSide&&!q.chance&&sA.bend){ const dA=sA.dragK, dB=sB.dragK, uE=dA>1e-3?dA/((1+dA)*Math.log(1+dA)):1, uS=dB>1e-3?dB/Math.log(1+dB):1;
     const vB=((bounce.x-from.x)*uE-4*sA.bend.x)/T1, acc=curl*(isMildSide?1.0:1.45)*(sideG?1:kick), T22=.5*acc*T2*T2, lo=Math.max(-.95,-1.3-bounce.x), hi=Math.min(.95,1.3-bounce.x);
     // the table's friction takes from the sideways speed what it takes from the forward speed; a ball that would run too wide first loses its curve
@@ -12783,7 +12783,7 @@ function shotPath(hitter,from,kind,speed,q){
     const uS2=sB.dragK>1e-3?sB.dragK/Math.log(1+sB.dragK):1;
     sB.bend=V(clamp((vS*T2-dx*uS2)/4,-.09,.09),0,0); ext.x=hx+(hx-c.x)*.8; }
   if(k==='cut'&&!q.chance&&sB.bend) sB.bend.x*=.3;   // backspin brakes on the table and goes on nearly straight
-  if(k==='drive'&&!q.chance&&!q.smash&&!q.block) sB.dragK=dragB*.4;
+  if(k==='drive'&&!q.chance&&!q.smash&&!q.block){ sB.dragK=dragB*.4; sB.dive=1.4; }
   // the time from racket to racket is the game's beat and stays; how it is shared follows from the speed the ball keeps on the table
   { const beat=beat0, kB=sB.dragK>1e-3?sB.dragK/Math.log(1+sB.dragK):1, d2=Math.hypot(hp.p.x-bounce.x,hp.p.z-bounce.z);
     const rT=(d2/Math.max(.5,segEndHorizV(sA)*bounceKick)*kB)/T1, b0=sB.bend?sB.bend.x/T2:0;
