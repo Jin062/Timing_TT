@@ -3209,22 +3209,6 @@ body.pracmode .techtoast,body.tutmode .techtoast{top:calc(var(--hudTop,56px) + 5
       <div id="tourBody"></div>
     </div>
 
-    <div class="hscreen" data-screen="versus" hidden>
-      <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>대전하기</h2></div>
-      <button class="mitem" id="friendItem" data-go="friend"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-friends"/></svg></span><span><b>친구와 대전</b><small>방 코드로 1대1 친선전</small></span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></span></button>
-      <button class="mitem" data-go="local"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-keys"/></svg></span><span><b>한 기기 2인 대전</b><small>키보드 하나로 둘이서</small></span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></span></button>
-    </div>
-
-    <div class="hscreen" data-screen="train" hidden>
-      <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>연습하기</h2></div>
-      <div class="tutrow">
-        <button class="mitem tutitem" id="tutGo"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>튜토리얼</b><small id="tutGoSub">처음이라면 여기부터 · 3분이면 기본 조작을 익혀요</small></span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></span></button>
-      </div>
-      <button class="mitem" data-go="cpu"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cpu"/></svg></span><span><b>컴퓨터와 대전</b><small>난이도를 골라 혼자 연습해요</small></span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></span></button>
-      <button class="mitem" data-go="practice"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-target"/></svg></span><span><b>로봇 연습</b><small>원하는 공만 계속 받아 보기 · 점수 없음</small></span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></span></button>
-      <button class="mitem" id="trainTechOpen" hidden><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>기술 도감 · 기술별 연습</b><small>숨은 서브와 플릭·수비 기술을 골라 바로 연습</small></span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></span></button>
-      <button class="mitem survitem" id="survGo"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"/></svg></span><span><b>랠리 버티기</b><small id="survSub">미니게임 · 점점 빨라지는 공, 목숨 3개</small></span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></span></button>
-    </div>
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
       <p class="onstatus" id="verNote">v1.4.277 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
@@ -19120,7 +19104,7 @@ document.getElementById('tutStory').addEventListener('click',()=>{ tutEnd(); $('
 document.getElementById('tutHome').addEventListener('click',()=>{ tutEnd(); goHome(); });
 document.getElementById('tutMore').addEventListener('click',()=>{ if(!TUT.on) return; tutFirstEnd(); $('tut').classList.remove('done'); tutDemoBegin(); tutRender('다음 단계예요',true);
   if(G.phase==='serveWait'&&isCPU(G.server)) G.serveAt=now()+2.2; });
-document.getElementById('tutGo').addEventListener('click',tutStart);
+
 // ---- robot practice: the tutorial coach, but one drill for as long as the player likes, no score. Counts the run of
 // good returns (best run per drill and speed is kept in the records, so it syncs with the account).
 const PRAC_SPD=[{pace:1.22,spin:.85,gap:1.0,every:1.7},{pace:1.06,spin:.95,gap:.75,every:1.3},{pace:.94,spin:1.05,gap:.55,every:1.0}];   // every: the robot's interval between balls (s)
@@ -19167,7 +19151,7 @@ function pracList(){ const L=$('pracList'); if(!L) return;
   document.querySelectorAll('[data-pspd]').forEach(b=>b.setAttribute('aria-checked',String(+b.dataset.pspd===PRAC.spd)));
   L.innerHTML=PRAC_DRILLS.filter(d=>!d.mini).map(d=>{ const b=pracBest(d.k+PRAC.spd); return `<button class="prcard" data-drill="${d.k}"><b>${trS(d.title)}</b><small>${trS(d.text)}</small><em>${b?trS('최고 연속')+' '+b:trS('기록 없음')}</em></button>`; }).join('');
   L.querySelectorAll('.prcard').forEach(b=>b.addEventListener('click',()=>pracStart(b.dataset.drill))); }
-$('survGo').addEventListener('click',survStart); survSub();
+survSub();
 document.querySelectorAll('[data-pspd]').forEach(b=>b.addEventListener('click',()=>{ PRAC.spd=+b.dataset.pspd; try{ localStorage.setItem('tt3d-pspd',PRAC.spd); }catch(e){} pracList(); }));
 function pracStart(k,tip){ const d=PRAC_DRILLS.find(x=>x.k===k); if(!d) return;
   TUT.on=true; TUT.prac=d; TUT.i=0; TUT.n=0; TUT.seen={}; TUT.fresh=true; TUT.demo=null; TUT.keep={ring:SET.ring,spin:SET.spin}; SET.spin=true;
@@ -20266,7 +20250,6 @@ function startDemo(){
   pops.splice(0).forEach(p=>p.el.remove()); setupServe();
 }
 function openHome(screen){
-  { let done=false; try{ done=localStorage.getItem('tt3d-tut')==='done'; }catch(e){} $('tutGoSub').textContent=done?'기본 조작 다시 연습하기':'처음이라면 여기부터 · 3분이면 기본 조작을 익혀요';  }
   document.body.classList.add('home'); $('home').hidden=false; $('demoTag').hidden=false; requestAnimationFrame(hudVars);
   if(G.mode!=='demo') startDemo();
   try{ ADS.gameplay(false); }catch(e){} try{ metaHome(); setTimeout(loginOffer,900); tourMenuSub(); }catch(e){}
@@ -20371,11 +20354,25 @@ const CUI=(()=>{
     let ey=y+88; if(shown(ad)){ button(ad,12,ey,w-24,44,12,'#2e6f52'); fit(txt(ad.querySelector('span')),w/2,ey+16,w-44,13,700,BODY,INK,'center'); fit(txt($('hsAdLeft')),w/2,ey+32,w-44,11,500,BODY,'#cfe9da','center'); ey+=52; }
     if(shown(note)) fit(txt(note),14,ey+6,w-28,11,500,BODY,SUB); return h; }
 
-  // the two plain lists behind the first screen: versus and practice
-  const LISTS=['versus','train'];
-  const list=()=>document.querySelector(`#home .hscreen[data-screen="${HOME.screen}"]`);
-  function head(y,w){ const sc=list(), back=sc.querySelector('.back'); button(back,0,y,40,40,10,PANEL); text('‹',20,y+19,`700 24px ${BODY}`,INK,'center'); fit(txt(sc.querySelector('h2')),52,y+21,w-52,24,400,HEAD,INK); return 40; }
-  function cards(y,w){ const els=[...list().querySelectorAll('button:not(.back)')].filter(el=>shown(el)&&!el.closest('[hidden]')); let h=0; for(const el of els){ card(el,0,y+h,w,76); h+=84; } return Math.max(0,h-8); }
+  // the two lists behind the first screen. They exist only here: texts, pictures and actions, no markup.
+  const ic=n=>`icons/${n}.webp?v=px1`;
+  const tutDone=()=>{ try{ return localStorage.getItem('tt3d-tut')==='done'; }catch(e){ return false; } };
+  const PAGES={
+    versus:{title:'대전하기', items:[
+      {t:'친구와 대전', s:()=>'방 코드로 1대1 친선전', img:ic('friend'), off:()=>!!portalKind(), act:()=>{ if(friendAvail()){ showScreen('friend'); return; }
+        try{ rkProbe(); }catch(e){} toast2(trS(accAvailable()?'서버에 연결하는 중이에요. 잠시 뒤 다시 눌러 주세요.':'지금은 온라인 서버에 연결할 수 없어요. 잠시 뒤 다시 해 주세요.')); }},
+      {t:'한 기기 2인 대전', s:()=>'키보드 하나로 둘이서', img:ic('local'), act:()=>showScreen('local')} ]},
+    train:{title:'연습하기', items:[
+      {t:'튜토리얼', s:()=>tutDone()?'기본 조작 다시 연습하기':'처음이라면 여기부터 · 3분이면 기본 조작을 익혀요', img:ic('tut'), act:()=>tutStart()},
+      {t:'컴퓨터와 대전', s:()=>'난이도를 골라 혼자 연습해요', img:ic('cpu'), act:()=>showScreen('cpu')},
+      {t:'로봇 연습', s:()=>'원하는 공만 계속 받아 보기 · 점수 없음', img:ic('train'), act:()=>showScreen('practice')},
+      {t:'랠리 버티기', s:()=>trS('미니게임 · 점점 빨라지는 공, 목숨 3개')+' · '+trS('최고')+' '+(SURV.best||0), img:ic('surv'), act:()=>survStart()} ]} };
+  const BACK={kind:'back', act:()=>homeBack()};
+  function head(y,w){ button(BACK,0,y,40,40,10,PANEL); text('‹',20,y+19,`700 24px ${BODY}`,INK,'center'); fit(trS(PAGES[HOME.screen].title),52,y+21,w-52,24,400,HEAD,INK); return 40; }
+  function cards(y,w){ let h=0; for(const it of PAGES[HOME.screen].items){ if(it.off&&it.off()) continue; const h0=76;
+      button(it,0,y+h,w,h0,16,grad(0,y+h,w,h0,'rgba(33,42,72,.92)','rgba(17,22,42,.92)'));
+      image(pic(it.img),w-68,y+h+8,60); fit(trS(it.t),14,y+h+28,w-96,21,400,HEAD,INK); x.font=`500 12px ${BODY}`; lines(trS(it.s()),w-96,2).forEach((l,i)=>text(l,14,y+h+52+i*15,`500 12px ${BODY}`,SUB)); h+=h0+8; }
+    return Math.max(0,h-8); }
 
   // ----- layout -----
   function column(X,Y,w,s,blocks,gap){ M={s,x:X,y:Y}; x.save(); x.translate(X,Y); x.scale(s,s); let y=0; for(const f of blocks) y+=f(y,w)+gap; x.restore(); return (y-gap)*s; }
@@ -20387,7 +20384,7 @@ const CUI=(()=>{
     const tall=H>W*1.05, pad=W<700?10:22;
     // the court stays visible: only the menu's side is darkened
     const g=x.createLinearGradient(0,0,tall?0:W,0); g.addColorStop(0,'rgba(8,10,22,.72)'); g.addColorStop(tall?1:.45,tall?'rgba(8,10,22,.72)':'rgba(8,10,22,0)'); x.fillStyle=tall?'rgba(8,10,22,.8)':g; x.fillRect(0,0,W,H);
-    if(LISTS.includes(HOME.screen)){ const w=Math.min(398,W-pad*2), all=[title,head,cards], h=measure(w,all,10);
+    if(PAGES[HOME.screen]){ const w=Math.min(398,W-pad*2), all=[title,head,cards], h=measure(w,all,10);
       if(tall||h>H-pad*2&&W<700){ maxScroll=Math.max(0,h+pad+56-H); scroll=clamp(scroll,0,maxScroll); column((W-w)/2,56-scroll,w,1,all,10); }
       else column(pad,pad,w,Math.min(1,(H-pad*2)/h),all,10); return; }
     const left=[title,profile,modes,tools], side=[level,goals,calendar];
@@ -20405,14 +20402,15 @@ const CUI=(()=>{
   function signature(){ const h=$('home'), p=h.querySelector('.hpanel'), a=$('hside'); return [HOME.screen,innerWidth,innerHeight,devicePixelRatio,p&&p.textContent,a&&a.textContent,$('homeAvatar').getAttribute('src'),h.querySelectorAll('img').length,[...h.querySelectorAll('[hidden]')].length,document.documentElement.lang].join('|'); }
   let last=0, cur='';
   function tick(t){ requestAnimationFrame(tick);
-    const want=!$('home').hidden&&(HOME.screen==='main'||LISTS.includes(HOME.screen))&&!document.body.classList.contains('mtour');
+    const want=!$('home').hidden&&(!!PAGES[HOME.screen]||HOME.screen==='main'&&!document.body.classList.contains('mtour'));
     if(want&&HOME.screen!==cur){ cur=HOME.screen; scroll=0; focus=-1; hover=down=null; dirty=true; }
     if(want!==on){ on=want; cv.style.display=on?'block':'none'; document.body.classList.toggle('cui',on); dirty=true; hover=down=null; focus=-1; scroll=0; }
     if(!on) return;
     if(t-last>300){ last=t; const s=signature(); if(s!==sig){ sig=s; dirty=true; } }
     if(dirty){ dirty=false; draw(); } }
   const at=e=>hits.findIndex(h=>e.clientX>=h.x&&e.clientX<=h.x+h.w&&e.clientY>=h.y&&e.clientY<=h.y+h.h);
-  function press(el){ if(!el) return; el.click(); dirty=true; }
+  // a hit is either a button of the old markup (first screen) or one of the canvas-only items above
+  function press(el){ if(!el) return; if(el.act){ sUI(el.kind||'go'); el.act(); } else el.click(); dirty=true; }
   cv.addEventListener('pointerdown',e=>{ const i=at(e); down=i<0?null:hits[i].el; drag={y:e.clientY,s:scroll,moved:false}; focus=-1; dirty=true; });
   cv.addEventListener('pointermove',e=>{ if(drag&&maxScroll&&Math.abs(e.clientY-drag.y)>8){ drag.moved=true; down=null; scroll=drag.s+drag.y-e.clientY; dirty=true; }
     const i=at(e), el=i<0||e.pointerType==='touch'?null:hits[i].el; cv.style.cursor=i<0?'default':'pointer'; if(el!==hover){ hover=el; dirty=true; } });
@@ -20436,7 +20434,7 @@ function showScreen(name){
   const el=document.querySelector(`.hscreen[data-screen="${name}"]`);
   if(!HOME.kbd){ if(document.activeElement&&document.activeElement!==document.body) document.activeElement.blur(); }
   else if(name==='main'){ const b=prev&&prev!=='main'&&el.querySelector(`[data-go="${prev}"]`); (b||el.querySelector('.mitem:not([hidden])')).focus({preventScroll:true}); }
-  else (el.querySelector('.lvcard, .go:not(:disabled), .opt, .gearbtn, .mitem:not([hidden]):not(:disabled)')||el.querySelector('.back')).focus({preventScroll:true});
+  else (el&&(el.querySelector('.lvcard, .go:not(:disabled), .opt, .gearbtn, .mitem:not([hidden]):not(:disabled)')||el.querySelector('.back')))?.focus({preventScroll:true});
   if(name==='friend') renderOnline();
   if(name==='story') renderStory();
   if(name==='practice') pracList();
