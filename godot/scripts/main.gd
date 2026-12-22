@@ -34,13 +34,17 @@ var after_point := {}
 var cam_pos := Vector3(0, 2.7, 5.6)
 var cam_look := Vector3(0, 0.8, -0.4)
 var cam_fov := 38.0
-var set_ := {"quality": 1, "volume": 0.8, "replay": true, "level": 1, "points": 11, "lang": "", "music": 0.6, "song": 0, "match_music": false, "serve": 0, "story": 0}
+var set_ := {"quality": 1, "volume": 0.8, "replay": true, "level": 1, "points": 11, "lang": "", "music": 0.6, "song": 0, "match_music": false, "serve": 0, "story": 0, "kit": "red", "blade": 0, "fh": 0, "bh": 0, "place": "champ"}
 var stage := -1                       # story stage being played, -1 in a free match
 var fps_t := 0.0
 var fps_n := 0
 var res_scale := 1.0
 var bot := false                      # developer autoplay
 var kits := []
+var shirts: Array = []                # the player's jerseys: one more opens with every story win
+var table: Node3D
+var bat: Node3D                       # the racket on show in the equipment menu
+var stone: Node3D                     # the park table's concrete legs
 var held := {}
 const SAVE := "user://settings.json"
 
@@ -56,7 +60,8 @@ func _ready() -> void:
 	add_child(venue)
 	rally = Rally.new()
 	add_child(rally)
-	kits = [{"shirt": load("res://art/kits/blue.png"), "shorts": Color(0.025, 0.035, 0.09), "trim": Color(0.05, 0.6, 0.85), "shoe": Color(0.85, 0.88, 0.95)},
+	shirts = JSON.parse_string(FileAccess.get_file_as_string("res://art/kits/player.json"))
+	kits = [my_kit(),
 		{"shirt": load("res://art/kits/coral.png"), "shorts": Color(0.06, 0.025, 0.03), "trim": Color(1.0, 0.72, 0.4), "shoe": Color(0.09, 0.09, 0.11)}]
 	for k in 2:
 		var a := Athlete.new()
@@ -69,9 +74,11 @@ func _ready() -> void:
 			mi.layers = 1 | 4
 	build_table()
 	build_ball()
+	to_place("champ")
+	wear()
 	cam = Camera3D.new()
 	cam.near = 0.1
-	cam.far = 60
+	cam.far = 95
 	add_child(cam)
 	cam.make_current()
 	fill = OmniLight3D.new()
@@ -118,9 +125,23 @@ func _ready() -> void:
 # ---------------------------------------------------------------- set dressing
 
 func build_table() -> void:
-	var t: Node3D = load("res://art/gear/table.glb").instantiate()
-	add_child(t)
-	for mi: MeshInstance3D in t.find_children("*", "MeshInstance3D", true, false):
+	table = load("res://art/gear/table.glb").instantiate()
+	add_child(table)
+	stone = Node3D.new()
+	add_child(stone)
+	for z in [-0.72, 0.72]:
+		for part: Array in [[Vector3(0.95, 0.66, 0.20), 0.37], [Vector3(1.15, 0.06, 0.42), 0.03]]:
+			var bm := BoxMesh.new()
+			bm.size = part[0]
+			var bi := MeshInstance3D.new()
+			bi.mesh = bm
+			bi.position = Vector3(0, part[1], z)
+			var sm := StandardMaterial3D.new()
+			sm.albedo_color = Color(0.42, 0.42, 0.40)
+			sm.roughness = 1.0
+			bi.material_override = sm
+			stone.add_child(bi)
+	for mi: MeshInstance3D in table.find_children("*", "MeshInstance3D", true, false):
 		mi.layers = 1 | 4
 		if mi.name == "NetMesh":
 			var m := StandardMaterial3D.new()
@@ -138,6 +159,47 @@ func build_table() -> void:
 				var m := ShaderMaterial.new()
 				m.shader = load("res://shaders/table.gdshader")
 				mi.set_surface_override_material(i, m)
+				table.set_meta("top", m)
+
+
+func to_place(where: String) -> void:
+	venue.go(where)
+	var top: ShaderMaterial = table.get_meta("top")
+	top.set_shader_parameter("paint", venue.look.table)
+	top.set_shader_parameter("glint", venue.look.glint)
+	var park: bool = venue.look.legs == "stone"
+	stone.visible = park
+	for mi: MeshInstance3D in table.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var src := mi.mesh.surface_get_material(i)
+			if src and src.resource_name in ["Leg", "Rubber"]:
+				var hide_ := StandardMaterial3D.new()
+				hide_.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+				hide_.albedo_color = Color(0, 0, 0, 0)
+				mi.set_surface_override_material(i, hide_ if park else null)
+
+
+func my_kit() -> Dictionary:
+	var k: Dictionary = shirts[0]
+	for q in shirts:
+		if q.id == set_.kit:
+			k = q
+	var c := func(n: String) -> Color: return Color(k[n]).srgb_to_linear()
+	return {"shirt": load("res://art/kits/p_%s.png" % k.id), "shorts": c.call("shorts"), "trim": c.call("trim"), "band": c.call("band"), "shoe": Color(0.85, 0.88, 0.95)}
+
+
+func wear() -> void:                   # puts the chosen shirt and racket on the player
+	kits[0] = my_kit()
+	rally.pl[0].dress(kits[0])
+	if bat == null:
+		bat = load("res://art/gear/racket.glb").instantiate()
+		bat.visible = false
+		add_child(bat)
+	for r: Node3D in [rally.pl[0].racket, bat]:
+		Gear.paint(r, int(set_.blade), int(set_.fh), int(set_.bh))
+	rally.gear = {"fh": Gear.combo(int(set_.blade), int(set_.fh)), "bh": Gear.combo(int(set_.blade), int(set_.bh))}
+	for mi: MeshInstance3D in rally.pl[0].racket.find_children("*", "MeshInstance3D", true, false):
+		mi.layers = 1 | 4
 
 
 func soft_quad(size_: float, c: Color, add := false) -> MeshInstance3D:
@@ -328,7 +390,8 @@ func on_point(w: int, n: int, why: String) -> void:
 	venue.thrill(1.0 if rally.finished() >= 0 else clampf(0.35 + n * 0.06, 0.35, 0.95))
 	if mode != "play":
 		return
-	sfx.applause(n)
+	if venue.look.crowd > 0.0:
+		sfx.applause(n)
 	if w == 1 and why != "winner":
 		hud.call_out(0, L("네트", "NET") if why == "net" else L("아웃", "OUT"), Color(1, 0.6, 0.5))
 	after_point = {"t": 0.0, "w": w, "replay": big and set_.replay and why == "winner", "close": big, "n": n}
@@ -337,11 +400,15 @@ func on_point(w: int, n: int, why: String) -> void:
 # ---------------------------------------------------------------- flow
 
 func to_menu() -> void:
+	bat.visible = false
+	for a in rally.pl:
+		a.visible = true
 	mode = "menu"
 	paused = false
 	hud.live = false
 	hud.tag = ""
 	sfx.music(Sfx.SONGS[int(set_.song)])
+	to_place("champ")
 	rally.begin(Rally.LEVELS[1], 999, true)
 	venue.show_score(0, 0, "TIMING TT")
 	show_menu()
@@ -355,12 +422,14 @@ func start_match() -> void:
 	tape.clear()
 	sfx.music(Sfx.SONGS[int(set_.song)] if set_.match_music else "", 0.35)
 	rally.my_serve = SERVES[int(set_.serve)][0]
+	to_place(Story.STAGES[stage].venue if stage >= 0 else set_.place)
 	var them := opponent()
 	rally.begin(them.skill, them.points, false)
 	rally.state = "idle"
 	venue.show_score(0, 0, "GRAND FINAL")
 	venue.thrill(0.8)
-	sfx.applause(8)
+	if venue.look.crowd > 0.0:
+		sfx.applause(8)
 	hud.names = [L("나", "YOU"), them.name]
 	hud.banner(them.title, them.sub, 3.4)
 
@@ -371,19 +440,20 @@ const SERVES := [["pend", "펜듈럼", "Pendulum"], ["rpend", "역 펜듈럼", "
 
 func opponent() -> Dictionary:            # who is on the other side: a story opponent, or KAI in a free match
 	if stage < 0:
-		recast("kai", kits[1], "")
+		recast("kai", kits[1], "", false, 1)
 		return {"skill": Rally.LEVELS[set_.level], "points": int(set_.points), "name": "KAI", "title": L("나  vs  KAI", "YOU  vs  KAI"), "sub": L("%d점 1게임" % set_.points, "First to %d" % set_.points)}
 	var s: Dictionary = Story.STAGES[stage]
 	var t: Array = s.ko if hud.ko else s.en
-	recast(s.body, {"shirt": load("res://art/kits/%s.png" % s.kit), "shorts": Color(s.shorts).srgb_to_linear(), "trim": Color(s.trim).srgb_to_linear(), "shoe": Color(0.75, 0.77, 0.8)}, s.hair)
+	recast(s.body, {"shirt": load("res://art/kits/%s.png" % s.kit), "shorts": Color(s.shorts).srgb_to_linear(), "trim": Color(s.trim).srgb_to_linear(), "shoe": Color(0.75, 0.77, 0.8)}, s.hair, s.get("left", false), Gear.tier(stage))
 	return {"skill": Story.skill(stage), "points": s.target, "name": t[3], "title": t[2], "sub": "%s   %s" % [t[0], t[1]]}
 
 
-func recast(body: String, kit: Dictionary, hair: String) -> void:
+func recast(body: String, kit: Dictionary, hair: String, left: bool, tier: int) -> void:
 	var old := rally.pl[1]
 	var a := Athlete.new()
 	rally.add_child(a)
-	a.setup(load("res://art/athletes/%s.glb" % body), load("res://art/gear/racket.glb"), kit)
+	a.setup(load("res://art/athletes/%s.glb" % body), load("res://art/gear/racket.glb"), kit, left)
+	Gear.paint(a.racket, [0, 6, 9, 13][tier], [0, 2, 11, 16][tier], [0, 2, 12, 16][tier])
 	if hair != "" and a.materials.has("Hair"):
 		a.materials["Hair"].set_shader_parameter("tint", Color(hair).srgb_to_linear())
 	a.stepped.connect(on_step)
@@ -432,6 +502,20 @@ func _process(dt: float) -> void:
 			step_play(dt)
 		"replay":
 			step_replay(dt)
+		"locker":
+			rally.clk += dt
+			bat.visible = get_meta("show") != "kit"
+			for a in rally.pl:
+				a.visible = not bat.visible
+			var me := rally.pl[0]
+			me.look = cam.position
+			me.facing = 0.0
+			for a in rally.pl:
+				a.goal = a.position
+				a.tick(rally.clk, dt)
+			rally.ball = Vector3(0, -1, 0)
+			camera_locker(dt)
+			update_fx(dt)
 		"result":
 			for a in rally.pl:
 				a.tick(rally.clk, dt)
@@ -496,7 +580,8 @@ func finish(w: int) -> void:
 	rally.pl[w].facing = 0.0
 	rally.pl[w].goal = rally.pl[w].position
 	venue.thrill(1.0)
-	sfx.applause(20)
+	if venue.look.crowd > 0.0:
+		sfx.applause(20)
 	show_result(w)
 
 
@@ -581,7 +666,7 @@ func view(p: Vector3, look: Vector3, fov: float, dt: float, stiff: float, cut :=
 		j = Vector3(sin(clock * 91.0), sin(clock * 73.0 + 1.0), 0) * shake
 		shake *= exp(-dt * 16.0)
 	cam.position = cam_pos + j
-	fill.light_energy = 0.35 if mode == "play" and after_point.is_empty() else 1.1
+	fill.light_energy = 0.35 if mode == "play" and after_point.is_empty() else 0.45 if mode == "locker" else 0.75
 	cam.look_at(cam_look)
 	var s := get_viewport().get_visible_rect().size
 	var asp := s.x / maxf(1.0, s.y)
@@ -593,7 +678,7 @@ func camera_play(dt: float) -> void:
 	if not after_point.is_empty() and after_point.close and after_point.t > 0.45:
 		var a := rally.pl[after_point.w]
 		var s := rally.fz(after_point.w)
-		view(a.position + Vector3(1.0, 1.55, -s * 2.0), a.position + Vector3(0, 1.32, 0), 34, dt, 4.0, after_point.t - dt <= 0.45)
+		view(a.position + Vector3(1.0, a.eyes() + 0.17, -s * 2.0), a.position + Vector3(0, a.eyes() - 0.06, 0), 34, dt, 4.0, after_point.t - dt <= 0.45)
 		return
 	var x := rally.pl[0].position.x
 	view(Vector3(x * 0.40, 3.05, 5.35), Vector3(x * 0.20, 0.80, -0.42), 37, dt, 5.0, after_point.is_empty() and cam_pos.z < 0)
@@ -612,13 +697,28 @@ func camera_intro() -> void:
 	var t := t_mode
 	if t < 1.5:
 		var k := smoothstep(0, 1, t / 1.5)
-		view(Vector3(-7.5, 6.4, 9.5).lerp(Vector3(-4.6, 4.2, 7.6), k), Vector3(0, 1.6, -1.0), 52, 1, 99, true)
+		view((venue.look.cam[0] as Vector3).lerp(venue.look.cam[1], k), Vector3(0, 1.6, -1.0), 52, 1, 99, true)
 	elif t < 2.7:
 		var k := (t - 1.5) / 1.2
-		view(rally.pl[0].position + Vector3(-1.0 + 0.35 * k, 1.42, -1.55), rally.pl[0].position + Vector3(0.1, 1.34, 0), 34, 1, 99, true)
+		view(rally.pl[0].position + Vector3(-1.0 + 0.35 * k, rally.pl[0].eyes() + 0.04, -1.55), rally.pl[0].position + Vector3(0.1, rally.pl[0].eyes() - 0.09, 0), 34, 1, 99, true)
 	else:
 		var k := (t - 2.7) / 1.5
-		view(rally.pl[1].position + Vector3(1.0 - 0.35 * k, 1.42, 1.55), rally.pl[1].position + Vector3(-0.1, 1.40, 0), 34, 1, 99, true)
+		view(rally.pl[1].position + Vector3(1.0 - 0.35 * k, rally.pl[1].eyes() + 0.04, 1.55), rally.pl[1].position + Vector3(-0.1, rally.pl[1].eyes() - 0.09, 0), 34, 1, 99, true)
+
+
+func camera_locker(dt: float) -> void:
+	var a := rally.pl[0]
+	var wide := get_viewport().get_visible_rect().size
+	var off := 0.55 if wide.x > wide.y * 1.2 else 0.0
+	if get_meta("show") == "kit":
+		var ang := clock * 0.55
+		view(a.position + Vector3(sin(ang) * 2.9 - 0.0, 1.35, cos(ang) * 2.9), a.position + Vector3(0, 1.05, 0) - Vector3(cos(ang), 0, -sin(ang)) * off, 40, dt, 6.0)
+	else:                                  # the racket turns to the side being chosen
+		var part: String = get_meta("show")
+		var turn: float = {"fh": -0.35 + sin(clock * 0.8) * 0.25, "bh": PI + 0.35 + sin(clock * 0.8) * 0.25, "blade": clock * 0.9}[part]
+		bat.position = Vector3(0, 1.45, 3.6)
+		bat.rotation = Vector3(0.10, lerp_angle(bat.rotation.y, turn, 1.0 - exp(-dt * 7.0)), -0.18)
+		view(bat.position + Vector3(-0.10 if off > 0 else 0.0, 0.07, 0.62), bat.position + Vector3(-0.10 if off > 0 else 0.0, 0.03, 0), 38, dt, 9.0)
 
 
 func camera_result(dt: float) -> void:
@@ -802,14 +902,167 @@ func show_menu() -> void:
 	gap(v, 18)
 	var b := button(L("스토리", "STORY"), show_story, true)
 	v.add_child(b)
-	v.add_child(button(L("자유 경기", "Free match"), func(): stage = -1; start_match()))
-	var lv: Array = [L("쉬움", "Easy"), L("보통", "Normal"), L("어려움", "Hard")]
-	v.add_child(button(L("난이도   ", "Level   ") + lv[set_.level], func(): set_.level = (set_.level + 1) % 3; save_settings(); show_menu()))
-	v.add_child(button(L("점수   ", "Points   ") + str(int(set_.points)), func(): set_.points = {5: 7, 7: 11, 11: 5}[int(set_.points)]; save_settings(); show_menu()))
+	v.add_child(button(L("자유 경기", "Free match"), show_free))
+	v.add_child(button(L("라켓", "Racket"), show_gear.bind("blade")))
+	v.add_child(button(L("유니폼", "Uniform"), show_kits))
 	v.add_child(button(L("설정", "Settings"), show_settings.bind("menu")))
 	if not OS.has_feature("web"):
 		v.add_child(button(L("끝내기", "Quit"), func(): get_tree().quit()))
 	b.grab_focus()
+
+
+func show_free() -> void:
+	var v := column()
+	v.add_child(label(L("자유 경기", "Free match"), 44, Color(1, 1, 1), true))
+	gap(v, 8)
+	var lv: Array = [L("쉬움", "Easy"), L("보통", "Normal"), L("어려움", "Hard")]
+	v.add_child(button(L("난이도   ", "Level   ") + lv[set_.level], func(): set_.level = (int(set_.level) + 1) % 3; save_settings(); show_free()))
+	v.add_child(button(L("점수   ", "Points   ") + str(int(set_.points)), func(): set_.points = {5: 7, 7: 11, 11: 5}[int(set_.points)]; save_settings(); show_free()))
+	var ids: Array = Venue.PLACES.keys()
+	v.add_child(button(L("경기장   ", "Venue   ") + Venue.PLACES[set_.place]["ko" if hud.ko else "en"], func(): set_.place = ids[(ids.find(set_.place) + 1) % ids.size()]; to_place(set_.place); save_settings(); show_free()))
+	gap(v, 8)
+	var b := button(L("경기 시작", "PLAY"), func(): stage = -1; start_match(), true)
+	v.add_child(b)
+	v.add_child(button(L("돌아가기", "Back"), to_menu))
+	b.grab_focus()
+
+
+func shelf(v: VBoxContainer) -> VBoxContainer:      # a scrolling list
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.follow_focus = true
+	v.add_child(sc)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 6)
+	sc.add_child(list)
+	return list
+
+
+func pose_for(what: String) -> void:       # the player steps forward to show the shirt or the racket
+	mode = "locker"
+	set_meta("show", what)
+	rally.state = "idle"
+	rally.pl[0].stroke = ""
+	rally.pl[0].tossing = false
+	rally.pl[0].set_mood("champ" if what == "kit" else "")
+
+
+func show_kits(page_focus := "") -> void:
+	var v := column()
+	pose_for("kit")
+	var won := int(set_.story)
+	v.add_child(label(L("유니폼", "Uniform"), 44, Color(1, 1, 1), true))
+	v.add_child(label(L("스토리에서 이길 때마다 한 벌씩 열려요", "Every story win opens one more"), 18, Color(0.7, 0.86, 1)))
+	var list := shelf(v)
+	var now: Button
+	for i in shirts.size():
+		var k: Dictionary = shirts[i]
+		var open := i < won + 2
+		var b := button((k.ko if hud.ko else k.en) if open else L("스토리 %d단계 승리" % (i - 1), "Win story stage %d" % (i - 1)), func(): set_.kit = k.id; wear(); save_settings(); show_kits(), k.id == set_.kit)
+		lock(b, not open)
+		var sw := ColorRect.new()
+		sw.color = Color(k.trim) if open else Color(0.3, 0.34, 0.42)
+		sw.size = Vector2(26, 26)
+		sw.position = Vector2(286, 18 if k.id == set_.kit else 12)
+		sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(sw)
+		list.add_child(b)
+		if k.id == set_.kit:
+			now = b
+	v.add_child(button(L("돌아가기", "Back"), to_menu))
+	reveal(now)
+
+
+func reveal(b: Button) -> void:            # scrolls to the chosen row once the list has its size
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_instance_valid(b) and b.is_inside_tree():
+		b.grab_focus()
+		(b.get_parent().get_parent() as ScrollContainer).ensure_control_visible(b)
+
+
+func lock(b: Button, off: bool) -> void:
+	b.disabled = off
+	b.add_theme_stylebox_override("disabled", style(Color(0.03, 0.05, 0.12, 0.5)))
+	b.add_theme_color_override("font_disabled_color", Color(0.6, 0.68, 0.8, 0.6))
+
+
+func show_gear(part: String) -> void:      # part: blade, fh, bh
+	var v := column()
+	pose_for(part)
+	v.add_child(label(L("라켓", "Racket"), 44, Color(1, 1, 1), true))
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 6)
+	v.add_child(tabs)
+	for t: Array in [["blade", L("블레이드", "Blade")], ["fh", L("포핸드", "Forehand")], ["bh", L("백핸드", "Backhand")]]:
+		var tb := button(t[1], show_gear.bind(t[0]))
+		tb.custom_minimum_size = Vector2(111, 46)
+		tb.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tb.add_theme_font_size_override("font_size", 17)
+		var sb := style(Color(0.10, 0.52, 0.98) if part == t[0] else Color(0.03, 0.05, 0.12, 0.82))
+		sb.content_margin_left = 6
+		sb.content_margin_right = 6
+		tb.add_theme_stylebox_override("normal", sb)
+		tabs.add_child(tb)
+	var list := shelf(v)
+	var items: Array = Gear.BLADES if part == "blade" else Gear.RUBBERS
+	var won := int(set_.story)
+	var now: Button
+	for i in items.size():
+		var it: Array = items[i]
+		var need := Gear.opens_at(it[-1])
+		var on: bool = i == int(set_[part])
+		var open := won >= need
+		var b := button("%s\n%s" % [it[0], Gear.KIND[it[1]][0 if hud.ko else 1]] if open else "%s\n%s" % [it[0], L("스토리 %d단계 승리" % need, "Win story stage %d" % need)], func(): set_[part] = i; wear(); save_settings(); show_gear(part), on)
+		b.add_theme_font_size_override("font_size", 18)
+		lock(b, not open)
+		list.add_child(b)
+		if on:
+			now = b
+	v.add_child(button(L("돌아가기", "Back"), to_menu))
+	gear_card()
+	reveal(now)
+
+
+func gear_card() -> void:                  # what this racket does, wing by wing
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	box.offset_left = -400
+	box.offset_right = -40
+	box.offset_top = -250
+	box.offset_bottom = -30
+	box.alignment = BoxContainer.ALIGNMENT_END
+	box.add_theme_constant_override("separation", 5)
+	ui.add_child(box)
+	for w: Array in [["fh", L("포핸드", "Forehand")], ["bh", L("백핸드", "Backhand")]]:
+		var g: Dictionary = rally.gear[w[0]]
+		box.add_child(label("%s   %s" % [w[1], Gear.RUBBERS[int(set_[w[0]])][0]], 18, Color(1, 1, 1), true))
+		for r: Array in [[L("속도", "Speed"), g.speed], [L("회전", "Spin"), g.spin], [L("안정", "Control"), g.ctrl]]:
+			var h := HBoxContainer.new()
+			var l := label(r[0], 16, Color(0.75, 0.88, 1))
+			l.custom_minimum_size = Vector2(76, 0)
+			h.add_child(l)
+			var p := ProgressBar.new()
+			p.max_value = 10
+			p.value = r[1]
+			p.step = 0.01
+			p.show_percentage = false
+			p.custom_minimum_size = Vector2(230, 10)
+			p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			p.add_theme_stylebox_override("background", bar(Color(0.02, 0.04, 0.10, 0.8)))
+			p.add_theme_stylebox_override("fill", bar(Color(0.25, 0.70, 1.0)))
+			h.add_child(p)
+			h.add_child(label("%.1f" % r[1], 16))
+			box.add_child(h)
+
+
+func bar(c: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = c
+	s.set_corner_radius_all(3)
+	return s
 
 
 func show_story() -> void:
@@ -934,6 +1187,11 @@ func load_settings() -> void:
 	set_.serve = clampi(int(set_.serve), 0, SERVES.size() - 1)
 	set_.song = clampi(int(set_.song), 0, 1)
 	set_.story = clampi(int(set_.story), 0, Story.STAGES.size())
+	set_.blade = clampi(int(set_.blade), 0, Gear.BLADES.size() - 1)
+	set_.fh = clampi(int(set_.fh), 0, Gear.RUBBERS.size() - 1)
+	set_.bh = clampi(int(set_.bh), 0, Gear.RUBBERS.size() - 1)
+	if not Venue.PLACES.has(set_.place):
+		set_.place = "champ"
 	set_.points = int(set_.points) if int(set_.points) in [5, 7, 11] else 11
 
 

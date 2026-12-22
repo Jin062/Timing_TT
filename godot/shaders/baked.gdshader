@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode ambient_light_disabled, specular_disabled;
+render_mode ambient_light_disabled, specular_disabled, cull_disabled;
 // light baked in Blender; the only live light just takes the players' shadows out of it
 uniform sampler2D baked : source_color, filter_linear_mipmap_anisotropic;
 uniform float gain = 1.0;

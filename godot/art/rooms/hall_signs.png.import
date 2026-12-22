@@ -2,23 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bs7216u5s8ok6"
-path="res://.godot/imported/kai_skin.png-b19176059861474dbb456e398e250ed4.ctex"
+uid="uid://dwqvhan21ddvd"
+path="res://.godot/imported/hall_signs.png-d4e35d56c6e387a1de1ba287196f8596.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/athletes/kai_skin.png"
-dest_files=["res://.godot/imported/kai_skin.png-b19176059861474dbb456e398e250ed4.ctex"]
+source_file="res://art/rooms/hall_signs.png"
+dest_files=["res://.godot/imported/hall_signs.png-d4e35d56c6e387a1de1ba287196f8596.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

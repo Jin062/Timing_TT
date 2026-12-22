@@ -19,6 +19,7 @@ var pl: Array[Athlete] = []
 var human := [true, false]
 var skill: Dictionary = LEVELS[1]
 var my_serve := "pend"
+var gear := {}                 # the human's racket, per wing: {fh, bh} from Gear.combo; empty means neutral
 var charge := {}               # {kind, t}: a stroke key held down, winding up
 var target := 11
 var score := [0, 0]
@@ -73,6 +74,14 @@ func ax(side: int) -> float:
 	return 1.0 if side == 0 else -1.0
 
 
+func hx(side: int) -> float:       # +1 along x is this player's playing hand side
+	return ax(side) * pl[side].hand_
+
+
+func kit_of(side: int) -> Dictionary:      # what the racket does to this stroke
+	return gear.get(stroke, {}) if human[side] else {}
+
+
 func fz(side: int) -> float:       # +1: this player's half is z > 0
 	return 1.0 if side == 0 else -1.0
 
@@ -99,14 +108,14 @@ func next_serve() -> void:
 		pl[k].set_mood("")
 		pl[k].tossing = false
 	pl[server].set_serve(my_serve if human[server] else skill.get("serves", ["pend", "std", "hook"]).pick_random())
-	pl[server].move_to(Vector3(ax(server) * -0.42, 0, fz(server) * (1.54 + pl[server].serve_clip.c.z)), 0.7)     # the ball is met behind the end line
-	pl[r].move_to(Vector3(ax(r) * -0.18, 0, fz(r) * 2.12), 0.7)
+	pl[server].move_to(Vector3(hx(server) * -0.42, 0, fz(server) * (1.54 + pl[server].serve_clip.c.z)), 0.7)     # the ball is met behind the end line
+	pl[r].move_to(Vector3(hx(r) * -0.18, 0, fz(r) * 2.12), 0.7)
 	turn.emit(server)
 
 
 func palm_spot(side: int) -> Vector3:
 	var c: Vector3 = pl[side].serve_clip.c        # tossed from straight below where this serve meets the ball
-	return pl[side].to_global(Vector3(-c.x, minf(c.y - 0.02, 0.98), c.z))
+	return pl[side].to_global(Vector3(-c.x * pl[side].hand_, minf(c.y - 0.02, 0.98), c.z))
 
 
 func toss(kind: String) -> void:
@@ -184,6 +193,10 @@ func press(side: int, kind: String, pw := 0.0) -> void:      # kind: drive, cut,
 
 func windows(kind: String) -> Array:
 	var w: Array = skill.win.duplicate()
+	var g := kit_of(0)
+	if not g.is_empty():         # a steady racket forgives more; pips and anti care less about the spin coming in
+		var care: float = 1.0 - clampf(absf(top_in()), 0.0, 1.0) * (float(g.numb) - 1.0) * 0.22
+		w = [w[0] * g.perfect * care, w[1] * g.ok * care]
 	if kind == "power":
 		w = [w[0] * 0.75, w[1] * 0.72]
 	if chance:
@@ -217,7 +230,7 @@ func stroke_name(kind: String, cp: Vector3) -> String:
 	if absf(cp.z) < 1.22:
 		return stroke + "_flick"
 	if not pending.is_empty() and pending.aim != 0:       # wide balls are often hooked, as before
-		return stroke + ("_hookin" if pending.aim * ax(to_side) < 0 else "_hookout")
+		return stroke + ("_hookin" if pending.aim * hx(to_side) < 0 else "_hookout")
 	return stroke + "_drive"
 
 
@@ -241,7 +254,7 @@ func shoot(q: Dictionary) -> void:
 	if q.aim == 0:
 		tx += randfn(0, 0.08)
 	if mis > 0.0:        # early goes across the body, late goes down the line
-		tx += -signf(e) * mis * 0.20 * ax(side) * (1.0 if stroke == "fh" else -1.0)
+		tx += -signf(e) * mis * 0.20 * hx(side) * (1.0 if stroke == "fh" else -1.0)
 	var tz: float = 1.02 + 0.20 * q.depth if q.depth >= 0 else 0.50
 	if kind == "power":
 		tz = maxf(tz, 1.08)
@@ -264,6 +277,14 @@ func shoot(q: Dictionary) -> void:
 		time = 0.255 if kind == "power" else 0.29
 	var gap := absf(c.z - to.z)
 	time *= clampf(gap / 2.75, 0.75, 1.5) * (1.0 - minf(0.14, count * 0.012)) * skill.pace
+	var g := kit_of(side)
+	if not g.is_empty():
+		time *= g.time
+		top *= g.top
+		if g.turn > 0.0:         # long pips, anti: the spin that came in goes back the other way round
+			top = lerpf(top, -spin_was * 300.0, g.turn)
+			if kind == "drive" and top < 0.0:
+				time *= 1.18
 	var side_spin: float = q.aim * -70.0 * z if kind != "cut" else 0.0
 	var spin := Flight.spin_for(to - c, top, side_spin)
 	var popped := false
@@ -299,6 +320,8 @@ func shoot(q: Dictionary) -> void:
 		v = Vector3(v.x * 1.1, v.y + 0.7, v.z * 1.22)
 	chance = popped
 	heat = 0.0 if popped else (0.75 if smash else 0.0) + (0.22 if q.perfect else 0.0) + absf(to.x) * 0.45 + (0.18 if kind == "power" else 0.0) + minf(0.45, count * 0.022)
+	if not g.is_empty() and not popped:           # a quick or heavy ball is harder to return, a slow light one easier
+		heat = maxf(0.0, heat + (1.0 / g.time - 1.0) * 1.5 + (g.top - 1.0) * 0.8)
 	launch(side, c, v, spin)
 	count += 1
 	if human[side]:
@@ -323,7 +346,7 @@ func launch(side: int, c: Vector3, v: Vector3, spin: Vector3) -> void:
 	var th := flight.find_hit(rs) if legal else -1.0
 	t_hit = f_t0 + th if th > 0 else -1.0
 	var me := pl[side]
-	me.move_to(Vector3(clampf(me.position.x * 0.45, -0.5, 0.5) - ax(side) * 0.12, 0, fz(side) * 2.12), 0.55)
+	me.move_to(Vector3(clampf(me.position.x * 0.45, -0.5, 0.5) - hx(side) * 0.12, 0, fz(side) * 2.12), 0.55)
 	if th > 0:
 		hit_pos = flight.at(th)
 		approach()
@@ -336,10 +359,10 @@ func serve_ok() -> bool:
 
 func approach() -> void:           # the receiver runs to where the contact suits the stroke
 	var r := pl[to_side]
-	var rel := (hit_pos.x - r.position.x) * ax(to_side)
-	stroke = "fh" if hit_pos.x * ax(to_side) * 0.6 + rel * 0.4 > -0.06 else "bh"
+	var rel := (hit_pos.x - r.position.x) * hx(to_side)
+	stroke = "fh" if hit_pos.x * hx(to_side) * 0.6 + rel * 0.4 > -0.06 else "bh"
 	var K: Vector3 = Athlete.pick(stroke + "_drive", hit_pos.y).c
-	var x := hit_pos.x - ax(to_side) * K.x
+	var x := hit_pos.x - hx(to_side) * K.x
 	var z := maxf(absf(hit_pos.z) + K.z, Flight.HALF_L + (0.14 if absf(hit_pos.z) < 1.25 else 0.28))
 	r.move_to(Vector3(x, 0, fz(to_side) * z), clampf((t_hit - clk) * 0.72, 0.2, 0.62))
 	r.ready_for(stroke_name("drive", hit_pos), hit_pos, t_hit + Athlete.LAG)
@@ -427,7 +450,8 @@ func do_serve() -> void:
 	var fast := serve_kind == "drive"
 	var tz: float = (1.12 if fast else 0.62) + (0.12 * depth if human[server] else randf_range(-0.12, 0.12))
 	var to := Vector3(clampf(a * 0.46 + randfn(0, 0.04), -0.62, 0.62), 0, z * clampf(tz, 0.42, 1.24))
-	var top := (240.0 if fast else -25.0 if serve_kind == "knuckle" else -290.0) * (1.0 - 0.45 * q)
+	var g: Dictionary = gear.get("fh", {}) if human[server] else {}
+	var top := (240.0 if fast else -25.0 if serve_kind == "knuckle" else -290.0) * (1.0 - 0.45 * q) * float(g.get("top", 1.0))
 	var spin := Vector3.ZERO
 	var v := Vector3.ZERO
 	for attempt in 4:             # some wide, short, heavy serves cannot clear the net: ease off until one does

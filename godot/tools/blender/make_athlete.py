@@ -280,10 +280,12 @@ def build(name, out, preview=None):
     body = new_mesh('Body', bv, bfc, uvs, bfu, W[used], names)
 
     objs = dict(Body=body, Shirt=shirt, Shorts=shorts, Socks=socks)
-    from parts import eyes, hair, shoes, collar
+    from parts import eyes, hair, shoes, collar, wear
     objs['Shoes'] = shoes(new_mesh, J, P, W, names, R)
     objs['Eyes'] = eyes(new_mesh, P, gi, faces, J, names, R)
     objs['Hair'] = hair(new_mesh, P, gi, faces, J, names, R)
+    if R.get('wear'):
+        objs['Wear'] = wear(new_mesh, P, gi, faces, J, names, R)
     objs['Collar'] = collar(new_mesh, shirt, co_array, names, J)
 
     tex = os.path.splitext(out)[0]

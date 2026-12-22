@@ -57,12 +57,18 @@ var foot_len := 0.17
 var hop := 0.0
 var clock := 0.0
 var materials := {}
+var hand_ := 1.0                    # -1: left-handed
+var body: Node3D                   # holds skeleton and racket; mirrored for a left-hander
 signal stepped(pos: Vector3, strength: float)
 
 
-func setup(model: PackedScene, bat: PackedScene, kit: Dictionary) -> void:
+func setup(model: PackedScene, bat: PackedScene, kit: Dictionary, left := false) -> void:
+	hand_ = -1.0 if left else 1.0
+	body = Node3D.new()
+	body.scale.x = hand_
+	add_child(body)
 	var m := model.instantiate()
-	add_child(m)
+	body.add_child(m)
 	skel = m.find_children("*", "Skeleton3D", true, false)[0]
 	for i in skel.get_bone_count():
 		id[skel.get_bone_name(i)] = i
@@ -71,7 +77,7 @@ func setup(model: PackedScene, bat: PackedScene, kit: Dictionary) -> void:
 		D.append(Basis.IDENTITY)
 		P.append(rest[i].origin)
 	racket = bat.instantiate()
-	add_child(racket)
+	body.add_child(racket)
 	dress(kit)
 	load_clips()
 	pose = clips["ready"][0].f.duplicate()
@@ -87,6 +93,10 @@ func setup(model: PackedScene, bat: PackedScene, kit: Dictionary) -> void:
 
 func jr(n: String) -> Vector3:
 	return rest[id[n]].origin
+
+
+func eyes() -> float:                      # height of the face when standing ready, for the cameras
+	return jr("head").y - 0.10
 
 
 func dress(kit: Dictionary) -> void:
@@ -105,6 +115,7 @@ func dress(kit: Dictionary) -> void:
 			if src.albedo_texture:
 				m.set_shader_parameter("albedo_tex", src.albedo_texture)
 				m.set_shader_parameter("use_tex", true)
+			m.set_shader_parameter("mirrored", hand_ < 0.0)
 			match n:
 				"Skin":
 					m.set_shader_parameter("skin", 1.0)
@@ -112,9 +123,13 @@ func dress(kit: Dictionary) -> void:
 					m.set_shader_parameter("albedo_tex", kit.shirt)
 					m.set_shader_parameter("use_tex", true)
 					m.set_shader_parameter("tint", Color.WHITE)
+					m.set_shader_parameter("flip", hand_ < 0.0)     # lettering must still read the right way round
 					m.set_shader_parameter("cloth", 1.0)
 				"Shorts":
 					m.set_shader_parameter("tint", kit.shorts)
+					m.set_shader_parameter("cloth", 1.0)
+				"Band":
+					m.set_shader_parameter("tint", kit.get("band", kit.trim))
 					m.set_shader_parameter("cloth", 1.0)
 				"Trim", "Upper":
 					m.set_shader_parameter("tint", kit.trim if n == "Trim" else kit.shoe)
@@ -234,7 +249,7 @@ func set_mood(m: String) -> void:
 
 func to_player(world: Vector3) -> Vector3:    # world -> (right, up, forward)
 	var q := to_local(world)
-	return Vector3(-q.x, q.y, q.z)
+	return Vector3(-q.x * hand_, q.y, q.z)
 
 
 func target_frame(now: float, dt: float) -> PackedFloat32Array:
@@ -313,6 +328,7 @@ func foot_home(k: int) -> Vector3:          # 0 right, 1 left
 		s = Vector3(-p.x, 0, p.z)
 	elif mood != "":
 		s = Vector3(signf(s.x) * 0.22, 0, s.z * 0.4)
+	s.x *= hand_
 	return position + Basis(Vector3.UP, rotation.y) * s
 
 
@@ -388,7 +404,7 @@ func at(i: int) -> Vector3:                 # a point of the current frame in mo
 
 
 func solve(v: Vector3, dt: float) -> void:
-	var inv := global_transform.affine_inverse()
+	var inv := body.global_transform.affine_inverse()
 	var breathe := sin(clock * 1.9 + idle_seed) * 0.006
 	var bob := absf(sin(clock * 5.2 + idle_seed)) * 0.014 if mood == "" and stroke == "" else 0.0
 	step_feet(v, dt)
@@ -556,4 +572,4 @@ func racket_centre() -> Vector3:
 func palm() -> Vector3:
 	var h: int = id["hand_l"]
 	var f: Array = fingers["l"]
-	return to_global(P[h] + D[h] * (f[0] * 0.085 + f[2] * 0.045))
+	return body.to_global(P[h] + D[h] * (f[0] * 0.085 + f[2] * 0.045))

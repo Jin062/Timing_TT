@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode ambient_light_disabled, specular_disabled;
 // painted table top: deep blue, a soft gradient of the overhead lights, live shadows
 uniform vec3 paint : source_color = vec3(0.03, 0.20, 0.62);
+uniform float glint = 1.0;
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
@@ -13,6 +14,6 @@ void fragment() {
 	float fres = 0.05 + 0.6 * pow(1.0 - clamp(-v.y, 0.0, 1.0), 4.0);
 	vec3 c = paint * (NORMAL.y > -2.0 ? 1.0 : 0.6);
 	ALBEDO = c * 0.55;
-	EMISSION = c * 0.45 + vec3(0.9, 0.95, 1.0) * (lamp + mid * 0.8) * fres * 0.55;
+	EMISSION = c * 0.45 + vec3(0.9, 0.95, 1.0) * (lamp + mid * 0.8) * fres * 0.55 * glint;
 }
 void light() { if (LIGHT_IS_DIRECTIONAL) DIFFUSE_LIGHT += vec3(ATTENUATION); }

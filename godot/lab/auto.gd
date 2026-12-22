@@ -15,6 +15,9 @@ func _ready() -> void:
 	elif a.has("strip"): strip()
 	elif a.has("hold"): hold()
 	elif a.has("listen"): listen()
+	elif a.has("tour"): tour(a)
+	elif a.has("places"): places()
+	elif a.has("locker"): locker()
 	elif a.has("play"): play(a)
 func adv(secs: float) -> void:   # run the game logic without drawing every frame
 	main.set_process(false)
@@ -52,6 +55,10 @@ func play(a: PackedStringArray) -> void:
 		if x.begins_with("sd="): sd = float(x.substr(3))
 		if x == "dbg": set_meta("dbg", 1)
 		if x.begins_with("n="): n = int(x.substr(2))
+	var ge: Array = {0: [0, 0, 0], 1: [6, 2, 4], 2: [9, 11, 12], 3: [13, 17, 16]}[Gear.tier(g - 10) if g >= 10 else 1]
+	for x in a:
+		if x.begins_with("gear="): ge = Array(x.substr(5).split(",")).map(func(v): return int(v))
+	main.set_.blade = ge[0]; main.set_.fh = ge[1]; main.set_.bh = ge[2]; main.wear()
 	set_meta("sd", sd); main.set_.level = mini(g, 2); main.set_.points = 11; main.stage = g - 10 if g >= 10 else -1
 	var why := {}; var ral := []; var wins := 0; var pts := [0, 0]
 	main.rally.point.connect(func(w, k, y): why[str(w) + y] = why.get(str(w) + y, 0) + 1; ral.append(k); if k == 1 and has_meta("dbg"): var r = main.rally; print("ACE ", w, y, " srv ", r.server, " kind ", r.serve_kind, " v ", r.flight.vel[0], " th ", r.t_hit - r.f_t0, " hit ", r.hit_pos, " at ", r.pl[r.server].position, " lp ", r.pl[r.server].goal, " pressed ", r.pressed, " ev ", r.flight.events.slice(0, 4).map(func(e): return str(e.type, e.p.snapped(Vector3.ONE * .01)))))
@@ -74,7 +81,9 @@ func look() -> void:           # one match view, then the same with pieces switc
 	await pic("c")
 	get_tree().quit()
 func perf() -> void:           # frame cost of each quality level in the match view
-	main.bot = true; main.start_match(); adv(0.1); main.begin_play(); adv(1.0)
+	for x in OS.get_cmdline_user_args():
+		if x.begins_with("at="): main.set_.place = x.substr(3)
+	main.bot = true; main.stage = -1; main.start_match(); adv(0.1); main.begin_play(); adv(1.0)
 	for q in [0, 1, 2]:
 		main.set_.quality = q; main.apply_quality()
 		for i in 6: await RenderingServer.frame_post_draw
@@ -138,4 +147,26 @@ func listen() -> void:         # records what the speakers would get: 6 s of the
 		rec.set_recording_active(false)
 		rec.get_recording().save_to_wav("/tmp/ath/au_%s.wav" % part[0])
 	print("listened, score ", main.rally.score)
+	get_tree().quit()
+func tour(a: PackedStringArray) -> void:      # every story opponent in their venue: a portrait and a rally view; "tour from to"
+	main.bot = true; main.hud.ko = true; main.set_.replay = false
+	var i0 := int(a[1]); var i1 := int(a[2])
+	for i in range(i0, i1):
+		main.stage = i; main.start_match(); adv(3.7); await pic("t%d_a" % i); main.begin_play()
+		var r = main.rally
+		until(func(): return r.state == "rally" and r.count >= 2 and r.to_side == 1 and r.t_hit - r.clk < 0.05 and r.t_hit > 0); main.hud.big = {}; await pic("t%d_b" % i)
+	get_tree().quit()
+func places() -> void:
+	main.bot = true; main.hud.ko = true
+	for p in Venue.PLACES:
+		main.set_.place = p; main.stage = -1; main.start_match(); adv(0.8); main.hud.big = {}; await pic("p_%s_a" % p); main.begin_play()
+		var r = main.rally
+		until(func(): return r.state == "rally" and r.count >= 1 and r.to_side == 0 and r.t_hit - r.clk < 0.2 and r.t_hit > 0); main.hud.big = {}; await pic("p_%s_b" % p)
+	get_tree().quit()
+func locker() -> void:
+	main.bot = true; main.hud.ko = true; main.set_.story = 9
+	main.show_menu(); adv(0.5); await pic("k0"); main.show_free(); adv(0.3); await pic("k1")
+	main.set_.kit = "storm"; main.wear(); main.show_kits(); adv(1.2); await pic("k2"); adv(4.5); await pic("k3")
+	main.set_.blade = 9; main.set_.fh = 11; main.set_.bh = 6; main.wear(); main.show_gear("fh"); adv(1.5); await pic("k4"); main.show_gear("blade"); adv(0.5); await pic("k5")
+	main.to_menu(); adv(1.0); await pic("k6")
 	get_tree().quit()

@@ -1,6 +1,23 @@
 class_name Venue
 extends Node3D
-## The championship hall: baked meshes, the crowd, the boards, and the mirror under the players' feet.
+## The places a match is played in: the neighbourhood club, the park, the timing club, an arena court and the
+## championship hall. Light is baked; on top come live shadows, the crowd, the boards and the mirror under the feet.
+
+const PLACES := {
+	"shabby": {"ko": "동네 탁구장", "en": "Old club", "crowd": 0.0, "back": Color(0.05, 0.045, 0.035), "amb": Color(0.95, 0.90, 0.78), "amb_e": 0.62, "sun": Color(1.0, 0.95, 0.82), "sun_e": 0.85, "tilt": Vector3(-78, 20, 0),
+		"table": Color(0.03, 0.42, 0.62), "glint": 0.25, "gloss": 0.16, "gain": {"walls": 1.25, "props": 1.3, "floor": 0.92}, "cam": [Vector3(-5.4, 3.2, 7.0), Vector3(-4.2, 2.6, 6.0)], "legs": "steel"},
+	"hall": {"ko": "타이밍 탁구클럽", "en": "Timing club", "crowd": 0.0, "back": Color(0.05, 0.05, 0.06), "amb": Color(0.92, 0.92, 1.0), "amb_e": 0.68, "sun": Color(1.0, 0.97, 0.92), "sun_e": 0.95, "tilt": Vector3(-74, 24, 0),
+		"table": Color(0.03, 0.20, 0.62), "glint": 0.35, "gloss": 0.10, "gain": {"walls": 0.98, "props": 1.05, "floor": 0.62}, "cam": [Vector3(-4.9, 5.0, 10.2), Vector3(-4.6, 3.9, 7.6)], "legs": "steel"},
+	"outdoor": {"ko": "공원 야외 탁구대", "en": "Park table", "crowd": 0.0, "back": Color(0.45, 0.66, 0.92), "amb": Color(0.80, 0.90, 1.0), "amb_e": 0.58, "sun": Color(1.0, 0.95, 0.84), "sun_e": 1.05, "tilt": Vector3(-48, 28, 0),
+		"table": Color(0.04, 0.40, 0.24), "glint": 0.0, "gloss": 0.0, "gain": {"floor": 0.92, "stands": 1.15, "shell": 1.5, "props": 1.3, "mat": 1.15}, "cam": [Vector3(-6.4, 4.6, 9.0), Vector3(-4.4, 3.6, 7.4)], "legs": "stone"},
+	"arena": {"ko": "아레나", "en": "Arena court", "crowd": 0.55, "back": Color(0.012, 0.016, 0.03), "amb": Color(0.74, 0.80, 0.98), "amb_e": 0.70, "sun": Color(1.0, 0.96, 0.90), "sun_e": 1.05, "tilt": Vector3(-64, 24, 0),
+		"table": Color(0.03, 0.20, 0.62), "glint": 0.8, "cam": [Vector3(-7.5, 6.4, 9.5), Vector3(-4.6, 4.2, 7.6)], "legs": "steel"},
+	"champ": {"ko": "챔피언십 경기장", "en": "Championship hall", "crowd": 0.88, "back": Color(0.008, 0.01, 0.018), "amb": Color(0.62, 0.70, 0.95), "amb_e": 0.62, "sun": Color(1.0, 0.955, 0.89), "sun_e": 1.05, "tilt": Vector3(-64, 24, 0),
+		"table": Color(0.03, 0.20, 0.62), "glint": 1.0, "cam": [Vector3(-7.5, 6.4, 9.5), Vector3(-4.6, 4.2, 7.6)], "legs": "steel"}}
+
+var place := ""
+var look := {}
+var set_: Node3D                  # everything that belongs to the current place
 
 var mirror: SubViewport
 var mirror_cam: Camera3D
@@ -49,16 +66,106 @@ func _ready() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 16.0
 	add_child(sun)
-	build_hall()
-	build_crowd()
-	build_boards()
-	build_beams()
 	build_mirror()
+	go("champ")
+
+
+func go(where: String) -> void:
+	if where == place:
+		return
+	place = where
+	look = PLACES[where]
+	if set_:
+		set_.free()
+	set_ = Node3D.new()
+	add_child(set_)
+	crowd.clear()
+	beams.clear()
+	floor_mats.clear()
+	flashes = null
+	board = null
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = look.back
+	env.ambient_light_color = look.amb
+	env.ambient_light_energy = look.amb_e
+	sun.light_color = look.sun
+	sun.light_energy = look.sun_e
+	sun.rotation_degrees = look.tilt
+	if look.crowd > 0.0:
+		build_hall()
+		build_crowd()
+		build_boards()
+		if where == "champ":
+			build_beams()
+	else:
+		build_room()
+	for m in floor_mats:
+		m.set_shader_parameter("mirror", mirror.get_texture())
+	set_quality(quality)
+
+
+func build_room() -> void:
+	var room: Node3D = load("res://art/rooms/%s.glb" % place).instantiate()
+	set_.add_child(room)
+	for mi: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
+		var n := String(mi.name).to_lower()
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if n == "lamps":
+			var lm := StandardMaterial3D.new()
+			lm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			lm.albedo_color = Color(1.0, 0.98, 0.94)
+			mi.material_override = lm
+			continue
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/floor.gdshader" if n == "floor" else "res://shaders/baked.gdshader")
+		m.set_shader_parameter("baked", load("res://art/rooms/%s_%s.png" % [place, n]))
+		m.set_shader_parameter("gain", look.gain.get(n, 1.0))
+		if n == "floor":
+			m.set_shader_parameter("gloss", look.gloss)
+			m.set_shader_parameter("lamps", 0.0)
+			floor_mats.append(m)
+		else:
+			m.set_shader_parameter("shade", 0.0)
+		mi.material_override = m
+	if place == "outdoor":
+		build_sky()
+		build_fence()
+
+
+func build_sky() -> void:
+	var p := PanoramaSkyMaterial.new()
+	p.panorama = load("res://art/rooms/sky.png")
+	var sky := Sky.new()
+	sky.sky_material = p
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	env.sky = sky
+	env.background_mode = Environment.BG_SKY
+
+
+func build_fence() -> void:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.albedo_texture = load("res://art/rooms/fence.png")
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	for f: Array in [[13.05, Vector3(-5.55, 1.25, -0.42), PI / 2], [13.05, Vector3(5.55, 1.25, -0.42), PI / 2], [11.1, Vector3(0, 1.25, -7.05), 0.0]]:
+		var q := QuadMesh.new()
+		q.size = Vector2(f[0], 2.5)
+		var mi := MeshInstance3D.new()
+		mi.mesh = q
+		mi.position = f[1]
+		mi.rotation.y = f[2]
+		var mm := m.duplicate() as StandardMaterial3D
+		mm.uv1_scale = Vector3(f[0] / 0.5, 5.0, 1)
+		mi.material_override = mm
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		set_.add_child(mi)
 
 
 func build_hall() -> void:
 	var hall: Node3D = load("res://art/arena/arena.glb").instantiate()
-	add_child(hall)
+	set_.add_child(hall)
 	for mi: MeshInstance3D in hall.find_children("*", "MeshInstance3D", true, false):
 		var n := String(mi.name).to_lower()
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -75,6 +182,8 @@ func build_hall() -> void:
 			m.set_shader_parameter("gloss", 0.85 if n == "floor" else 0.30)
 			m.set_shader_parameter("gain", 1.6 if n == "floor" else 0.50)
 			m.set_shader_parameter("rich", 0.0 if n == "floor" else 1.0)
+			if place == "arena" and n == "mat":
+				m.set_shader_parameter("tint", Vector3(1.6, 2.2, 2.2))
 			floor_mats.append(m)
 		elif n == "props":
 			m.set_shader_parameter("gain", 0.62)
@@ -95,7 +204,7 @@ func build_crowd() -> void:
 		var yaw: float = (-s[4] * PI / 2.0) if s[3] == 0 else (0.0 if s[4] > 0 else PI)
 		var t := Transform3D(Basis(Vector3.UP, yaw), Vector3(s[0], s[1], s[2]))
 		xf.append(t)
-		if rng.randf() < 0.88:
+		if rng.randf() < look.crowd:
 			taken.append(Transform3D(Basis(Vector3.UP, yaw + rng.randf_range(-0.2, 0.2)) * Basis.from_scale(Vector3.ONE * rng.randf_range(0.92, 1.05)), t.origin + t.basis.z * 0.02))
 	var seat_mm := MultiMesh.new()
 	seat_mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -106,7 +215,7 @@ func build_crowd() -> void:
 	var si := MultiMeshInstance3D.new()
 	si.multimesh = seat_mm
 	si.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(si)
+	set_.add_child(si)
 	var custom: Array[Color] = []
 	for t in taken:
 		custom.append(Color(rng.randf(), rng.randf_range(0.12, 0.95), rng.randf(), rng.randf()))
@@ -131,7 +240,7 @@ func build_crowd() -> void:
 			m.set_shader_parameter("pose", p)
 			mi.material_override = m
 			mi.set_meta("lo", lod == "Lo")
-			add_child(mi)
+			set_.add_child(mi)
 			crowd.append(mi)
 	# camera flashes in the stands after a big point
 	var fm := MultiMesh.new()
@@ -157,7 +266,7 @@ void fragment(){ float a=texture(soft,UV).a; ALBEDO=vec3(0.8,0.9,1.0)*a*a*k*2.0;
 	fmat.shader = sh
 	fmat.set_shader_parameter("soft", load("res://art/gear/soft.png"))
 	flashes.material_override = fmat
-	add_child(flashes)
+	set_.add_child(flashes)
 	lib.free()
 
 
@@ -179,25 +288,48 @@ func led(size: Vector2, xf: Transform3D, back: Color, ink: Color, speed: float, 
 	m.set_shader_parameter("speed", speed)
 	m.set_shader_parameter("power", power)
 	mi.material_override = m
-	add_child(mi)
+	set_.add_child(mi)
+
+
+func boards(size: Vector2, xf: Transform3D) -> void:
+	var q := QuadMesh.new()
+	q.size = size
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.transform = xf
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.layers = 1 | 4
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_texture = load("res://art/arena/boards.png")
+	m.albedo_color = Color(0.72, 0.72, 0.72)
+	m.uv1_scale = Vector3(size.x / 7.2, 1, 1)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mi.material_override = m
+	set_.add_child(mi)
 
 
 func build_boards() -> void:
 	var navy := Color(0.02, 0.06, 0.30)
 	var pale := Color(0.72, 0.88, 1.0)
 	for s in [-1, 1]:
+		if place == "arena":         # printed boards, one colour a panel
+			boards(Vector2(14.4, 0.60), Transform3D(Basis(Vector3.UP, -s * PI / 2), Vector3(s * 3.85, 0.40, 0)))
+			boards(Vector2(7.2, 0.60), Transform3D(Basis(Vector3.UP, 0.0 if s < 0 else PI), Vector3(0, 0.40, s * 7.45)))
+			continue
 		# courtside boards on the barriers, then a ribbon along the stands
 		led(Vector2(14.4, 0.56), Transform3D(Basis(Vector3.UP, -s * PI / 2), Vector3(s * 3.85, 0.40, 0)), navy, pale, 0.0, 7.2, 0.55)
 		led(Vector2(6.2, 0.56), Transform3D(Basis(Vector3.UP, 0.0 if s < 0 else PI), Vector3(0, 0.40, s * 7.45)), navy, pale, 0.0, 6.2, 0.55)
 		led(Vector2(19.0, 0.44), Transform3D(Basis(Vector3.UP, -s * PI / 2), Vector3(s * 5.86, 1.08, 0)), Color(0.03, 0.10, 0.42), Color(1, 1, 1), 0.5 * s, 7.0, 0.8)
-	led(Vector2(11.2, 0.44), Transform3D(Basis.IDENTITY, Vector3(0, 1.08, -10.24)), Color(0.03, 0.10, 0.42), Color(1, 1, 1), 0.5, 7.0, 0.8)
-	led(Vector2(11.2, 0.44), Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.08, 11.24)), Color(0.03, 0.10, 0.42), Color(1, 1, 1), 0.5, 7.0, 0.8)
+	if place == "champ":
+		led(Vector2(11.2, 0.44), Transform3D(Basis.IDENTITY, Vector3(0, 1.08, -10.24)), Color(0.03, 0.10, 0.42), Color(1, 1, 1), 0.5, 7.0, 0.8)
+		led(Vector2(11.2, 0.44), Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.08, 11.24)), Color(0.03, 0.10, 0.42), Color(1, 1, 1), 0.5, 7.0, 0.8)
 	# the cube over the table shows the live score
 	board = SubViewport.new()
 	board.size = Vector2i(512, 256)
 	board.render_target_update_mode = SubViewport.UPDATE_ONCE
 	board.disable_3d = true
-	add_child(board)
+	set_.add_child(board)
 	var bg := ColorRect.new()
 	bg.color = Color(0.01, 0.025, 0.10)
 	bg.size = Vector2(512, 256)
@@ -216,7 +348,7 @@ func build_boards() -> void:
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.albedo_texture = board.get_texture()
 		mi.material_override = m
-		add_child(mi)
+		set_.add_child(mi)
 
 
 func mk_label(t: String, size: int, r: Rect2, c: Color) -> Label:
@@ -234,6 +366,8 @@ func mk_label(t: String, size: int, r: Rect2, c: Color) -> Label:
 
 
 func show_score(a: int, b: int, title: String) -> void:
+	if board == null:
+		return
 	board_l.text = str(a)
 	board_r.text = str(b)
 	board_t.text = title
@@ -264,7 +398,7 @@ func build_beams() -> void:
 			var y := -dir
 			var x := y.cross(Vector3.BACK).normalized()
 			mi.transform = Transform3D(Basis(x, y, x.cross(y)), from + dir * 3.5)
-			add_child(mi)
+			set_.add_child(mi)
 			beams.append(mi)
 
 
@@ -285,8 +419,6 @@ func build_mirror() -> void:
 	e.ambient_light_energy = 0.8
 	mirror_cam.environment = e
 	mirror.add_child(mirror_cam)
-	for m in floor_mats:
-		m.set_shader_parameter("mirror", mirror.get_texture())
 
 
 func set_quality(q: int) -> void:
@@ -296,7 +428,8 @@ func set_quality(q: int) -> void:
 		c.multimesh.visible_instance_count = -1 if q > 0 else int(c.multimesh.instance_count * 0.6)
 	for b in beams:
 		b.visible = q > 0
-	flashes.visible = q > 0
+	if flashes:
+		flashes.visible = q > 0
 	env.glow_enabled = q > 0
 	env.adjustment_enabled = q > 0
 	sun.shadow_enabled = q > 0

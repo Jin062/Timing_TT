@@ -71,9 +71,36 @@ def skin(path, P, faces, fuv, uvs, gi, J, R):
     k = np.clip((half - np.abs(z - arch)) / .0014 + .5, 0, 1) * ((t > -.04) & (t < 1.02)) * face
     stroke = .90 + .10 * np.sin((ax * 1.3 + z) * 6100 + 3 * low * 6)
     blend(k * stroke * .9, np.array(R['hair_color']) * .9 + .02)
+    if R.get('style') in ('buzz', 'bald'):       # cropped hair is mostly drawn, so its edge is soft
+        from parts import bald_top, hairline_of
+        hd = P[:13380][P[:13380][:, 2] > J['head']['head'][2] + .02]
+        c = np.array([0, (hd[:, 1].min() + hd[:, 1].max()) / 2 + .01, hd[:, 2].max() - .098])
+        v = p - c
+        az, el = np.arctan2(v[..., 0], -v[..., 1]), np.arctan2(v[..., 2], np.hypot(v[..., 0], v[..., 1]))
+        k = np.clip((el - hairline_of(az)) / .10 + .5 + low * .5, 0, 1)
+        if R['style'] == 'bald':
+            k = k * np.clip((bald_top(az) - el) / .12 + .3 + low * .5, 0, 1)
+        blend(k * head * (1 - (ear if ear[ok].mean() < .5 else 1 - ear)) * .93, np.array(R['hair_color']) * .9 + .02)
+    # moustache, lipstick, and the fine lines that come with age
+    if R.get('stache'):
+        zc = e[2] - .0625
+        k = np.exp(-((z - zc + .10 * ax) / .0055) ** 4) * np.clip((.026 - ax) / .004, 0, 1) * face * (1 - lip)
+        blend(k * R['stache'] * (.72 + .28 * np.sin((ax * 2.2 - z) * 5200 + 5 * low)), np.array(R['hair_color']) * .9 + .02)
+    if R.get('lips'):
+        blend(.55 * R['lips'] * lip * face, (.62, .20, .20))
+    if R.get('lines'):
+        A = .20 * R['lines']
+        old = base * [.60, .48, .44]
+        for i in range(3):           # forehead
+            blend(A * np.exp(-((z - (e[2] + .040 + .009 * i + .002 * np.sin(ax * 90 + i))) / .0009) ** 2) * np.clip((.040 - ax) / .01, 0, 1) * face, old)
+        fold = .017 + (e[2] - .036 - z) * .42
+        blend(1.3 * A * np.exp(-((ax - fold) / .0014) ** 2) * (z < e[2] - .036) * (z > e[2] - .072) * face, old)
+        for s in (-.35, 0, .35):     # crow's feet
+            blend(A * np.exp(-((z - e[2] - s * (ax - e[0] - .012)) / .0008) ** 2) * np.clip((ax - e[0] - .019) / .003, 0, 1) * np.clip((e[0] + .034 - ax) / .005, 0, 1) * face, old)
+        blend(1.2 * A * np.exp(-((d - er * 1.55) / (er * .28)) ** 2) * (z < e[2]) * face, old)
     # a hint of shaved beard, darker folds of the hands and knees, hair roots at the hairline
     beard = np.exp(-((z - (e[2] - .083)) / .022) ** 2) * face * (1 - lip)
-    blend(.10 * beard, base * [.62, .60, .66])
+    blend((.0 if R.get('lips') or R.get('style') == 'perm' else .10) * beard, base * [.62, .60, .66])
     kn = np.exp(-((z - J['calf_l']['head'][2]) / .05) ** 2) * (ax < .3) * (y < J['calf_l']['head'][1])
     blend(.18 * kn, red)
     img = np.clip(img, 0, 1)

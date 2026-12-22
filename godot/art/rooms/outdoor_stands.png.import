@@ -2,23 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5qkmgepijq41"
-path="res://.godot/imported/kai_eye.png-a4b39c9ad419292cf067054002d9716d.ctex"
+uid="uid://bspjyn5jaf7do"
+path="res://.godot/imported/outdoor_stands.png-838d4d831ed862d306063874dc5cbb28.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/athletes/kai_eye.png"
-dest_files=["res://.godot/imported/kai_eye.png-a4b39c9ad419292cf067054002d9716d.ctex"]
+source_file="res://art/rooms/outdoor_stands.png"
+dest_files=["res://.godot/imported/outdoor_stands.png-838d4d831ed862d306063874dc5cbb28.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

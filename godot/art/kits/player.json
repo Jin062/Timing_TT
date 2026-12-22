@@ -1,0 +1,182 @@
+[
+{
+"id": "red",
+"ko": "프로 챔피언",
+"en": "Pro Champion",
+"trim": "#121317",
+"shorts": "#14151b",
+"band": "#d4202c",
+"ink": "#ffffff"
+},
+{
+"id": "navy",
+"ko": "내셔널 블루",
+"en": "National Blue",
+"trim": "#e6233b",
+"shorts": "#0b1a3a",
+"band": "#e6233b",
+"ink": "#ffffff"
+},
+{
+"id": "glacier",
+"ko": "아틱 프리즘",
+"en": "Arctic Prism",
+"trim": "#4da6e0",
+"shorts": "#133d73",
+"band": "#4da6e0",
+"ink": "#133d73"
+},
+{
+"id": "venom",
+"ko": "볼트 바이퍼",
+"en": "Volt Viper",
+"trim": "#9ee624",
+"shorts": "#121615",
+"band": "#9ee624",
+"ink": "#e6f7c4"
+},
+{
+"id": "storm",
+"ko": "코발트 볼트",
+"en": "Cobalt Volt",
+"trim": "#68c6ff",
+"shorts": "#0a1836",
+"band": "#68c6ff",
+"ink": "#eaf4ff"
+},
+{
+"id": "tiger",
+"ko": "화이트 에이펙스",
+"en": "White Apex",
+"trim": "#5ca8e0",
+"shorts": "#15171c",
+"band": "#5ca8e0",
+"ink": "#15171c"
+},
+{
+"id": "racing",
+"ko": "모터스포츠 화이트",
+"en": "Motorsport White",
+"trim": "#d41f2b",
+"shorts": "#16181c",
+"band": "#d41f2b",
+"ink": "#16181c"
+},
+{
+"id": "kraken",
+"ko": "어비설 틸",
+"en": "Abyssal Teal",
+"trim": "#1db2c9",
+"shorts": "#07222b",
+"band": "#1db2c9",
+"ink": "#e1f5f8"
+},
+{
+"id": "prism",
+"ko": "프리즘 샤드",
+"en": "Prism Shard",
+"trim": "#d6b05c",
+"shorts": "#17143f",
+"band": "#d6b05c",
+"ink": "#efeaf8"
+},
+{
+"id": "phoenix",
+"ko": "크림슨 윙",
+"en": "Crimson Wing",
+"trim": "#e09a32",
+"shorts": "#3a0a11",
+"band": "#e09a32",
+"ink": "#f9e6c8"
+},
+{
+"id": "cyber",
+"ko": "사이버 펄스",
+"en": "Cyber Pulse",
+"trim": "#1cc9eb",
+"shorts": "#0c1322",
+"band": "#1cc9eb",
+"ink": "#e0f7fc"
+},
+{
+"id": "frost",
+"ko": "노르딕 미스트",
+"en": "Nordic Mist",
+"trim": "#5ca6de",
+"shorts": "#183459",
+"band": "#5ca6de",
+"ink": "#183459"
+},
+{
+"id": "valkyrie",
+"ko": "로즈 누아르",
+"en": "Rose Noir",
+"trim": "#d8a49c",
+"shorts": "#34121b",
+"band": "#d8a49c",
+"ink": "#f6e6e8"
+},
+{
+"id": "solstice",
+"ko": "솔스티스 골드",
+"en": "Solstice Gold",
+"trim": "#241a18",
+"shorts": "#241a18",
+"band": "#cf9734",
+"ink": "#241a18"
+},
+{
+"id": "magma",
+"ko": "마그마 카본",
+"en": "Magma Carbon",
+"trim": "#e85c1a",
+"shorts": "#141213",
+"band": "#e85c1a",
+"ink": "#fbe3cc"
+},
+{
+"id": "cosmic",
+"ko": "딥 호라이즌",
+"en": "Deep Horizon",
+"trim": "#7c74b8",
+"shorts": "#0e1022",
+"band": "#7c74b8",
+"ink": "#e4e6f2"
+},
+{
+"id": "ronin",
+"ko": "쿠로 슬래시",
+"en": "Kuro Slash",
+"trim": "#c82034",
+"shorts": "#121318",
+"band": "#c82034",
+"ink": "#f0f2f6"
+},
+{
+"id": "galaxy",
+"ko": "셀레스철",
+"en": "Celestial Obsidian",
+"trim": "#9a8ed4",
+"shorts": "#0c1226",
+"band": "#9a8ed4",
+"ink": "#f0f2fa"
+},
+{
+"id": "emperor",
+"ko": "크라운 아이보리",
+"en": "Crown Ivory",
+"trim": "#c29940",
+"shorts": "#191b20",
+"band": "#c29940",
+"ink": "#1b1d22"
+},
+{
+"id": "dragon",
+"ko": "옵시디언 골드",
+"en": "Obsidian Gold",
+"trim": "#cfa34a",
+"shorts": "#111215",
+"band": "#cfa34a",
+"ink": "#f2e4c4"
+}
+]

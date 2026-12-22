@@ -29,7 +29,7 @@ def render(path, J):
     h = J['head']['head'][2]
     views = [('body', (1.5, -4.2, 1.35), (0, 0, .93), 52, (560, 900)), ('face', (.32, -.78, h + .10), (0, -.02, h + .03), 62, (700, 700)),
              ('back', (-1.4, 4.2, 1.5), (0, 0, .93), 52, (560, 900)), ('feet', (.9, -.9, .55), (0, -.05, .1), 42, (700, 500))]
-    for n, loc, tgt, lens, res in views:
+    for n, loc, tgt, lens, res in views[:3]:
         cam.location = loc
         cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
         cam.data.lens = lens

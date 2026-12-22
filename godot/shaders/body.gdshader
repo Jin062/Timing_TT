@@ -5,6 +5,8 @@ render_mode cull_disabled, diffuse_burley;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic;
 uniform bool use_tex = false;
+uniform bool flip = false;
+uniform bool mirrored = false;
 uniform float rough = 0.7;
 uniform float skin = 0.0;
 uniform float cloth = 0.0;
@@ -21,7 +23,9 @@ void vertex() {
 
 void fragment() {
 	vec3 c = tint.rgb;
-	if (use_tex) c *= texture(albedo_tex, UV).rgb;
+	vec2 uv = flip ? vec2((UV.x < 0.5 ? 0.5 : 1.5) - UV.x, UV.y) : UV;
+	if (use_tex) c *= texture(albedo_tex, uv).rgb;
+	if (mirrored) NORMAL = -NORMAL;       // a mirrored body turns its faces inside out
 	vec3 n = normalize(NORMAL);
 	float f = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 3.0);
 	float up = normalize(wn).y;
