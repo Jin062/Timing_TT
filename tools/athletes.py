@@ -13,32 +13,13 @@ usage: python3 tools/athletes.py <folder with .glb files> [low]
 import io, json, pathlib, struct, sys
 import numpy as np
 from PIL import Image
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+from glb import ROOT, load
 SRC, LOW = pathlib.Path(sys.argv[1]), 'low' in sys.argv[2:]
 OUT = ROOT / 'public/models' / ('low' if LOW else '')
-KIND = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
-WIDE = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 PLAIN = ['Trim', 'Cap', 'Frame']     # slot numbers, shared with the game
 SEAM = 140.5        # share of the upper arm (0-255) where the shirt stops and the sleeve begins; the game's shader cuts at the same number
 # heights of the rows of the original torso mesh (its v counts rows, not height)
 ROWS = [0, .06, .14, .3, .52, .7, .8, .86, .9, .935, .962, .984, 1]
-
-
-def load(path):
-    b = path.read_bytes()
-    n = struct.unpack('<I', b[12:16])[0]
-    j, blob = json.loads(b[20:20 + n]), b[28 + n:]
-
-    def view(i):
-        v = j['bufferViews'][i]
-        return blob[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']]
-
-    def acc(i):
-        a = j['accessors'][i]
-        w, t = WIDE[a['type']], KIND[a['componentType']]
-        d = np.frombuffer(view(a['bufferView'])[a.get('byteOffset', 0):], t, a['count'] * w).reshape(-1, w)
-        return d / np.iinfo(t).max if a.get('normalized') else d
-    return j, view, acc
 
 
 def round_uv(p, tri, u, v):

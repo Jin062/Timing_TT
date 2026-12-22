@@ -5,3 +5,4 @@ node_modules/
 
 .aistudio/
 public/assets/aistudio/
+__pycache__/

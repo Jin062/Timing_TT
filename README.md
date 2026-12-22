@@ -19,6 +19,9 @@ New features live as readable source in `src/mods/` and are put into `public/ind
 
 - `05-text.js` strings in five languages, `10-grade.js` colour grade, `10-hud.css` match HUD
 - `20-season.js` 42-day seasons, `30-daily.js` daily challenge and score sharing, `40-stat.js` anonymous daily counts
+- `tools/athletes.py` packs the players (normal and light) and `tools/fans.py` the spectators into `public/models/`; the light
+  versions come from `godot/tools/blender/lighten.py`, the haircuts from `make_athlete.py <who>@<haircut>`
+- `tools/preview.py <folder>` makes a copy of the site in a dozen files, for trying a version before it goes live
 - `tools/season_kits.py` makes the season uniforms, `tools/portal.py` makes the zip for CrazyGames / Poki
 - `supabase/stats.sql` must be run once in Supabase before the daily counts work; the query to read them is in the file
 - The game before 1.5.0 is kept in the branch `backup/original-1.4.277`
