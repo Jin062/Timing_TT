@@ -33,12 +33,14 @@ var next := PackedVector3Array()
 var owed := 0.0
 var half_rate := false              # weak devices: think 30 times a second, draw in between
 var mood := ""                      # "win", "lose", "champ" or "": between points
+var fine := true
 var aside := Vector3.ZERO          # from where the motion is worked out to where the player is shown
 var met := {}                       # the stroke being played: when and where it meets the ball
 var stepping := [false, false]
 var give := Vector3.ZERO             # how far the hips move towards the ball because this body's arms are short
 var holding := 0.0                  # 1 while the free hand carries the ball
 var materials := {}
+var surfaces: Array[ShaderMaterial] = []
 var hand_ := 1.0                    # -1: left-handed
 var body: Node3D                   # holds skeleton and racket; mirrored for a left-hander
 signal stepped(pos: Vector3, strength: float)
@@ -79,7 +81,14 @@ func eyes() -> float:                      # height of the face when standing re
 	return jr("head").y - 0.10
 
 
+func detail(yes: bool) -> void:            # strands, knit and gleams, or the lighter surface for slower devices
+	fine = yes
+	for m: ShaderMaterial in surfaces:
+		m.shader = preload("res://shaders/body.gdshader") if fine else preload("res://shaders/body_lite.gdshader")
+
+
 func dress(kit: Dictionary) -> void:
+	surfaces.clear()
 	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		mi.layers = 1 | 4
 		mi.extra_cull_margin = 1.0
@@ -89,7 +98,7 @@ func dress(kit: Dictionary) -> void:
 				continue
 			var n := src.resource_name
 			var m := ShaderMaterial.new()
-			m.shader = preload("res://shaders/body.gdshader")
+			m.shader = preload("res://shaders/body.gdshader") if fine else preload("res://shaders/body_lite.gdshader")
 			m.set_shader_parameter("tint", src.albedo_color)
 			m.set_shader_parameter("rough", src.roughness)
 			if src.albedo_texture:
@@ -119,6 +128,7 @@ func dress(kit: Dictionary) -> void:
 					m.set_shader_parameter("eye", 1.0)
 			mi.set_surface_override_material(i, m)
 			materials[n] = m
+			surfaces.append(m)
 
 
 # ---------------------------------------------------------------- what the match asks for

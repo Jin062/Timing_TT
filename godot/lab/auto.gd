@@ -11,6 +11,8 @@ func _ready() -> void:
 	for x in a:
 		if x.begins_with("q="): main.set_.quality = int(x.substr(2)); main.apply_quality()
 	if a.has("perf"): perf()
+	elif a.has("close"): close()
+	elif a.has("cost"): cost()
 	elif a.has("look"): look()
 	elif a.has("shots"): shots()
 	elif a.has("story"): story()
@@ -182,4 +184,41 @@ func locker() -> void:
 	main.set_.kit = "storm"; main.wear(); main.show_kits(); adv(1.2); await pic("k2"); adv(4.5); await pic("k3")
 	main.set_.blade = 9; main.set_.fh = 11; main.set_.bh = 6; main.wear(); main.show_gear("fh"); adv(1.5); await pic("k4"); main.show_gear("blade"); adv(0.5); await pic("k5")
 	main.to_menu(); adv(1.0); await pic("k6")
+	get_tree().quit()
+func close() -> void:          # faces and stands from near by
+	main.bot = true; main.start_match(); adv(0.1); main.begin_play(); main.hud.visible = false
+	adv(1.0)
+	var cam := Camera3D.new(); main.add_child(cam); cam.current = true
+	for i in 2:
+		var a = main.rally.pl[i]; var h: Vector3 = a.body.global_transform * a.P[a.id["head"]]
+		var f: Vector3 = Vector3(0, 0, -1.0 if i == 0 else 1.0)
+		cam.fov = 22
+		for v in [["f", 0.15], ["s", 0.9]]:
+			cam.position = h + Vector3(0, 0.05, 0) + (f.rotated(Vector3.UP, v[1])) * 1.25; cam.look_at(h + Vector3(0, 0.05, 0)); cam.make_current(); await pic("c%d%s" % [i, v[0]])
+	cam.fov = 30; main.venue.excite = 0.15; main.venue.excite_to = 0.15
+	cam.position = Vector3(1.0, 2.4, 0); cam.look_at(Vector3(-8, 2.4, -1.5)); cam.make_current(); await pic("crowd0")
+	main.venue.thrill(1.0); adv(0.6); cam.make_current(); await pic("crowd1")
+	cam.fov = 40; cam.position = Vector3(-3.4, 1.5, 4.4); cam.look_at(Vector3(0.6, 1.0, -0.8)); cam.make_current(); await pic("tv")
+	get_tree().quit()
+func cost() -> void:           # what each part of the picture costs in the match view, measured by switching it off
+	main.bot = true; main.stage = -1; main.start_match(); adv(0.1); main.begin_play(); adv(1.0)
+	var v = main.venue
+	var q := 0
+	for x in OS.get_cmdline_user_args(): if x.begins_with("at_q="): q = int(x.substr(5))
+	main.set_.quality = q; main.apply_quality()
+	var ms := func() -> float:
+		for i in 4: await RenderingServer.frame_post_draw
+		var t := Time.get_ticks_usec()
+		for i in 20: await RenderingServer.frame_post_draw
+		return (Time.get_ticks_usec() - t) / 20000.0
+	print("cost all ", await ms.call())
+	v.env.tonemap_mode = Environment.TONE_MAPPER_FILMIC; print("cost filmic ", await ms.call()); v.env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	var on := []
+	for c in v.crowd: if c.visible: on.append(c); c.visible = false
+	print("cost no crowd ", await ms.call())
+	for c in on: c.visible = true
+	for c in v.set_.get_children(): if c is MultiMeshInstance3D and not v.crowd.has(c) and c != v.flashes: c.visible = false
+	print("cost no seats ", await ms.call())
+	for b in main.rally.pl: b.visible = false
+	print("cost no seats or players ", await ms.call())
 	get_tree().quit()

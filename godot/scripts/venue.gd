@@ -4,15 +4,15 @@ extends Node3D
 ## championship hall. Light is baked; on top come live shadows, the crowd, the boards and the mirror under the feet.
 
 const PLACES := {
-	"shabby": {"ko": "동네 탁구장", "en": "Old club", "crowd": 0.0, "back": Color(0.05, 0.045, 0.035), "amb": Color(0.95, 0.90, 0.78), "amb_e": 0.62, "sun": Color(1.0, 0.95, 0.82), "sun_e": 0.85, "tilt": Vector3(-78, 20, 0),
+	"shabby": {"ko": "동네 탁구장", "en": "Old club", "floor": Vector3(0.95, 0.90, 0.72), "crowd": 0.0, "back": Color(0.05, 0.045, 0.035), "amb": Color(0.95, 0.90, 0.78), "amb_e": 0.62, "sun": Color(1.0, 0.95, 0.82), "sun_e": 0.85, "tilt": Vector3(-78, 20, 0),
 		"table": Color(0.03, 0.42, 0.62), "glint": 0.25, "gloss": 0.16, "gain": {"walls": 1.25, "props": 1.3, "floor": 0.92}, "cam": [Vector3(-5.4, 3.2, 7.0), Vector3(-4.2, 2.6, 6.0)], "legs": "steel"},
-	"hall": {"ko": "타이밍 탁구클럽", "en": "Timing club", "crowd": 0.0, "back": Color(0.05, 0.05, 0.06), "amb": Color(0.92, 0.92, 1.0), "amb_e": 0.68, "sun": Color(1.0, 0.97, 0.92), "sun_e": 0.95, "tilt": Vector3(-74, 24, 0),
+	"hall": {"ko": "타이밍 탁구클럽", "en": "Timing club", "floor": Vector3(0.90, 0.58, 0.50), "crowd": 0.0, "back": Color(0.05, 0.05, 0.06), "amb": Color(0.92, 0.92, 1.0), "amb_e": 0.68, "sun": Color(1.0, 0.97, 0.92), "sun_e": 0.95, "tilt": Vector3(-74, 24, 0),
 		"table": Color(0.03, 0.20, 0.62), "glint": 0.35, "gloss": 0.10, "gain": {"walls": 0.98, "props": 1.05, "floor": 0.62}, "cam": [Vector3(-4.9, 5.0, 10.2), Vector3(-4.6, 3.9, 7.6)], "legs": "steel"},
-	"outdoor": {"ko": "공원 야외 탁구대", "en": "Park table", "crowd": 0.0, "back": Color(0.45, 0.66, 0.92), "amb": Color(0.80, 0.90, 1.0), "amb_e": 0.58, "sun": Color(1.0, 0.95, 0.84), "sun_e": 1.05, "tilt": Vector3(-48, 28, 0),
+	"outdoor": {"ko": "공원 야외 탁구대", "en": "Park table", "floor": Vector3(0.95, 0.95, 0.90), "crowd": 0.0, "back": Color(0.45, 0.66, 0.92), "amb": Color(0.80, 0.90, 1.0), "amb_e": 0.58, "sun": Color(1.0, 0.95, 0.84), "sun_e": 1.05, "tilt": Vector3(-48, 28, 0),
 		"table": Color(0.04, 0.40, 0.24), "glint": 0.0, "gloss": 0.0, "gain": {"floor": 0.92, "stands": 1.15, "shell": 1.5, "props": 1.3, "mat": 1.15}, "cam": [Vector3(-6.4, 4.6, 9.0), Vector3(-4.4, 3.6, 7.4)], "legs": "stone"},
-	"arena": {"ko": "아레나", "en": "Arena court", "crowd": 0.55, "back": Color(0.012, 0.016, 0.03), "amb": Color(0.74, 0.80, 0.98), "amb_e": 0.70, "sun": Color(1.0, 0.96, 0.90), "sun_e": 1.05, "tilt": Vector3(-64, 24, 0),
+	"arena": {"ko": "아레나", "en": "Arena court", "floor": Vector3(0.90, 0.56, 0.52), "crowd": 0.55, "back": Color(0.012, 0.016, 0.03), "amb": Color(0.74, 0.80, 0.98), "amb_e": 0.70, "sun": Color(1.0, 0.96, 0.90), "sun_e": 1.05, "tilt": Vector3(-64, 24, 0),
 		"table": Color(0.03, 0.20, 0.62), "glint": 0.8, "cam": [Vector3(-7.5, 6.4, 9.5), Vector3(-4.6, 4.2, 7.6)], "legs": "steel"},
-	"champ": {"ko": "챔피언십 경기장", "en": "Championship hall", "crowd": 0.88, "back": Color(0.008, 0.01, 0.018), "amb": Color(0.62, 0.70, 0.95), "amb_e": 0.62, "sun": Color(1.0, 0.955, 0.89), "sun_e": 1.05, "tilt": Vector3(-64, 24, 0),
+	"champ": {"ko": "챔피언십 경기장", "en": "Championship hall", "floor": Vector3(0.90, 0.54, 0.48), "crowd": 0.88, "back": Color(0.008, 0.01, 0.018), "amb": Color(0.62, 0.70, 0.95), "amb_e": 0.62, "sun": Color(1.0, 0.955, 0.89), "sun_e": 1.05, "tilt": Vector3(-64, 24, 0),
 		"table": Color(0.03, 0.20, 0.62), "glint": 1.0, "cam": [Vector3(-7.5, 6.4, 9.5), Vector3(-4.6, 4.2, 7.6)], "legs": "steel"}}
 
 var place := ""
@@ -44,15 +44,15 @@ func _ready() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.62, 0.70, 0.95)
 	env.ambient_light_energy = 0.62
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_white = 1.6
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.3
 	env.glow_enabled = true
 	env.glow_intensity = 0.55
 	env.glow_bloom = 0.04
 	env.glow_hdr_threshold = 0.92
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.06
-	env.adjustment_saturation = 1.04
+	env.adjustment_contrast = 1.08
+	env.adjustment_saturation = 1.14
 	we.environment = env
 	add_child(we)
 	sun = DirectionalLight3D.new()
@@ -88,6 +88,11 @@ func go(where: String) -> void:
 	env.background_color = look.back
 	env.ambient_light_color = look.amb
 	env.ambient_light_energy = look.amb_e
+	var top := Color(look.amb).srgb_to_linear() * float(look.amb_e) * (1.75 if look.crowd > 0.0 else 1.25)
+	RenderingServer.global_shader_parameter_set("hall_light", Vector3(top.r, top.g, top.b))
+	var under: Vector3 = look.get("floor", Vector3(0.95, 0.90, 0.80)) * float(look.amb_e) * (0.62 if look.crowd > 0.0 else 0.52)
+	RenderingServer.global_shader_parameter_set("floor_light", under)
+	env.tonemap_exposure = 1.3 if look.crowd > 0.0 else 1.12
 	sun.light_color = look.sun
 	sun.light_energy = look.sun_e
 	sun.rotation_degrees = look.tilt
@@ -215,10 +220,18 @@ func build_crowd() -> void:
 	var si := MultiMeshInstance3D.new()
 	si.multimesh = seat_mm
 	si.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var plastic := ShaderMaterial.new()
+	plastic.shader = load("res://shaders/seat.gdshader")
+	si.material_override = plastic
 	set_.add_child(si)
 	var custom: Array[Color] = []
 	for t in taken:
 		custom.append(Color(rng.randf(), rng.randf_range(0.12, 0.95), rng.randf(), rng.randf()))
+	for i in range(taken.size() - 1, 0, -1):       # any order will do, so that showing only the first ones thins out every stand alike
+		var j := rng.randi() % (i + 1)
+		var t := taken[i]
+		taken[i] = taken[j]
+		taken[j] = t
 	var names := ["FanSit", "FanUp", "FanClap"]
 	for lod in ["", "Lo"]:
 		for p in 3:
@@ -425,7 +438,8 @@ func set_quality(q: int) -> void:
 	quality = q
 	for c in crowd:
 		c.visible = c.get_meta("lo") == (q < 2)
-		c.multimesh.visible_instance_count = -1 if q > 0 else int(c.multimesh.instance_count * 0.6)
+		(c.material_override as ShaderMaterial).shader = load("res://shaders/crowd.gdshader" if q == 2 else "res://shaders/crowd_lite.gdshader")
+		c.multimesh.visible_instance_count = -1 if q > 0 else int(c.multimesh.instance_count * 0.42)
 	for b in beams:
 		b.visible = q > 0
 	if flashes:

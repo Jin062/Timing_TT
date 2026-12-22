@@ -231,10 +231,10 @@ def hair(new_mesh, P, gi, faces, J, names, R):
             sd = np.cross(ups[i], tan)
             sd /= np.linalg.norm(sd)
             up = np.cross(tan, sd)
-            ww = w * (1 - u ** 2.2) ** .8 * (.55 + .45 * min(1, u * 4)) + .0004
-            tt = ww * .42
-            rs.append(np.array([pts[i] + sd * ww * x + up * tt * y for x, y in ((-1, -.2), (-.55, .65), (0, 1), (.55, .65), (1, -.2), (0, -.5))]))
-        v, f = loft(rs)
+            ww = w * .74 * (1 - u ** 2.6) ** .8 * (.55 + .45 * min(1, u * 4)) + .0004
+            tt = ww * .36
+            rs.append(np.array([pts[i] + sd * ww * x + up * tt * y for x, y in ((-1, -.2), (-.45, .75), (.45, .75), (1, -.2))]))
+        v, f = loft(rs, close=False)
         parts.append((v, f, 0))
     style = R.get('style', 'short')
     if style in ('bald', 'perm', 'bob', 'buzz', 'ponytail'):
@@ -310,8 +310,8 @@ def hair(new_mesh, P, gi, faces, J, names, R):
             v, f = loft(rs)
             parts.append((v, f, 0))
     else:
-        for row, el in enumerate(np.linspace(.70, 1.42, 9)):
-            m = int(26 * np.cos(el) + 6)
+        for row, el in enumerate(np.linspace(.68, 1.44, 13)):
+            m = int(34 * np.cos(el) + 7)
             for j in range(m):
                 az = -np.pi + 2 * np.pi * (j + .5 * (row % 2) + rng.uniform(-.2, .2)) / m
                 fr = np.cos(az)
@@ -319,13 +319,18 @@ def hair(new_mesh, P, gi, faces, J, names, R):
                     lock(az, el, (mir * .42 + rng.uniform(-.15, .25), -.85), rng.uniform(.050, .074) * R.get('fringe', 1.), rng.uniform(.0095, .0135), rng.uniform(.006, .013), rng.uniform(.0, .012), False)
                 else:
                     lock(az, el, (.25 * np.sign(az) + rng.uniform(-.25, .25), -.95), rng.uniform(.050, .070), rng.uniform(.010, .014), rng.uniform(.004, .009), rng.uniform(-.001, .006), False)
-        for az in np.linspace(-np.pi, np.pi, 40, endpoint=False):
-            for lv in (.10, .36, .66):
+        for az in np.linspace(-np.pi, np.pi, 54, endpoint=False):
+            for lv in (.08, .28, .48, .70):
                 hl = hairline(az)
                 if hl < .55:
                     lock(az + rng.uniform(-.05, .05), hl + (.95 - hl) * lv + .15, (rng.uniform(-.2, .2), -1), .034 + .012 * lv, rng.uniform(.0075, .0105), .002, 0, False)
     v, f, _ = join(parts)
-    ob = new_mesh('Hair', v, f, W=one_bone(len(v), names, 'head'), names=names)
+    # u runs across a lock (its whole number tells the locks apart), v from root to tip: the shader draws the strands with them
+    uv = []
+    for k, (pv, pf, _) in enumerate(parts):
+        m, i = pf[0][3], np.arange(len(pv))
+        uv.append(np.stack([k % 61 + .05 + .9 * (i % m) / m, .02 + .96 * (i // m) / max(1, len(pv) // m - 1)], 1))
+    ob = new_mesh('Hair', v, f, np.concatenate(uv), f, one_bone(len(v), names, 'head'), names)
     fix_normals(ob)
     return ob
 

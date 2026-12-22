@@ -162,7 +162,7 @@ def racket():
 
 def fans():
     """Seated and standing-cheering spectators made from the same body as the players, cut down to a few hundred triangles.
-    Vertex colour says what a spot is: red = shirt, green = skin, blue = hair, black = trousers (tinted per person in the shader)."""
+    UV and UV2 keep where a spot was on the upright body (sideways, height; depth), so the shader can draw hair, face and clothes sharply."""
     v0, uvs, faces, fuv, groups = mh.load_obj()
     from recipes import RECIPES
     v = mh.shape(v0, RECIPES['jun']['shape'])
@@ -198,34 +198,35 @@ def fans():
             R, t = get(n)
             out[i] += w[i] * ((P[i] - H[n][0]) @ R.T + t)
         return out
-    col = np.zeros((len(P), 3))
-    dom = np.array(names)[W.argmax(1)]
-    ax = np.abs(P[:, 0])
-    shx = H['upperarm_l'][0][0]
-    torso = np.isin(dom, ['spine_01', 'spine_02', 'spine_03', 'clavicle_l', 'clavicle_r', 'upperarm_l', 'upperarm_r']) & (P[:, 2] < H['neck_01'][0][2] + .01)
-    col[torso] = (1, 0, 0)
-    skin = np.isin(dom, [n for n in names if n[:4] in ('hand', 'inde', 'midd', 'ring', 'pink', 'thum', 'lowe', 'neck', 'head')]) | (P[:, 2] > H['neck_01'][0][2] + .01)
-    col[skin] = (0, 1, 0)
-    hz = np.interp(P[:, 1], [-.12, -.06, .0, .06], [top - .045, top - .075, top - .13, top - .19])
-    col[(P[:, 2] > hz)] = (0, 0, 1)
+    head = np.array(names)[W.argmax(1)] == 'head'
+    eye = P[sorted({i for f, g in zip(faces, groups) if g == 'helper-l-eye' for i in f})].mean(0)
+    print('fan marks: top %.3f neck %.3f hip %.3f shoulder %.3f elbow %.3f wrist %.3f eye %.3f %.3f %.3f' % (
+        top, H['neck_01'][0][2], H['thigh_l'][0][2], H['upperarm_l'][0][0], H['lowerarm_l'][0][0], H['hand_l'][0][0], *eye))
     Rx = lambda d: rot('X', d)
     leg = lambda a, k: {f'thigh_{s}': rot('Z', (8 if s == 'l' else -8)) @ Rx(-a) for s in 'lr'} | {f'calf_{s}': Rx(k) for s in 'lr'}
     poses = {
-        'FanSit': leg(84, 84) | {'upperarm_l': Rx(-38) @ rot('Y', 32), 'upperarm_r': Rx(-38) @ rot('Y', -32), 'lowerarm_l': Rx(-46) @ rot('Z', -25), 'lowerarm_r': Rx(-46) @ rot('Z', 25), 'spine_01': Rx(8)},
+        'FanSit': leg(84, 84) | {'upperarm_l': Rx(-24) @ rot('Y', 34), 'upperarm_r': Rx(-24) @ rot('Y', -34), 'lowerarm_l': rot('Z', -34) @ Rx(-30), 'lowerarm_r': rot('Z', 34) @ Rx(-30), 'spine_01': Rx(8)},
         'FanUp': leg(6, 8) | {'upperarm_l': rot('Y', -98) @ Rx(-22), 'upperarm_r': rot('Y', 98) @ Rx(-22), 'lowerarm_l': rot('Y', -18), 'lowerarm_r': rot('Y', 18)},
         'FanClap': leg(6, 8) | {'upperarm_l': Rx(-62) @ rot('Y', 26), 'upperarm_r': Rx(-62) @ rot('Y', -26), 'lowerarm_l': Rx(-38) @ rot('Z', -44), 'lowerarm_r': Rx(-38) @ rot('Z', 44)}}
     fresh()
     for n, r in poses.items():
         for tag, tri in (('', 620), ('Lo', 170)):
             q = posed(r)[:mh.BODY_END]
-            grow = (.012 + .010 * (col[:mh.BODY_END, 0] > .5) + .022 * (col[:mh.BODY_END, 2] > .5) + .012 * (col[:mh.BODY_END].sum(1) < .1))
+            z0 = P[:mh.BODY_END, 2]
+            cloth = (z0 < H['neck_01'][0][2]) & (np.abs(P[:mh.BODY_END, 0]) < H['lowerarm_l'][0][0])
+            grow = .008 + .014 * cloth + .016 * (z0 > top - .10)
             o = obj(n + tag, q, body, smooth=True)
             nn = np.array([x.normal[:] for x in o.data.vertices])
             o.data.vertices.foreach_set('co', (q + nn * grow[:, None]).ravel())
-            ca = o.data.color_attributes.new('Color', 'FLOAT_COLOR', 'POINT')
-            ca.data.foreach_set('color', np.concatenate([col[:mh.BODY_END], np.ones((mh.BODY_END, 1))], 1).astype(np.float32).ravel())
+            vi = np.array([l.vertex_index for l in o.data.loops])
+            for k, uv in enumerate((P[:, [0, 2]], P[:, [1, 1]])):
+                o.data.uv_layers.new(name=f'UV{k}').data.foreach_set('uv', uv[vi].astype(np.float32).ravel())
+            g = o.vertex_groups.new(name='face')     # spend more of the triangles on the head
+            for i in range(mh.BODY_END):
+                g.add([i], .45 if head[i] else 1., 'REPLACE')
             m = o.modifiers.new('d', 'DECIMATE')
             m.ratio = tri / (2 * len(body))
+            m.vertex_group, m.vertex_group_factor = 'face', 1.
             bpy.context.view_layer.objects.active = o
             bpy.ops.object.modifier_apply(modifier='d')
             if n == 'FanSit':
@@ -233,7 +234,6 @@ def fans():
                 a = np.array([x.co[:] for x in o.data.vertices])
                 a[:, 2] -= hipz - .52
                 o.data.vertices.foreach_set('co', a.ravel())
-            o.data.color_attributes.active_color = o.data.color_attributes[0]
             o.data.materials.append(pmat(n + tag, (1, 1, 1), .9))
             print(n + tag, len(o.data.polygons))
     seat = [box('s', (-.23, -.20, .38), (.23, .22, .43), pmat('Seat', (.05, .10, .26), .7)), box('b', (-.23, .20, .42), (.23, .25, .86), pmat('Seat', (.05, .10, .26), .7)),
@@ -242,6 +242,5 @@ def fans():
     save(f'{OUT}/fans.glb')
 
 
-table()
-racket()
-fans()
+for job in sys.argv[2:] or ['table', 'racket', 'fans']:
+    dict(table=table, racket=racket, fans=fans)[job]()

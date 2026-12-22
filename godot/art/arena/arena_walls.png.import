@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/arena_walls.png-d8cbef517c09804cfc1a3d2b903ef
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.85

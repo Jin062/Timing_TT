@@ -309,13 +309,46 @@ def build(name, out, preview=None):
         ob.parent = rig
         m = ob.modifiers.new('Rig', 'ARMATURE')
         m.object = rig
+    occlusion(objs)
     os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
     if preview:
         from preview import render
         render(preview, J)
     bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=True, export_skins=True, export_animations=False,
-                              export_apply=False, export_tangents=False, export_image_format='WEBP' if False else 'AUTO')
+                              export_apply=False, export_tangents=False, export_vertex_color='ACTIVE', export_image_format='WEBP' if False else 'AUTO')
     print('tris', {k: sum(len(p.vertices) - 2 for p in o.data.polygons) for k, o in objs.items()})
+
+
+def occlusion(objs, rays=56, reach=.16):
+    """Vertex colour red: how open a spot is to the light, so chin, eye sockets, ears, fringe and folds keep a soft shade."""
+    from mathutils.bvhtree import BVHTree
+    V, F = [], []
+    for o in objs.values():
+        n = len(V)
+        V += [v.co.copy() for v in o.data.vertices]
+        F += [[i + n for i in p.vertices] for p in o.data.polygons]
+    tree = BVHTree.FromPolygons(V, F)
+    k = np.arange(rays) + .5
+    r, a = np.sqrt(k / rays), k * 2.399963
+    local = np.stack([r * np.cos(a), r * np.sin(a), np.sqrt(1 - k / rays)], 1)     # cosine-weighted
+    for name, o in objs.items():
+        val = np.ones(len(o.data.vertices))
+        for i, v in enumerate(o.data.vertices):
+            n = np.array(v.normal[:])
+            t = np.cross(n, (1, 0, 0) if abs(n[0]) < .7 else (0, 1, 0))
+            t /= max(1e-6, np.linalg.norm(t))
+            D = local @ np.array([t, np.cross(n, t), n])
+            p = v.co + v.normal * .0015
+            lost = 0.
+            for d in D:
+                hit = tree.ray_cast(p, Vector(d), reach)[3]
+                if hit is not None:
+                    lost += 1 - hit / reach
+            val[i] = 1 - lost / rays
+        c = np.ones((len(val), 4), np.float32)
+        c[:, :3] = val[:, None]
+        o.data.color_attributes.new('Color', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', c.ravel())
+        o.data.color_attributes.active_color = o.data.color_attributes[0]
 
 
 def drape(shirt, P, faces, bodyf, a, nk, armt, R, shorts):

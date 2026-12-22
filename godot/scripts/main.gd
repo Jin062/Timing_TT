@@ -461,6 +461,7 @@ func recast(body: String, kit: Dictionary, hair: String, left: bool, tier: int) 
 		mi.layers = 1 | 4
 	a.place(old.position, old.facing)
 	a.half_rate = set_.quality == 0
+	a.detail(set_.quality == 2)
 	rally.pl[1] = a
 	old.queue_free()
 
@@ -1209,6 +1210,7 @@ func apply_quality() -> void:
 	vp.mesh_lod_threshold = [6.0, 2.0, 1.0][set_.quality]
 	for a in rally.pl:
 		a.half_rate = set_.quality == 0
+		a.detail(set_.quality == 2)
 
 
 func governor(dt: float) -> void:       # keeps slow devices smooth by lowering the 3D resolution, never the game speed

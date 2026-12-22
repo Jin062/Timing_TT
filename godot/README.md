@@ -29,3 +29,5 @@ Character bodies come from MakeHuman base data (CC0). The font is Pretendard (OF
 - Not moved yet: the shop, the remaining venues, the penhold grip, the tutorial, national teams, online play, ja/zh texts.
 
 Lab: `-- strip` (one serve and one stroke frame by frame), `-- hold` (power strokes), `-- story` (story screens), `-- play l=10..27` (story stages 1 to 18; also prints how far the racket was from the ball), `-- locker`, `-- tour 0 18`.
+
+Looks: `shaders/body.gdshaderinc` and `crowd.gdshaderinc` each have a full version (high) and a `LITE` one (low and medium). After changing them run `-- close q=0|1|2` (faces, stands, a broadcast view) and `-- cost at_q=0|1|2` (what each part of the picture costs), and compare with the version before.
