@@ -5713,7 +5713,7 @@ function buildHall(){
   for(let i=0;i<6;i++) for(const sx of [-1,1]){ const w=new T.Mesh(new T.PlaneGeometry(2.8,1.4),new T.MeshBasicMaterial({map:winT})); w.position.set(sx*(W/2-.02),3.9,Z0+3+i*4.4); w.rotation.y=-sx*Math.PI/2; g.add(w); }
   // courts: tables in a 3 x 2 grid, each court boxed by 0.7 m barrier panels on little steel feet
   const tm=mat(0x1f4f9a,{roughness:.42});
-  for(const [x,z] of [[-6.6,0],[6.6,0],[-6.6,-9.6],[0,-9.6],[6.6,-9.6]]){ const t=makeTable(tm,legMat,false); t.position.set(x,0,z); g.add(t); }
+  for(const [x,z] of [[-6.6,0],[6.6,0],[-6.6,-9.6],[0,-9.6],[6.6,-9.6]]){ const t=makeTable(tm,legMat,false); t.position.set(x,0,z); g.add(t); finLoose(t); }
   const barT=canvasTex(512,128,(x,w,h)=>{ x.fillStyle='#16244a'; x.fillRect(0,0,w,h); x.fillStyle='#ff8a2b'; x.fillRect(0,h-12,w,6); x.fillStyle='#2b6bd6'; x.fillRect(0,0,w,8);
     track(x,6); fitFont(x,'TIMING T.T. CLUB',w-110,800,40); x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#ffffff'; x.fillText('TIMING T.T. CLUB',w/2,h/2-2);
     x.fillStyle='rgba(255,255,255,.08)'; for(let i=0;i<w;i+=4) x.fillRect(i,0,1,h); });
@@ -5727,11 +5727,11 @@ function buildHall(){
   line('x',-4.8,-9.9,-3.3); line('x',-4.8,-3.3,3.3); line('x',-4.8,3.3,9.9); line('x',-14.4,-9.9,9.9);
   line('z',-3.3,-14.2,-4.8); line('z',3.3,-14.2,-4.8);
   const barI=new T.InstancedMesh(barGeo,barM,barXf.length), footI=new T.InstancedMesh(footGeo,footM,footXf.length);
-  barXf.forEach((m,i)=>barI.setMatrixAt(i,m)); footXf.forEach((m,i)=>footI.setMatrixAt(i,m)); barI.castShadow=true; g.add(barI,footI);
+  barXf.forEach((m,i)=>barI.setMatrixAt(i,m)); footXf.forEach((m,i)=>footI.setMatrixAt(i,m)); barI.castShadow=true; g.add(barI,footI); finLoose(barI); finLoose(footI);
   // flip score counters on stands at the side of each court
   const scoreT=canvasTex(256,160,(x,w,h)=>{ x.fillStyle='#f4f4f2'; x.fillRect(0,0,w,h); for(const [cx,c,v] of [[64,'#d63a2f','7'],[192,'#2a5fc9','5']]){ x.fillStyle=c; x.fillRect(cx-54,18,108,124);
     x.fillStyle='#fff'; x.font=BGL(800,96); x.textAlign='center'; x.textBaseline='middle'; x.fillText(v,cx,84); x.fillStyle='rgba(0,0,0,.25)'; x.fillRect(cx-54,79,108,3); } });
-  { const sb=new T.Group(); const fc=flipCounter(sb,.46,.29,false); fc.g.position.y=.86; const leg=new T.Mesh(new T.BoxGeometry(.05,.72,.05),footM); leg.position.y=.36; sb.add(leg); sb.position.set(-2.95,0,-1.4); sb.rotation.y=Math.PI/2; g.add(sb); }   // ours: the real score
+  { const sb=new T.Group(); const fc=flipCounter(sb,.46,.29,false); fc.g.position.y=.86; const leg=new T.Mesh(new T.BoxGeometry(.05,.72,.05),footM); leg.position.y=.36; sb.add(leg); sb.position.set(-2.95,0,-1.4); sb.rotation.y=Math.PI/2; g.add(sb); finLoose(sb); }   // ours: the real score
   for(const [x,z,ry] of [[-9.5,-11,Math.PI/2],[3.7,-11,-Math.PI/2]]){ const sb=new T.Group();
     const face=new T.Mesh(new T.BoxGeometry(.46,.29,.06),[mat(0xe8e8e6),mat(0xe8e8e6),mat(0xe8e8e6),mat(0xe8e8e6),mat(0xffffff,{map:scoreT}),mat(0xffffff,{map:scoreT})]); face.position.y=.86;
     const leg=new T.Mesh(new T.BoxGeometry(.05,.72,.05),footM); leg.position.y=.36; sb.add(face,leg); sb.position.set(x,0,z); sb.rotation.y=ry; g.add(sb); }
@@ -16274,6 +16274,9 @@ function ambServeHit(P,t,b){ const R=P.R, h=P.h, sg=h===0?1:-1, o=1-h, B=P.A[o];
 function ambTick(t,dt){
   if(!AMB.pairs.length) return;
   for(const P of AMB.pairs){ if(P.venue!==VEN.cur||!VEN.groups[P.venue].visible) continue;
+    if(typeof FIN!=='undefined'&&FIN.on&&FIN.kind==='match'&&FIN.mine){   // the next table stops and cheers the winner
+      if(P.fin!==FIN.t0){ P.fin=FIN.t0; P.fl=null; P.toss=null; P.sw=null; P.swingAt=1e9; P.n=0; P.ball.visible=false; P.state='rest'; P.nextAt=t+7; P.A.forEach((a,i)=>{ a.serve=null; a.prep=null; a.ballInHand=null; a.swing=null; a.react={kind:'final',style:i?'b':'a',t0:t+.25+i*.2,dur:2.9,dir:0,hop:true}; }); }
+      for(const a of P.A){ a.lookAt.lerp(players[FIN.w].pos.clone().setY(1.4),.15); a.update(t,dt); } continue; }
     if(!P.len){ P.len=8+Math.floor(P.R()*14); }
     if(!P.state||P.state==='rest'){ if(t>=P.nextAt-1.4) ambServeSet(P,t); }
     if(P.state==='set'){ const a=P.A[P.h]; a.ballInHand=a.palm.clone().addScaledVector(UP,.03); P.ball.position.copy(a.ballInHand);
@@ -21794,11 +21797,11 @@ const FIN={on:false,kind:'',w:0,ph:'',t0:0,rp:null,rec:[],pool:[],ev:[],why:null
 const FIN_T={win:2.15,lose:1.9,game:1.95,wipe:.46};
 const finClk=()=>CLOCK!=null?CLOCK:rawT();
 const finCalm=()=>SET.fx===false||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
-{ const L={en:['Replay','Tap to skip','Press any key to skip','Game score','wins','Serve','opponent missed it','opponent hit the net','opponent hit it out','Victory'],
-    ja:['リプレイ','タップでスキップ','キーを押してスキップ','ゲームスコア','の勝ち','サーブ','相手が返せず','相手がネットにかけた','相手がアウト','勝利'],
-    zh:['回放','点击跳过','按任意键跳过','局分','获胜','发球','对手未能回球','对手下网','对手出界','胜利'],
-    zht:['重播','點擊跳過','按任意鍵跳過','局分','獲勝','發球','對手未能回球','對手下網','對手出界','勝利']},
-    K=['다시보기','눌러서 넘기기','아무 키나 눌러 넘기기','게임 스코어','승리했어요','서브로 득점','상대가 받지 못함','상대 공이 네트에 걸림','상대 공이 밖으로 나감','경기 승리'];
+{ const L={en:['Replay','Tap to skip','Press any key to skip','Game score','wins','Serve','opponent missed it','opponent hit the net','opponent hit it out','Victory','off the edge of the bat','clipped the net and out'],
+    ja:['リプレイ','タップでスキップ','キーを押してスキップ','ゲームスコア','の勝ち','サーブ','相手が返せず','相手がネットにかけた','相手がアウト','勝利','相手がラケットの角に当てた','相手がネットに当ててアウト'],
+    zh:['回放','点击跳过','按任意键跳过','局分','获胜','发球','对手未能回球','对手下网','对手出界','胜利','对手打在拍边','对手擦网出界'],
+    zht:['重播','點擊跳過','按任意鍵跳過','局分','獲勝','發球','對手未能回球','對手下網','對手出界','勝利','對手打在拍邊','對手擦網出界']},
+    K=['다시보기','눌러서 넘기기','아무 키나 눌러 넘기기','게임 스코어','승리했어요','서브로 득점','상대가 받지 못함','상대 공이 네트에 걸림','상대 공이 밖으로 나감','경기 승리','상대 라켓 모서리에 맞음','상대 공이 네트 맞고 나감'];
   for(const l in L) if(I18N[l]) K.forEach((k,i)=>{ if(I18N[l].t[k]==null) I18N[l].t[k]=L[l][i]; }); }
 
 // ---- the last rally, remembered ----
@@ -21835,26 +21838,29 @@ function finRecord(t){
     if(FIN.armed&&!FIN.on&&FIN.ev.length<60&&(type==='racket'||type==='bounce'||type==='net'||type==='tape'||type==='rim'||type==='floor')) FIN.ev.push({t:now(),type,o:q?{...q,p:q.p&&q.p.clone?q.p.clone():q.p}:{}});
     return s0(type,force,o); };
   const nm=side=>{ const P=G.path, i=P&&P.info; if(!i||G.receiver!==side) return; FIN.lastShot=i.smash?'스매시':i.kind==='cut'?'커트':i.kind==='side'?'횡회전':i.kind==='knuckle'?'너클':'드라이브'; };
-  const f0=fail; fail=function(side,type,p,msg,opts){ nm(side); FIN.why={side,k:type==='net'||type==='tape'||type==='dribble'?'net':'out',t:now()}; return f0(side,type,p,msg,opts); };
+  const f0=fail; fail=function(side,type,p,msg,opts){ nm(side); FIN.why={side,k:type==='net'||type==='dribble'||type==='tape'&&opts&&opts.back?'net':type==='rim'?'rim':type==='tape'||type==='post'?'tape':'out',t:now()}; const q=f0(side,type,p,msg,opts);
+    if(FIN.armed&&G.path&&G.path.segs){ FIN.why.cap=G.pathStart+G.path.segs[0].T; G.failUntil=Math.max(G.failUntil,Math.min(FIN.why.cap+.62,now()+1.9)); } return q; };   // at match point the ball is seen to come down before the point is given
   const m0=miss; miss=function(side){ nm(side); FIN.why={side,k:'miss',t:now()}; return m0(side); };
   const w0=whiff; whiff=function(side,...a){ nm(side); FIN.why={side,k:'miss',t:now()}; return w0(side,...a); }; }
 // the part worth seeing again: from the wind-up of the winner's last stroke until the ball is lost
 function finClip(){ const R=FIN.rec, w=FIN.w; if(!FIN.armed||R.length<20||!FIN.why) return null;
   const hits=FIN.ev.filter(e=>e.type==='racket'&&e.t<=FIN.why.t+1e-3), h=hits.filter(e=>(e.o.side||0)===w).pop(); if(!h) return null;
-  const a=Math.max(R[0].t,h.t-.62), b=Math.min(R[R.length-1].t,FIN.why.t+(FIN.why.k==='miss'?.66:.72)); if(b-a<.5) return null;
-  return {a,b,why:FIN.why.t,hit:h.t,t:a,i:0,ev:FIN.ev.filter(e=>e.t>=a&&e.t<=b),serve:hits.length<2,hb:(R.find(f=>f.t>=h.t-1e-3)||R[0]).b.clone()}; }
-const finRate=(c,t)=>{ const x=t-c.hit, d=x<0?clamp(-x/.22,0,1):clamp((x-.10)/.22,0,1); return (.24+.50*smooth(d))*Math.max(1,(c.b-c.a)/1.9); };
+  const a=Math.max(R[0].t,h.t-.50), cap=FIN.why.cap||FIN.why.t, b=Math.min(R[R.length-1].t,cap+(FIN.why.k==='miss'?.72:.60)); if(b-a<.5) return null;
+  return {a,b,cap,why:FIN.why.t,hit:h.t,t:a,i:0,ev:FIN.ev.filter(e=>e.t>=a&&e.t<=b),serve:hits.length<2,hb:(R.find(f=>f.t>=h.t-1e-3)||R[0]).b.clone()}; }
+const finRate=(c,t)=>{ const x=t-c.hit, d=x<0?clamp(-x/.22,0,1):clamp((x-.10)/.22,0,1); return (.24+.50*smooth(d))*Math.max(1,(c.b-c.a)/2.25); };
 
 // ---- the celebration of a won match: the whole body, not only the fist ----
 // coil down, burst up off the floor with both arms, drop into a big pump toward the camera, and stay there with the fist up
 const FIN_POSE=(()=>{ const P=(Rrel,pR,Lrel,pL,yaw,lean,h,headP)=>({Rrel,pR,Lrel,pL,yaw,lean,h,headP});
   const low=P([.16,-.40,.06],[.42,-.24,-.20],[-.06,-.36,.18],[-.42,-.26,-.18],.10,.34,-.17,-.30), rest=P([.14,-.44,.10],[.30,-.30,-.12],[-.12,-.42,.10],[-.30,-.30,-.12],0,.06,0,0);
-  return {a:[[0,rest],[.20,low],[.42,P([.30,.36,.10],[.46,.10,-.10],[-.20,.50,.10],[-.44,.16,-.06],.30,-.14,.03,.34)],[.86,P([.31,.33,.12],[.46,.08,-.10],[-.21,.47,.12],[-.44,.14,-.06],.40,-.12,.01,.30)],[1.08,P([.24,-.26,.04],[.48,-.16,-.22],[-.10,-.24,.24],[-.42,-.28,-.24],.62,.30,-.15,-.06)],[1.36,P([.24,-.24,.05],[.48,-.16,-.22],[-.10,-.21,.25],[-.42,-.28,-.24],.62,.26,-.13,-.02)],[1.62,P([.20,-.30,.08],[.44,-.20,-.18],[-.20,.24,.22],[-.42,-.10,-.04],.58,-.02,0,.14)]],
-    b:[[0,rest],[.18,low],[.38,P([.20,-.22,.04],[.46,-.14,-.22],[-.16,.30,.24],[-.42,-.06,-.04],.30,.02,-.02,.12)],[.58,P([.24,-.28,.02],[.48,-.18,-.24],[-.08,-.26,.24],[-.42,-.30,-.24],.56,.34,-.19,-.14)],[.92,P([.24,-.26,.04],[.48,-.16,-.22],[-.09,-.23,.25],[-.42,-.28,-.24],.58,.30,-.17,-.08)],[1.16,P([.32,.34,.10],[.46,.08,-.10],[-.21,.48,.10],[-.44,.16,-.06],.56,-.14,.03,.32)],[1.70,P([.31,.31,.12],[.46,.06,-.10],[-.21,.45,.12],[-.44,.14,-.06],.52,-.11,.01,.28)]]}; })();
+  const wide=P([.40,-.02,.16],[.50,-.10,-.16],[-.30,.06,.24],[-.46,-.10,-.10],.20,.06,-.05,.10), top=P([.30,.36,.10],[.46,.10,-.10],[-.20,.50,.10],[-.44,.16,-.06],.36,-.14,.03,.34), dip=P([.34,.22,.14],[.48,.02,-.12],[-.25,.36,.16],[-.45,.06,-.06],.46,-.03,-.05,.20),
+    pump=P([.26,-.26,.04],[.48,-.16,-.22],[-.10,-.24,.24],[-.42,-.28,-.24],.62,.30,-.15,-.06), pump2=P([.26,-.22,.06],[.48,-.16,-.22],[-.13,-.12,.28],[-.42,-.24,-.20],.62,.22,-.10,.02), fist=P([.24,-.28,.08],[.46,-.18,-.18],[-.20,.24,.22],[-.42,-.10,-.04],.60,-.02,0,.14);
+  return {a:[[0,rest],[.18,low],[.31,wide],[.44,top],[.62,dip],[.80,top],[.95,wide],[1.10,pump],[1.26,pump2],[1.40,pump],[1.60,fist],[1.80,pump2],[1.98,fist],[2.18,pump2],[2.36,fist]],
+    b:[[0,rest],[.18,low],[.38,fist],[.58,pump],[.74,pump2],[.90,pump],[1.04,wide],[1.18,top],[1.38,dip],[1.56,top],[1.76,dip],[1.94,top],[2.14,dip],[2.32,top]]}; })();
 function finPose(R,age){ const K=FIN_POSE[R.style]||FIN_POSE.a; let i=0; while(i<K.length-1&&K[i+1][0]<=age) i++;
   const A=K[i][1], B=(K[i+1]||K[i])[1], u=K[i+1]?smooth(clamp((age-K[i][0])/(K[i+1][0]-K[i][0]),0,1)):0, m=(a,b)=>a+(b-a)*u, v=(a,b)=>a.map((x,j)=>m(x,b[j])), beat=Math.sin(age*13)*smooth(clamp((age-.5)/.3,0,1));   // small live shakes while a pose is held
-  const L=v(A.Lrel,B.Lrel), Rr=v(A.Rrel,B.Rrel); L[1]+=.018*beat; Rr[1]+=.010*beat; const y=m(A.yaw,B.yaw)*(R.dir||1);
-  return {Rrel:Rr,pR:v(A.pR,B.pR),Lrel:L,pL:v(A.pL,B.pL),yaw:y,hip:y*.7,lean:m(A.lean,B.lean),h:m(A.h,B.h)+.006*beat,headP:m(A.headP,B.headP),headY:y*.35,tip:[-.10,.10+.7*clamp(Rr[1]*2.2,-.8,1),.80],face:[-.94,-.04,.32],jump:age>(R.style==='b'?.92:.22)&&age<(R.style==='b'?1.1:.4)}; }
+  const L=v(A.Lrel,B.Lrel), Rr=v(A.Rrel,B.Rrel); L[1]+=.026*beat; Rr[1]+=.016*beat; const y=m(A.yaw,B.yaw)*1.3*(R.dir||1);
+  return {Rrel:Rr,pR:v(A.pR,B.pR),Lrel:L,pL:v(A.pL,B.pL),yaw:y,hip:y*.85,lean:m(A.lean,B.lean),h:m(A.h,B.h)+.010*beat,headP:m(A.headP,B.headP),headY:y*.35,tip:[-.10,.10+.7*clamp(Rr[1]*2.2,-.8,1),.80],face:[-.94,-.04,.32],jump:age>(R.style==='b'?.96:.24)&&age<(R.style==='b'?1.1:.4)}; }
 
 // ---- running it ----
 function finStart(kind,w){
@@ -21869,14 +21875,14 @@ function finEnd(){ if(!FIN.on) return; const k=FIN.kind; if(FIN.rp) finRestore()
   document.body.classList.remove('finale'); if(FIN.cv) FIN.cv.hidden=true; G.fovS=null; if(FIN.near!=null){ camera.near=FIN.near; FIN.near=null; } layout();
   if(k==='match') showOver(); else if(G.phase==='pause') G.pauseUntil=Math.min(G.pauseUntil,now()+.05); }
 const finFlush=()=>{ if(FIN.on) finEnd(); };
-function finRestore(){ const s=FIN.keep; FIN.rp=null; if(s) finPut(s,s,0); FIN.keep=null; G.trailPts.length=0; ball.visible=false; ball.scale.set(1,1,1); }
+function finRestore(){ finAside(0); const s=FIN.keep; FIN.rp=null; if(s) finPut(s,s,0); FIN.keep=null; G.trailPts.length=0; ball.visible=false; ball.scale.set(1,1,1); }
 function finStep(t){
   if(!FIN.on){ finRecord(t); return; }
   const c=finClk(), a=c-FIN.t0;
   if(FIN.calm){ if(a>1.5) finEnd(); return; }
   if(FIN.ph==='win'){
     const pl=players[FIN.w];                                             // one celebration is 1.25 s: a second one carries the shot
-    if(FIN.beat<0&&a>1.15){ FIN.beat=1; pl.react={kind:'final',style:'a',t0:t-.42,dur:2.9,dir:FIN.dir||-1}; }
+    if(FIN.beat<0&&a>1.15){ FIN.beat=1; pl.react={kind:'final',style:'a',t0:t-.80,dur:2.9,dir:FIN.dir||-1}; }
     if(!FIN.beat&&FIN.kind!=='match'&&a>1.12){ FIN.beat=1; if(!pl.react||t-pl.react.t0>1.0) pl.react={kind:'win',style:pl.react&&pl.react.style==='cho'?'fistUp':'cho',t0:t,dir:-(pl.react&&pl.react.dir||1)}; }
     const D=FIN.kind==='game'?FIN_T.game:FIN.mine?FIN_T.win:FIN_T.lose;
     if(a>=D-FIN_T.wipe/2&&!FIN.wipe) FIN.wipe=FIN.t0+D-FIN_T.wipe/2;
@@ -21890,9 +21896,9 @@ function finStep(t){
 }
 
 // ---- cameras ----
-const finSolid=i=>{ const m=i.object.material; return i.distance>.5&&!i.object.isLine&&!i.object.isPoints&&!(m&&(m.blending===T.AdditiveBlending||m.side===T.BackSide||(m.transparent&&m.opacity<.3))); };
-function finRay(from,to,far){ const vg=VEN.groups[VEN.cur]; if(!vg) return null; const rc=FIN.rc||(FIN.rc=new T.Raycaster()), d=to.clone().sub(from), L=d.length(); rc.camera=camera; rc.set(from,d.divideScalar(L)); rc.far=far||L-.25;
-  try{ return rc.intersectObject(vg,true).find(finSolid)||null; }catch(e){ return null; } }
+const finSolid=(i,min)=>{ const m=i.object.material; return i.distance>min&&!i.object.userData.loose&&!i.object.isLine&&!i.object.isPoints&&!(m&&(m.blending===T.AdditiveBlending||m.side===T.BackSide||(m.transparent&&m.opacity<.3))); };
+function finRay(from,to,far,min=.5){ const vg=VEN.groups[VEN.cur]; if(!vg) return null; const rc=FIN.rc||(FIN.rc=new T.Raycaster()), d=to.clone().sub(from), L=d.length(); rc.camera=camera; rc.set(from,d.divideScalar(L)); rc.far=far||L-.25;
+  try{ return rc.intersectObject(vg,true).find(i=>finSolid(i,min))||null; }catch(e){ return null; } }
 const finBlocked=(op,pts)=>pts.reduce((n,q)=>n+(finRay(op,q)?1:0),0);   // how much of the picture something of the venue would hide
 // step back until every point is inside the frame; views = [{l:look-at, pts}]
 function finSees(views,mx,y0,y1){ const P=TV3; return views.every(v=>{ camera.lookAt(v.l); camera.updateMatrixWorld(); return v.pts.every(q=>{ P.copy(q).project(camera); return Math.abs(P.x)<mx&&P.y<y1&&P.y>y0&&P.z<1; }); }); }
@@ -21904,30 +21910,60 @@ function finFit(op,back,fov,views,mx,y0,y1){ camera.fov=fov; camera.updateProjec
 function finRoom(op,ol,fov){ const L=op.distanceTo(ol), back=op.clone().sub(ol).divideScalar(L), h=finRay(ol,op,L+.4), keep=h?Math.max(1.3,h.distance-.4):L;
   if(keep<L){ op.copy(ol).addScaledVector(back,keep); fov=Math.min(78,2*Math.atan(Math.tan(fov*Math.PI/360)*L/keep)*180/Math.PI); } return fov; }
 function finWinShot(tall){ const pl=players[FIN.w], f=FWD[FIN.w], hd=pl.m.head.position, at=V(pl.pos.x,tall?1.12:1.2,pl.pos.z), rs=pl.m.paddle||pl.paddle, sd=(rs?Math.sign(rs.position.x-pl.pos.x):0)||1, S=[];   // low, beside the table, on the racket side: the fist then never crosses the face
-  for(const sx of [sd,-sd]){ const op=at.clone().addScaledVector(f,tall?1.35:1.15).add(V(sx*(tall?1.45:1.85),-.10,0)), back=op.clone().sub(at).normalize(), fov=tall?46:34;
+  for(const sx of [sd,-sd]){ const op=at.clone().addScaledVector(f,tall?1.05:.62).add(V(sx*(tall?1.65:2.08),-.12,0)), back=op.clone().sub(at).normalize(), fov=tall?46:34;
     finFit(op,back,fov,[{l:at,pts:[V(pl.pos.x,2.16,pl.pos.z),...[[-.6,0],[.6,0],[0,-.6],[0,.6]].flatMap(([a,b])=>[V(pl.pos.x+a,.9,pl.pos.z+b),V(pl.pos.x+a*.9,2.0,pl.pos.z+b*.9)])]}],tall?.94:.8,-.97,.90);
     S.push({p:op,l:at,sx,fov:finRoom(op,at,fov),bad:finBlocked(op,[hd,V(pl.pos.x,1.2,pl.pos.z)])+(sx===sd?0:.5)}); }
-  const s=S[0].bad<=S[1].bad?S[0]:S[1]; if(!tall) s.off=.04; FIN.dir=s.sx===sd?-1:1; if(pl.react&&pl.react.kind==='final') pl.react.dir=FIN.dir; return s; }
+  const s=S[0].bad<=S[1].bad?S[0]:S[1]; if(!tall) s.off=.05; FIN.dir=s.sx===sd?-1:1; if(pl.react&&pl.react.kind==='final') pl.react.dir=FIN.dir; return s; }
 // the nearest distance that can be cut away without opening a hole in the floor at the bottom edge of the picture
 const finNear=(p,l,fov)=>{ const hf=fov*Math.PI/360, pt=Math.asin(clamp((p.y-l.y)/p.distanceTo(l),-1,1)); return pt+hf>.05?p.y/Math.sin(pt+hf)*Math.cos(hf)-.06:0; };
 // chairs, boards or lamps standing in the lower half of the picture, in front of the play
 function finClutter(op,l,fov){ let n=0; camera.position.copy(op); camera.fov=fov; camera.updateProjectionMatrix(); camera.lookAt(l); camera.updateMatrixWorld(); const nr=finNear(op,l,fov), dir=V(); camera.getWorldDirection(dir);
-  for(const x of [-.85,-.5,-.15,.2,.55,.9]) for(const y of [-.95,-.78,-.6]){ const q=V(x,y,.5).unproject(camera).sub(op).normalize(), cs=q.dot(dir), a=op.clone().addScaledVector(q,nr/cs), h=finRay(a,a.clone().add(q),9); if(h&&h.point.y>.06) n++; }
+  for(const x of [-.85,-.5,-.15,.2,.55,.9]) for(const y of [-.95,-.78,-.6]){ const q=V(x,y,.5).unproject(camera).sub(op).normalize(), cs=q.dot(dir), a=op.clone().addScaledVector(q,nr/cs), h=finRay(a,a.clone().add(q),9,.01); if(h&&h.point.y>.06&&Math.abs(h.point.z)<4.5&&Math.sign(op.x)*h.point.x>.95) n++; }
   return n; }
+// where the replay camera may stand: [side of the table, along the table, height]; null = behind the receiver
+const FIN_WIDE=[[-1,1],[-1,1,1.3],[-1,-1],[-1,-1,1.3],[1,1],[1,1,1.3],[1,-1],[-1,.45],[-1,.45,1.3],[-1,-.45],[-1,-.45,1.3]], FIN_TALL=[[-1,1],[1,1],[null,1],[-1,1.15,2.1],[1,1.15,2.1],[-2.4,.8],[2.4,.8],[-2.9,.45],[2.9,.45]];
+// how much of each venue stands in the way at each of those places (w wide, t upright; 1 = the winner at the near end).
+// Looked up, because testing it takes a slow phone too long; measured with finObstacles. A venue not listed is measured on the spot.
+const FIN_SPOTS={
+  busan:{w0:[0,0,1.6,4.6,1.1,3.6,.5,.4,.1,.6,.9], w1:[1.8,5.1,.3,0,0,0,.6,1.1,2.9,1.3,.9], t0:[0,0,0,.3,.1,4.3,1,.5,0], t1:[0,0,0,0,0,0,0,0,3.5]},
+  shanghai:{w0:[.3,.1,.1,0,.4,.4,.1,.1,0,0,0], w1:[.3,.2,.1,0,.6,.3,.1,.1,0,.1,.1], t0:[0,0,0,0,0,1.3,.6,4.9,4.2], t1:[0,0,0,0,0,.8,1.3,4.4,4.8]},
+  sauna:{w0:[.1,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,.3,0,3.2,3,3.2,2.2], t1:[0,0,0,0,0,3,3.2,1.9,3.7]},
+  gym:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,.3], t1:[0,0,0,0,0,0,0,0,0]},
+  paris:{w0:[.1,.1,0,0,.1,.2,.1,0,0,0,0], w1:[0,.1,0,0,.2,.1,0,.1,0,.1,0], t0:[0,0,0,0,0,.6,.1,2,1.7], t1:[0,0,0,0,0,.4,.6,1.8,2]},
+  shabby:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,.1,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0]},
+  esports:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,.6,0]},
+  arena:{w0:[.3,.1,0,0,.6,.3,.1,.1,0,0,0], w1:[.3,.1,.2,0,.5,.2,0,.1,0,.1,0], t0:[0,0,0,0,0,1.7,1.4,5,4.5], t1:[0,0,0,0,0,1.4,1.7,4.4,5]},
+  hall:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,1.1,.8,.3,.6], t1:[0,0,0,0,0,.8,1,.6,.3]},
+  palace:{w0:[0,0,0,0,0,0,0,0,1.1,0,0], w1:[0,2,0,0,0,2,0,0,0,0,1.8], t0:[0,2.3,0,0,0,0,0,4.1,.1], t1:[0,0,0,0,0,.1,.3,.2,.3]},
+  roof:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,.1,0,0,0,1.2,.2,2.5,1], t1:[0,.1,0,0,0,0,.1,1,.7]},
+  champ:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,.5,.6,2.4,1.8], t1:[0,0,0,0,0,.7,.4,2,2.2]},
+  outdoor:{w0:[.6,.5,0,0,.4,.3,0,0,0,0,0], w1:[.4,.3,0,0,.6,.5,0,0,0,0,0], t0:[.5,.5,.5,5.4,5.9,3.9,4.1,7.5,6.9], t1:[.5,.5,.5,2.6,2.8,4.1,3.9,6.7,7.6]},
+  beach:{w0:[.6,0,0,0,.5,.3,.5,.1,0,.5,0], w1:[1,0,0,0,.9,0,.4,.8,.5,0,0], t0:[0,0,0,.1,.5,2.5,1,0,0], t1:[0,0,0,0,0,.5,.1,.6,.4]},
+  subway:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0,0,0,0], t1:[0,0,0,0,0,0,0,0,0]}};
+function finObstacles(op,l,fov,R,r){ const chk=[V(0,.8,-1.2),V(0,.8,1.2),V(0,.8,0)]; for(const k of [0,.5,1]){ const f=R[Math.round((R.length-1)*k)]; f.p.forEach(p=>chk.push(V(p[0],1.3,p[1]),V(p[0],.5,p[1]))); }
+  return finBlocked(op,chk)+[r.pan[0],r.pan[r.pan.length-1]].reduce((a,q)=>a+finClutter(op,V(l.x,l.y,l.z+q.z),fov),0)*.3; }
+// Court furniture that is carried off for the replay when it stands on the camera's side (whole pieces, never cut ones).
+function finLoose(o){ o.traverse(q=>{ q.userData.loose=true; }); o.userData.piece=true; }
+function finAside(side){ const A=FIN.aside; if(A){ for(const [o,m] of A){ if(m){ o.instanceMatrix.array.set(m); o.instanceMatrix.needsUpdate=true; } else o.visible=true; } FIN.aside=null; }
+  const g=side&&VEN.groups[VEN.cur]; if(!g) return; const L=FIN.aside=[];
+  g.traverse(o=>{ if(!o.userData.piece) return; if(o.isInstancedMesh){ const a=o.instanceMatrix.array; L.push([o,a.slice()]); for(let i=0;i<o.count;i++) if(a[i*16+12]*side>1) a.fill(0,i*16,i*16+15); o.instanceMatrix.needsUpdate=true; } else if(o.visible&&o.position.x*side>1){ o.visible=false; L.push([o,null]); } }); }
 function finReplayShot(tall){ const T0=performance.now(), r=FIN.rp, R=FIN.rec.filter(f=>f.t>=r.a-.02&&f.t<=r.b+.02), z0=FWD[FIN.w].z, S=[];
   // the look-at point drifts with the play, a smoothed third of the ball's way
   const bz=R.map(f=>clamp(f.b.z,-2.4,2.4)*(tall?.30:.46)), tr=R.map((f,i)=>{ let a=0,n=0; for(let j=0;j<R.length;j++) if(Math.abs(R[j].t-f.t)<.42){ a+=bz[j]; n++; } return a/n; });
   const LS=1-FIN.w, lx=R.reduce((a,f)=>a+f.p[LS][0],0)/R.length, X0=tall?clamp(lx,-1.2,1.2)*.5:0;   // upright screens: lean toward the side the receiver stands on
   r.pan=R.map((f,i)=>({t:f.t,z:tr[i]}));
-  const views=[], step=Math.max(1,Math.floor(R.length/14)); for(let i=0;i<R.length;i+=step){ const f=R[i], pts=f.p.flatMap(p=>[V(p[0],1.75,clamp(p[1],-3.7,3.7)),V(p[0],.05,clamp(p[1],-3.7,3.7))]); if(f.on&&f.b.y>.4&&f.b.y<2&&f.t<r.why+.5&&Math.abs(f.b.z)<3.5&&Math.abs(f.b.x)<(tall?1:1.6)) pts.push(f.b); views.push({l:V(X0,0,tr[i]+(tall?z0*.25:0)),pts}); }
-  for(const [sx,sz,hy] of tall?[[-1,1],[1,1],[lx/1.2,1],[-1,1.15,2.1],[1,1.15,2.1],[-2.4,.8],[2.4,.8],[-2.9,.45],[2.9,.45]]:[[-1,1],[-1,1,1.3],[-1,-1],[-1,-1,1.3],[1,1],[1,1,1.3],[1,-1]]){ const ly=tall?.75:hy||.92; views.forEach(v=>{ v.l.y=ly; }); const op=tall?V(sx*1.2,hy||3.2,z0*sz*3.4):V(sx*3.7,2.15,z0*sz*1.25), l=V(X0,ly,tall?z0*.25:0), back=op.clone().sub(l).normalize(), fov=tall?50:32; finFit(op,back,fov,views,.93,-.9,.80);
-    const chk=[V(0,.8,-1.2),V(0,.8,1.2),V(0,.8,0)]; for(const k of [0,.5,1]){ const f=R[Math.round((R.length-1)*k)]; f.p.forEach(p=>chk.push(V(p[0],1.3,p[1]),V(p[0],.5,p[1]))); }
-    let f2=finRoom(op,l,fov), miss=0; camera.position.copy(op); for(;f2<84;f2+=2){ camera.fov=f2; camera.updateProjectionMatrix(); if(finSees(views,.96,-.95,.85)) break; } miss=finMissed(views)*8;
-    const s={p:op,l,fov:f2,bad:miss+finBlocked(op,chk)+finClutter(op,l,f2)*.4+(sx>0?.5:0)+(sz<0?.2:0)+Math.max(0,f2-fov)*.06+(tall?Math.max(0,op.length()-7)*.35:0)}; S.push(s); if(s.bad<.3||performance.now()-T0>45) break; }   // a slow device takes the best one so far
+  const views=[], step=Math.max(1,Math.floor(R.length/14)); for(let i=0;i<R.length;i+=step){ const f=R[i], pts=f.p.flatMap(p=>[V(p[0],1.75,clamp(p[1],-3.3,3.3)),V(p[0],.05,clamp(p[1],-3.3,3.3))]); if(f.on&&f.b.y>0&&f.b.y<2&&f.t<r.cap+.12&&Math.abs(f.b.z)<3.9&&Math.abs(f.b.x)<(tall?1:1.6)) pts.push(f.b); views.push({l:V(X0,0,tr[i]+(tall?z0*.25:0)),pts}); }
+  const known=(FIN_SPOTS[VEN.cur]||{})[(tall?'t':'w')+(z0>0?1:0)];
+  (tall?FIN_TALL:FIN_WIDE).forEach(([sx,sz,hy],ci)=>{ if(sx==null) sx=lx/1.2; const ly=tall?.75:hy||.92; views.forEach(v=>{ v.l.y=ly; }); const op=tall?V(sx*1.2,hy||3.2,z0*sz*3.4):V(sx*3.7,2.15,z0*sz*1.25), l=V(X0,ly,tall?z0*.25:0), back=op.clone().sub(l).normalize(), fov=tall?50:32; finFit(op,back,fov,views,.93,-.9,.80);
+    let f2=finRoom(op,l,fov); camera.position.copy(op); for(;f2<84;f2+=2){ camera.fov=f2; camera.updateProjectionMatrix(); if(finSees(views,.96,-.95,.85)) break; } const miss=finMissed(views)*8;
+    camera.position.copy(op); camera.fov=f2; camera.updateProjectionMatrix(); camera.lookAt(l); camera.updateMatrixWorld();
+    const hf=R.find(f=>f.t>=r.hit-1e-3)||R[0], hp=V(hf.p[FIN.w][0],1.45,hf.p[FIN.w][1]).project(camera), bp=r.hb.clone().project(camera), hide=bp.z>hp.z?clamp(1-Math.hypot((bp.x-hp.x)*camera.aspect,bp.y-hp.y)/.16,0,1):0;   // the winning contact must not happen behind the winner
+    const own=known?known[ci]:performance.now()-T0<60?finObstacles(op,l,f2,R,r):1;
+    S.push({p:op,l,fov:f2,own,bad:miss+own+hide*.9+(sx>0?.5:0)+(sz<0?.2:0)+Math.max(0,f2-fov)*.06+(tall?Math.max(0,op.length()-7)*.35:0)}); });
   return S.reduce((a,b)=>b.bad<a.bad?b:a); }
 function finCam(){ if(!FIN.on) return; if(FIN.calm){ const k=FIN.still||(FIN.still={p:camera.position.clone(),q:camera.quaternion.clone(),f:camera.fov}); camera.position.copy(k.p); camera.quaternion.copy(k.q); camera.fov=k.f; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); return; } const w=stW(), h=stH(), asp=w/h, tall=asp<.9, c=finClk();
   if(camera.view&&camera.view.enabled) camera.clearViewOffset(); camera.aspect=asp;
-  if(!FIN.shot||FIN.shotTall!==tall){ if(!FIN.shot) FIN.shotT=c; FIN.shotTall=tall; FIN.shot=FIN.ph==='win'?finWinShot(tall):finReplayShot(tall); }
+  if(!FIN.shot||FIN.shotTall!==tall){ if(!FIN.shot) FIN.shotT=c; FIN.shotTall=tall; FIN.shot=FIN.ph==='win'?finWinShot(tall):finReplayShot(tall); if(FIN.ph==='replay') finAside(Math.abs(FIN.shot.p.x)>1.5?Math.sign(FIN.shot.p.x):0); }
   const s=FIN.shot, u=c-FIN.shotT, l=TV2.copy(s.l), dr=FIN.ph==='win'?s.sx*(tall?.02:.08)*u:.05*u, rt=TV1.copy(s.p).sub(s.l).setY(0).normalize().cross(UP);
   if(FIN.ph==='replay'&&FIN.rp){ const P=FIN.rp.pan, t=FIN.rp.t; let i=0; while(i<P.length-2&&P[i+1].t<t) i++; l.z+=P[i].z+(P[i+1].z-P[i].z)*clamp((t-P[i].t)/Math.max(1e-4,P[i+1].t-P[i].t),0,1); }
   camera.position.copy(s.p).addScaledVector(rt,dr); camera.fov=s.fov; if(s.off) camera.setViewOffset(w,h,-s.off*w,0,w,h); camera.updateProjectionMatrix(); camera.lookAt(l);
@@ -21940,15 +21976,15 @@ function finCanvas(){ let cv=FIN.cv; if(!cv){ cv=FIN.cv=document.createElement('
 function finDraw(){ if(!FIN.on||!FIN.cv) return; const cv=FIN.cv, w=stW(), h=stH(), dpr=Math.min(2,window.devicePixelRatio||1); if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); }
   const x=cv.getContext('2d'), c=finClk(), a=c-FIN.t0, u=clamp(Math.min(w/1280,h/600),.62,1.5)*(w<h?1.12:1), HD='"MapleTT","Noto Sans KR",sans-serif', BD='"Noto Sans KR",sans-serif'; x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,w,h); x.textBaseline='middle';
   const col=FIN.w?'#3f7bf0':'#e5484d', skew=(X,Y,W,H,k,f)=>{ x.fillStyle=f; x.beginPath(); x.moveTo(X+k,Y); x.lineTo(X+W+k,Y); x.lineTo(X+W,Y+H); x.lineTo(X,Y+H); x.closePath(); x.fill(); };
-  if(FIN.ph==='win'){ const e=easeOut(clamp((a-.12)/.3,0,1)); if(e>0){ const game=FIN.kind==='game', big=game?`${FIN.games[0]} : ${FIN.games[1]}`:`${FIN.score[0]} : ${FIN.score[1]}`, t2=game?'게임 스코어':'경기 승리', nm=trS(FIN.name).split(' · ')[0];
+  if(FIN.ph==='win'){ const u0=u; { const u=u0*(w<h?1:1.3); const e=easeOut(clamp((a-.12)/.3,0,1)); if(e>0){ const game=FIN.kind==='game', big=game?`${FIN.games[0]} : ${FIN.games[1]}`:`${FIN.score[0]} : ${FIN.score[1]}`, t2=game?'게임 스코어':'경기 승리', nm=trS(FIN.name).split(' · ')[0];
       x.font=`700 ${26*u}px ${BD}`; const nw=Math.min(x.measureText(nm).width,300*u); x.font=`400 ${72*u}px ${HD}`; const bw=x.measureText(big).width; x.font=`700 ${25*u}px ${BD}`; const tw=x.measureText(t2).width;
       const W=Math.max(bw,nw+tw+12*u)+64*u, H=136*u, X=(w<h?(w-W)/2:Math.max(22*u,w*.055))-(1-e)*70*u, Y=h-H-(w<h?h*.09:h*.1); x.globalAlpha=e;
       skew(X,Y,W,H,16*u,'rgba(9,13,28,.94)'); skew(X-9*u,Y,9*u,H,16*u,col);
       x.textAlign='left'; x.fillStyle='#fff'; x.font=`700 ${26*u}px ${BD}`; x.fillText(nm,X+28*u,Y+33*u,300*u); x.fillStyle='#d5dcf0'; x.font=`700 ${25*u}px ${BD}`; x.fillText(t2,X+28*u+nw+12*u,Y+34*u);
-      x.fillStyle='#fff'; x.font=`400 ${72*u}px ${HD}`; x.fillText(big,X+26*u,Y+91*u); x.globalAlpha=1; } }
+      x.fillStyle='#fff'; x.font=`400 ${72*u}px ${HD}`; x.fillText(big,X+26*u,Y+91*u); x.globalAlpha=1; } } }
   else if(FIN.ph==='replay'){ const k=FIN.rp, i=FIN.info||{}, y=FIN.why||{}, X=Math.max(20*u,w*.04), Y=Math.max(18*u,h*.045), s=30*u; x.font=`400 ${24*u}px ${HD}`; const tw=x.measureText('다시보기').width;
     skew(X,Y,tw+66*u,42*u,8*u,'rgba(9,13,28,.94)'); skew(X-6*u,Y,6*u,42*u,8*u,col); x.fillStyle='#fff'; x.beginPath(); x.moveTo(X+22*u,Y+12*u); x.lineTo(X+38*u,Y+21*u); x.lineTo(X+22*u,Y+30*u); x.closePath(); x.fill(); x.textAlign='left'; x.fillText('다시보기',X+48*u,Y+22*u);
-    if(k&&k.t>y.t-.02){ const shot=FIN.lastShot||'', why=y.k==='net'?'상대 공이 네트에 걸림':y.k==='out'?'상대 공이 밖으로 나감':'상대가 받지 못함', l1=trS(k.serve?'서브로 득점':shot), l2=trS(why); x.font=`700 ${24*u}px ${BD}`; const w1=x.measureText(l1).width; x.font=`600 ${20*u}px ${BD}`; const w2=x.measureText(l2).width, W=w1+w2+64*u, e=easeOut(clamp((k.t-y.t+.02)/.1,0,1)), X2=(w-W)/2, Y2=h-52*u-h*(w<h?.045:.09);
+    if(k&&k.t>k.cap-.02){ const shot=FIN.lastShot||'', why=y.k==='net'?'상대 공이 네트에 걸림':y.k==='rim'?'상대 라켓 모서리에 맞음':y.k==='tape'?'상대 공이 네트 맞고 나감':y.k==='out'?'상대 공이 밖으로 나감':'상대가 받지 못함', l1=trS(k.serve?'서브로 득점':shot), l2=trS(why); x.font=`700 ${24*u}px ${BD}`; const w1=x.measureText(l1).width; x.font=`600 ${20*u}px ${BD}`; const w2=x.measureText(l2).width, W=w1+w2+64*u, e=easeOut(clamp((k.t-k.cap+.02)/.1,0,1)), X2=(w-W)/2, Y2=h-52*u-h*(w<h?.085:.09);
       x.globalAlpha=e; skew(X2,Y2,W,50*u,10*u,'rgba(9,13,28,.94)'); x.fillStyle='#fff'; x.font=`700 ${24*u}px ${BD}`; x.fillText(l1,X2+26*u,Y2+26*u); x.fillStyle='#b9c3dd'; x.font=`600 ${20*u}px ${BD}`; x.fillText(l2,X2+40*u+w1,Y2+26*u); x.globalAlpha=1; } }
   if(a>.5&&!FIN.calm){ const s=COARSE?'눌러서 넘기기':'아무 키나 눌러 넘기기'; x.font=`600 ${19*u}px ${BD}`; const tw=x.measureText(s).width, W=tw+30*u, H=36*u, X=w-W-24*u, Y=h-H-16*u; skew(X,Y,W,H,7*u,'rgba(9,13,28,.72)'); x.textAlign='left'; x.fillStyle='#fff'; x.fillText(s,X+18*u,Y+H/2+1); }
   // the ball's way and the moment of contact, drawn over the picture so that a small screen shows them too
