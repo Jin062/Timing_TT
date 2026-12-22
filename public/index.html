@@ -7631,7 +7631,7 @@ void seeCut(){ if(seA.w<=0.) return; vec2 q=gl_FragCoord.xy, ab=seB.xy-seA.xy; f
   if(1./gl_FragCoord.w>mix(seA.z,seB.z,h)-mix(.075,.15,h)) return; float k=seA.w*(1.-smoothstep(.85,1.1,h0))*(1.-smoothstep(.7,1.2,distance(q,mix(seA.xy,seB.xy,h))/(seB.w*mix(1.,.6,h))));
   vec2 c=mod(floor(q),4.), e=mod(c,2.), f=floor(c*.5); float b=(4.*(e.x*2.+e.y*3.-4.*e.x*e.y)+f.x*2.+f.y*3.-4.*f.x*f.y+.5)/16.; if(k>b) discard; }
 `;
-const SEE_OL=SEE_GLSL.replace('mix(.075,.15,h)','mix(-.02,-.05,h)');   // outlines are the inside of the far wall: cut right up to the arm, or the chest showed as a black hole
+const SEE_OL=SEE_GLSL.replace('mix(.075,.15,h)','mix(.05,-.05,h)');   // outlines are the inside of the far wall: cut right up to the arm, or the chest showed as a black hole
 function celHook(m){ if(!m||CEL_SEEN.has(m)||!m.isMeshStandardMaterial) return; CEL_SEEN.add(m);
   m.onBeforeCompile=sh=>{ sh.uniforms.seA=CEL_U.seA; sh.uniforms.seB=CEL_U.seB; sh.fragmentShader=SEE_GLSL+sh.fragmentShader.replace('#include <clipping_planes_fragment>','seeCut();\n#include <clipping_planes_fragment>').replace('#include <output_fragment>',`{ vec3 cb=diffuseColor.rgb; float lb=max(dot(cb,vec3(.299,.587,.114)),.015);
       float lt=dot(totalDiffuse+totalSpecular,vec3(.299,.587,.114))/lb; float q=lt<${CEL.cut[0].toFixed(3)}?${CEL.bands[0].toFixed(3)}:lt<${CEL.cut[1].toFixed(3)}?${CEL.bands[1].toFixed(3)}:${CEL.bands[2].toFixed(3)}; if(lt>1.25) q=${CEL.hi.toFixed(3)};
@@ -8379,7 +8379,7 @@ class Athlete{
   }
   // where a stroke carries the body: toward a ball the arm alone cannot reach, and the weight going through the hit
   bodyOff(t,dt){ const o=this._bo||(this._bo={p:V(),q:V(),lim:0}), w=this.bodyWant(t); if(!w&&o.p.lengthSq()<1e-8){ o.p.set(0,0,0); return null; }
-    if(dt>0){ o.q.copy(o.p); o.lim=Math.min(.09,5.4*dt); } o.p.copy(w||V()).sub(o.q).clampLength(0,o.lim).add(o.q); return o.p; }   // never more than 9 cm in a frame
+    if(dt>0){ o.q.copy(o.p); o.lim=this.swing&&isSmash(this.swing)?Math.min(.12,7.2*dt):Math.min(.09,5.4*dt); } o.p.copy(w||V()).sub(o.q).clampLength(0,o.lim).add(o.q); return o.p; }   // never more than 9 cm in a frame
   bodyWant(t){ const S=this.swing; if(!S||!S.reach) return null; const c=S.tHit!=null?S.tHit:S.tAt, ts=t-c;
     const k=ts<0?smooth(clamp(1+ts/(c-S.bT),0,1)):1-smooth(clamp((ts-.04)/.3,0,1)), o=S.reach.clone().multiplyScalar(k);
     if(S.wt){ const w=ts<0?-.22*(1-clamp(S.reach.length()/.1,0,1))*Math.sin(Math.PI*clamp(1+ts/(c-S.bT),0,1)):Math.sin(Math.PI*clamp(ts/.34,0,1)); o.addScaledVector(this.f,S.wt*w).addScaledVector(UP,S.wt*.25*w); }
@@ -8397,9 +8397,9 @@ class Athlete{
     const an=A.q.angleTo(want); if(ts>=.07&&an<.06){ S.face=null; return null; }
     const rate=ts<0?clamp(an/Math.max(.02,-ts-.015),6,28):ts<.07?6:15; if(an>1e-5) A.q.slerp(want,Math.min(1,rate*dt/an)); return raw.copy(A.q); }
   bodyTurn(t,dt){ const S=this.swing, P=this.prep; let w=0;
-    if(S&&!S.serve){ const at=S.tHit!=null?S.tHit:S.face?S.face.at:null, big=isSmash(S)?1:clamp(((S.power||0)-.3)/.5,0,1), p=/drive|hook|banana|flick|smash/.test(S.kind)?Math.max(big,.4):big;
+    if(S&&!S.serve){ const at=S.tHit!=null?S.tHit:S.face?S.face.at:null, big=isSmash(S)?1:clamp(((S.power||0)-.3)/.5,0,1), p=/drive|hook|banana|flick|smash/.test(S.kind)?Math.max(big,.6):big;
       if(at!=null&&p>0){ const ts=t-at; w=(S.stroke==='bh'?(ts<0?-.52-.2*big:-.52+.14*big):.44)*p*(ts<0?-.8*smooth(clamp(-ts/.09,0,1)):Math.sin(Math.PI*clamp((ts+.02)/.36,0,1))); } }
-    else if(P&&!this.serve&&P.at&&!P.chopper){ const ld=P.chance?1:clamp(this.charge||0,0,1); w=(P.stroke==='bh'?.6:-.35)*ld*smooth(clamp((t-(P.at-.5))/.32,0,1)); }
+    else if(P&&!this.serve&&P.at&&!P.chopper){ const ld=P.chance?1:clamp(this.charge||0,0,1); w=(P.stroke==='bh'?.6:-.35)*ld*smooth(clamp((t-(P.at-.5))/.32,0,1))*(1-.45*smooth(clamp((t-(P.at-.15))/.12,0,1))); }
     const o=this._tw||0; if(dt>0) this._tw=o+clamp(w-o,-9*dt,9*dt); return this._tw||0; }
   bladeAt(){ this.paddle.updateMatrixWorld(true); return this.paddle.localToWorld(V(0,.165,0)); }
   markBlade(t){ if(!this.swing&&!this.prep&&!this.serve){ this._bl=null; return; } const b=this.bladeAt(), o=this._bl;
@@ -8414,17 +8414,17 @@ class Athlete{
     if(contact){ S.meetP=p.clone(); S.tHit=t; S.out=S.b1?p.clone().sub(S.b1).multiplyScalar(2/Math.max(.03,t-S.bT)).clampLength(0,isSmash(S)||(S.power||0)>.5?7:4):V();
       if(!S.serve&&/drive|hook|banana|flick|smash/.test(S.kind)){ const v=S.out.length(); S.out.addScaledVector(this.f,-.4*S.out.dot(this.f)).addScaledVector(UP,v*(isSmash(S)?-.15:(S.power||0)>.5?(S.stroke==='bh'?.3:.6):.35)).addScaledVector(this.r,v*(S.stroke==='bh'?.35:-.4)); }
       this.bladeTo(p,t,5);
-      for(let k=0,room=.12;k<3&&S.reach;k++){ const e=p.clone().sub(this.bladeAt()); if(e.length()<.02||S.reach.length()>.49||room<.01) break; e.clampLength(0,room); room-=e.length(); S.reach.add(e).clampLength(0,.5); S.reach.y=Math.min(S.reach.y,.28); S.meet.set(0,0,0); this.bladeTo(p,t,5); }   // what the arm still lacks, the body makes up
+      for(let k=0,room=.12;k<3&&S.reach;k++){ const e=p.clone().sub(this.bladeAt()); if(e.length()<.02||S.reach.length()>(isSmash(S)?.57:.49)||room<.01) break; e.clampLength(0,room); room-=e.length(); S.reach.add(e).clampLength(0,isSmash(S)?.58:.5); S.reach.y=Math.min(S.reach.y,isSmash(S)?.46:.28); S.meet.set(0,0,0); this.bladeTo(p,t,5); }   // what the arm still lacks, the body makes up
       return; }
     if(!S.b0){ const o=this._bl; if(!o||t-o.t>.06) return; const T_=at-o.t, d=o.p.distanceTo(p); S.b0=o.p.clone(); S.bT=o.t; S.tAt=at;
-      { const e=p.clone().sub(this.shR), L=e.length(), far=L-(this.pen?.50:.60); S.reach=far>0?e.multiplyScalar(Math.min(.45,far,T_*5)/L):!S.serve&&S.stroke==='fh'&&!S.short?e.setY(0).multiplyScalar(Math.max(-.14,far)/L):V(); S.reach.y=Math.min(S.reach.y,.28);   // a ball close to the body: it gives way a little, so that the arm can open
-        S.wt=S.serve?0:isSmash(S)?.2:/^(drive|hookIn|hookOut|banana|strawberry|flick)$/.test(S.kind)?.03+(S.stroke==='bh'?.18:.12)*(S.power||0):0; }
+      { const e=p.clone().sub(this.shR), L=e.length(), far=L-(this.pen?.50:.60); S.reach=far>0?e.multiplyScalar(Math.min(isSmash(S)?.52:.45,far,T_*(isSmash(S)?8:5))/L):!S.serve&&S.stroke==='fh'&&!S.short?e.setY(0).multiplyScalar(Math.max(-.14,far)/L):V(); S.reach.y=Math.min(S.reach.y,isSmash(S)?.46:.28);   // a ball close to the body: it gives way a little, so that the arm can open
+        S.wt=S.serve?0:isSmash(S)?.2:/^(drive|hookIn|hookOut|banana|strawberry|flick)$/.test(S.kind)?.06+(S.stroke==='bh'?.18:.12)*(S.power||0):0; }
       if(S.serve) S.b1=o.p.clone().addScaledVector(o.v.clone().clampLength(0,6),T_*.5);
       else { const up=/chop|cut|push/.test(S.kind)?-.45:isSmash(S)?-.55:/drive|hook|banana/.test(S.kind)?.55:.1;
         S.b1=p.clone().addScaledVector(this.f.clone().addScaledVector(UP,up).normalize(),-clamp(d*.6,isSmash(S)?.3:/drive|hook|banana|flick/.test(S.kind)?(!isSmash(S)&&(S.power||0)<.3&&TV1.copy(o.p).sub(p).dot(this.f)>-.05?.04:.15):.08,isSmash(S)?.55:(S.power||0)>.5?.46:.26)); } }
     const u=Math.pow(clamp((t-S.bT)/(at-S.bT),0,1),S.serve?1:isSmash(S)?1.15:(S.power||0)>.5?1.3:1.2), g=S.b0.clone().multiplyScalar((1-u)*(1-u)).addScaledVector(S.b1,2*u*(1-u)).addScaledVector(p,u*u);
     this.bladeTo(g,t,2,.015);
-    if(S.reach&&!S.serve){ const e=g.clone().sub(this.bladeAt()); if(e.length()>.02){ S.reach.add(e.clampLength(0,.08)).clampLength(0,.5); S.reach.y=Math.min(S.reach.y,.28); } } }   // the arm falls short of the path: the body starts to make it up
+    if(S.reach&&!S.serve){ const e=g.clone().sub(this.bladeAt()); if(e.length()>.02){ S.reach.add(e.clampLength(0,.08)).clampLength(0,isSmash(S)?.58:.5); S.reach.y=Math.min(S.reach.y,isSmash(S)?.46:.28); } } }   // the arm falls short of the path: the body starts to make it up
   // After the contact the blade goes on the way it was going, and over .13-.2 s hands over to the stroke's own follow-through.
   driveOn(t){ const S=this.swing, ts=t-S.tHit, hard=isSmash(S)||(S.power||0)>.5, T_=hard?.13:.12; if(ts>=T_){ S.meetP=null; return; }
     const w=smooth(ts/T_), g=S.meetP.clone().addScaledVector(S.out,(hard?.12:.05)*(1-Math.exp(-ts/(hard?.075:.05)))).lerp(this.bladeAt(),w); this.bladeTo(g,t,2,.012); }
@@ -8969,7 +8969,7 @@ class Athlete{
         if(P.stroke==='bh'&&t>P.at-.02&&!handDirect) handTarget=handTarget.clone().addScaledVector(this.f,-.22*smooth(clamp((t-P.at+.02)/.08,0,1)));   // the ball is past the best point: the racket gives way with it, still behind it
         if(ld>0&&P.chance){ const hd=this.strokeDirs(P.stroke,'smash','hit'); dirs=[dirs[0].clone().lerp(hd[0],.75*ld).normalize(),dirs[1].clone().lerp(hd[1],.75*ld).normalize()]; }   // racket head up, ready to come down on the ball
 
-        const fw=smooth(clamp((t-(P.at-(P.high?.16:.14)))/(P.high?.13:.11),0,1))*(P.short?.12:P.high?.18:.15)*(1-.6*clamp(P.chance?1:this.charge||0,0,1));   // a loaded stroke waits behind the ball and lets go at the hit
+        const fw=smooth(clamp((t-(P.at-(P.high?.16:.14)))/(P.high?.13:.11),0,1))*(P.short?.12:.2)*(1-.3*clamp(P.chance?1:this.charge||0,0,1));   // a loaded stroke waits behind the ball and lets go at the hit
         
         if(P.high&&fw>0&&P.stroke==='fh'){ const hd=this.strokeDirs('fh','smash','hit'), w_=Math.min(1,fw/.38)*.7; dirs=[dirs[0].clone().lerp(hd[0],w_).normalize(),dirs[1].clone().lerp(hd[1],w_).normalize()]; }   /* (patch_smash) the racket lays forward as it comes, not held up like a torch */  if(fw>0){ if(handDirect) handDirect=handDirect.clone().lerp(P.contact,fw); else handTarget=handTarget.clone().lerp(P.contact,fw); } } }
     if(this.celeO&&this.celeO.T&&!handDirect) handTarget=handTarget.clone().lerp(this.celeO.T,this.celeO.k);   // a celebration overrides the between-strokes racket rules (1.4.109)
@@ -9293,9 +9293,9 @@ class Athlete{
         for(let it=0;it<3;it++) for(let s=0;s<2;s++){ if(this.feet[s].step) continue;
           const hp=hipOf(s), an=footPos[s].clone().setY(footPos[s].y+.07), e=hp.distanceTo(an)-gLim;
           if(e>0){ const d=an.sub(hp), dl=d.length(); if(dl>1e-5){ P.addScaledVector(d,Math.min(e,.26)/dl); if(P.y<pFloor) P.y=pFloor; } } } } }
-    // whatever moved it (a foot leaving the floor, a long reach being let go), the pelvis never jumps: 12 cm in 1/60 s at most, on top of the running
+    // whatever moved it (a foot leaving the floor, a long reach being let go), the pelvis never jumps: 8 cm in 1/60 s at most (12 for a long reach), on top of the running
     if(!this.isPreview){ const o=this._pl||(this._pl={q:null,p:null,lim:0}), rel=TV1.copy(P).sub(this.pos);
-      if(dt>0){ o.q=o.p; o.lim=7.2*dt; }
+      if(dt>0){ o.q=o.p; o.lim=(this.swing&&this.swing.reach&&this.swing.reach.length()>.2?7.2:4.8)*dt; }
       if(o.q&&rel.distanceTo(o.q)<.8){ rel.sub(o.q).clampLength(0,o.lim).add(o.q); P.copy(this.pos).add(rel); }
       o.p=rel.clone(); }
     // tilt the entire spine/torso laterally gently so shoulder-tilt stays natural and shoulders NEVER detach from the shirt
