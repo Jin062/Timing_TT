@@ -16403,6 +16403,7 @@ function tickAt(t){
         if(G.tut&&tt.side===0) tutServe(tt.kind,tt.q,tt.motion); } } }
   }
   if(G.phase==='flight'){
+    if(G.cpuPlan&&!G.cpuPlan.pre&&!G.cpuPlan.fin&&players[1].finale){ const pl=G.cpuPlan; pl.fin=true; if(isWhiffTiming(pl.at,pl.kind,pl.power||0)==='early') for(let d=.03,e=windowFor('cut')[1]+LATE_EXTRA-.01;d<e;d+=.01) if(isWhiffTiming(G.tHit+d,pl.kind,pl.power||0)==='late'){ pl.at=G.tHit+d; break; } }   // match point: a miss that was going to be too early comes too late instead; the same miss, but the bat still moves as the ball goes by
     if(G.cpuPlan&&!G.cpuPlan.pre&&t>=(cpuOver(G.cpuPlan)||contactTimeFor(G.cpuPlan.at,G.cpuPlan.kind,G.cpuPlan.power||0))-CPU_TC*(1+.5*(G.cpuPlan.power||0))){ const pl=G.cpuPlan; pl.pre=true;   // a power stroke: a longer, fuller forward swing from the lower wind-up
       const over=cpuOver(pl); if(over) players[1].missAt=over; const cT=over||contactTimeFor(pl.at,pl.kind,pl.power||0), cp=posAt(G.path,cT-G.pathStart), aim_=over?cp.clone().setY(Math.max(cp.y+.17,.82)):swingPoint(pl.at,pl.kind,pl.power||0,cp), an=animFor(pl.kind,pl.aim,cp,!!(G.inInfo&&G.inInfo.smash),pl.sig);
       players[G.receiver].startSwing(an,(pl.sig&&pl.sig.stroke)||G.stroke,aim_,t,Math.max(CONTACT_LAG,cT-t),true); if(over&&players[G.receiver].swing) players[G.receiver].swing.over=true; }
@@ -21880,19 +21881,19 @@ function finRecord(t){ for(const p of players) p.finale=!!FIN.armed;
     if(FIN.armed){ FIN.parts=finParts(); const S=new Set(); FIN.geos=[]; FIN.pool.length=0;
       for(const o of FIN.parts) if(o.isMesh&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.position&&!S.has(o.geometry)){ S.add(o.geometry); FIN.geos.push({geo:o.geometry,ver:-1,n:0,last:null,shown:null}); } } }
   if(!FIN.armed) return;
-  const y=FIN.why; if(y&&!y.felt&&t>=(y.cap||y.t)+.06&&(G.mode!=='online')){ y.felt=true; const p=players[y.side]; if(!p.react) p.react={kind:'lose',style:Math.random()<.5?'sighUp':'headShake',t0:t,dir:Math.random()<.5?1:-1}; }   // the one who lost it knows it at once
+  const y=FIN.why; if(y&&!y.felt&&t>=(y.cap||y.t)+.06&&(G.mode!=='online')){ y.felt=true; const p=players[y.side]; if(!p.react) p.react={kind:'lose',style:Math.random()<.5?'sighUp':'headShake',t0:t,dir:Math.random()<.5?1:-1}; const q=players[1-y.side]; if(!q.react&&!q.serve){ q.swing=null; q.prep=null; q.react={kind:'win',style:'cho',t0:t,dir:1}; } }   // both know it at once
   const R=FIN.rec, n=FIN.parts.length; if(R.length&&t-R[R.length-1].t<(SET.quality==='low'?.024:.012)&&HITF.at==null) return;
   while(R.length>2&&t-R[1].t>3.4) FIN.pool.push(R.shift());
   const f=FIN.pool.pop()||{x:new Float32Array(n*10),v:new Uint8Array(n),g:[],b:V()}; f.t=t; f.on=ball.visible; f.b.copy(ball.position); R.push(finGrab(f)); }
 { const s0=sound; sound=function(type,force,o){ const q=force&&typeof force==='object'?force:o;
-    if(FIN.armed&&!FIN.on&&FIN.ev.length<60&&(type==='racket'||type==='bounce'||type==='net'||type==='tape'||type==='rim'||type==='floor')) FIN.ev.push({t:now(),type,o:q?{...q,p:q.p&&q.p.clone?q.p.clone():q.p}:{}});
+    if(FIN.armed&&!FIN.on&&(type==='racket'||type==='bounce'||type==='net'||type==='tape'||type==='rim'||type==='floor')){ if(FIN.ev.length>59) FIN.ev.shift(); FIN.ev.push({t:now(),type,o:q?{...q,p:q.p&&q.p.clone?q.p.clone():q.p}:{}}); }
     return s0(type,force,o); };
   const nm=side=>{ const P=G.path, i=P&&P.info; if(!i||G.receiver!==side) return; FIN.lastShot=i.smash?'스매시':i.kind==='cut'?'커트':i.kind==='side'?'횡회전':i.kind==='knuckle'?'너클':'드라이브'; };
   const f0=fail; fail=function(side,type,p,msg,opts){ nm(side); FIN.why={side,k:type==='net'||type==='dribble'||type==='tape'&&opts&&opts.back?'net':type==='rim'?'rim':type==='tape'||type==='post'?'tape':'out',t:now()}; const q=f0(side,type,p,msg,opts);
     if(FIN.armed&&G.path&&G.path.segs){ const S=G.path.segs, two=FIN.why.k==='tape'&&S[1], rim=FIN.why.k==='rim'; FIN.why.cap=G.pathStart+(rim?.28:S[0].T+(two?S[1].T:0)); players[side].easeAt=now()+.22; players[1-side].easeAt=FIN.why.cap-.05; if(rim){ FIN.why.at=now(); FIN.why.p=S[0].a.clone(); } else if(FIN.why.k==='out') FIN.why.at=FIN.why.cap;   // off the edge of the bat: the touch itself is the story
       if(two){ FIN.why.at=G.pathStart+S[0].T; FIN.why.p=S[0].b.clone(); } G.failUntil=Math.max(G.failUntil,Math.min(FIN.why.cap+.82,now()+2)); const wp=players[1-side]; if(!wp.swing||now()>wp.swing.t0+wp.swing.tc) clearOf(wp,wp.pos,G.path,.05,now(),.34,.55); } return q; };   // at match point the ball is seen to come down before the point is given
-  const fallOn=P=>{ const T_=P.total, a=posAt(P,T_), b=posAt(P,T_-.02), v=a.clone().sub(b).divideScalar(.02); if(a.y<.06||P.fell) return; P.fell=true; const g=9.8, h=a.y-.03, vy=clamp(v.y,-4,3), T1=(vy+Math.sqrt(vy*vy+2*g*h))/g, hv=V(v.x,0,v.z).clampLength(0,7);
-    const p1=a.clone().addScaledVector(hv,T1).setY(.03), p2=p1.clone().addScaledVector(hv,.36*.6), p3=p2.clone().addScaledVector(hv,.26*.45); let t0=T_; for(const q of [seg(a.setY(a.y),p1,T1,g*T1*T1/8,'floor'),seg(p1,p2,.36,.16,'floor'),seg(p2,p3,.26,.07,'floor')]){ q.t0=t0; t0+=q.T; P.segs.push(q); } P.total=t0; };
+  const fallOn=P=>{ const T_=P.total, a=posAt(P,T_), b=posAt(P,T_-.02), v=a.clone().sub(b).divideScalar(.02); if(P.fell) return; P.fell=true; const g=9.8, down=a.y<.06, h=Math.max(0,a.y-.03), vy=clamp(v.y,-4,3), T1=(vy+Math.sqrt(vy*vy+2*g*h))/g, hv=V(v.x,0,v.z).clampLength(0,7);
+    const p1=(down?a.clone():a.clone().addScaledVector(hv,T1)).setY(.03), p2=p1.clone().addScaledVector(hv,.36*.6), p3=p2.clone().addScaledVector(hv,.26*.45); let t0=T_; for(const q of [...(down?[]:[seg(a.setY(a.y),p1,T1,g*T1*T1/8,'floor')]),seg(p1,p2,.36,.16,'floor'),seg(p2,p3,.26,.07,'floor')]){ q.t0=t0; t0+=q.T; P.segs.push(q); } P.total=t0; };
   const ease=(k,at)=>{ if(FIN.armed) players[k].easeAt=at; };
   const past=(side,f)=>{ nm(side); FIN.why={side,k:'miss',t:now(),cap:Math.max(now(),G.tHit+.2)}; const q=f(); if(FIN.armed){ ease(side,Math.max(now()+.25,FIN.why.cap+.12)); ease(1-side,FIN.why.cap-.1); G.failUntil=Math.max(G.failUntil,FIN.why.cap+.74); if(G.path) fallOn(G.path); } return q; };   // a swing that came too early: the ball still has to go by
   const m0=miss; miss=function(side){ return past(side,()=>m0(side)); };
@@ -21909,11 +21910,11 @@ const finRate=(c,t)=>{ const x=t-c.hit, d=x<0?clamp(-x/.22,0,1):clamp((x-.05)/.1
 const FIN_POSE=(()=>{ const P=(Rrel,pR,Lrel,pL,yaw,lean,h,headP,st)=>({Rrel,pR,Lrel,pL,yaw,lean,h,headP,st});   // st: half the width between the feet, and how far the left one stands in front
   const low=P([.18,-.42,.02],[.42,-.24,-.20],[-.12,-.42,.04],[-.42,-.26,-.18],.05,.42,-.24,-.26,[.21,.06]), rest=P([.14,-.44,.10],[.30,-.30,-.12],[-.12,-.42,.10],[-.30,-.30,-.12],0,.06,0,0,[.21,.09]);
   const wide=P([.40,-.02,.16],[.50,-.10,-.16],[-.30,.06,.24],[-.46,-.10,-.10],.15,.02,.02,.12,[.21,.06]), top=P([.30,.40,.10],[.46,.10,-.10],[-.22,.52,.10],[-.44,.16,-.06],.30,-.16,.05,.34,[.21,.06]),
-    land=P([.30,-.10,.22],[.50,-.16,-.20],[-.24,-.16,.24],[-.45,-.22,-.16],.40,.34,-.25,-.06,[.24,.10]), load=P([.28,.34,.06],[.46,.06,-.14],[-.18,.32,.10],[-.42,.04,-.14],-.15,-.16,.03,.26,[.22,.08]),
-    drive=P([.24,-.14,.24],[.48,-.22,-.22],[-.14,-.26,.30],[-.42,-.28,-.22],.78,.36,-.23,-.02,[.25,.27]), hold=P([.24,-.08,.24],[.48,-.20,-.22],[-.14,-.18,.31],[-.42,-.26,-.22],.72,.26,-.17,.10,[.25,.27]),
+    land=P([.30,-.10,.22],[.50,-.16,-.20],[-.24,-.16,.24],[-.45,-.22,-.16],.40,.34,-.25,-.06,[.24,.10]), load=P([.46,.20,.10],[.52,-.04,-.14],[-.34,.14,.20],[-.46,-.04,-.12],.05,-.14,.03,.20,[.22,.08]),
+    drive=P([.26,-.16,.24],[.48,-.24,-.20],[-.10,-.34,.16],[-.40,-.30,-.24],.74,.36,-.20,-.02,[.24,.25]), hold=P([.27,-.04,.26],[.48,-.18,-.20],[-.10,-.24,.18],[-.40,-.28,-.24],.66,.18,-.10,.12,[.24,.25]),
     roar=P([.44,.30,.02],[.50,.02,-.16],[-.40,.34,.04],[-.48,.04,-.12],.30,-.24,.04,.36,[.31,.05]), roar2=P([.46,.22,.04],[.50,.0,-.16],[-.42,.25,.06],[-.48,.0,-.12],.34,-.15,-.03,.26,[.31,.05]);
-  return {a:[[0,rest],[.18,low],[.31,wide],[.42,top],[.68,top],[.84,land],[1.06,load],[1.14,load],[1.28,drive],[1.52,hold],[1.60,drive],[1.86,roar],[2.02,roar],[2.18,roar2],[2.36,roar]],   // leap, land deep, step into one big pump, then stand tall with both arms open
-    b:[[0,rest],[.16,low],[.36,load],[.42,load],[.56,drive],[.80,hold],[.88,drive],[1.00,low],[1.12,wide],[1.23,top],[1.48,top],[1.64,land],[1.92,roar],[2.08,roar],[2.24,roar2],[2.40,roar]]}; })();   // the same three beats, the pump first
+  return {a:[[0,rest],[.18,low],[.31,wide],[.42,top],[.68,top],[.84,land],[1.06,load],[1.12,load],[1.27,drive],[1.42,hold],[1.54,drive],[1.76,roar],[1.94,roar],[2.12,roar2],[2.32,roar]],   // leap, land deep, step into one big pump, then stand tall with both arms open
+    b:[[0,rest],[.16,low],[.36,load],[.42,load],[.57,drive],[.72,hold],[.86,low],[1.00,low],[1.12,wide],[1.23,top],[1.48,top],[1.64,land],[1.90,roar],[2.06,roar],[2.22,roar2],[2.40,roar]]}; })();   // the same three beats, the pump first
 function finPose(R,age){ const K=FIN_POSE[R.style]||FIN_POSE.a, at=a=>{ a=Math.max(0,a); let i=0; while(i<K.length-1&&K[i+1][0]<=a) i++; return [K[i][1],(K[i+1]||K[i])[1],K[i+1]?smooth(clamp((a-K[i][0])/(K[i+1][0]-K[i][0]),0,1)):0]; }, m=(q,f)=>f(q[0])+(f(q[1])-f(q[0]))*q[2], v=(q,k)=>[0,1,2].map(j=>m(q,x=>x[k][j]));
   const B=at(age+.07), H=at(age+.03), A=at(age), hd=at(age-.03), br=Math.sin(age*9)*smooth(clamp((age-.5)/.3,0,1));   // legs and hips start each move, then the trunk, the arms, and the head last; a held pose still breathes hard
   const L=v(A,'Lrel'), Rr=v(A,'Rrel'); L[1]+=.018*br; Rr[1]+=.014*br; const y=m(H,x=>x.yaw)*1.3*(R.dir||1);
@@ -21979,11 +21980,26 @@ function finClutter(op,l,fov){ let n=0; camera.position.copy(op); camera.fov=fov
   for(const x of [-.85,-.5,-.15,.2,.55,.9]) for(const y of [-.95,-.78,-.6]){ const q=V(x,y,.5).unproject(camera).sub(op).normalize(), cs=q.dot(dir), a=op.clone().addScaledVector(q,nr/cs), h=finRay(a,a.clone().add(q),9,.01); if(h&&h.point.y>.06&&Math.abs(h.point.z)<7&&Math.sign(op.x)*h.point.x>.95) n++; }
   return n; }
 // where the replay camera may stand: [side of the table, along the table, height]; null = behind the receiver
-const FIN_ENDS=[[-1,1,2.7],[1,1,2.7],[-1,1,3.4],[1,1,3.4]];   // upright: over the winner's shoulder, side and height
+const FIN_ENDS=[[-1,1,2.7],[1,1,2.7],[-1,1,3.4],[1,1,3.4],[-2.1,1,2.7],[2.1,1,2.7]];   // upright: over the winner's shoulder, side and height
 const FIN_WIDE=[[-1,-1],[1,-1],[-1,-.6],[1,-.6],[-1,-1,1],[1,-1,1],[-1,1],[1,1],[-1,.45],[1,.45],[-1,-.3,1]];   // first from the winner's end: the stroke is near and the one who loses it faces us
 // how much of each venue stands in the way at each of those places (w wide, t upright; 1 = the winner at the near end).
 // Looked up, because testing it takes a slow phone too long; measured with finObstacles. A venue not listed is measured on the spot.
-const FIN_SPOTS={};
+const FIN_SPOTS={
+  busan:{w0:[.4,.6,0,0,.6,.3,0,0,5.1,1.1,.5], w1:[0,0,0,0,0,0,.6,.9,0,.1,1], t0:[0,0,0,0,0,0], t1:[0,0,0,0,0,0]},
+  shanghai:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0], t1:[0,0,0,0,0,0]},
+  sauna:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0], t1:[0,0,0,0,.6,0]},
+  gym:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0], t1:[0,0,0,0,0,0]},
+  arena:{w0:[.3,0,.1,0,.4,0,.5,0,0,0,0], w1:[.4,0,.1,0,.2,0,.4,0,0,0,0], t0:[0,0,0,0,0,0], t1:[0,0,0,0,0,0]},
+  hall:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0], t1:[0,0,0,0,0,0]},
+  palace:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0], t1:[0,0,0,0,0,0]},
+  roof:{w0:[0,0,0,0,0,0,.5,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0], t1:[0,0,0,.8,0,0]},
+  paris:{w0:[.3,0,0,0,.3,0,.3,0,0,0,0], w1:[.3,0,0,0,.1,0,.1,0,0,0,0], t0:[0,0,0,0,0,0], t1:[0,0,0,0,0,0]},
+  shabby:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0], t1:[0,0,0,0,0,0]},
+  esports:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0], t1:[0,0,0,0,0,0]},
+  champ:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0], t1:[0,0,0,0,0,0]},
+  outdoor:{w0:[0,0,0,0,.1,0,0,0,0,0,0], w1:[0,0,0,0,0,.1,0,0,0,0,0], t0:[.8,.8,0,0,.8,.8], t1:[.8,.8,0,0,.8,.8]},
+  beach:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,.4,0,0,0,0,0,0,0,0], t0:[0,0,0,0,0,0], t1:[0,0,0,0,0,0]},
+  subway:{w0:[0,0,0,0,0,0,0,0,0,0,0], w1:[0,0,0,0,0,.1,0,0,0,0,0], t0:[0,0,0,0,.5,2], t1:[0,0,0,0,2,.5]}};
 function finObstacles(op,l,fov,R,r){ const chk=[V(0,.8,-1.2),V(0,.8,1.2),V(0,.8,0)]; for(const k of [0,.5,1]){ const f=R[Math.round((R.length-1)*k)]; f.p.forEach(p=>chk.push(V(p[0],1.3,p[1]),V(p[0],.5,p[1]))); }
   return finBlocked(op,chk)+[r.pan[0],r.pan[r.pan.length-1]].reduce((a,q)=>a+finClutter(op,V(l.x,l.y,l.z+q.z),fov),0)*.3; }
 // Court furniture that is carried off for the replay when it stands on the camera's side (whole pieces, never cut ones).
@@ -22007,14 +22023,18 @@ function finReplayShot(tall){ finPieces(); const T0=performance.now(), r=FIN.rp,
     if(!tall&&f.on&&f.b.y>0&&f.b.y<2&&f.t<r.cap+.12&&Math.abs(f.b.z)<3.3&&Math.abs(f.b.x)<(tall?1:1.6)) pts.push(f.b); views.push({l:V(X0,0,tr[i]),pts}); }
   const land=(R.find(f=>f.t>=r.cap-.02&&f.on)||{}).b;
   const known=(FIN_SPOTS[VEN.cur]||{})[(tall?'t':'w')+(z0>0?1:0)];
-  (tall?FIN_ENDS:FIN_WIDE).forEach(([sx,sz,hy],ci)=>{ const ly=tall?1.0:hy||.72; views.forEach(v=>{ v.l.y=ly; }); const op=tall?V(sx*1.15,hy,-z0*3.9):V(sx*3.3,2.35,z0*sz*1.9), l=V(X0,ly,0), back=op.clone().sub(l).normalize(), fov=tall?52:32; finFit(op,back,fov,views,.90,tall?-.72:-.80,tall?.60:.80,tall?4:7);
+  // how much of the ball and the bat the winner's own head, chest or free hand covers at the hit (0 clear, 1 covered)
+  const wp=players[FIN.w], part=o=>{ const i=o?FIN.parts.indexOf(o):-1; return f=>i<0||!f.x?null:V(f.x[i*10],f.x[i*10+1],f.x[i*10+2]); }, hdP=part(wp.m.head), bat=part(wp.paddle), hL=part(wp.joints&&wp.joints.haL), hR=part(wp.joints&&wp.joints.haR);
+  const hidden=(op,hf)=>{ const h=hdP(hf); if(!h) return 0; const b=r.hb, B=bat(hf)||hR(hf)||b, chest=V((h.x*2+hf.p[FIN.w][0])/3,h.y-.36,(h.z*2+hf.p[FIN.w][1])/3), W=[[h,.15],[chest,.21],[hL(hf),.07]]; let m=0;
+    for(const [q,wt] of [[b,1],[B.clone().lerp(b,.5),.8]]){ const d=q.clone().sub(op), L=d.length(); d.divideScalar(L); for(const [c,rr] of W){ if(!c) continue; const v=c.clone().sub(op), a=v.dot(d); if(a>L+.02) continue; m=Math.max(m,wt*clamp(1-(v.addScaledVector(d,-a).length()-rr)/.10,0,1)); } } return m; };
+  (tall?FIN_ENDS:FIN_WIDE).forEach(([sx,sz,hy],ci)=>{ const ly=tall?.86:hy||.72; views.forEach(v=>{ v.l.y=ly; }); const op=tall?V(sx*1.15,hy,-z0*3.9):V(sx*3.3,2.35,z0*sz*1.9), l=V(X0,ly,0), back=op.clone().sub(l).normalize(), fov=tall?52:32; finFit(op,back,fov,views,.90,tall?-.72:-.80,tall?.60:.80,tall?4:7);
     let f2=finRoom(op,l,fov); camera.position.copy(op); for(;f2<(tall?64:84);f2+=2){ camera.fov=f2; camera.updateProjectionMatrix(); if(finSees(views,.96,tall?-.8:-.95,tall?.64:.85)) break; } const miss=finMissed(views)*8;
     camera.position.copy(op); camera.fov=f2; camera.updateProjectionMatrix(); camera.lookAt(l); camera.updateMatrixWorld();
-    const hf=R.find(f=>f.t>=r.hit-1e-3)||R[0], hp=V(hf.p[FIN.w][0],1.5,hf.p[FIN.w][1]).project(camera), lp=V(hf.p[FIN.w][0],.9,hf.p[FIN.w][1]).project(camera), bp=r.hb.clone().project(camera), bu=clamp((bp.y-lp.y)/Math.max(.01,hp.y-lp.y),0,1), hide=bp.z>hp.z?clamp(1.35-Math.hypot((bp.x-hp.x)*camera.aspect,bp.y-(lp.y+(hp.y-lp.y)*bu))/((hp.y-lp.y)*.55),0,1):0;   // the winning contact must not happen behind the winner
+    const hf=R.find(f=>f.t>=r.hit-1e-3)||R[0], hide=hidden(op,hf);   // the winning contact must not happen behind the winner
     // where the ball comes down must not lie behind the table top: it would look like a bounce on the table
     let blind=0; if(land&&land.y<.5){ const k=(op.y-TH)/(op.y-land.y); if(Math.abs(op.x+(land.x-op.x)*k)<TW/2+.05&&Math.abs(op.z+(land.z-op.z)*k)<HALF+.05) blind=2; }
     const own=known?known[ci]:performance.now()-T0<60?finObstacles(op,l,f2,R,r):1;
-    S.push({p:op,l,fov:f2,own,bad:miss+own+blind+hide*1.3+(sx>0?.2:0)+(!tall&&sz>0?.5:0)+Math.max(0,f2-fov)*.06+(tall?Math.max(0,hy-3)*.3:0)}); });
+    S.push({p:op,l,fov:f2,own,bad:miss+own+blind+hide*1.3+(sx>0?.2:0)+(!tall&&sz>0?.5:0)+Math.max(0,f2-fov)*.06+(tall?Math.max(0,hy-3)*.3+Math.max(0,Math.abs(sx)-1)*.12:0)}); });
   return S.reduce((a,b)=>b.bad<a.bad?b:a); }
 function finCam(){ if(!FIN.on) return; if(FIN.calm){ const k=FIN.still||(FIN.still={p:camera.position.clone(),q:camera.quaternion.clone(),f:camera.fov}); camera.position.copy(k.p); camera.quaternion.copy(k.q); camera.fov=k.f; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); return; } const w=stW(), h=stH(), asp=w/h, tall=asp<.9, c=finClk();
   if(camera.view&&camera.view.enabled) camera.clearViewOffset(); camera.aspect=asp;
@@ -22045,9 +22065,11 @@ function finDraw(){ if(!FIN.on||!FIN.cv) return; const cv=FIN.cv, w=stW(), h=stH
   // the ball's way and the moment of contact, drawn over the picture so that a small screen shows them too
   if(FIN.ph==='replay'&&FIN.rp){ const Q=G.trailPts, P=TV3, pt=q=>{ P.copy(q).project(camera); return [(P.x*.5+.5)*w,(.5-P.y*.5)*h]; }; x.lineCap='round'; let p0=null; for(const rim of [1,0]){ p0=null;
     for(let i=0;i<Q.length;i++){ const p=pt(Q[i]); if(p0){ const k=i/Q.length; x.strokeStyle=rim?`rgba(20,26,44,${(.34*k*k).toFixed(3)})`:`rgba(255,255,255,${(.8*k*k).toFixed(3)})`; x.lineWidth=(1+4*k+(rim?3*k:0))*u; x.beginPath(); x.moveTo(p0[0],p0[1]); x.lineTo(p[0],p[1]); x.stroke(); } p0=p; } }
+    // what a player stands in front of is not drawn over them
+    const cv=camera.position, behind=q=>players.some(o=>{ const hd=o.m.head.position, dx=q.x-cv.x, dz=q.z-cv.z, mx=(o.pos.x+hd.x)/2, mz=(o.pos.z+hd.z)/2, s=((mx-cv.x)*dx+(mz-cv.z)*dz)/(dx*dx+dz*dz); if(s<=0||s>.985) return false; const y=cv.y+(q.y-cv.y)*s, k=clamp(y/Math.max(.5,hd.y),0,1), ax=o.pos.x+(hd.x-o.pos.x)*k, az=o.pos.z+(hd.z-o.pos.z)*k; return y<hd.y+.12&&Math.hypot(cv.x+dx*s-ax,cv.z+dz*s-az)<.17; });
     // the deciding flight stays drawn, and so does the spot where a ball came down outside
-    { const L=FIN.rp.path||[], t=FIN.rp.t; for(const rim of [1,0]){ x.strokeStyle=rim?'rgba(20,26,44,.38)':'rgba(255,255,255,.72)'; x.lineWidth=(rim?4.5:2.2)*u; x.beginPath(); let n=0; for(const q of L){ if(q.t>t) break; const p=pt(q.b); n++?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]); } if(n>1) x.stroke(); }
-      const g=FIN.rp.land; if(g&&t>=FIN.rp.cap){ const k=easeOut(clamp((t-FIN.rp.cap)/.12,0,1)); for(const rim of [1,0]){ x.strokeStyle=rim?'rgba(20,26,44,.5)':'#fff'; x.lineWidth=(rim?6:3)*u; x.beginPath(); for(let a=0;a<=20;a++){ const p=pt(TV2.set(g.x+Math.cos(a*.31416)*.17*k,g.y,g.z+Math.sin(a*.31416)*.17*k)); a?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]); } x.stroke(); } } }
+    { const L=FIN.rp.path||[], t=FIN.rp.t; for(const rim of [1,0]){ x.strokeStyle=rim?'rgba(20,26,44,.38)':'rgba(255,255,255,.72)'; x.lineWidth=(rim?4.5:2.2)*u; x.beginPath(); let n=0, up=true; for(const q of L){ if(q.t>t) break; if(behind(q.b)){ up=true; continue; } const p=pt(q.b), j=up; up=false; n++; !j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]); } if(n>1) x.stroke(); }
+      const g=FIN.rp.land; if(g&&t>=FIN.rp.cap){ const k=easeOut(clamp((t-FIN.rp.cap)/.12,0,1)); for(const rim of [1,0]){ x.strokeStyle=rim?'rgba(20,26,44,.5)':'#fff'; x.lineWidth=(rim?6:3)*u; x.beginPath(); let up=true; for(let a=0;a<=20;a++){ TV2.set(g.x+Math.cos(a*.31416)*.17*k,g.y,g.z+Math.sin(a*.31416)*.17*k); if(behind(TV2)){ up=true; continue; } const p=pt(TV2), j=up; up=false; !j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]); } x.stroke(); } } }
     for(const [hb,dt] of [[FIN.rp.hb,FIN.rp.t-FIN.rp.hit],[FIN.rp.p2,FIN.rp.t-FIN.rp.at2]]) if(hb&&dt>=0&&dt<.15){ const p=pt(hb), k=dt/.15; x.strokeStyle=`rgba(255,255,255,${(.9*(1-k)).toFixed(3)})`; x.lineWidth=3*u*(1-k*.6); x.beginPath(); x.arc(p[0],p[1],(9+26*easeOut(k))*u,0,Math.PI*2); x.stroke(); } }
   if(FIN.wipe!=null){ const k=(c-FIN.wipe)/FIN_T.wipe; if(k>=0&&k<1){ const S=h*.35, W=w+S*2, lead=smooth(clamp(k*1.9,0,1)), tail=smooth(clamp(k*1.9-.9,0,1)), L=-S-S+tail*(W+S), Rr=-S-S+lead*(W+S); skew(L,0,Rr-L,h,S,'#0b1124'); skew(Rr-26*u,0,26*u,h,S,col); skew(L,0,10*u,h,S,'#fff');
     x.save(); x.beginPath(); x.moveTo(L+S,0); x.lineTo(Rr+S,0); x.lineTo(Rr,h); x.lineTo(L,h); x.closePath(); x.clip(); x.textAlign='center'; x.fillStyle='#fff'; x.font=`400 ${64*u}px ${HD}`; x.fillText('타이밍 탁구',w/2+(.5-k)*w*.12,h/2); x.restore(); } else if(k>=1) FIN.wipe=null; } }
