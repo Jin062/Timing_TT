@@ -73,6 +73,11 @@ func pads() -> Dictionary:        # touch areas; main.gd asks for the same recta
 		"long": Rect2(m + u * 0.97, b - u * 2.05, u * 0.95, u * 0.95), "short": Rect2(m + u * 0.97, b - u * 0.95, u * 0.95, u * 0.95)}
 
 
+func pause_pad() -> Rect2:
+	var u := minf(size.y * 0.115, 64.0)
+	return Rect2(size.x - u * 1.25, u * 0.25, u, u)
+
+
 func _draw() -> void:
 	if rally == null or cam == null or size.y < 10.0:
 		return
@@ -176,6 +181,10 @@ func draw_big() -> void:
 
 
 func draw_pads() -> void:
+	var pp := pause_pad()
+	draw_circle(pp.get_center(), pp.size.x * 0.5, Color(0.6, 0.75, 1.0, 0.2))
+	for dx in [-0.17, 0.05]:
+		draw_rect(Rect2(pp.get_center() + Vector2(dx, -0.2) * pp.size.x, Vector2(0.12, 0.4) * pp.size.x), Color(INK, 0.9))
 	var lab := {"drive": tr2("드라이브", "Drive"), "cut": tr2("커트", "Cut"), "power": tr2("강타", "Power")}
 	var col := {"drive": Color(1.0, 0.45, 0.14), "cut": Color(0.2, 0.62, 1.0), "power": Color(0.92, 0.16, 0.24)}
 	var R := pads()

@@ -90,6 +90,8 @@ func _ready() -> void:
 	hud.cam = cam
 	hud.ko = (set_.lang if set_.lang != "" else OS.get_locale_language()) == "ko"
 	hud.touch = DisplayServer.is_touchscreen_available()
+	if hud.touch:
+		get_window().content_scale_factor = 1.25       # bigger menus on phones
 	layer.add_child(hud)
 	ui = Control.new()
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -630,6 +632,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		held.erase(held.find_key(e.index))
 		if e.pressed:
 			var p: Vector2 = e.position
+			if mode == "play" and not paused and hud.pause_pad().grow(10).has_point(p):
+				toggle_pause()
+				return
 			var best := ""
 			var bd := 1.25
 			var R := hud.pads()
@@ -650,6 +655,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func toggle_pause() -> void:
 	paused = not paused
+	hud.live = not paused
 	clear_ui()
 	if paused:
 		show_pause()
@@ -834,6 +840,9 @@ func governor(dt: float) -> void:       # keeps slow devices smooth by lowering 
 	if ms > 20.0 and res_scale > 0.5:
 		res_scale = maxf(0.5, res_scale - 0.1)
 		get_viewport().scaling_3d_scale = res_scale
+	elif ms > 28.0 and set_.quality > 0 and not bot:     # still too slow at half resolution: drop a quality level, for this session only
+		set_.quality = int(set_.quality) - 1
+		apply_quality()
 	elif ms < 15.5 and res_scale < top:
 		res_scale = minf(top, res_scale + 0.05)
 		get_viewport().scaling_3d_scale = res_scale

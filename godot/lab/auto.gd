@@ -8,7 +8,8 @@ func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	for x in a:
 		if x.begins_with("q="): main.set_.quality = int(x.substr(2)); main.apply_quality()
-	if a.has("look"): look()
+	if a.has("perf"): perf()
+	elif a.has("look"): look()
 	elif a.has("shots"): shots()
 	elif a.has("play"): play(a)
 func adv(secs: float) -> void:   # run the game logic without drawing every frame
@@ -66,4 +67,16 @@ func look() -> void:           # one match view, then the same with pieces switc
 	main.venue.sun.shadow_enabled = false; await pic("b"); main.venue.sun.shadow_enabled = true
 	for m in main.venue.floor_mats: m.set_shader_parameter("mirror_on", 0.0)
 	await pic("c")
+	get_tree().quit()
+func perf() -> void:           # frame cost of each quality level in the match view
+	main.bot = true; main.start_match(); adv(0.1); main.begin_play(); adv(1.0)
+	for q in [0, 1, 2]:
+		main.set_.quality = q; main.apply_quality()
+		for i in 6: await RenderingServer.frame_post_draw
+		var t := Time.get_ticks_usec()
+		for i in 25: await RenderingServer.frame_post_draw
+		var ms := (Time.get_ticks_usec() - t) / 25000.0
+		var u := Time.get_ticks_usec()
+		adv(1.0)
+		print("quality ", q, " frame ms ", snappedf(ms, 0.1), " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " video MB ", int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0), " logic ms per frame ", snappedf((Time.get_ticks_usec() - u) / 60000.0, 0.01))
 	get_tree().quit()
