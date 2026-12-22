@@ -1,1 +1,0 @@
-. /tmp/nixenv.sh; cd /home/user/Timing_TT/godot; timeout ${T:-100} $GD --headless --path . -s lab/motion_check.gd -- $1 2>&1 | grep -vE "^$|Godot Engine|leaked|cleanup|in use|clear \(" | cut -c1-420 | awk '!s[$0]++' | head -${2:-40}
