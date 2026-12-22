@@ -7421,7 +7421,7 @@ function isSmash(S){ return S.kind==='smash'||(!!S.chance&&!S.serve&&/^(drive|ho
 // My own back hides the hit on a backhand. Where the body stands before the racket arm it is drawn as a fine mesh (celHook,
 // CEL_OL), so the real arm, racket and ball show through it. seeTick decides how much, seeAim says where on the screen.
 let SEE_K=0;
-function seeTick(dt){ const pl=players[0], sw=pl&&pl.swing, on=!!(pl&&pl.joints&&(sw?now()-(sw.tHit!=null?sw.tHit:sw.t0+(sw.tc||CONTACT_LAG))<.07:pl.prep&&G.receiver===0)&&!isCPU(0)&&G.mode!=='demo'&&(G.phase==='flight'||G.phase==='toss'||G.phase==='fail'));
+function seeTick(dt){ const pl=players[0], sw=pl&&pl.swing, on=!!(pl&&pl.joints&&(sw?now()-(sw.tHit!=null?sw.tHit:sw.t0+(sw.tc||CONTACT_LAG))<.012:pl.prep&&G.receiver===0)&&!isCPU(0)&&G.mode!=='demo'&&(G.phase==='flight'||G.phase==='toss'||G.phase==='fail'));
   let hid=false; const cam=camera.position;
   // only while the racket is clear of the body on its far side: close to the chest there would be nothing to see but the body's inside
   if(on&&TV3.copy(pl.bladeAt()).sub(pl.m.torso.position).dot(pl.f)>.17) for(const q of [pl.bladeAt(),pl.joints.haR.position]){ TV1.copy(q).sub(cam); const D=TV1.length(); TV1.divideScalar(D); for(const [o,R,y] of [[pl.m.torso,.25,0],[pl.m.torso,.29,.2],[pl.m.head,.17,0]]){ if(o===pl.m.head&&sw&&sw.tHit!=null&&now()-sw.tHit>.01) continue; TV2.copy(o.position).sub(cam); TV2.y+=y; const k=TV2.dot(TV1); if(k<D-.05&&TV2.addScaledVector(TV1,-k).length()<R) hid=true; } }
@@ -8342,7 +8342,7 @@ class Athlete{
       const rT=this.ry(this.r,this.yaw), fT=this.ry(this.f,this.yaw), F0=BHD.fin, FT=BHD.finTop, FB=BHD.finBack;
       const fx=F0[0]+(FT[0]-F0[0])*topK+(FB[0]-F0[0])*bsK, fy=F0[1]+(FT[1]-F0[1])*topK+(FB[1]-F0[1])*bsK, fz=F0[2]+(FT[2]-F0[2])*topK+(FB[2]-F0[2])*bsK;
       p.lerp(this.shR.clone().addScaledVector(rT,fx).addScaledVector(fT,fy).addScaledVector(UP,fz),.78);
-      const hp=clamp(((S.power||0)-.3)/.5,0,1); if(hp>0) p.lerp(this.shR.clone().addScaledVector(this.r,.16).addScaledVector(this.f,.56).addScaledVector(UP,.2),.9*hp);   // a hard one ends with the arm out toward the target
+      const hp=clamp(((S.power||0)-.3)/.5,0,1); if(hp>0) p.lerp(this.shR.clone().addScaledVector(this.r,.2).addScaledVector(this.f,.56).addScaledVector(UP,-.02),.9*hp);   // a hard one ends with the arm out toward the target
     }
     // forehand topspin: More Power sweeps across to the forehead/left eyebrow; More Control finishes compactly in front of right eye/nose
     if(!S.serve&&sk==='drive'&&fh){ const fp=this.fhPower(S,null); const end=this.local(.03-.12*fp,this.h+.44+.07*fp,.64-.04*fp,.24+.14*fp); p.lerp(end,.78); }
@@ -8409,17 +8409,17 @@ class Athlete{
   // The last stretch of a swing: from where the blade is, round behind the ball and forward through it, arriving at the contact.
   reachBall(t,at,p,contact){ const S=this.swing; if(!S||S.meetP) return; const left=at-t; if(left>(S.serve?.07:isSmash(S)||(S.power||0)>.5?.1:.085)||left<-.001) return;
     if(contact){ S.meetP=p.clone(); S.tHit=t; S.out=S.b1?p.clone().sub(S.b1).multiplyScalar(2/Math.max(.03,t-S.bT)).clampLength(0,isSmash(S)||(S.power||0)>.5?7:4):V();
-      if(!S.serve&&/drive|hook|banana|flick|smash/.test(S.kind)){ const v=S.out.length(); S.out.addScaledVector(this.f,-.4*S.out.dot(this.f)).addScaledVector(UP,v*(isSmash(S)?-.15:(S.power||0)>.5?.6:.35)).addScaledVector(this.r,v*(S.stroke==='bh'?.35:-.4)); }
+      if(!S.serve&&/drive|hook|banana|flick|smash/.test(S.kind)){ const v=S.out.length(); S.out.addScaledVector(this.f,-.4*S.out.dot(this.f)).addScaledVector(UP,v*(isSmash(S)?-.15:(S.power||0)>.5?(S.stroke==='bh'?.3:.6):.35)).addScaledVector(this.r,v*(S.stroke==='bh'?.35:-.4)); }
       this.bladeTo(p,t,5);
       for(let k=0,room=.12;k<3&&S.reach;k++){ const e=p.clone().sub(this.bladeAt()); if(e.length()<.02||S.reach.length()>.49||room<.01) break; e.clampLength(0,room); room-=e.length(); S.reach.add(e).clampLength(0,.5); S.reach.y=Math.min(S.reach.y,.28); S.meet.set(0,0,0); this.bladeTo(p,t,5); }   // what the arm still lacks, the body makes up
       return; }
     if(!S.b0){ const o=this._bl; if(!o||t-o.t>.06) return; const T_=at-o.t, d=o.p.distanceTo(p); S.b0=o.p.clone(); S.bT=o.t; S.tAt=at;
       { const e=p.clone().sub(this.shR), L=e.length(), far=L-(this.pen?.50:.60); S.reach=far>0?e.multiplyScalar(Math.min(.45,far,T_*5)/L):V(); S.reach.y=Math.min(S.reach.y,.28);
-        S.wt=S.serve?0:isSmash(S)?.2:/^(drive|hookIn|hookOut|banana|strawberry|flick)$/.test(S.kind)?.03+.12*(S.power||0):0; }
+        S.wt=S.serve?0:isSmash(S)?.2:/^(drive|hookIn|hookOut|banana|strawberry|flick)$/.test(S.kind)?.03+(S.stroke==='bh'?.18:.12)*(S.power||0):0; }
       if(S.serve) S.b1=o.p.clone().addScaledVector(o.v.clone().clampLength(0,6),T_*.5);
       else { const up=/chop|cut|push/.test(S.kind)?-.45:isSmash(S)?-.55:/drive|hook|banana/.test(S.kind)?.55:.1;
         S.b1=p.clone().addScaledVector(this.f.clone().addScaledVector(UP,up).normalize(),-clamp(d*.6,isSmash(S)?.3:/drive|hook|banana|flick/.test(S.kind)?(!isSmash(S)&&(S.power||0)<.3&&TV1.copy(o.p).sub(p).dot(this.f)>-.05?.04:.15):.08,isSmash(S)?.55:(S.power||0)>.5?.46:.26)); } }
-    const u=clamp((t-S.bT)/(at-S.bT),0,1), g=S.b0.clone().multiplyScalar((1-u)*(1-u)).addScaledVector(S.b1,2*u*(1-u)).addScaledVector(p,u*u);
+    const u=Math.pow(clamp((t-S.bT)/(at-S.bT),0,1),S.serve?1:isSmash(S)||(S.power||0)>.5?1.35:1.2), g=S.b0.clone().multiplyScalar((1-u)*(1-u)).addScaledVector(S.b1,2*u*(1-u)).addScaledVector(p,u*u);
     this.bladeTo(g,t,2,.015);
     if(S.reach&&!S.serve){ const e=g.clone().sub(this.bladeAt()); if(e.length()>.02){ S.reach.add(e.clampLength(0,.08)).clampLength(0,.5); S.reach.y=Math.min(S.reach.y,.28); } } }   // the arm falls short of the path: the body starts to make it up
   // After the contact the blade goes on the way it was going, and over .13-.2 s hands over to the stroke's own follow-through.
@@ -9290,6 +9290,11 @@ class Athlete{
         for(let it=0;it<3;it++) for(let s=0;s<2;s++){ if(this.feet[s].step) continue;
           const hp=hipOf(s), an=footPos[s].clone().setY(footPos[s].y+.07), e=hp.distanceTo(an)-gLim;
           if(e>0){ const d=an.sub(hp), dl=d.length(); if(dl>1e-5){ P.addScaledVector(d,Math.min(e,.26)/dl); if(P.y<pFloor) P.y=pFloor; } } } } }
+    // whatever moved it (a foot leaving the floor, a long reach being let go), the pelvis never jumps: 12 cm in 1/60 s at most, on top of the running
+    if(!this.isPreview){ const o=this._pl||(this._pl={q:null,p:null,lim:0}), rel=TV1.copy(P).sub(this.pos);
+      if(dt>0){ o.q=o.p; o.lim=7.2*dt; }
+      if(o.q&&rel.distanceTo(o.q)<.8){ rel.sub(o.q).clampLength(0,o.lim).add(o.q); P.copy(this.pos).add(rel); }
+      o.p=rel.clone(); }
     // tilt the entire spine/torso laterally gently so shoulder-tilt stays natural and shoulders NEVER detach from the shirt
     const sideTilt=clamp(this.shift*.22+roll*(isWalkMode?.003:.022)+(this.shTilt||0),-.09,.09);
     const rDamp=(!this.prep&&!this.swing&&!this.serve)?1-.8*clamp(this._rx||0,0,1):1;
@@ -16299,6 +16304,9 @@ function tick(){
   if(CLOCK==null&&document.body.classList.contains('boot')&&!document.getElementById('boot').classList.contains('ready')) return;   /* (patch_bootidle) nothing to simulate under the loading screen until it is ready */
   let t=now(); if(CLOCK==null&&lastT&&t-lastT>.25){ HID.total+=t-lastT-1/60; t=now(); }   // a long stall (no frames): skip it
   const hit=nextContact();
+  // the last few frames before a hit are stretched or squeezed by a few ms so that one of them falls on the contact itself:
+  // left to chance the last step could be 2 ms long, and the racket seemed to stop just before the ball
+  if(hit&&CLOCK==null&&!HSTOP.to&&!PAUSE.at&&lastT&&t<hit.at){ const d=t-lastT, r=hit.at-lastT; if(d>.004&&r<d*6.5){ const n=Math.max(1,Math.round(r/d)), sh=clamp(r/n-d,-.5*d,.5*d)+(n===1?1e-5:0); HSTOP.total-=sh; t+=sh; } }
   if(hit&&t>hit.at&&lastT<hit.at){ const over=t-hit.at, held=HSTOP.to; HITF.p=hit.p; HITF.side=hit.side; t=HITF.at=hit.at;
     try{ tickAt(t); } finally{ HITF.at=null; if(HSTOP.to&&HSTOP.to!==held) HSTOP.from-=over; else HSTOP.total+=over; } return; }   // the clock goes on from the contact itself, so the next frame is one frame long, not two
   tickAt(t);
