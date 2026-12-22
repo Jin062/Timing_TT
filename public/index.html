@@ -8225,6 +8225,7 @@ class Athlete{
     this.prep.q=window.__NOFAST?0:clamp((.54-(at-t))/.22,0,1)*clamp((.42-(Math.abs(contact.z)-HALF))/.28,0,1);   /* compact only on truly lightning close-table counter duels, never damping normal rallies */
     if(this.prep.deep&&!this.prep.chopper&&Athlete.rallyTop()){ this.prep.deep=false; this.prep.far=true; }
     this.jump=null;   // grounded stance on all balls (no airborne jump)
+    if(this.finale&&contact.y>1.9){ const h=clamp((contact.y-1.84)*.95,.08,.46), D=2*Math.sqrt(2*h/9.8); this.jump={t0:Math.max(t,at+CONTACT_LAG-D/2),dur:D,h}; }   // at match point a ball above the arm's reach is jumped for, so that the bat gets to it
   }
   // tc: time from the start of the forward swing to contact. A press can only start it CONTACT_LAG before contact,
   // but a planned stroke (serve, computer) starts earlier and gets a fuller, smoother forward swing.
@@ -8234,7 +8235,8 @@ class Athlete{
     this.swing={kind,stroke,t0:t,tc,pre,inTop,chance:!!(P&&P.chance)||!!(typeof G!=='undefined'&&G.inInfo&&G.inInfo.chance),lagB:P&&P.bpos?this.hand.distanceTo(P.bpos):null,p0:this.hand.clone(),c:contactPos.clone(),serve:!!this.serve,
       v0:(!this.serve&&this.hv&&this.hv.lengthSq()>this.handV.lengthSq()?this.hv:this.handV).clone().multiplyScalar(tc).clampLength(0,.12),short:!!(P&&P.short),deep:!!(P&&P.deep),far:!!(P&&P.far),q:(P&&P.q)||0,
       jam:(P&&P.jam)||0,stretch:(P&&P.stretch)||0};
-    if(this.jump&&t<this.jump.t0&&contactPos.y<1.4) this.jump=null;     // hit early on the rise: no jump
+    if(this.jump&&t<this.jump.t0&&contactPos.y<(this.finale?1.9:1.4)) this.jump=null;     // hit early on the rise: no jump
+    if(this.finale&&this.jump&&!this.jump.split&&t<this.jump.t0) this.jump.t0=Math.max(t,t+tc-this.jump.dur/2);
     this.prep=null; this.serve=null; this.ballInHand=null;
   }
   inSpin(){ return this.swing&&this.swing.inTop!=null?this.swing.inTop:this.prep&&this.prep.inTop!=null?this.prep.inTop:((typeof G!=='undefined'&&G.inInfo&&typeof spinOf==='function')?clamp(spinOf(G.inInfo).top,-1,1):0); }
@@ -9556,8 +9558,8 @@ class Athlete{
       armFree(this,'R',sh[1],elR.mid,elR.end,dt); armFree(this,'L',sh[0],elL.mid,elL.end,dt); }   // (patch_armfree)
     orient(m.shorts,hips[0].clone().lerp(hips[1],.5).addScaledVector(UP,-.12),P.clone().addScaledVector(UP,.03),fH,(this.fem?.94:1)*(1+.08*(this.belly||0)),1,.54*(1+.25*(this.belly||0)),true);
     const aK=this.armK||1, lK=this.legK||1;
-    limb(m.thighL,hips[0].clone().lerp(knees[0].mid,.4),knees[0].mid,.078*lK); limb(m.shinL,knees[0].mid,knees[0].end,.06*lK);
-    limb(m.thighR,hips[1].clone().lerp(knees[1].mid,.4),knees[1].mid,.078*lK); limb(m.shinR,knees[1].mid,knees[1].end,.06*lK);
+    limb(m.thighL,hips[0].clone().lerp(knees[0].mid,.54),knees[0].mid,.078*lK); limb(m.shinL,knees[0].mid,knees[0].end,.06*lK);
+    limb(m.thighR,hips[1].clone().lerp(knees[1].mid,.54),knees[1].mid,.078*lK); limb(m.shinR,knees[1].mid,knees[1].end,.06*lK);
     limb(m.uArmR,sh[1].clone().lerp(elR.mid,.06),elR.mid,.055*aK); limb(m.fArmR,elR.mid,elR.end,.046*aK);
     limb(m.uArmL,sh[0].clone().lerp(elL.mid,.06),elL.mid,.055*aK); limb(m.fArmL,elL.mid,elL.end,.046*aK);
     const shI=[[sh[0],elL.mid],[sh[1],elR.mid]].map(([q,e])=>q.clone().addScaledVector(e.clone().sub(q).normalize(),-.055*aK));   /* (patch_smoothbody) sleeve starts further in with a domed top */   // the sleeve runs on the arm's own line, starting 3 cm back inside the shoulder's round (so the arm never shows through it)
@@ -21904,7 +21906,7 @@ function finClip(){ const R=FIN.rec, w=FIN.w; if(!FIN.armed||R.length<20||!FIN.w
   const hits=FIN.ev.filter(e=>e.type==='racket'&&e.t<=FIN.why.t+1e-3), h=hits.filter(e=>(e.o.side||0)===w).pop(); if(!h) return null;
   const pv=hits.filter(e=>(e.o.side||0)!==w&&e.t<h.t).pop(), a=Math.max(R[0].t,Math.min(h.t-.26,Math.max(h.t-.50,pv?pv.t-.06:0))), cap=FIN.why.cap||FIN.why.t, b=Math.min(R[R.length-1].t,cap+(FIN.why.k==='miss'?.64:.66)); if(b-a<.5) return null;
   return {a,b,cap,why:FIN.why.t,at2:FIN.why.at!=null?FIN.why.at:FIN.why.k==='miss'&&Math.abs((players[FIN.why.side].missAt||0)-cap)<.4?players[FIN.why.side].missAt:null,p2:FIN.why.p,hit:h.t,t:a,i:0,ev:FIN.ev.filter(e=>e.t>=a&&e.t<=b),serve:hits.length<2,hb:(R.find(f=>f.t>=h.t-1e-3)||R[0]).b.clone()}; }
-const finRate=(c,t)=>{ const x=t-c.hit, d=x<0?clamp(-x/.22,0,1):clamp((x-.05)/.13,0,1), e=c.at2==null?1:clamp(.3+Math.abs(t-c.at2)/.24,0,1); return (.24+(x<0?.50:.72)*smooth(Math.min(d,e)))*Math.max(1,(c.b-c.a)/2.25); };
+const finRate=(c,t)=>{ const x=t-c.hit, d=x<0?clamp(-x/.22,0,1):clamp((x-.05)/.13,0,1), e=c.at2==null?1:clamp(.3+Math.abs(t-c.at2)/.24,0,1); return (.24+(x<0?.50:.72)*smooth(Math.min(d,e)))*Math.max(1,(c.b-c.a)/2.25)*(Math.abs(x)<.022?.2+.8*clamp((Math.abs(x)-.003)/.019,0,1):1); };   // the touch itself is held for a moment
 
 // ---- the celebration of a won match: the whole body, not only the fist ----
 // coil down, burst up off the floor with both arms, drop into a big pump toward the camera, and stay there with the fist up
@@ -21913,9 +21915,9 @@ const FIN_POSE=(()=>{ const P=(Rrel,pR,Lrel,pL,yaw,lean,h,headP,st)=>({Rrel,pR,L
   const wide=P([.40,-.02,.16],[.50,-.10,-.16],[-.30,.06,.24],[-.46,-.10,-.10],.15,.02,.02,.12,[.21,.06]), top=P([.30,.40,.10],[.46,.10,-.10],[-.22,.52,.10],[-.44,.16,-.06],.30,-.16,.05,.34,[.21,.06]),
     land=P([.42,-.06,.18],[.50,-.16,-.20],[-.24,-.16,.24],[-.45,-.22,-.16],.40,.28,-.17,.02,[.24,.10]), load=P([.46,.20,.10],[.52,-.04,-.14],[-.34,.14,.20],[-.46,-.04,-.12],.05,-.14,.03,.20,[.22,.08]),
     drive=P([.42,-.14,.22],[.48,-.24,-.20],[-.10,-.34,.16],[-.40,-.30,-.24],.74,.30,-.15,.04,[.24,.25]), hold=P([.27,-.04,.26],[.48,-.18,-.20],[-.10,-.24,.18],[-.40,-.28,-.24],.66,.18,-.10,.12,[.24,.25]),
-    roar=P([.44,.30,.02],[.50,.02,-.16],[-.40,.34,.04],[-.48,.04,-.12],.30,-.24,.04,.36,[.31,.05]), roar2=P([.46,.22,.04],[.50,.0,-.16],[-.42,.25,.06],[-.48,.0,-.12],.34,-.15,-.03,.26,[.31,.05]);
-  return {a:[[0,rest],[.18,low],[.31,wide],[.42,top],[.68,top],[.84,land],[1.06,load],[1.12,load],[1.26,drive],[1.36,drive],[1.62,roar],[1.80,roar],[1.98,roar2],[2.20,roar]],   // leap, land deep, step into one big pump, then stand tall with both arms open
-    b:[[0,rest],[.16,low],[.36,load],[.42,load],[.56,drive],[.66,drive],[.86,low],[.98,low],[1.12,wide],[1.23,top],[1.48,top],[1.64,land],[1.90,roar],[2.06,roar],[2.22,roar2],[2.40,roar]]}; })();   // the same three beats, the pump first
+    roar=P([.44,.30,.02],[.50,.02,-.16],[-.40,.34,.04],[-.48,.04,-.12],.30,-.24,.04,.36,[.31,.05]), roar2=P([.50,.10,.10],[.52,-.06,-.16],[-.46,.12,.12],[-.50,-.06,-.12],.36,.0,-.09,.18,[.31,.05]);
+  return {a:[[0,rest],[.18,low],[.31,wide],[.42,top],[.68,top],[.84,land],[1.06,load],[1.12,load],[1.26,drive],[1.36,drive],[1.58,roar],[1.66,roar],[1.80,roar2],[1.96,roar],[2.04,roar],[2.18,roar2],[2.34,roar]],   // leap, land deep, step into one big pump, then stand tall with both arms open
+    b:[[0,rest],[.16,low],[.36,load],[.42,load],[.56,drive],[.66,drive],[.86,low],[.98,low],[1.12,wide],[1.23,top],[1.48,top],[1.64,land],[1.84,roar],[1.92,roar],[2.06,roar2],[2.22,roar],[2.40,roar]]}; })();   // the same three beats, the pump first
 function finPose(R,age){ const K=FIN_POSE[R.style]||FIN_POSE.a, at=a=>{ a=Math.max(0,a); let i=0; while(i<K.length-1&&K[i+1][0]<=a) i++; return [K[i][1],(K[i+1]||K[i])[1],K[i+1]?smooth(clamp((a-K[i][0])/(K[i+1][0]-K[i][0]),0,1)):0]; }, m=(q,f)=>f(q[0])+(f(q[1])-f(q[0]))*q[2], v=(q,k)=>[0,1,2].map(j=>m(q,x=>x[k][j]));
   const B=at(age+.07), H=at(age+.03), A=at(age), hd=at(age-.03), br=Math.sin(age*9)*smooth(clamp((age-.5)/.3,0,1));   // legs and hips start each move, then the trunk, the arms, and the head last; a held pose still breathes hard
   const L=v(A,'Lrel'), Rr=v(A,'Rrel'); L[1]+=.018*br; Rr[1]+=.014*br; const y=m(H,x=>x.yaw)*1.3*(R.dir||1);
@@ -22017,11 +22019,11 @@ function finAside(side){ const A=FIN.aside; if(A){ for(const [o,m] of A){ if(m){
 function finReplayShot(tall){ finPieces(); const T0=performance.now(), r=FIN.rp, R=FIN.rec.filter(f=>f.t>=r.a-.02&&f.t<=r.b+.02), z0=FWD[FIN.w].z, S=[]; const LS=1-FIN.w, e2=(r.ev.find(e=>e.type==='racket'&&(e.o.side||0)===LS&&e.t>r.hit+.05)||{}).t, t2=e2||Math.max(r.hit+.2,r.cap-.12), at=t=>R.find(f=>f.t>=t)||R[R.length-1], pz=(t,k)=>{ const z=at(t).p[k][1]; return Math.sign(z)*clamp(Math.abs(z)-1.4,.3,1.3); };
   const zW=pz(r.hit,FIN.w), zL=pz(t2,LS), fe=at(r.cap-.02), from=r.from=e2||r.hit, zE=e2&&fe.on&&r.cap>t2+.15?clamp(fe.b.z-Math.sign(fe.b.z)*.3,-2.7,2.7):zL, near=(p,z)=>Math.abs(p[1]-z)<1.0;
   // the look-at point drifts with the play: upright, it stays put, the table runs up the picture with a player at each end; wide, the middle of all that must be seen
-  const bz=R.map(f=>{ if(tall) return 0; const Z=[f.p[0][1]+Math.sign(f.p[0][1])*.36,f.p[1][1]+Math.sign(f.p[1][1])*.36]; if(f.on&&f.t<r.cap+.12) Z.push(clamp(f.b.z,-3.3,3.3)); return clamp((Math.min(...Z)+Math.max(...Z))/2,-1.6,1.6); }), tr=R.map((f,i)=>{ let a=0,n=0; for(let j=0;j<R.length;j++) if(Math.abs(R[j].t-f.t)<(tall?.08:.42)){ a+=bz[j]; n++; } return a/n; });
+  const bz=R.map(f=>{ if(tall) return 0; const Z=[f.p[0][1]+Math.sign(f.p[0][1])*.36,f.p[1][1]+Math.sign(f.p[1][1])*.36]; if(f.on&&f.t<r.cap+.12) Z.push(clamp(f.b.z,-2.9,2.9)); return clamp((Math.min(...Z)+Math.max(...Z))/2,-1.6,1.6); }), tr=R.map((f,i)=>{ let a=0,n=0; for(let j=0;j<R.length;j++) if(Math.abs(R[j].t-f.t)<(tall?.08:.42)){ a+=bz[j]; n++; } return a/n; });
   const X0=0; r.land=e2&&fe.on&&fe.b.y<.4&&FIN.why&&(FIN.why.k==='out'||FIN.why.k==='tape')?V(fe.b.x,.012,fe.b.z):null; r.path=R.filter(f=>f.on&&f.t>=from-.01&&f.t<=r.cap+(e2?.01:.3)).map(f=>({t:f.t,b:f.b}));
   r.pan=R.map((f,i)=>({t:f.t,z:tr[i]}));
   const views=[], step=Math.max(1,Math.floor(R.length/14)); for(let i=0;i<R.length;i+=step){ const f=R[i], pts=f.p.flatMap(p=>{ const e=Math.sign(p[1])*(tall?.1:.36), z=clamp(p[1]+e,tall?-4.2:-3.5,tall?4.2:3.5); return tall?[V(p[0]-.35,1.7,z),V(p[0]+.35,1.7,z),V(p[0],.05,z)]:[V(p[0],1.75,z),V(p[0],.05,z)]; });   // room for the arm and bat behind a player
-    if(!tall&&f.on&&f.b.y>0&&f.b.y<2&&f.t<r.cap+.12&&Math.abs(f.b.z)<3.3&&Math.abs(f.b.x)<(tall?1:1.6)) pts.push(f.b); views.push({l:V(X0,0,tr[i]),pts}); }
+    if(!tall&&f.on&&f.b.y>0&&f.b.y<2&&f.t<r.cap+.12&&Math.abs(f.b.z)<2.9&&Math.abs(f.b.x)<(tall?1:1.6)) pts.push(f.b); views.push({l:V(X0,0,tr[i]),pts}); }
   const land=(R.find(f=>f.t>=r.cap-.02&&f.on)||{}).b;
   const known=(FIN_SPOTS[VEN.cur]||{})[(tall?'t':'w')+(z0>0?1:0)];
   // how much of the ball and the bat the winner's own head, chest or free hand covers at the hit (0 clear, 1 covered)
@@ -22038,7 +22040,7 @@ function finReplayShot(tall){ finPieces(); const T0=performance.now(), r=FIN.rp,
     S.push({p:op,l,fov:f2,own,bad:miss+own+blind+hide*.3+(sx>0?.2:0)+(!tall&&sz>0?.5:0)+Math.max(0,f2-fov)*.06+(tall?Math.min(.3,Math.max(0,hy-3)*.3)+Math.max(0,Math.abs(sx)-1)*.12:0)}); });
   const best=S.reduce((a,b)=>b.bad<a.bad?b:a);
   { const hf=R.find(f=>f.t>=r.hit-1e-3)||R[0], q=hf.p[FIN.w], b=r.hb, z=Math.sign(q[1])||-z0, C=[];   // the hit is shown first from beside the table, close: from further off it is small, and from behind the player's own back would cover it
-    for(const sx of [-1,1]) for(const [dx,dz] of tall?[[3.0,1.0],[2.7,1.8],[3.2,.2]]:[[3.7,1.1],[3.4,2.0],[3.9,.3]]){ const l=V(q[0]*.4+b.x*.6,tall?.88:.95,q[1]*.5+b.z*.5-(tall?0:z*.35)), op=V(l.x+sx*dx,1.55,l.z-z*dz); C.push({p:op,l,fov:tall?54:38,bad:hidden(op,hf)*1.3+(Math.sign(best.p.x)!==sx?.6:0)+(finBlocked(op,[V(q[0],1.3,q[1]),b])?3:0)+Math.abs(dz-1)*.1}); }
+    for(const sx of [-1,1]) for(const [dx,dz] of tall?[[2.5,2.0],[2.0,2.5],[3.0,1.2]]:[[3.2,2.3],[2.5,2.9],[3.6,1.5]]){ const hi=Math.max(0,b.y-1.45), up=1+hi*.45, l=V(q[0]*.4+b.x*.6,(tall?.88:.95)+hi*.45,q[1]*.5+b.z*.5-(tall?0:z*.35)), op=V(l.x+sx*dx*up,1.55,l.z-z*dz*up); C.push({p:op,l,fov:tall?54:33,bad:hidden(op,hf)*1.3+(Math.sign(best.p.x)!==sx?.6:0)+(finBlocked(op,[V(q[0],1.3,q[1]),b])?3:0)+Math.abs(dz-2)*.1}); }
     const near=C.reduce((a,b)=>b.bad<a.bad?b:a); if(near.bad<.9) best.near=near; }
   return best; }
 function finCam(){ if(!FIN.on) return; if(FIN.calm){ const k=FIN.still||(FIN.still={p:camera.position.clone(),q:camera.quaternion.clone(),f:camera.fov}); camera.position.copy(k.p); camera.quaternion.copy(k.q); camera.fov=k.f; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); return; } const w=stW(), h=stH(), asp=w/h, tall=asp<.9, c=finClk();
