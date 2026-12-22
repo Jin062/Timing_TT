@@ -68,9 +68,12 @@ func pads() -> Dictionary:        # touch areas; main.gd asks for the same recta
 	var m := u * 0.18
 	var r := size.x - m
 	var b := size.y - m
-	return {"drive": Rect2(r - u * 1.15, b - u * 1.15, u * 1.15, u * 1.15), "cut": Rect2(r - u * 2.25, b - u, u, u), "power": Rect2(r - u, b - u * 2.25, u, u),
+	var d := {"drive": Rect2(r - u * 1.15, b - u * 1.15, u * 1.15, u * 1.15), "cut": Rect2(r - u * 2.25, b - u, u, u),
 		"left": Rect2(m, b - u * 1.5, u * 0.95, u * 0.95), "right": Rect2(m + u * 1.95, b - u * 1.5, u * 0.95, u * 0.95),
 		"long": Rect2(m + u * 0.97, b - u * 2.05, u * 0.95, u * 0.95), "short": Rect2(m + u * 0.97, b - u * 0.95, u * 0.95, u * 0.95)}
+	if rally.state == "wait" and rally.server == 0:
+		d["knuckle"] = Rect2(r - u, b - u * 2.25, u, u)
+	return d
 
 
 func pause_pad() -> Rect2:
@@ -145,6 +148,8 @@ func draw_ring() -> void:         # closes on the ball exactly when it should be
 	var w := rally.windows("drive")
 	var ready_: bool = absf(left) <= float(w[0])
 	draw_arc(p, r, 0, TAU, 40, Color(c, 0.95), 3.5 if not ready_ else 6.0, true)
+	if not rally.charge.is_empty():      # how far the held stroke is wound up
+		draw_arc(p, r + 9, -PI / 2, -PI / 2 + TAU * rally.charged(), 48, Color(1.0, 0.36, 0.30), 6.0, true)
 	if left > 0:
 		var a := clampf(1.0 - left / 0.75, 0, 1)
 		draw_arc(p, r + r * 4.2 * (left / 0.75), 0, TAU, 56, Color(c, a * 0.85), 3.0, true)
@@ -185,8 +190,8 @@ func draw_pads() -> void:
 	draw_circle(pp.get_center(), pp.size.x * 0.5, Color(0.6, 0.75, 1.0, 0.2))
 	for dx in [-0.17, 0.05]:
 		draw_rect(Rect2(pp.get_center() + Vector2(dx, -0.2) * pp.size.x, Vector2(0.12, 0.4) * pp.size.x), Color(INK, 0.9))
-	var lab := {"drive": tr2("드라이브", "Drive"), "cut": tr2("커트", "Cut"), "power": tr2("강타", "Power")}
-	var col := {"drive": Color(1.0, 0.45, 0.14), "cut": Color(0.2, 0.62, 1.0), "power": Color(0.92, 0.16, 0.24)}
+	var lab := {"drive": tr2("드라이브", "Drive"), "cut": tr2("커트", "Cut"), "knuckle": tr2("너클", "No spin")}
+	var col := {"drive": Color(1.0, 0.45, 0.14), "cut": Color(0.2, 0.62, 1.0), "knuckle": Color(0.62, 0.66, 0.76)}
 	var R := pads()
 	for k in R:
 		var r: Rect2 = R[k]

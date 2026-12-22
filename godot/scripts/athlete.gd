@@ -4,38 +4,17 @@ extends Node3D
 ## trunk turns, the arm follows by inverse kinematics, and the feet step on their own when the body moves away from them.
 ## "Player space" is (right, up, forward), so one stroke table serves both ends of the table.
 
-const STROKES := {
-	# name: [seconds before contact the swing starts, seconds of follow-through, keys]
-	# key: racket centre, blade axis, forehand-face normal, trunk turn (deg, + = left), lean (deg), crouch, weight (right +)
-	"fh_drive": [0.17, 0.42, [
-		[Vector3(0.62, 0.70, -0.12), Vector3(0.80, -0.45, -0.10), Vector3(0.25, -0.45, 0.85), -58, 24, 0.17, 0.10],
-		[Vector3(0.42, 0.98, 0.46), Vector3(0.93, 0.05, 0.36), Vector3(-0.28, -0.38, 0.88), 6, 20, 0.12, 0.0],
-		[Vector3(-0.10, 1.42, 0.44), Vector3(-0.25, 0.85, 0.46), Vector3(-0.72, -0.38, 0.40), 44, 14, 0.09, -0.09]]],
-	"fh_smash": [0.20, 0.45, [
-		[Vector3(0.66, 1.18, -0.20), Vector3(0.72, 0.62, -0.25), Vector3(0.35, -0.12, 0.92), -70, 10, 0.10, 0.12],
-		[Vector3(0.44, 1.18, 0.50), Vector3(0.86, 0.28, 0.42), Vector3(-0.30, -0.36, 0.88), 8, 20, 0.08, 0.0],
-		[Vector3(-0.28, 0.98, 0.46), Vector3(-0.72, -0.05, 0.62), Vector3(-0.42, -0.70, 0.30), 58, 26, 0.12, -0.12]]],
-	"bh_drive": [0.16, 0.38, [
-		[Vector3(-0.12, 0.80, 0.24), Vector3(-0.90, -0.30, 0.05), Vector3(-0.10, 0.55, -0.82), 26, 26, 0.17, -0.04],
-		[Vector3(-0.10, 1.00, 0.52), Vector3(-0.80, 0.28, 0.50), Vector3(0.34, 0.38, -0.86), 2, 20, 0.12, 0.0],
-		[Vector3(0.40, 1.26, 0.56), Vector3(0.38, 0.62, 0.66), Vector3(0.72, 0.18, -0.62), -14, 14, 0.09, 0.03]]],
-	"fh_cut": [0.15, 0.34, [
-		[Vector3(0.44, 1.20, 0.10), Vector3(0.72, 0.62, 0.20), Vector3(-0.30, 0.42, 0.85), -34, 16, 0.12, 0.05],
-		[Vector3(0.34, 0.95, 0.50), Vector3(0.86, 0.10, 0.46), Vector3(-0.20, 0.66, 0.72), -8, 22, 0.16, 0.0],
-		[Vector3(0.16, 0.82, 0.74), Vector3(0.70, -0.10, 0.70), Vector3(-0.10, 0.86, 0.48), 10, 28, 0.18, -0.03]]],
-	"bh_cut": [0.15, 0.34, [
-		[Vector3(-0.16, 1.18, 0.20), Vector3(-0.74, 0.62, 0.18), Vector3(0.12, -0.42, -0.88), 24, 16, 0.12, -0.04],
-		[Vector3(-0.10, 0.95, 0.52), Vector3(-0.86, 0.14, 0.46), Vector3(0.14, -0.68, -0.70), 8, 22, 0.16, 0.0],
-		[Vector3(0.06, 0.82, 0.74), Vector3(-0.64, -0.06, 0.76), Vector3(0.10, -0.86, -0.46), -4, 28, 0.18, 0.02]]],
-	"serve": [0.24, 0.40, [
-		[Vector3(0.52, 1.16, -0.16), Vector3(0.40, 0.72, -0.55), Vector3(-0.10, 0.50, 0.80), -56, 20, 0.09, 0.07],
-		[Vector3(0.18, 0.98, 0.34), Vector3(0.84, -0.22, 0.45), Vector3(-0.22, 0.52, 0.80), -18, 30, 0.15, 0.0],
-		[Vector3(-0.08, 0.90, 0.56), Vector3(0.52, 0.10, 0.82), Vector3(-0.50, 0.72, 0.30), 14, 26, 0.13, -0.04]]],
-}
-const READY := [Vector3(0.10, 0.97, 0.46), Vector3(-0.10, 0.62, 0.76), Vector3(-0.92, 0.10, -0.10), 0, 24, 0.15, 0.0]
-const FH_WAIT := [Vector3(0.40, 0.92, 0.30), Vector3(0.62, 0.30, 0.66), Vector3(-0.40, 0.10, 0.85), -22, 24, 0.16, 0.03]
-const REST := [Vector3(0.28, 0.80, 0.16), Vector3(0.10, -0.45, 0.88), Vector3(-0.95, 0.05, 0.10), 0, 3, 0.015, 0.0]
-const TOSS := [Vector3(0.36, 1.08, 0.12), Vector3(0.30, 0.55, 0.70), Vector3(-0.35, 0.70, 0.50), -30, 22, 0.10, 0.04]
+## Every stroke, serve and celebration is a recording of the original web game's players (art/motion/clips.json,
+## 60 frames a second). A frame is 55 numbers: 14 points as (right, up, forward) - hips, shoulders, elbows, hands, knees
+## and feet (right one first), head, racket - then the blade axis, the forehand face's normal, where the head points,
+## and trunk yaw, hip yaw, pelvis height, lean.
+
+const N := 55
+const LAG := 0.06             # from the key press to the ball leaving the racket, as in the original
+const HOLD := -0.10           # a wind-up waits here for the key
+const LEG := 0.861            # leg and arm length of the recorded players
+const ARM := 0.573
+static var clips := {}        # stroke -> [{a: first frame, n: frames, f: numbers, c: contact point}]
 
 var skel: Skeleton3D
 var racket: Node3D
@@ -51,14 +30,23 @@ var goal := Vector3.ZERO
 var speed := 0.0
 var facing := 0.0
 var look := Vector3(0, 1, 0)
-var pose := []                      # smoothed key the body is in now
+var pose := PackedFloat32Array()    # the frame the body is in now
 var stroke := ""
 var s_t0 := 0.0                     # time of contact
 var s_point := Vector3.ZERO         # contact point, world
-var s_from := []
+var s_from := PackedFloat32Array()   # the frame being blended away from
+var s_t := 0.0                      # place in the clip, seconds from contact
+var s_clip := {}
+var s_live := false                 # true once the key was pressed; before that the wind-up waits
+var s_off := Vector3.ZERO           # how far the ball is from where the recorded player met it
+var blend := 1.0
+var blend_len := 0.12
+var now_t := 0.0
+var serve_clip := {}
 var power := 0.0
 var mood := ""                      # "win", "lose", "" ; played between points
 var mood_t := 0.0
+var cele := "fist"
 var tossing := false
 var free_hand := Vector3.ZERO       # world target of the free hand while tossing
 var idle_seed := 0.0
@@ -85,7 +73,9 @@ func setup(model: PackedScene, bat: PackedScene, kit: Dictionary) -> void:
 	racket = bat.instantiate()
 	add_child(racket)
 	dress(kit)
-	pose = READY.duplicate()
+	load_clips()
+	pose = clips["ready"][0].f.duplicate()
+	set_serve("pend")
 	idle_seed = randf() * 9.0
 	for s in ["r", "l"]:
 		var f: Vector3 = (jr("middle_01_" + s) - jr("hand_" + s)).normalized()
@@ -154,12 +144,78 @@ func move_to(p: Vector3, secs: float) -> void:
 	speed = clampf((p - position).length() / maxf(secs, 0.08), 0.6, 6.5)
 
 
+static func load_clips() -> void:
+	if not clips.is_empty():
+		return
+	var raw: Dictionary = (load("res://art/motion/clips.json") as JSON).data
+	for k: String in raw:
+		var f := PackedFloat32Array(raw[k].f)
+		var c := {"a": int(raw[k].a), "n": f.size() / N, "f": f}
+		c["c"] = racket_in(frame_at(c, 0.0))
+		var n := k.get_slice("#", 0)
+		if not clips.has(n):
+			clips[n] = []
+		clips[n].append(c)
+
+
+static func vec(f: PackedFloat32Array, i: int) -> Vector3:
+	return Vector3(f[i * 3], f[i * 3 + 1], f[i * 3 + 2])
+
+
+static func racket_in(f: PackedFloat32Array) -> Vector3:      # centre of the blade
+	return vec(f, 13) + vec(f, 14).normalized() * 0.165
+
+
+static func frame_at(c: Dictionary, t: float) -> PackedFloat32Array:
+	var x := clampf(t * 60.0 - c.a, 0.0, c.n - 1.0)
+	var i := int(x)
+	var j := mini(i + 1, c.n - 1)
+	return mix(c.f.slice(i * N, i * N + N), c.f.slice(j * N, j * N + N), x - i)
+
+
+static func mix(a: PackedFloat32Array, b: PackedFloat32Array, k: float) -> PackedFloat32Array:
+	var r := PackedFloat32Array()
+	r.resize(N)
+	for i in N:
+		r[i] = a[i] + (b[i] - a[i]) * k
+	return r
+
+
+static func pick(kind: String, height: float) -> Dictionary:  # the recorded take whose contact was nearest in height
+	load_clips()
+	var best: Dictionary = clips[kind][0]
+	for c: Dictionary in clips[kind]:
+		if absf(c.c.y - height) < absf(best.c.y - height):
+			best = c
+	return best
+
+
+func set_serve(style: String) -> void:
+	serve_clip = clips["serve_" + style][0]
+
+
+func ready_for(kind: String, contact: Vector3, at_time: float) -> void:   # wind up and wait for the key
+	swing(kind, contact, at_time)
+	s_live = false
+
+
 func swing(kind: String, contact: Vector3, at_time: float, pw := 0.0) -> void:
+	var clip: Dictionary = serve_clip if kind == "serve" else pick(kind, contact.y)
+	if stroke != kind or s_live:
+		s_clip = clip
+		start_blend(clampf((at_time - now_t) * 0.8, 0.03, 0.14))
+		s_t = maxf(now_t - at_time, -0.10) if at_time - now_t < 0.12 else now_t - at_time
 	stroke = kind
 	s_t0 = at_time
 	s_point = contact
-	s_from = pose.duplicate()
+	s_live = true
 	power = pw
+
+
+func start_blend(secs: float) -> void:
+	s_from = pose.duplicate()
+	blend = 0.0
+	blend_len = secs
 
 
 func hop_now() -> void:
@@ -167,8 +223,11 @@ func hop_now() -> void:
 
 
 func set_mood(m: String) -> void:
+	if m != mood:
+		start_blend(0.18)
 	mood = m
 	mood_t = 0.0
+	cele = ["fist", "cho", "tap", "nod"].pick_random()
 
 
 # ---------------------------------------------------------------- per frame
@@ -178,60 +237,46 @@ func to_player(world: Vector3) -> Vector3:    # world -> (right, up, forward)
 	return Vector3(-q.x, q.y, q.z)
 
 
-static func mix_key(a: Array, b: Array, k: float) -> Array:
-	return [a[0].lerp(b[0], k), a[1].lerp(b[1], k), a[2].lerp(b[2], k), lerpf(a[3], b[3], k), lerpf(a[4], b[4], k), lerpf(a[5], b[5], k), lerpf(a[6], b[6], k)]
-
-
-func target_key(now: float) -> Array:
+func target_frame(now: float, dt: float) -> PackedFloat32Array:
 	if stroke != "":
-		var S: Array = STROKES[stroke]
-		var keys: Array = S[2]
-		var t := now - s_t0
-		var c: Array = keys[1].duplicate()
-		var local := to_player(s_point)
-		c[0] = local
-		var off: Vector3 = local - keys[1][0]
-		var a: Array = keys[0].duplicate()
-		a[0] += off * 0.55
-		a[3] *= 1.0 + 0.25 * power
-		var b: Array = keys[2].duplicate()
-		b[0] += off * Vector3(0.3, 0.25, 0.3)
-		if t < -S[0]:
-			return a
-		if t < 0.0:
-			var k: float = (t + S[0]) / S[0]
-			k = k * k * (1.6 - 0.6 * k)      # accelerates into the ball
-			var r := mix_key(a, c, k)
-			r[0] += Vector3(0.10, -0.05, 0.0) * sin(k * PI) * (1 if keys[0][0].x > 0.2 else -1)
-			return r
-		if t < S[1] * 0.45:
-			var k: float = t / (S[1] * 0.45)
-			k = 1.0 - pow(1.0 - k, 2.2)
-			var r := mix_key(c, b, k)
-			r[0] += Vector3(0.0, 0.0, 0.14) * sin(k * PI)
-			return r
-		if t < S[1]:
-			return b
-		stroke = ""
+		var left := s_t0 - now
+		if not s_live:
+			s_t = minf(-left, HOLD)
+			if left < -0.30:                    # the ball went by
+				stroke = ""
+				start_blend(0.25)
+		elif left > dt and s_t < 0.0:
+			s_t += -s_t * dt / (left + dt)      # whatever is left of the forward swing fits the time left
+		else:
+			s_t = maxf(s_t + dt, now - s_t0)
+		if stroke != "" and s_t > (s_clip.n - 1 + s_clip.a) / 60.0:
+			stroke = ""
+			start_blend(0.22)
+		if stroke != "":
+			var f := frame_at(s_clip, s_t)
+			if s_t <= 0.0:
+				s_off = to_player(s_point) - s_clip.c
+				s_off = s_off.limit_length(0.45)
+			var w := exp(-s_t * s_t * (14.0 if s_t < 0.0 else 9.0))
+			for i in 3:
+				f[39 + i] += s_off[i] * w
+				f[21 - 3 + i] += s_off[i] * w               # the hand and half of the elbow follow the racket
+				f[12 + i] += s_off[i] * w * 0.5
+			var give := s_off * w * Vector3(0.22, 0.40, 0.22)  # the body helps: it leans and bends towards the ball
+			for j in 4:
+				for i in 3:
+					f[j * 3 + i] += give[i]
+			return f
 	if tossing:
-		return TOSS
-	if mood != "":
-		return mood_key()
-	return READY
-
-
-func mood_key() -> Array:
-	var t := mood_t
+		return frame_at(serve_clip, -10.0)
 	match mood:
-		"win":    # clenched fist, a shout, then an easy walk
-			var k := smoothstep(0.0, 0.18, t) * (1.0 - smoothstep(1.1, 1.6, t))
-			return mix_key(REST, [Vector3(0.34, 1.00, 0.30), Vector3(0.2, 0.75, 0.55), Vector3(-0.95, 0, 0.2), 10, 12, 0.10, 0.0], k)
+		"win":
+			return frame_at(clips["cele_" + cele][0], minf(mood_t, 1.45))
 		"lose":
-			return mix_key(REST, [Vector3(0.24, 0.70, 0.20), Vector3(0.05, -0.75, 0.6), Vector3(-0.95, 0.05, 0.1), 0, 22, 0.03, 0.0], smoothstep(0.1, 0.6, t))
+			return frame_at(clips["cele_nod"][0], 0.80)
 		"champ":
-			var w := sin(t * 7.0) * 0.05
-			return [Vector3(0.40, 1.98 + w, 0.10), Vector3(0.15, 0.95, 0.1), Vector3(-0.2, 0.0, 0.95), 0, -8, 0.01, 0.0]
-	return REST
+			return frame_at(clips["cele_point"][0], minf(mood_t, 0.62 + 0.10 * sin(mood_t * 5.0)))
+	return clips["ready"][0].f
 
 
 func tick(now: float, dt: float) -> void:
@@ -247,23 +292,28 @@ func tick(now: float, dt: float) -> void:
 	var v := (position - before) / maxf(dt, 1e-4)
 	rotation.y = lerp_angle(rotation.y, facing, 1.0 - exp(-dt * 8.0))
 	hop = maxf(0.0, hop - dt * 4.2)
-	# upper body: eased towards the key, stiff during a stroke
-	var want := target_key(now)
-	var stiff := 60.0 if stroke != "" and now > s_t0 - STROKES[stroke][0] else 13.0
-	if mood == "champ" or mood == "win":
-		stiff = 12.0
-	var k := 1.0 - exp(-dt * stiff)
-	pose = mix_key(pose, want, k)
-	if stroke != "" and absf(now - s_t0) < 0.012:
-		pose = want.duplicate()
+	now_t = now
+	var want := target_frame(now, dt)
+	blend = minf(1.0, blend + dt / blend_len)
+	pose = mix(s_from, want, smoothstep(0.0, 1.0, blend)) if blend < 1.0 else want
 	solve(v, dt)
 
 
 func foot_home(k: int) -> Vector3:          # 0 right, 1 left
-	var s := -1.0 if k == 0 else 1.0
-	var wide := 0.31 if mood == "" else 0.17
-	var stag := (0.10 if k == 1 else -0.08) if mood == "" else 0.0
-	return position + Basis(Vector3.UP, rotation.y) * Vector3(s * wide, 0, stag)
+	var s := Vector3(-0.35 if k == 0 else 0.35, 0, -0.08 if k == 0 else 0.10)
+	var c := {}
+	var t := 0.0
+	if stroke != "" and s_t > -0.45:
+		c = s_clip
+	elif tossing or stroke == "serve":
+		c = serve_clip
+		t = -10.0
+	if not c.is_empty():
+		var p := vec(frame_at(c, t), 10 + k)
+		s = Vector3(-p.x, 0, p.z)
+	elif mood != "":
+		s = Vector3(signf(s.x) * 0.22, 0, s.z * 0.4)
+	return position + Basis(Vector3.UP, rotation.y) * s
 
 
 func step_feet(v: Vector3, dt: float) -> void:
@@ -333,77 +383,78 @@ func limb(a: String, b: String, c: String, target: Vector3, pole: Vector3) -> vo
 	P[id[c]] = C
 
 
+func at(i: int) -> Vector3:                 # a point of the current frame in model space
+	return Vector3(-pose[i * 3], pose[i * 3 + 1], pose[i * 3 + 2])
+
+
 func solve(v: Vector3, dt: float) -> void:
 	var inv := global_transform.affine_inverse()
-	var key := pose
 	var breathe := sin(clock * 1.9 + idle_seed) * 0.006
-	var bob := absf(sin(clock * 5.2 + idle_seed)) * 0.012 if mood == "" and stroke == "" else 0.0
+	var bob := absf(sin(clock * 5.2 + idle_seed)) * 0.014 if mood == "" and stroke == "" else 0.0
 	step_feet(v, dt)
-	var crouch: float = key[5] + bob - sin(hop * PI) * 0.045
-	var tw := deg_to_rad(key[3])
-	var ln := deg_to_rad(key[4])
-	var lv := inv.basis * v
-	# pelvis sits between the feet, drops with the crouch and slides with the weight
 	var fr := inv * foot_pos(0)
 	var fl := inv * foot_pos(1)
-	var mid := (fr + fl) * 0.5
+	# pelvis and chest: heights scaled to these legs, directions taken as recorded
+	var leg := (jr("calf_r") - jr("thigh_r")).length() + (jr("foot_r") - jr("calf_r")).length()
+	var hips := (at(0) + at(1)) * 0.5
+	var chst := (at(2) + at(3)) * 0.5
 	var pel: int = id["pelvis"]
 	D[id["Root"]] = Basis.IDENTITY
 	P[id["Root"]] = jr("Root")
-	P[pel] = jr("pelvis") + Vector3(mid.x * 0.55 - key[6] , -crouch - 0.012, mid.z * 0.55 - ln * 0.24)
-	var side := clampf(-lv.x * 0.045, -0.16, 0.16)
-	D[pel] = Basis(Vector3.UP, tw * 0.42) * Basis(Vector3.RIGHT, ln * 0.55) * Basis(Vector3.BACK, side * 0.4)
-	var parts := [["spine_01", 0.60, 0.75], ["spine_02", 0.80, 0.92], ["spine_03", 1.0, 1.05]]
-	for q in parts:
-		fk(q[0])
-		D[id[q[0]]] = Basis(Vector3.UP, tw * q[1]) * Basis(Vector3.RIGHT, ln * q[2] + breathe * 2.0) * Basis(Vector3.BACK, side * q[1])
+	var hv := at(1) - at(0)
+	var hy := atan2(-hv.z, hv.x)
+	var up := (chst - hips).normalized()
+	var right0 := (jr("upperarm_l") - jr("upperarm_r")).normalized()
+	var up0 := ((jr("upperarm_l") + jr("upperarm_r")) * 0.5 - (jr("thigh_l") + jr("thigh_r")) * 0.5).normalized()
+	var side := clampf(-(inv.basis * v).x * 0.045, -0.16, 0.16)
+	var chest := frame(up, at(3) - at(2)) * frame(up0, right0).transposed() * Basis(Vector3.BACK, side) * Basis(Vector3.RIGHT, breathe * 2.0)
+	var tw := atan2(-chest.x.z, chest.x.x)
+	var ln := Vector2(up.x, up.z).length()
+	D[pel] = Basis(Vector3.UP, hy) * Basis(Vector3.RIGHT, ln * 0.45) * Basis(Vector3.BACK, side * 0.4)
+	var y := (hips.y - 0.05) * (leg / LEG) + jr("foot_r").y - bob + sin(hop * PI) * 0.045
+	var hip_mid := Vector3(hips.x, minf(y, jr("thigh_r").y - 0.015), hips.z)
+	P[pel] = hip_mid + D[pel] * (jr("pelvis") - (jr("thigh_l") + jr("thigh_r")) * 0.5)
+	var qa := Quaternion(D[pel].orthonormalized())
+	var qb := Quaternion(chest.orthonormalized())
+	var bends := {"spine_01": 0.45, "spine_02": 0.80, "spine_03": 1.0}
+	for n: String in bends:
+		fk(n)
+		D[id[n]] = Basis(qa.slerp(qb, bends[n]))
 	fk("neck_01")
 	# head: looks at the ball, within what a neck can do
-	var chest: Basis = D[id["spine_03"]]
 	var hp := P[id["neck_01"]] + chest * Vector3(0, 0.12, 0.02)
 	var lk := (inv * look - hp).normalized()
 	if mood == "lose":
-		lk = Vector3(0.05, -0.62, 0.8).normalized()
-	elif mood == "champ":
-		lk = Vector3(0.0, 0.35, 0.9).normalized()
+		lk = Vector3(0.05, -0.55, 0.8).normalized()
+	elif mood != "":
+		lk = at(16).normalized()
 	var yaw := clampf(wrapf(atan2(lk.x, lk.z) - tw, -PI, PI), -1.05, 1.05) + tw
 	var pit := clampf(-asin(clampf(lk.y, -1, 1)), -0.55, 0.62)
 	var hb := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pit)
 	var prev: Basis = get_meta("hb", hb)
 	hb = Basis(Quaternion(prev).slerp(Quaternion(hb), 1.0 - exp(-dt * 14.0)))
 	set_meta("hb", hb)
-	D[id["neck_01"]] = Basis(Quaternion(chest).slerp(Quaternion(hb), 0.45))
+	D[id["neck_01"]] = Basis(Quaternion(chest.orthonormalized()).slerp(Quaternion(hb), 0.45))
 	fk("head")
 	D[id["head"]] = hb
 	# racket and its arm
-	var R3 := Vector3(-key[0].x, key[0].y, key[0].z)
-	var ax := Vector3(-key[1].x, key[1].y, key[1].z).normalized()
-	var nn := Vector3(-key[2].x, key[2].y, key[2].z)
+	var ax := at(14).normalized()
+	var nn := at(15)
 	nn = (nn - ax * nn.dot(ax)).normalized()
-	arm("r", R3, ax, nn)
-	# free arm: balances the stroke, holds the ball before a serve
-	var lt: Vector3
-	var la := Vector3(-0.25, 0.10, 0.95)
+	arm("r", at(13) + ax * 0.165, ax, nn, at(4) - (at(2) + at(6)) * 0.5)
+	# free arm, from this body's own shoulder
+	var grow := ((jr("lowerarm_l") - jr("upperarm_l")).length() + (jr("hand_l") - jr("lowerarm_l")).length()) / ARM
+	var sh := P[id["spine_03"]] + chest * (jr("upperarm_l") - jr("spine_03"))
+	var lt := sh + (at(7) - at(3)) * grow
+	var la := (at(7) - at(5)).normalized()
 	var ln2 := Vector3(-0.75, -0.55, 0.1)
 	if tossing:
 		lt = inv * free_hand
 		la = Vector3(-0.35, 0.05, 0.93)
 		ln2 = Vector3(0, 1, 0)
-	elif mood == "champ":
-		lt = Vector3(0.42, 1.95 + sin(clock * 7.0) * 0.05, 0.1)
-		la = Vector3(0.2, 0.95, 0.1)
-		ln2 = Vector3(-0.2, 0, 0.95)
-	elif mood == "win":
-		lt = Vector3(0.24, 1.18, 0.34).lerp(Vector3(0.30, 0.80, 0.12), smoothstep(1.1, 1.6, mood_t))
-		la = Vector3(-0.1, 0.9, 0.3).lerp(Vector3(0, -0.9, 0.35), smoothstep(1.1, 1.6, mood_t))
-		ln2 = Vector3(-0.8, 0, -0.5)
-	elif mood == "lose":
-		lt = Vector3(0.27, 0.78, 0.10)
-		la = Vector3(0, -0.95, 0.2)
-		ln2 = Vector3(-1, 0, 0)
-	else:
-		lt = Basis(Vector3.UP, tw * 0.75) * Vector3(0.33, 1.02 - crouch * 0.5 + ln * 0.1, 0.40)
-	hand("l", lt, la, ln2)
+	elif absf(la.dot(ln2.normalized())) > 0.85:
+		ln2 = Vector3(-0.3, 0.1, -0.9)
+	hand("l", lt, la, ln2, at(5) - (at(3) + at(7)) * 0.5)
 	# legs
 	for k in 2:
 		var s := "r" if k == 0 else "l"
@@ -428,27 +479,27 @@ func solve(v: Vector3, dt: float) -> void:
 	write()
 
 
-func arm(s: String, centre: Vector3, ax: Vector3, nn: Vector3) -> void:
+func arm(s: String, centre: Vector3, ax: Vector3, nn: Vector3, pole: Vector3) -> void:
 	var f: Array = fingers[s]
 	var a0: Vector3 = (f[0] * 0.62 + f[1] * 0.78).normalized()
 	var Dh := frame(ax, nn) * frame(a0, f[2]).transposed()
 	var wrist: Vector3 = centre - ax * 0.118 - Dh * (f[0] * 0.070 + f[2] * 0.026)
-	reach(s, wrist, Dh)
+	reach(s, wrist, Dh, pole)
 	# if the arm was too short the racket goes where the hand really is
 	var c: Vector3 = P[id["hand_" + s]] + Dh * (f[0] * 0.070 + f[2] * 0.026) + ax * 0.118
 	racket.transform = Transform3D(Basis(ax.cross(nn), ax, nn), c)
 	curl(s, Dh, [[0.35, 0.30, 0.20], [0.95, 1.15, 0.7], [1.05, 1.2, 0.75], [1.1, 1.2, 0.8]], 0.55)
 
 
-func hand(s: String, wrist: Vector3, dir: Vector3, palm: Vector3) -> void:
+func hand(s: String, wrist: Vector3, dir: Vector3, palm: Vector3, pole: Vector3) -> void:
 	var f: Array = fingers[s]
 	var Dh := frame(dir, palm) * frame(f[0], f[2]).transposed()
-	reach(s, wrist, Dh)
-	var g := 1.15 if mood == "win" else 0.10 if tossing else 0.32
-	curl(s, Dh, [[g * 0.8, g, g * 0.7], [g, g, g * 0.7], [g * 1.05, g, g * 0.7], [g * 1.1, g, g * 0.7]], 0.2 if mood != "win" else 0.7)
+	reach(s, wrist, Dh, pole)
+	var g := 1.45 if (mood == "win" and cele != "nod") or mood == "champ" else 0.10 if tossing else 0.32
+	curl(s, Dh, [[g * 0.8, g, g * 0.7], [g, g, g * 0.7], [g * 1.05, g, g * 0.7], [g * 1.1, g, g * 0.7]], 0.2 if g < 1.0 else 1.5)
 
 
-func reach(s: String, wrist: Vector3, Dh: Basis) -> void:
+func reach(s: String, wrist: Vector3, Dh: Basis, pole: Vector3) -> void:
 	var sg := -1.0 if s == "r" else 1.0
 	fk("clavicle_" + s)
 	var chest: Basis = D[id["spine_03"]]
@@ -456,7 +507,7 @@ func reach(s: String, wrist: Vector3, Dh: Basis) -> void:
 	var to := (chest.inverse() * (wrist - sh)).normalized()
 	D[id["clavicle_" + s]] = chest * Basis(Vector3.UP, clampf(-sg * to.z * 0.16 if to.x * sg < 0.6 else 0.0, -0.2, 0.2)) * Basis(Vector3.BACK, sg * clampf(to.y * 0.35 + 0.12, 0.0, 0.38))
 	fk("upperarm_" + s)
-	limb("upperarm_" + s, "lowerarm_" + s, "hand_" + s, wrist, chest * Vector3(sg * 0.75, -0.85, -0.45))
+	limb("upperarm_" + s, "lowerarm_" + s, "hand_" + s, wrist, pole.normalized() + chest * Vector3(sg * 0.10, -0.12, -0.06))
 	# half of the wrist's roll belongs to the forearm
 	var i: int = id["lowerarm_" + s]
 	var ax := (P[id["hand_" + s]] - P[i]).normalized()

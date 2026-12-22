@@ -11,6 +11,10 @@ func _ready() -> void:
 	if a.has("perf"): perf()
 	elif a.has("look"): look()
 	elif a.has("shots"): shots()
+	elif a.has("story"): story()
+	elif a.has("strip"): strip()
+	elif a.has("hold"): hold()
+	elif a.has("listen"): listen()
 	elif a.has("play"): play(a)
 func adv(secs: float) -> void:   # run the game logic without drawing every frame
 	main.set_process(false)
@@ -48,12 +52,13 @@ func play(a: PackedStringArray) -> void:
 		if x.begins_with("sd="): sd = float(x.substr(3))
 		if x == "dbg": set_meta("dbg", 1)
 		if x.begins_with("n="): n = int(x.substr(2))
-	set_meta("sd", sd); main.set_.level = g; main.set_.points = 11
+	set_meta("sd", sd); main.set_.level = mini(g, 2); main.set_.points = 11; main.stage = g - 10 if g >= 10 else -1
 	var why := {}; var ral := []; var wins := 0; var pts := [0, 0]
-	main.rally.point.connect(func(w, k, y): why[str(w) + y] = why.get(str(w) + y, 0) + 1; ral.append(k); if k == 1 and has_meta("dbg"): var r = main.rally; print("ACE ", w, y, " srv ", r.server, " kind ", r.serve_kind, " v ", r.flight.vel[0], " th ", r.t_hit - r.f_t0, " hit ", r.hit_pos, " pressed ", r.pressed, " ev ", r.flight.events.slice(0, 4).map(func(e): return str(e.type, e.p.snapped(Vector3.ONE * .01)))))
+	main.rally.point.connect(func(w, k, y): why[str(w) + y] = why.get(str(w) + y, 0) + 1; ral.append(k); if k == 1 and has_meta("dbg"): var r = main.rally; print("ACE ", w, y, " srv ", r.server, " kind ", r.serve_kind, " v ", r.flight.vel[0], " th ", r.t_hit - r.f_t0, " hit ", r.hit_pos, " at ", r.pl[r.server].position, " lp ", r.pl[r.server].goal, " pressed ", r.pressed, " ev ", r.flight.events.slice(0, 4).map(func(e): return str(e.type, e.p.snapped(Vector3.ONE * .01)))))
 	for i in n:
 		main.start_match()
 		until(func(): return main.mode == "result", 900.0)
+		if main.stage >= 0: main.stage = g - 10
 		wins += int(main.rally.score[0] > main.rally.score[1]); pts[0] += main.rally.score[0]; pts[1] += main.rally.score[1]
 	ral.sort()
 	print("level ", g, " sd ", sd, " wins ", wins, "/", n, " pts ", pts, " rally median ", ral[ral.size() / 2], " p90 ", ral[int(ral.size() * .9)], " max ", ral[-1], " aces ", ral.count(1), " ", why)
@@ -79,4 +84,58 @@ func perf() -> void:           # frame cost of each quality level in the match v
 		var u := Time.get_ticks_usec()
 		adv(1.0)
 		print("quality ", q, " frame ms ", snappedf(ms, 0.1), " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " video MB ", int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0), " logic ms per frame ", snappedf((Time.get_ticks_usec() - u) / 60000.0, 0.01))
+	get_tree().quit()
+func story() -> void:          # the story screens and two opponents
+	main.bot = true; main.hud.ko = true; main.set_.story = 5; adv(0.6)
+	main.show_story(); await pic("st1"); main.show_stage(1); await pic("st2"); main.show_settings("menu"); await pic("st3")
+	for i in [1, 15]:
+		main.stage = i; main.start_match(); adv(3.6); await pic("st4_%d" % i); main.begin_play()
+		var r = main.rally
+		until(func(): return r.state == "rally" and r.count >= 2 and r.to_side == 0 and r.t_hit - r.clk < 0.25 and r.t_hit > 0); main.hud.big = {}; await pic("st5_%d" % i)
+	main.rally.score = [11, 4]; main.finish(0); adv(1.0); await pic("st6")
+	get_tree().quit()
+func strip() -> void:          # frame-by-frame look at one stroke of the far player and one serve
+	main.bot = true; main.start_match(); adv(0.1); main.begin_play()
+	var r = main.rally
+	var cam := Camera3D.new(); main.add_child(cam); cam.fov = 30
+	main.hud.visible = false
+	var n := 0
+	for what in ["serve", "stroke"]:
+		if what == "serve": until(func(): return r.state == "toss" and r.server == 1, 60.0)
+		else: until(func(): return r.state == "rally" and r.to_side == 1 and r.count >= 3 and r.t_hit > 0, 60.0)
+		for i in 6:
+			var side := 1
+			var at: float = r.t_hit + [-0.30, -0.12, -0.03, 0.06, 0.16, 0.34][i]
+			until(func(): return r.clk >= at, 2.0)
+			var p: Vector3 = r.pl[side].position
+			r.pl[0].visible = false; cam.position = p + Vector3(-2.7, 1.35, 2.5); cam.look_at(p + Vector3(0.0, 0.92, 0.1)); cam.make_current()
+			await pic("m%02d" % n); n += 1
+	get_tree().quit()
+func hold() -> void:           # holding a key through the ball's flight and letting go in time must give a power stroke
+	main.bot = true; main.start_match(); adv(0.1); main.begin_play(); main.set_.replay = false
+	var r = main.rally; var seen := {}
+	r.hit.connect(func(s, i): if s == 0 and not i.get("serve", false): seen[i.kind] = seen.get(i.kind, 0) + 1)
+	main.set_process(false)
+	for i in 60 * 60:
+		if r.state == "wait" and r.server == 0 and r.clk - r.t_state > 0.6: main.act("knuckle")
+		elif r.state == "rally" and r.to_side == 0 and not r.pressed and r.t_hit > 0:
+			if r.charge.is_empty() and r.clk < r.t_hit - 0.4: main.act("drive")
+			elif r.clk >= r.t_hit: main.let_go("drive")
+		main._process(1.0 / 60)
+		if main.mode == "result": break
+	print("held strokes ", seen, " score ", r.score)
+	get_tree().quit()
+func listen() -> void:         # records what the speakers would get: 6 s of the menu, then 16 s of a match, in real time
+	main.bot = true
+	var rec := AudioEffectRecord.new(); AudioServer.add_bus_effect(0, rec)
+	for part in [["menu", 6.0], ["match", 16.0]]:
+		if part[0] == "match": main.start_match(); main.begin_play()
+		rec.set_recording_active(true)
+		var t0 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < part[1] * 1000.0:
+			await get_tree().process_frame
+			bot()
+		rec.set_recording_active(false)
+		rec.get_recording().save_to_wav("/tmp/ath/au_%s.wav" % part[0])
+	print("listened, score ", main.rally.score)
 	get_tree().quit()

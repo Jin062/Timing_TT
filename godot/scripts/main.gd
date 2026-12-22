@@ -34,7 +34,8 @@ var after_point := {}
 var cam_pos := Vector3(0, 2.7, 5.6)
 var cam_look := Vector3(0, 0.8, -0.4)
 var cam_fov := 38.0
-var set_ := {"quality": 1, "volume": 0.8, "replay": true, "level": 1, "points": 11, "lang": ""}
+var set_ := {"quality": 1, "volume": 0.8, "replay": true, "level": 1, "points": 11, "lang": "", "music": 0.6, "song": 0, "match_music": false, "serve": 0, "story": 0}
+var stage := -1                       # story stage being played, -1 in a free match
 var fps_t := 0.0
 var fps_n := 0
 var res_scale := 1.0
@@ -83,6 +84,7 @@ func _ready() -> void:
 	sfx = Sfx.new()
 	add_child(sfx)
 	sfx.volume = set_.volume
+	sfx.song_vol = set_.music
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud = Hud.new()
@@ -102,8 +104,8 @@ func _ready() -> void:
 	rally.point.connect(on_point)
 	rally.said.connect(on_said)
 	apply_quality()
+	rally.missed.connect(func(_s): sfx.play("whiff"))
 	to_menu()
-	sfx.ambience(true)
 	if OS.get_cmdline_user_args().size() > 0:
 		var lab := "res://lab/auto.gd"
 		if ResourceLoader.exists(lab):
@@ -278,7 +280,9 @@ func update_fx(dt: float) -> void:
 
 func on_hit(side: int, i: Dictionary) -> void:
 	var hard: bool = i.smash or i.kind == "power"
-	sfx.play("hard" if hard else "brush" if i.kind == "cut" else "racket", 1.0 if hard else 0.75, 1.0 if side == 0 else 0.94)
+	if mode == "play":
+		var far := "_n" if side == 0 else "_f"
+		sfx.play("smash" + far if i.smash else "power_n" if hard and side == 0 else "cut" + far if i.kind == "cut" else "perfect" if i.perfect and side == 0 else "drive" + far)
 	trail_col = Color(1.0, 0.62, 0.30) if i.top > 0 else Color(0.45, 0.82, 1.0)
 	if hard:
 		trail_col = Color(1, 1, 1)
@@ -299,14 +303,15 @@ func on_hit(side: int, i: Dictionary) -> void:
 
 
 func on_bounce(type: String, p: Vector3, speed: float) -> void:
-	sfx.play({"table": "table", "floor": "floor", "net": "net", "tape": "net"}[type], clampf(speed / 9.0, 0.12, 0.9))
+	if mode == "play":
+		sfx.play({"table": "bounce_n" if p.z > 0 else "bounce_f", "floor": "floor", "net": "net", "tape": "tape"}[type], clampf(speed / 6.0, 0.15, 1.0))
 	if type == "table" and speed > 7.0:
 		burst(p + Vector3(0, 0.01, 0), 0.2, Color(0.7, 0.85, 1))
 
 
 func on_step(p: Vector3, strength: float) -> void:
-	if mode == "play" and strength > 0.45:
-		sfx.play("step", strength * 0.5)
+	if mode == "play" and strength > 0.5 and randf() < 0.4:
+		sfx.play("squeak", 0.5 + strength * 0.5)
 
 
 func on_said(side: int, what: String, tone: String) -> void:
@@ -323,7 +328,7 @@ func on_point(w: int, n: int, why: String) -> void:
 	venue.thrill(1.0 if rally.finished() >= 0 else clampf(0.35 + n * 0.06, 0.35, 0.95))
 	if mode != "play":
 		return
-	sfx.cheer(clampf(0.25 + n * 0.05, 0.25, 0.8))
+	sfx.applause(n)
 	if w == 1 and why != "winner":
 		hud.call_out(0, L("네트", "NET") if why == "net" else L("아웃", "OUT"), Color(1, 0.6, 0.5))
 	after_point = {"t": 0.0, "w": w, "replay": big and set_.replay and why == "winner", "close": big, "n": n}
@@ -336,24 +341,57 @@ func to_menu() -> void:
 	paused = false
 	hud.live = false
 	hud.tag = ""
-	rally.begin(1, 999, true)
+	sfx.music(Sfx.SONGS[int(set_.song)])
+	rally.begin(Rally.LEVELS[1], 999, true)
 	venue.show_score(0, 0, "TIMING TT")
 	show_menu()
 
 
 func start_match() -> void:
 	clear_ui()
-	sfx.play("ui")
 	mode = "intro"
 	t_mode = 0.0
 	after_point = {}
 	tape.clear()
-	rally.begin(set_.level, set_.points, false)
+	sfx.music(Sfx.SONGS[int(set_.song)] if set_.match_music else "", 0.35)
+	rally.my_serve = SERVES[int(set_.serve)][0]
+	var them := opponent()
+	rally.begin(them.skill, them.points, false)
 	rally.state = "idle"
 	venue.show_score(0, 0, "GRAND FINAL")
 	venue.thrill(0.8)
-	sfx.cheer(0.5)
-	hud.banner("JUN  vs  KAI", L("%d점 1게임" % set_.points, "First to %d" % set_.points), 3.4)
+	sfx.applause(8)
+	hud.names = [L("나", "YOU"), them.name]
+	hud.banner(them.title, them.sub, 3.4)
+
+
+const SERVES := [["pend", "펜듈럼", "Pendulum"], ["rpend", "역 펜듈럼", "Reverse pendulum"], ["hook", "훅", "Hook"], ["tomahawk", "토마호크", "Tomahawk"], ["rtomahawk", "역 토마호크", "Reverse tomahawk"],
+	["bhserve", "백핸드", "Backhand"], ["chopdown", "내려찍기", "Chop-down"], ["kicker", "빠른 롱서브", "Fast long"], ["std", "기본", "Standard"]]
+
+
+func opponent() -> Dictionary:            # who is on the other side: a story opponent, or KAI in a free match
+	if stage < 0:
+		recast("kai", kits[1], "")
+		return {"skill": Rally.LEVELS[set_.level], "points": int(set_.points), "name": "KAI", "title": L("나  vs  KAI", "YOU  vs  KAI"), "sub": L("%d점 1게임" % set_.points, "First to %d" % set_.points)}
+	var s: Dictionary = Story.STAGES[stage]
+	var t: Array = s.ko if hud.ko else s.en
+	recast(s.body, {"shirt": load("res://art/kits/%s.png" % s.kit), "shorts": Color(s.shorts).srgb_to_linear(), "trim": Color(s.trim).srgb_to_linear(), "shoe": Color(0.75, 0.77, 0.8)}, s.hair)
+	return {"skill": Story.skill(stage), "points": s.target, "name": t[3], "title": t[2], "sub": "%s   %s" % [t[0], t[1]]}
+
+
+func recast(body: String, kit: Dictionary, hair: String) -> void:
+	var old := rally.pl[1]
+	var a := Athlete.new()
+	rally.add_child(a)
+	a.setup(load("res://art/athletes/%s.glb" % body), load("res://art/gear/racket.glb"), kit)
+	if hair != "" and a.materials.has("Hair"):
+		a.materials["Hair"].set_shader_parameter("tint", Color(hair).srgb_to_linear())
+	a.stepped.connect(on_step)
+	for mi: MeshInstance3D in a.racket.find_children("*", "MeshInstance3D", true, false):
+		mi.layers = 1 | 4
+	a.place(old.position, old.facing)
+	rally.pl[1] = a
+	old.queue_free()
 
 
 func begin_play() -> void:
@@ -414,9 +452,9 @@ func step_play(dt: float) -> void:
 	camera_play(dt)
 	hud.hint = ""
 	if rally.state == "wait" and rally.server == 0:
-		hud.hint = L("A 빠른 서브   S 짧은 회전 서브   ← → 코스", "A fast serve   S short spin serve   ← → aim")
+		hud.hint = L("A 드라이브 서브   S 커트 서브   F 너클 서브   방향키 코스", "A topspin serve   S backspin serve   F no-spin serve   arrows aim")
 	elif rally.count < 3 and rally.score[0] + rally.score[1] < 3:
-		hud.hint = L("원이 겹칠 때  A 드라이브   S 커트   D 강타", "When the rings meet:  A drive   S cut   D power")
+		hud.hint = L("원이 겹칠 때  A 드라이브   S 커트   길게 눌렀다 떼면 강하게", "When the rings meet:  A drive   S cut   hold and release for power")
 	if not after_point.is_empty():
 		after_point.t += dt
 		if after_point.t > (1.0 if not after_point.close else 1.9):
@@ -452,10 +490,13 @@ func finish(w: int) -> void:
 	hud.live = false
 	rally.pl[w].set_mood("champ")
 	rally.pl[1 - w].set_mood("lose")
+	if w == 0 and stage >= 0 and stage == int(set_.story):
+		set_.story = stage + 1
+		save_settings()
 	rally.pl[w].facing = 0.0
 	rally.pl[w].goal = rally.pl[w].position
 	venue.thrill(1.0)
-	sfx.cheer(1.0)
+	sfx.applause(20)
 	show_result(w)
 
 
@@ -492,7 +533,6 @@ func start_replay() -> void:
 		if tape[i].t < t_end:
 			play_end = i
 	trail_pts.clear()
-	sfx.play("whoosh")
 
 
 func step_replay(dt: float) -> void:
@@ -608,28 +648,42 @@ func poll_aim() -> void:
 
 func act(kind: String) -> void:
 	if mode == "play" and not paused:
-		rally.press(0, kind)
+		rally.down(0, kind)
 	elif mode == "replay" and t_mode > 0.25:
 		go_on()
 	elif mode == "intro" and t_mode > 0.4:
 		begin_play()
 
 
+func let_go(kind: String) -> void:
+	if mode == "play" and not paused:
+		rally.up(0, kind)
+
+
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventKey and e.pressed and not e.echo:
+	if e is InputEventKey and not e.pressed:
+		match e.physical_keycode:
+			KEY_A, KEY_SPACE:
+				let_go("drive")
+			KEY_S:
+				let_go("cut")
+	elif e is InputEventKey and e.pressed and not e.echo:
 		match e.physical_keycode:
 			KEY_A, KEY_SPACE:
 				act("drive")
 			KEY_S:
 				act("cut")
-			KEY_D:
-				act("power")
+			KEY_F:
+				act("knuckle")
 			KEY_ESCAPE:
 				if mode == "play":
 					toggle_pause()
 	elif e is InputEventScreenTouch:
 		hud.touch = true
-		held.erase(held.find_key(e.index))
+		var was = held.find_key(e.index)
+		held.erase(was)
+		if was in ["drive", "cut"]:
+			let_go(was)
 		if e.pressed:
 			var p: Vector2 = e.position
 			if mode == "play" and not paused and hud.pause_pad().grow(10).has_point(p):
@@ -646,6 +700,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			if best in ["left", "right", "long", "short"]:
 				held[best] = e.index
 			elif best != "":
+				held[best] = e.index
 				act(best)
 			elif mode != "play":
 				act("drive")
@@ -694,7 +749,7 @@ func button(t: String, f: Callable, main_ := false) -> Button:
 	b.add_theme_stylebox_override("pressed", style(base.darkened(0.2), Color(0.6, 0.92, 1)))
 	b.add_theme_stylebox_override("focus", style(Color(1, 1, 1, 0.08), Color(1, 1, 1)))
 	b.add_theme_color_override("font_color", Color(0.97, 0.99, 1))
-	b.pressed.connect(func(): sfx.play("ui"); f.call())
+	b.pressed.connect(func(): sfx.play("ui_go" if main_ else "ui_tap"); f.call())
 	return b
 
 
@@ -725,7 +780,9 @@ func column() -> VBoxContainer:
 	v.anchor_top = 0.0
 	v.anchor_bottom = 1.0
 	v.offset_left = 64
-	v.offset_right = 480
+	v.offset_top = 26
+	v.offset_bottom = -26
+	v.offset_right = 410
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 10)
 	ui.add_child(v)
@@ -743,14 +800,63 @@ func show_menu() -> void:
 	v.add_child(label(L("타이밍 탁구", "TIMING TT"), 62, Color(1, 1, 1), true))
 	v.add_child(label(L("원이 겹치는 순간, 치세요", "Strike when the rings meet"), 20, Color(0.7, 0.86, 1)))
 	gap(v, 18)
-	var b := button(L("경기 시작", "PLAY"), start_match, true)
+	var b := button(L("스토리", "STORY"), show_story, true)
 	v.add_child(b)
+	v.add_child(button(L("자유 경기", "Free match"), func(): stage = -1; start_match()))
 	var lv: Array = [L("쉬움", "Easy"), L("보통", "Normal"), L("어려움", "Hard")]
 	v.add_child(button(L("난이도   ", "Level   ") + lv[set_.level], func(): set_.level = (set_.level + 1) % 3; save_settings(); show_menu()))
 	v.add_child(button(L("점수   ", "Points   ") + str(int(set_.points)), func(): set_.points = {5: 7, 7: 11, 11: 5}[int(set_.points)]; save_settings(); show_menu()))
 	v.add_child(button(L("설정", "Settings"), show_settings.bind("menu")))
 	if not OS.has_feature("web"):
 		v.add_child(button(L("끝내기", "Quit"), func(): get_tree().quit()))
+	b.grab_focus()
+
+
+func show_story() -> void:
+	var v := column()
+	var done := int(set_.story)
+	v.add_child(label(L("스토리", "Story"), 44, Color(1, 1, 1), true))
+	v.add_child(label(L("탁구장 첫날부터 프로리그까지   %d / %d" % [done, Story.STAGES.size()], "From the first day to the pro league   %d / %d" % [done, Story.STAGES.size()]), 18, Color(0.7, 0.86, 1)))
+	gap(v, 6)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.follow_focus = true
+	v.add_child(sc)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 6)
+	sc.add_child(list)
+	var now: Button
+	for i in Story.STAGES.size():
+		var t: Array = Story.STAGES[i].ko if hud.ko else Story.STAGES[i].en
+		var b := button("%d   %s" % [i + 1, t[1]] if i <= done else L("%d   잠김" % (i + 1), "%d   Locked" % (i + 1)), show_stage.bind(i), i == done)
+		b.disabled = i > done
+		b.add_theme_stylebox_override("disabled", style(Color(0.03, 0.05, 0.12, 0.5)))
+		b.add_theme_color_override("font_disabled_color", Color(0.6, 0.68, 0.8, 0.6))
+		list.add_child(b)
+		if i == mini(done, Story.STAGES.size() - 1):
+			now = b
+	v.add_child(button(L("돌아가기", "Back"), show_menu))
+	now.grab_focus()
+
+
+func show_stage(i: int) -> void:
+	var s: Dictionary = Story.STAGES[i]
+	var t: Array = s.ko if hud.ko else s.en
+	var v := column()
+	v.add_child(label(t[0], 20, Color(0.55, 0.85, 1)))
+	v.add_child(label(t[1], 40, Color(1, 1, 1), true))
+	v.add_child(label(L("상대   ", "Opponent   ") + t[2], 22))
+	var tip := label(t[4], 19, Color(0.82, 0.9, 1))
+	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tip.custom_minimum_size = Vector2(330, 0)
+	v.add_child(tip)
+	v.add_child(label(L("%d점 먼저 내면 승리" % s.target, "First to %d wins" % s.target), 18, Color(0.7, 0.86, 1)))
+	gap(v, 12)
+	var b := button(L("경기 시작", "PLAY"), func(): stage = i; start_match(), true)
+	v.add_child(b)
+	v.add_child(button(L("돌아가기", "Back"), show_story))
 	b.grab_focus()
 
 
@@ -761,12 +867,24 @@ func show_settings(back: String) -> void:
 	var again := show_settings.bind(back)
 	var q: Array = [L("낮음", "Low"), L("보통", "Medium"), L("높음", "High")]
 	v.add_child(button(L("그래픽   ", "Graphics   ") + q[set_.quality], func(): set_.quality = (int(set_.quality) + 1) % 3; apply_quality(); save_settings(); again.call()))
-	v.add_child(button(L("소리   ", "Sound   ") + str(int(round(set_.volume * 100))) + "%", func():
-		set_.volume = fmod(snappedf(set_.volume + 0.2, 0.2), 1.2)
-		sfx.volume = set_.volume
-		sfx.ambience(true)
+	v.add_child(button(L("내 서브 동작   ", "My serve   ") + SERVES[int(set_.serve)][1 if hud.ko else 2], func():
+		set_.serve = (int(set_.serve) + 1) % SERVES.size()
+		rally.my_serve = SERVES[int(set_.serve)][0]
 		save_settings()
 		again.call()))
+	v.add_child(button(L("효과음   ", "Sound   ") + str(int(round(set_.volume * 100))) + "%", func():
+		set_.volume = fmod(snappedf(set_.volume + 0.2, 0.2), 1.2)
+		sfx.volume = set_.volume
+		save_settings()
+		again.call()))
+	var tune := func():
+		sfx.song_vol = set_.music
+		sfx.music(Sfx.SONGS[int(set_.song)] if back == "menu" or set_.match_music else "", 1.0 if back == "menu" else 0.35)
+		save_settings()
+		again.call()
+	v.add_child(button(L("음악   ", "Music   ") + str(int(round(set_.music * 100))) + "%", func(): set_.music = fmod(snappedf(set_.music + 0.2, 0.2), 1.2); tune.call()))
+	v.add_child(button(L("음악 곡   ", "Track   ") + str(int(set_.song) + 1), func(): set_.song = (int(set_.song) + 1) % 2; tune.call()))
+	v.add_child(button(L("경기 중 음악   ", "Music in matches   ") + (L("켬", "On") if set_.match_music else L("끔", "Off")), func(): set_.match_music = not set_.match_music; tune.call()))
 	v.add_child(button(L("다시 보기   ", "Replays   ") + (L("켬", "On") if set_.replay else L("끔", "Off")), func(): set_.replay = not set_.replay; save_settings(); again.call()))
 	v.add_child(button("한국어 / English", func(): hud.ko = not hud.ko; set_.lang = "ko" if hud.ko else "en"; save_settings(); again.call()))
 	gap(v, 8)
@@ -792,8 +910,11 @@ func show_result(w: int) -> void:
 	var pc := int(round(100.0 * s.perfect / maxf(1.0, s.hits)))
 	v.add_child(label(L("퍼펙트 %d%%   최장 랠리 %d   결정타 %d" % [pc, s.best, s.winners], "Perfect %d%%   Longest rally %d   Winners %d" % [pc, s.best, s.winners]), 20, Color(0.85, 0.92, 1)))
 	gap(v, 14)
-	var b := button(L("다시 하기", "Play again"), start_match, true)
+	var on := w == 0 and stage >= 0 and stage + 1 < Story.STAGES.size()
+	var b := button(L("다음 상대", "Next opponent"), func(): show_stage(stage + 1), true) if on else button(L("다시 하기", "Play again"), start_match, true)
 	v.add_child(b)
+	if on:
+		v.add_child(button(L("다시 하기", "Play again"), start_match))
 	v.add_child(button(L("메뉴로", "Main menu"), to_menu))
 	b.grab_focus()
 
@@ -810,6 +931,9 @@ func load_settings() -> void:
 					set_[k] = d[k]
 	set_.quality = clampi(int(set_.quality), 0, 2)
 	set_.level = clampi(int(set_.level), 0, 2)
+	set_.serve = clampi(int(set_.serve), 0, SERVES.size() - 1)
+	set_.song = clampi(int(set_.song), 0, 1)
+	set_.story = clampi(int(set_.story), 0, Story.STAGES.size())
 	set_.points = int(set_.points) if int(set_.points) in [5, 7, 11] else 11
 
 

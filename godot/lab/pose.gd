@@ -10,7 +10,7 @@ func _ready() -> void:
 	var fl := MeshInstance3D.new(); fl.mesh = PlaneMesh.new(); (fl.mesh as PlaneMesh).size = Vector2(40, 40); add_child(fl)
 	var kits := [{"shirt": load("res://art/kits/blue.png"), "shorts": Color(0.02, 0.03, 0.07), "trim": Color(0.05, 0.6, 0.8), "shoe": Color(0.9, 0.9, 0.95)},
 		{"shirt": load("res://art/kits/coral.png"), "shorts": Color(0.05, 0.02, 0.025), "trim": Color(1, 0.8, 0.6), "shoe": Color(0.08, 0.08, 0.1)}]
-	var list := [["", 0.0], ["fh_drive", -0.3], ["fh_drive", 0.0], ["fh_drive", 0.3], ["bh_drive", -0.3], ["bh_drive", 0.0], ["bh_drive", 0.3], ["fh_smash", -0.3], ["fh_smash", 0.3], ["fh_cut", 0.0], ["bh_cut", 0.0], ["serve", -0.3], ["win", 0.4], ["champ", 0.4]]
+	var list := [["", 0.0], ["fh_drive", -0.3], ["fh_drive", 0.0], ["fh_drive", 0.3], ["bh_drive", -0.3], ["bh_drive", 0.0], ["bh_drive", 0.3], ["fh_smash", -0.3], ["fh_smash", 0.3], ["fh_cut", 0.0], ["bh_cut", 0.0], ["serve", -0.3], ["win", 0.6], ["champ", 0.6]]
 	var i := 0
 	for it in list:
 		var a := Athlete.new(); add_child(a)
@@ -19,10 +19,11 @@ func _ready() -> void:
 		a.look = a.to_global(Vector3(0, 1.0, 3))
 		if it[0] in ["win", "champ"]: a.set_mood(it[0])
 		elif it[0] != "":
-			var K: Array = Athlete.STROKES[it[0]][2][1]
-			a.swing(it[0], a.to_global(Vector3(-K[0].x, K[0].y, K[0].z)), 10.0)
+			var K: Vector3 = a.serve_clip.c if it[0] == "serve" else Athlete.pick(it[0], 0.95).c
+			a.now_t = 8.0
+			a.swing(it[0], a.to_global(Vector3(-K.x, K.y, K.z)), 10.0)
 		if it[0] == "serve": a.tossing = true; a.free_hand = a.to_global(Vector3(0.2, 1.1, 0.5))
-		for n in 40: a.tick(10.0 + it[1] - (40 - n) * 0.001, 0.01)
+		for n in 90: a.tick(10.0 + it[1] - (89 - n) * 0.01, 0.01)
 		i += 1
 	var c := Camera3D.new(); add_child(c); c.fov = 26
 	(fl.mesh as PlaneMesh).material = StandardMaterial3D.new()

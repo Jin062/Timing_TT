@@ -4,6 +4,7 @@ extends Node3D
 
 signal said(side: int, text: String, tone: String)       # short call-outs over a player
 signal hit(side: int, info: Dictionary)
+signal missed(side: int)
 signal bounced(type: String, p: Vector3, speed: float)
 signal point(winner: int, rally: int, why: String)
 signal game_over(winner: int)
@@ -16,7 +17,9 @@ const LEVELS := [
 
 var pl: Array[Athlete] = []
 var human := [true, false]
-var level := 1
+var skill: Dictionary = LEVELS[1]
+var my_serve := "pend"
+var charge := {}               # {kind, t}: a stroke key held down, winding up
 var target := 11
 var score := [0, 0]
 var first := 0
@@ -49,8 +52,9 @@ var last_why := ""
 var heat := 0.0              # how awkward the ball in the air is to return, 0 to about 1
 
 
-func begin(lv: int, points: int, both_cpu: bool) -> void:
-	level = lv
+func begin(sk: Dictionary, points: int, both_cpu: bool) -> void:
+	skill = sk
+	charge = {}
 	target = points
 	auto = both_cpu
 	human = [not both_cpu, false]
@@ -94,13 +98,15 @@ func next_serve() -> void:
 	for k in 2:
 		pl[k].set_mood("")
 		pl[k].tossing = false
-	pl[server].move_to(Vector3(ax(server) * -0.42, 0, fz(server) * 1.92), 0.7)
+	pl[server].set_serve(my_serve if human[server] else skill.get("serves", ["pend", "std", "hook"]).pick_random())
+	pl[server].move_to(Vector3(ax(server) * -0.42, 0, fz(server) * (1.54 + pl[server].serve_clip.c.z)), 0.7)     # the ball is met behind the end line
 	pl[r].move_to(Vector3(ax(r) * -0.18, 0, fz(r) * 2.12), 0.7)
 	turn.emit(server)
 
 
 func palm_spot(side: int) -> Vector3:
-	return pl[side].to_global(Vector3(0.16, 0.98, 0.42))
+	var c: Vector3 = pl[side].serve_clip.c        # tossed from straight below where this serve meets the ball
+	return pl[side].to_global(Vector3(-c.x, minf(c.y - 0.02, 0.98), c.z))
 
 
 func toss(kind: String) -> void:
@@ -115,21 +121,47 @@ func toss(kind: String) -> void:
 	event_i = 99
 	# the strike: when the ball has come back down to chest-low height
 	for i in range(80, flight.pts.size()):
-		if flight.pts[i].y < 1.0:
+		if flight.pts[i].y < clampf(pl[server].serve_clip.c.y, 1.0, 1.12):
 			t_hit = clk + i * Flight.DT
 			break
 	hit_pos = flight.at(t_hit - f_t0)
 	pl[server].swing("serve", hit_pos, t_hit)
 	pl[server].tossing = true
 	if not human[server]:
-		plan = {"serve_q": randf_range(0.0, 0.9 - level * 0.3)}
+		plan = {"serve_q": randf_range(0.0, clampf(0.15 + skill.slip * 5.5, 0.15, 0.9))}
 
 
-func press(side: int, kind: String) -> void:      # kind: drive, cut, power
+## The original controls: a tap in time is an ordinary stroke; holding the key while the ball is on its way winds up, and
+## letting go in time hits harder the longer it was held (full after CHARGE seconds).
+const CHARGE := 0.38
+
+
+func charged() -> float:
+	return clampf((clk - charge.t - 0.1) / (CHARGE - 0.1), 0.0, 1.0) if not charge.is_empty() else 0.0
+
+
+func down(side: int, kind: String) -> void:
+	if state == "rally" and human[side] and charge.is_empty() and kind != "knuckle":
+		if side != to_side or (not pressed and t_hit > 0 and clk < t_hit - float(windows(kind)[1]) - 0.04):
+			charge = {"kind": kind, "t": clk}
+			return
+	press(side, kind)
+
+
+func up(side: int, kind: String) -> void:
+	if charge.is_empty() or charge.kind != kind:
+		return
+	var pw := charged()
+	charge = {}
+	if state == "rally" and to_side == side:
+		press(side, kind, pw)
+
+
+func press(side: int, kind: String, pw := 0.0) -> void:      # kind: drive, cut, knuckle (serve only), power
 	if not human[side]:
 		return
 	if state == "wait" and server == side and clk - t_state > 0.35:
-		toss("cut" if kind == "cut" else "drive")
+		toss(kind if kind in ["cut", "knuckle"] else "drive")
 		return
 	if state == "toss" and server == side and not pressed:
 		if clk - t_state > 0.30:
@@ -137,17 +169,21 @@ func press(side: int, kind: String) -> void:      # kind: drive, cut, power
 			toss_quality = clampf(absf(clk - t_hit) / 0.16, 0.0, 1.0)
 			said.emit(side, "perfect" if toss_quality < 0.35 else "good" if toss_quality < 1.0 else "weak", "good")
 		return
+	if kind == "knuckle":
+		return
+	if kind == "drive" and pw > 0.35:
+		kind = "power"
 	if state != "rally" or to_side != side or pressed or not pending.is_empty():
 		return
 	var dt := clk - t_hit
 	if dt < -0.40:
 		return
 	pressed = true
-	strike(side, kind, dt)
+	strike(side, kind, dt, pw)
 
 
 func windows(kind: String) -> Array:
-	var w: Array = LEVELS[level].win.duplicate()
+	var w: Array = skill.win.duplicate()
 	if kind == "power":
 		w = [w[0] * 0.75, w[1] * 0.72]
 	if chance:
@@ -158,25 +194,30 @@ func windows(kind: String) -> Array:
 	return w
 
 
-func strike(side: int, kind: String, dt: float) -> void:
+func strike(side: int, kind: String, dt: float, pw := 0.0) -> void:
 	var w := windows(kind)
-	var ct := maxf(clk + 0.045, clk)
+	var ct := clk + Athlete.LAG
 	var cp := flight.at(ct - f_t0)
 	if absf(dt) > w[1]:
 		stats.misses += 1
 		pl[side].swing(stroke_name(kind, cp), cp + Vector3(0, 0, fz(side) * -0.1), ct)
 		said.emit(side, "early" if dt < 0 else "late", "bad")
+		missed.emit(side)
 		return
 	var err := clampf(dt / w[1], -1, 1)
-	pending = {"t": ct, "side": side, "kind": kind, "err": err, "perfect": absf(dt) <= w[0], "aim": aim, "depth": depth}
+	pending = {"t": ct, "side": side, "kind": kind, "err": err, "perfect": absf(dt) <= w[0], "aim": aim, "depth": depth, "pw": pw}
 	pl[side].swing(stroke_name(kind, cp), cp, ct, 1.0 if kind == "power" else 0.0)
 
 
 func stroke_name(kind: String, cp: Vector3) -> String:
 	if kind == "cut":
-		return stroke + "_cut"
+		return stroke + ("_chop" if absf(cp.z) > 2.05 else "_cut")
 	if stroke == "fh" and (cp.y > 1.16 or (chance and kind == "power")):
 		return "fh_smash"
+	if absf(cp.z) < 1.22:
+		return stroke + "_flick"
+	if not pending.is_empty() and pending.aim != 0:       # wide balls are often hooked, as before
+		return stroke + ("_hookin" if pending.aim * ax(to_side) < 0 else "_hookout")
 	return stroke + "_drive"
 
 
@@ -210,19 +251,19 @@ func shoot(q: Dictionary) -> void:
 	var smash: bool = (kind == "power" and c.y > 1.10) or (chance and kind != "cut")
 	match kind:
 		"cut":
-			top = -270.0 - (70.0 if q.perfect else 0.0)
+			top = (-270.0 - (70.0 if q.perfect else 0.0)) * (1.0 + 0.30 * q.get("pw", 0.0))
 			time = 0.60
 		"power":
 			top = 300.0
 			time = 0.345 if q.perfect else 0.38
 		_:
-			top = 330.0 + (130.0 if q.perfect else 0.0)
+			top = (330.0 + (130.0 if q.perfect else 0.0)) * (1.0 if human[side] else skill.get("spin", 1.0))
 			time = 0.435 if q.perfect else 0.48
 	if smash:
 		top = 120.0
 		time = 0.255 if kind == "power" else 0.29
 	var gap := absf(c.z - to.z)
-	time *= clampf(gap / 2.75, 0.75, 1.5) * (1.0 - minf(0.14, count * 0.012)) * LEVELS[level].pace
+	time *= clampf(gap / 2.75, 0.75, 1.5) * (1.0 - minf(0.14, count * 0.012)) * skill.pace
 	var side_spin: float = q.aim * -70.0 * z if kind != "cut" else 0.0
 	var spin := Flight.spin_for(to - c, top, side_spin)
 	var popped := false
@@ -231,6 +272,11 @@ func shoot(q: Dictionary) -> void:
 		fault = "net"        # drove a backspin ball without the timing for it
 	elif kind == "cut" and spin_was > 0.55 and mis > 0.42:
 		popped = true
+		time = 0.98
+		top = -60.0
+		spin = Flight.spin_for(to - c, top)
+	elif kind == "cut" and count == 1 and serve_kind == "knuckle" and mis > 0.38:
+		popped = true            # cutting under a ball that has no spin sends it up
 		time = 0.98
 		top = -60.0
 		spin = Flight.spin_for(to - c, top)
@@ -292,17 +338,17 @@ func approach() -> void:           # the receiver runs to where the contact suit
 	var r := pl[to_side]
 	var rel := (hit_pos.x - r.position.x) * ax(to_side)
 	stroke = "fh" if hit_pos.x * ax(to_side) * 0.6 + rel * 0.4 > -0.06 else "bh"
-	var K: Vector3 = Athlete.STROKES[stroke + "_drive"][2][1][0]
+	var K: Vector3 = Athlete.pick(stroke + "_drive", hit_pos.y).c
 	var x := hit_pos.x - ax(to_side) * K.x
 	var z := maxf(absf(hit_pos.z) + K.z, Flight.HALF_L + (0.14 if absf(hit_pos.z) < 1.25 else 0.28))
 	r.move_to(Vector3(x, 0, fz(to_side) * z), clampf((t_hit - clk) * 0.72, 0.2, 0.62))
-	r.swing(stroke + "_drive", hit_pos, t_hit + 9.0)      # wind-up only; the strike replaces it
+	r.ready_for(stroke_name("drive", hit_pos), hit_pos, t_hit + Athlete.LAG)
 	if not human[to_side]:
 		think()
 
 
 func think() -> void:
-	var L: Dictionary = LEVELS[level] if not auto else {"slip": 0.03, "press": 0.5, "perfect": 0.5, "corner": 0.6, "attack": 0.6}
+	var L: Dictionary = skill if not auto else {"slip": 0.03, "press": 0.5, "perfect": 0.5, "corner": 0.6, "attack": 0.6}
 	var bad: float = L.slip + heat * heat * 0.42 * L.press
 	if chance:
 		bad = L.slip * 0.4
@@ -311,8 +357,8 @@ func think() -> void:
 	if chance or (hit_pos.y > 1.14 and randf() < L.attack):
 		kind = "power"
 	elif spin_in < -0.35:
-		kind = "cut" if randf() < 0.45 else "drive"
-	elif randf() < 0.10:
+		kind = "cut" if randf() < maxf(0.45, L.get("cut", 0.0)) else "drive"
+	elif randf() < L.get("cut", 0.10):
 		kind = "cut"
 	elif randf() < L.attack * 0.22:
 		kind = "power"
@@ -320,7 +366,7 @@ func think() -> void:
 	if randf() < bad:            # beaten outright, forced into a weak high ball, or a plain mistake
 		var d := randf()
 		slip = "whiff" if d < 0.15 + heat * 0.6 else "pop" if d < 0.72 else "net" if d < 0.87 else "long"
-	plan = {"t": t_hit - 0.045, "kind": kind, "slip": slip,
+	plan = {"t": t_hit - Athlete.LAG, "kind": kind, "slip": slip,
 		"aim": (1 if randf() < 0.5 else -1) if randf() < L.corner else 0, "depth": 1 if randf() < 0.5 else 0, "perfect": randf() < L.perfect}
 
 
@@ -333,7 +379,7 @@ func tick(dt: float) -> void:
 			pl[server].tossing = true
 			pl[server].free_hand = palm_spot(server) + Vector3(0, -0.06, 0)
 			if not human[server] and clk - t_state > 1.25:
-				toss("cut" if randf() < 0.55 else "drive")
+				toss("knuckle" if randf() < skill.get("knuckle", 0.08) else "cut" if randf() < 0.55 else "drive")
 		"toss":
 			ball = flight.at(clk - f_t0)
 			var up := clampf((clk - t_state) / 0.25, 0, 1)
@@ -361,7 +407,7 @@ func tick(dt: float) -> void:
 
 func ai_strike(q: Dictionary) -> void:
 	pressed = true
-	var ct := clk + 0.045
+	var ct := clk + Athlete.LAG
 	var cp := flight.at(ct - f_t0)
 	if q.slip == "whiff":
 		pl[to_side].swing(stroke_name(q.kind, cp), cp + Vector3(0.16, 0.08, 0), ct)
@@ -374,14 +420,14 @@ func ai_strike(q: Dictionary) -> void:
 
 
 func do_serve() -> void:
-	var c := flight.at(clk - f_t0)
+	var c := hit_pos              # not where the ball fell to since: a slow frame must not spoil the serve
 	var q: float = toss_quality if pressed else (0.8 if human[server] else plan.get("serve_q", 0.3))
 	var z := -fz(server)
 	var a: float = aim if human[server] else [-1, 0, 1].pick_random()
 	var fast := serve_kind == "drive"
 	var tz: float = (1.12 if fast else 0.62) + (0.12 * depth if human[server] else randf_range(-0.12, 0.12))
 	var to := Vector3(clampf(a * 0.46 + randfn(0, 0.04), -0.62, 0.62), 0, z * clampf(tz, 0.42, 1.24))
-	var top := (240.0 if fast else -290.0) * (1.0 - 0.45 * q)
+	var top := (240.0 if fast else -25.0 if serve_kind == "knuckle" else -290.0) * (1.0 - 0.45 * q)
 	var spin := Vector3.ZERO
 	var v := Vector3.ZERO
 	for attempt in 4:             # some wide, short, heavy serves cannot clear the net: ease off until one does
@@ -451,6 +497,7 @@ func award(w: int, why: String) -> void:
 	for k in 2:
 		pl[k].stroke = ""
 	pending = {}
+	charge = {}
 	plan = {}
 	point.emit(w, count, why)
 
