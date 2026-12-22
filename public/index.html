@@ -16017,8 +16017,9 @@ function netResume(){ const a=HOLD.mine, b=HOLD.peer, n=x=>x.pt[0]+x.pt[1], q=n(
 function liveTry(){ let d=null; try{ d=JSON.parse(localStorage.getItem(LIVE_K)||'null'); }catch(e){} if(!d||!d.s||!d.s.mid||Date.now()-d.at>180000){ liveClear(); return; }
   const t0=Date.now(), end=t0+HOLD.SEC*1000; const go=async()=>{ if(Date.now()>end){ liveClear(); return; }
     if(!BOOT.gone||!document.body.classList.contains('home')||!(NET.lobby||friendAvail()&&(ACC.sb||window.claude))){ setTimeout(go,300); return; }
-    pick={mode:'online',lv:1}; const S=d.s; liveClear();
-    await netJoin(d.code,!!d.host); if(!NET.sub) return;
+    pick={mode:'online',lv:1}; const S=d.s;
+    await netJoin(d.code,!!d.host); if(!NET.sub){ setTimeout(go,1500); return; }   // the network may still be coming back
+    if(!document.body.classList.contains('home')) return;
     Object.assign(NET,{ranked:d.ranked,rated:d.rated,oppR:d.oppR,oppUid:d.oppUid,opts:d.opts||NET.opts,mc:condSan(d.mc),mid:S.mid,started:true});
     startGame(S.fs); if(VS.on) try{ closeVS(true); }catch(e){} G.score=S.sc.slice(); G.games=S.gm.slice(); G.pts=S.pt.slice(); netWatch(); HOLD.n=Math.min(HOLD.MAX-1,num(d.holds)); netHold(); HOLD.rejoin=true; updateBoard(); };
   setTimeout(go,300); }
