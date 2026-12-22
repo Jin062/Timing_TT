@@ -13517,6 +13517,7 @@ function tactTick(t){
   } else if(tactRingG&&tactRingG.visible){ tactRingG.visible=false; }
 }
 function setupServe(){
+  if(G.mode==='online'&&NET.started) liveSave();
   MIND.on=mindK()>0; if(G.score[0]+G.score[1]===0&&!(G.games&&G.games[0]+G.games[1]>0)) mindReset();
   try{ condPoint(); }catch(e){}
   G.chop=[false,false];
@@ -15819,14 +15820,14 @@ function supaLobby(){
       };
       const to=setTimeout(()=>{ if(!done){ done=true; try{ sb.removeChannel(ch); }catch(e){} reject({code:'timeout'}); } },9000);
       ch.subscribe(st=>{
-        if(st==='SUBSCRIBED'){ ready=true; if(mine) ch.track(mine); if(!done){ done=true; clearTimeout(to); resolve(sub); } }
+        if(st==='SUBSCRIBED'){ ready=true; NET.linkOk=true; clearTimeout(netDownT); netDownT=0; if(mine) ch.track(mine); if(!done){ done=true; clearTimeout(to); resolve(sub); } }
         else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')&&!done){ done=true; clearTimeout(to); reject({code:st}); }
-        else if(done&&(st==='CHANNEL_ERROR'||st==='TIMED_OUT')) netLinkDown();
+        else if(done&&(st==='CHANNEL_ERROR'||st==='TIMED_OUT')){ NET.linkOk=false; netLinkDown(); }
       });
     }); }};
 }
 let netDownT=0;
-function netLinkDown(){ if(netDownT) return; netDownT=setTimeout(()=>{ netDownT=0; if(NET.started&&G.mode==='online'&&G.phase!=='over') netLost('연결이 끊겼어요',false); },8000); }
+function netLinkDown(){ if(netDownT) return; netDownT=setTimeout(()=>{ netDownT=0; if(NET.started&&G.mode==='online'&&G.phase!=='over'&&!netAlive()&&!netHold()) netLost('연결이 끊겼어요',false); },8000); }
 async function netLobby(){
   if(NET.lobby) return NET.lobby;
   if(window.claude&&window.claude.use){ try{ NET.lobby=await window.claude.use('room'); }catch(e){ NET.lobby=null; } }
@@ -15921,14 +15922,15 @@ async function netJoin(code,host){
     rtcClose(); netPingStop();
     netStatus('방에 들어가는 중…');
     NET.sub=await lobby.join('tt-'+code); NET.code=code; NET.host=host; NET.opp=null; NET.started=false;
-    NET.sub.presence({role:host?'host':'guest',gear:GEAR[0],r:Math.round(ME.rating)}).catch(()=>{});
+    NET.sub.presence({hv:1,role:host?'host':'guest',gear:GEAR[0],r:Math.round(ME.rating)}).catch(()=>{});
     const mySub=NET.sub;
     NET.sub.onPeers(ch=>{
       if(NET.sub!==mySub) return;
       const others=ch.peers.filter(p=>!p.sameTab&&p.kind==='viewer');
-      const prev=NET.opp; NET.opp=others[0]||null; netOptsDraw();
+      const prev=NET.opp; NET.opp=others[0]||null; if(prev&&!NET.opp&&NET.started&&RTC.open&&netAlive()) NET.opp=prev;   // the relay lost sight of them, the direct link did not
+      netOptsDraw();
       if(NET.opp){ takeOppGear(NET.opp.presence&&NET.opp.presence.gear); }
-      if(prev&&!NET.opp&&NET.started) netLost('상대가 방을 나갔어요',true);
+      if(prev&&!NET.opp&&NET.started&&!netHold()) netLost('상대가 방을 나갔어요',true);
       if(NET.opp&&!prev){ netPingStart(); if(NET.host){ rtcClose(); setTimeout(()=>{ if(NET.sub===mySub&&NET.opp) rtcOffer(); },300); } }
       if(!NET.opp&&prev){ rtcClose(); netPingStop(); }
       if($('vsDlg')&&!$('vsDlg').hidden) vsBtns();
@@ -15966,10 +15968,10 @@ document.querySelectorAll('#onOpts .segrow button').forEach(b=>b.addEventListene
 function netStartRequest(){
   if(!NET.sub||!NET.opp) return;
   if(!NET.host){ netSend({t:'again'}); netStatus('재경기를 요청했어요. 방장이 수락하면 시작돼요.'); return; }
-  const hs=Math.random()<.5; if(NET.ranked&&!NET.rated) rkBegin(); NET.mc=condPickNet(NET.ranked&&!NET.rated); netSend({t:'start',hs,ranked:NET.ranked&&!NET.rated,bo:NET.opts.bo,tg:NET.opts.tg,mc:NET.mc}); NET.started=true; NET.rated=!(NET.ranked&&!NET.rated); startGame(hs?0:1);
+  const hs=Math.random()<.5; if(NET.ranked&&!NET.rated) rkBegin(); NET.mc=condPickNet(NET.ranked&&!NET.rated); NET.mid=NET.opp.presence&&NET.opp.presence.hv?Math.random().toString(36).slice(2,10):null; netSend({t:'start',mid:NET.mid,hs,ranked:NET.ranked&&!NET.rated,bo:NET.opts.bo,tg:NET.opts.tg,mc:NET.mc}); NET.started=true; NET.rated=!(NET.ranked&&!NET.rated); startGame(hs?0:1); netWatch();
 }
 function netLost(text,peerLeft){
-  finFlush();
+  finFlush(); HOLD.on=false; liveClear();
   if(G.mode!=='online') return;
   if(G.phase==='over'&&$('vsDlg')&&!$('vsDlg').hidden){ NET.started=false; vsBtns(); return; }   // after the final point: just say so in the result window
   const award=peerLeft&&NET.ranked&&!NET.rated&&NET.started&&G.phase!=='over';
@@ -15977,6 +15979,50 @@ function netLost(text,peerLeft){
   showCard('lost','연결이 끊겼어요',text+'. 메인으로 돌아가서 같은 방 코드로 다시 들어가거나 새 방을 만들어 주세요.');
   if(award){ NET.rated=true; saveResult(true,NET.oppR!=null?NET.oppR:1000).then(res=>{ if(res&&!res.note&&CARD==='lost') $('menuText').innerHTML=`상대가 경기 중에 나가서 랭크전 승리로 기록됐어요 · 레이팅 ${res.delta>=0?'+':''}${res.delta} → <b>${res.rating}</b> ${tierBadge(res.rating)}`; }); }
 }
+// ---------- a dropped connection: wait, find each other again, play the point again ----------
+// Both sides stop the clock and keep their last score. While waiting each side repeats a 'back' message with its state;
+// once each has the other's, both take the same one (the one with more points played, the host's if equal), and the
+// unfinished point is served again. A page that was reloaded finds the match in 'tt3d-live' and joins the same way.
+const HOLD={on:false,t0:0,n:0,mine:null,peer:null,done:-1e9,tm:0,SEC:60,MAX:3}, LIVE_K='tt3d-live';
+function netAlive(){ return performance.now()-(NET.rx||-1e9)<3500; }
+function liveState(){ return {mid:NET.mid,sc:G.score.slice(),gm:(G.games||[0,0]).slice(),pt:(G.pts||[0,0]).slice(),fs:G.firstServer,over:G.phase==='over'?1:0,w:G.winner||0}; }
+function liveSave(){ if(!NET.mid) return; try{ localStorage.setItem(LIVE_K,JSON.stringify({at:Date.now(),code:NET.code,host:NET.host,ranked:!!NET.ranked,rated:!!NET.rated,oppR:NET.oppR,oppUid:NET.oppUid,opts:NET.opts,mc:NET.mc,holds:HOLD.n,s:liveState()})); }catch(e){} }
+function liveClear(){ try{ localStorage.removeItem(LIVE_K); }catch(e){} }
+function netWatch(){ HOLD.on=false; HOLD.n=0; HOLD.done=-1e9; NET.rx=performance.now(); liveSave(); clearInterval(HOLD.tm); HOLD.tm=setInterval(netWatchTick,500); }
+function netWatchTick(){
+  if(!NET.started||G.mode!=='online'){ clearInterval(HOLD.tm); return; }
+  if(G.phase==='over'&&!HOLD.on){ liveClear(); return; }
+  const t=performance.now(); if(!HOLD.on){ if(NET.mid&&t-NET.rx>6000) netHold(); return; }
+  const left=Math.ceil(HOLD.SEC-(t-HOLD.t0)/1000);
+  if(left<=0){ const gone=!NET.opp&&NET.linkOk!==false&&navigator.onLine!==false&&!HOLD.rejoin; HOLD.on=false; NET.mid=null; netLost(gone?'상대가 방을 나갔어요':'연결이 끊겼어요',gone); return; }
+  if(CARD==='hold') $('menuText').textContent=trS('기다리면 같은 점수에서 이어져요. 하던 포인트는 다시 해요.')+' '+left;
+  if(!document.hidden) netBackSend(); }
+function netBackSend(){ const m=Object.assign({t:'back',got:HOLD.peer?1:0},HOLD.mine||liveState()); netSendRelay(m); if(RTC.open) netSend(m); }
+function netHold(){ if(HOLD.on) return true; if(G.mode!=='online'||!NET.started||!NET.mid||G.phase==='over'||HOLD.n>=HOLD.MAX) return false;
+  if(VS.on) try{ closeVS(true); }catch(e){}
+  finFlush(); HOLD.on=true; HOLD.n++; HOLD.t0=performance.now(); HOLD.peer=null; HOLD.rejoin=false; HOLD.mine=liveState(); liveSave();
+  G.phase='pause'; G.pauseUntil=1e12; G.path=null; G.pending=null; G.toss=null; G.queuedServe=null; CHARGE[0]=null; players.forEach(p=>{ p.prep=null; p.charge=0; }); pauseClock();
+  showCard('hold','다시 연결하는 중',trS('기다리면 같은 점수에서 이어져요. 하던 포인트는 다시 해요.')+' '+HOLD.SEC); return true; }
+function netBack(m){ if(!NET.mid||m.mid!==NET.mid||G.mode!=='online') return; const i2=a=>Array.isArray(a)?[clamp(Math.round(num(a[1])),0,99),clamp(Math.round(num(a[0])),0,99)]:[0,0];
+  if(!HOLD.on){ if(G.phase==='over'||performance.now()-HOLD.done<5000){ if(!m.got||G.phase==='over'||!HOLD.echo){ HOLD.echo=true; const s=G.phase==='over'?liveState():HOLD.mine; netSendRelay(Object.assign({t:'back',got:1},s)); } return; } if(!netHold()) return; }
+  HOLD.peer={sc:i2(m.sc),gm:i2(m.gm),pt:i2(m.pt),fs:m.fs?0:1,over:!!m.over,w:m.w?0:1};
+  if(document.hidden) return;
+  if(HOLD.peer.over){ const q=HOLD.peer; G.score=q.sc; G.games=q.gm; G.pts=q.pt; HOLD.on=false; $('menu').hidden=true; CARD=null; resumeClock(); G.phase='over'; G.winner=q.w; updateBoard(); liveClear(); showOver(); return; }
+  if(!m.got){ netBackSend(); return; }
+  netBackSend(); netResume(); }
+function netResume(){ const a=HOLD.mine, b=HOLD.peer, n=x=>x.pt[0]+x.pt[1], q=n(a)===n(b)?(NET.host?a:b):n(a)>n(b)?a:b;
+  G.score=q.sc.slice(); G.games=q.gm.slice(); G.pts=q.pt.slice(); G.firstServer=q.fs; HOLD.on=false; HOLD.echo=false; HOLD.done=performance.now(); NET.rx=HOLD.done;
+  if(CARD==='hold'){ $('menu').hidden=true; CARD=null; } resumeClock(); setupServe(); updateBoard(); popup(0,'이어서 할게요','var(--gold)'); }
+// after a reload: straight back into the match that was running
+function liveTry(){ let d=null; try{ d=JSON.parse(localStorage.getItem(LIVE_K)||'null'); }catch(e){} if(!d||!d.s||!d.s.mid||Date.now()-d.at>180000){ liveClear(); return; }
+  const t0=Date.now(), end=t0+HOLD.SEC*1000; const go=async()=>{ if(Date.now()>end){ liveClear(); return; }
+    if(!BOOT.gone||!document.body.classList.contains('home')||!(NET.lobby||friendAvail()&&(ACC.sb||window.claude))){ setTimeout(go,300); return; }
+    pick={mode:'online',lv:1}; const S=d.s; liveClear();
+    await netJoin(d.code,!!d.host); if(!NET.sub) return;
+    Object.assign(NET,{ranked:d.ranked,rated:d.rated,oppR:d.oppR,oppUid:d.oppUid,opts:d.opts||NET.opts,mc:condSan(d.mc),mid:S.mid,started:true});
+    startGame(S.fs); if(VS.on) try{ closeVS(true); }catch(e){} G.score=S.sc.slice(); G.games=S.gm.slice(); G.pts=S.pt.slice(); netWatch(); HOLD.n=Math.min(HOLD.MAX-1,num(d.holds)); netHold(); HOLD.rejoin=true; updateBoard(); };
+  setTimeout(go,300); }
+setTimeout(liveTry,0);
 function netShot(path,kind){
   const sw=players[0].swing;
   netSend({t:'shot',kind,serve:path.segs.length===4,pr:!!G.pressure,pf:!!path.perfect,pw:+(path.power||0),label:path.label,
@@ -15987,11 +16033,15 @@ function netShot(path,kind){
 const num=(v,d=0)=>Number.isFinite(+v)?+v:d;
 const vec=a=>Array.isArray(a)&&a.length===3?MIR(a.map(v=>num(v))):V();
 function netHandle(m){
+  NET.rx=performance.now();
   if(m.t==='rtc'){ rtcSignal(m); return; }
   if(m.t==='ping'){ netSend({t:'pong',ts:m.ts}); return; }
   if(m.t==='pong'){ const r=performance.now()-num(m.ts,0); if(r>=0&&r<5000){ PING.rtt.push(r); if(PING.rtt.length>10) PING.rtt.shift(); netInfoDraw(); } return; }
+  if(m.t==='back'){ netBack(m); return; }
+  if(m.t==='bye'){ if(NET.started&&G.mode==='online'&&G.phase!=='over'){ HOLD.on=false; NET.mid=null; netLost('상대가 방을 나갔어요',true); } return; }
+  if(HOLD.on&&(m.t==='shot'||m.t==='toss'||m.t==='fault'||m.t==='miss'||m.t==='spos')) return;   // left over from before the stop: that point is played again
   if(m.t==='hello'){ takeOppGear(m.gear); return; }
-  if(m.t==='start'&&!NET.host){ NET.mc=condSan(m.mc); NET.opts={bo:[1,3,5].includes(m.bo)?m.bo:1,tg:[7,11,21].includes(m.tg)?m.tg:11}; netOptsDraw(); NET.started=true; NET.ranked=!!m.ranked; NET.rated=!m.ranked; if(m.ranked) rkBegin(); startGame(m.hs?1:0); return; }
+  if(m.t==='start'&&!NET.host){ NET.mc=condSan(m.mc); NET.opts={bo:[1,3,5].includes(m.bo)?m.bo:1,tg:[7,11,21].includes(m.tg)?m.tg:11}; netOptsDraw(); NET.started=true; NET.ranked=!!m.ranked; NET.rated=!m.ranked; if(m.ranked) rkBegin(); NET.mid=m.mid?String(m.mid).slice(0,12):null; startGame(m.hs?1:0); netWatch(); return; }
   if(m.t==='again'&&NET.host&&G.phase==='over'){ netStartRequest(); return; }
   if(m.t==='rematch'){ NET.oppAgain=!!m.v; if(G.phase==='over'&&!$('vsDlg').hidden) vsBtns(); vsCheck(); return; }
   if(G.mode!=='online') return;
@@ -16468,7 +16518,7 @@ function tickAt(t){
       tt.swung=true; const tc=tossPos(tt,HK);
       pl.startSwing(tt.motion||(tt.kind==='side'?(tt.curl>0?'pend':'rpend'):tt.kind==='drive'?'drive':'cut'),tt.motion==='bhserve'?'bh':'fh',tc,t,stc,true); if(pl.swing){ pl.swing.squat=!!tt.squat; pl.swing.svKind=tt.kind; pl.swing.svAim=tt.aim||0; pl.swing.svTop=tt.kind==='drive'?1:tt.kind==='side'?(tt.depth==='long'?1:-1):-1; }
     }
-    if(tt.remote&&t-tt.t0>(tt.T||TOSS_T)*HK+6) netLost('상대 응답이 없어요');
+    if(tt.remote&&t-tt.t0>(tt.T||TOSS_T)*HK+6) netHold()||netLost('상대 응답이 없어요');
     if(k>=HK&&!tt.remote){ const b=tossPos(tt,HK), pw=tt.power||0, spd=tt.focus==='speed'||tt.kind==='knuckle';
       { const cpu=isCPU(tt.side), q0=tt.q||(cpu?(Math.random()<((G.ai&&G.ai.perf)||.3)*.7?'perfect':Math.random()<.08?'poor':'good'):G.tut?'good':'poor');
         const q=q0==='poor'&&!cpu&&!G.tut&&tt.qd!=null&&tt.qd<-3.2*(tt.gw||.13)&&Math.random()<.25?'fault':q0;   // (patch_svmiss) far too early: now and then into the net; otherwise a floater the receiver can attack
@@ -16488,7 +16538,7 @@ function tickAt(t){
       players[G.receiver].startSwing(an,(pl.sig&&pl.sig.stroke)||G.stroke,aim_,t,Math.max(CONTACT_LAG,cT-t),true); if(over&&players[G.receiver].swing) players[G.receiver].swing.over=true; }
     if(G.cpuPlan&&t>=G.cpuPlan.at){const pl=G.cpuPlan;G.cpuPlan=null;G.cpuFocus=Math.random()<.55?'spin':'speed';G.cpuPop=!!pl.pop; resolveHit(G.receiver,pl.kind,t,pl.aim,pl.depth,pl.sig,pl.power||0); G.cpuPop=false;}
     if(G.phase==='flight'&&!G.pressed&&!isRemote(G.receiver)&&t>G.tHit+windowFor('cut')[1]+LATE_EXTRA) miss(G.receiver);
-    if(G.phase==='flight'&&isRemote(G.receiver)&&t>G.tHit+5) netLost('상대 응답이 없어요');
+    if(G.phase==='flight'&&isRemote(G.receiver)&&t>G.tHit+5) netHold()||netLost('상대 응답이 없어요');
   }
   if(G.pending&&t>=G.pending.at){const p=G.pending;G.pending=null;p.fn()}
   if(G.phase==='fail'&&t>=G.failUntil) awardPoint();
@@ -20335,6 +20385,7 @@ function goHome(screen){
   if(G.mainGear0){ Object.assign(GEAR[0],G.mainGear0); G.mainGear0=null; players.forEach((_,i)=>applyPaddleLook(i)); }
   // leaving a ranked game before it ends counts as a loss
   if(G.mode==='online'&&NET.started&&NET.ranked&&!NET.rated&&G.phase!=='over'){ NET.rated=true; saveResult(false,NET.oppR!=null?NET.oppR:1000); }
+  if(G.mode==='online'&&NET.started&&NET.sub){ try{ netSend({t:'bye'}); netSendRelay({t:'bye'}); }catch(e){} } HOLD.on=false; liveClear();
   $('menu').hidden=true; CARD=null; resumeClock();
   openHome(typeof screen==='string'?screen:'main');
   if(MM.queued) mmStop(); if(NET.sub) leaveRoom();
@@ -21408,6 +21459,10 @@ Object.assign(I18N.en.t,{"코스가 읽혔어요":"Read you!","역코스!":"Wron
 Object.assign(I18N.ja.t,{"코스가 읽혔어요":"読まれた！","역코스!":"逆を突いた！"});
 Object.assign(I18N.zh.t,{"코스가 읽혔어요":"被看穿了！","역코스!":"打反方向！"});
 Object.assign(I18N.zht.t,{"코스가 읽혔어요":"被看穿了！","역코스!":"打反方向！"});
+Object.assign(I18N.en.t,{"다시 연결하는 중": "Reconnecting", "기다리면 같은 점수에서 이어져요. 하던 포인트는 다시 해요.": "Please wait. The match goes on from the same score and this point is replayed.", "이어서 할게요": "Match resumed"});
+Object.assign(I18N.ja.t,{"다시 연결하는 중": "再接続中", "기다리면 같은 점수에서 이어져요. 하던 포인트는 다시 해요.": "そのままお待ちください。同じスコアから再開し、このポイントはやり直します。", "이어서 할게요": "試合再開"});
+Object.assign(I18N.zh.t,{"다시 연결하는 중": "正在重新连接", "기다리면 같은 점수에서 이어져요. 하던 포인트는 다시 해요.": "请稍候，比赛会从相同比分继续，这一分重打。", "이어서 할게요": "比赛继续"});
+Object.assign(I18N.zht.t,{"다시 연결하는 중": "正在重新連線", "기다리면 같은 점수에서 이어져요. 하던 포인트는 다시 해요.": "請稍候，比賽會從相同比分繼續，這一分重打。", "이어서 할게요": "比賽繼續"});
 Object.assign(I18N.ja.t,{"서울": "ソウル", "한강 너머로 불빛이 번지는 밤, 옥상 위의 작은 대회": "漢江の向こうに灯りがにじむ夜、屋上で開かれる小さな大会", "백세훈": "ペク・セフン", "퇴근길 인파가 빠져나갈 즈음, 빌딩 옥상에 조명이 하나씩 켜졌다.": "帰宅ラッシュが引いた頃、ビルの屋上に照明がひとつずつ灯った。", "시티 오픈. 상금은 크지 않지만, 여기서 이기면 다음 도시로 가는 초청장이 나온다.": "シティオープン。賞金は大きくないが、ここで勝てば次の都市への招待状がもらえる。", "신입이라고요? 결승까지 올라오면 그때 인사하죠.": "新人だって？決勝まで来たら、そのとき挨拶しよう。", "일단 첫 경기부터.": "まずは初戦から。", "난간 너머로 한강 바람이 올라온다. 공을 던지는 손끝이 조금 시리다.": "手すりの向こうから漢江の風が吹き上げてくる。トスする指先が少し冷たい。", "잘 부탁드립니다. 옥상은 처음이죠? 바람 조심해요.": "よろしくお願いします。屋上は初めてですよね？風に気をつけて。", "어느새 난간에 기대어 구경하는 사람들이 늘었다.": "いつの間にか、手すりにもたれて見物する人が増えていた。", "첫 판 깔끔하게 이겼다는 소문 들었어요.": "初戦をきれいに勝ったって聞きましたよ。", "결승. 반대편 대진을 쓸고 올라온 사람은 예상대로였다.": "決勝。反対側の山を勝ち上がってきたのは、予想どおりの相手だった。", "왔네요. 오늘은 봐주는 거 없습니다.": "来ましたね。今日は手加減しませんよ。", "저도요.": "こちらこそ。", "심판이 공을 건넸다. 옥상의 조명이 한 번 깜박였다.": "審判がボールを渡した。屋上の照明が一度またたいた。", "나쁘지 않았어요. 한 번 더 하면 더 재밌겠는데.": "悪くなかったですよ。もう一回やったら、もっと面白くなりそうだ。", "난간에 기대 숨을 골랐다. 아직 끝난 게 아니다.": "手すりにもたれて息を整えた。まだ終わったわけじゃない。", "트로피를 들어 올리자 발밑으로 서울의 야경이 펼쳐졌다.": "トロフィーを掲げると、足もとにソウルの夜景が広がった。", "다음은 부산이에요. 바다에서는 바람이 더 셉니다.": "次は釜山ですね。海の風はもっと強いですよ。", "초청장 봉투에는 '내셔널 컵'이라고 적혀 있었다.": "招待状の封筒には「ナショナルカップ」と書かれていた。", "부산": "釜山", "노을이 지는 해변, 전국에서 모인 선수들": "夕焼けの海辺、全国から集まった選手たち", "오세찬": "オ・セチャン", "기차에서 내리자 짠 바람이 먼저 왔다. 해변에 탁구대 여덟 대가 줄지어 서 있었다.": "列車を降りると、まず潮風が迎えてくれた。浜辺には卓球台が八台並んでいた。", "내셔널 컵. 전국 지역 대회 우승자들만 나올 수 있는 자리다.": "ナショナルカップ。全国の地方大会の優勝者だけが出られる舞台だ。", "서울에서 온 신입이죠? 모래 위 발놀림은 다르니까 각오해요.": "ソウルから来た新人ですよね？砂の上のフットワークは別物だから、覚悟してください。", "발부터 적응해야겠네요.": "まずは足から慣れないと。", "모래가 낀 신발 밑창이 미끄럽다. 한 걸음마다 몸이 느려지는 기분이다.": "砂が詰まった靴底が滑る。一歩ごとに体が重くなる気がする。", "먼저 시작하세요. 해 지기 전에 끝냅시다.": "お先にどうぞ。日が沈む前に終わらせましょう。", "해가 수평선에 걸렸다. 공이 주황색으로 보인다.": "太陽が水平線にかかった。ボールがオレンジ色に見える。", "이 시간대가 제일 힘들어요. 눈이 부시니까.": "この時間帯がいちばんきついんですよ。まぶしくて。", "결승. 반대편에서 올라온 사람은 펜을 쥐고 있었다.": "決勝。反対側から勝ち上がってきた相手は、ペンホルダーを握っていた。", "오세찬입니다. 이 해변에서 제가 제일 오래 쳤어요.": "オ・セチャンです。この浜辺でいちばん長く打ってきたのは僕です。", "그럼 많이 배우겠습니다.": "じゃあ、たくさん勉強させてもらいます。", "파도 소리 위로 첫 서브가 올라갔다.": "波の音の上に、最初のサーブが上がった。", "바다에서는 지는 날도 있는 거죠. 다시 해요.": "海では負ける日もありますよ。またやりましょう。", "젖은 모래를 털고 일어났다.": "濡れた砂を払って立ち上がった。", "해가 완전히 진 뒤에야 트로피를 받았다. 바다가 붉게 식어 가고 있었다.": "日がすっかり沈んでから、トロフィーを受け取った。海が赤く冷めていくところだった。", "다음은 상하이예요. 거기는 바람 대신 소리가 셉니다.": "次は上海です。あそこは風の代わりに音がすごいですよ。", "아시아 챔피언십. 이번에는 국경을 넘는다.": "アジア選手権。今度は国境を越える。", "상하이": "上海", "열두 나라의 국기가 걸린 체육관": "十二か国の国旗が掲げられた体育館", "저우쓰한": "周思涵", "공항에서 체육관으로 가는 길에 통역이 이름표를 건넸다. 아시아 챔피언십, 열두 나라.": "空港から体育館へ向かう途中、通訳が名札を手渡してくれた。アジア選手権、十二か国。", "체육관에 들어서자 응원 소리가 천장에서 되돌아왔다.": "体育館に入ると、声援が天井から跳ね返ってきた。", "한국에서 왔다고요? 부산 소식은 여기까지 왔어요.": "韓国から来たんですか？釜山の話はここまで届いてますよ。", "벌써요?": "もうですか？", "시차 때문에 몸이 아직 한 박자 늦다. 물을 한 모금 마시고 라켓을 쥐었다.": "時差のせいで、体がまだワンテンポ遅れている。水をひと口飲んで、ラケットを握った。", "잘 부탁합니다. 서로 좋은 경기 합시다.": "よろしくお願いします。お互いいい試合にしましょう。", "관중석 한쪽에서 처음 보는 깃발이 흔들린다. 나를 응원하는 건 아니겠지만.": "客席の一角で、見たことのない旗が揺れている。僕を応援しているわけではないだろうけど。", "4강부터는 다들 한 번쯤 떨어요. 긴장하지 마세요.": "準決勝からは、みんな一度は震えるものです。緊張しないで。", "결승. 조명이 한 단계 더 밝아졌다.": "決勝。照明がもう一段明るくなった。", "저우쓰한입니다. 결승에서 만나서 반갑네요.": "周思涵です。決勝で会えてうれしいです。", "저야말로요. 오래 기다렸어요.": "こちらこそ。ずっと待ってました。", "열두 나라의 국기 아래에서 첫 서브가 올라갔다.": "十二か国の国旗の下で、最初のサーブが上がった。", "좋은 경기였어요. 이 정도면 내년에 또 볼 수 있겠네요.": "いい試合でした。これなら来年もまた会えそうですね。", "통역이 말없이 물병을 건네주었다.": "通訳が黙って水のボトルを差し出してくれた。", "국기들이 천장에서 내려다보는 가운데 트로피가 내 손에 올라왔다.": "国旗が天井から見下ろすなか、トロフィーが僕の手に渡った。", "파리에서 봐요. 거기는 우리 같은 사람들만 부르는 곳이에요.": "パリで会いましょう。あそこは僕らみたいな人間だけが呼ばれる場所です。", "월드 파이널. 마지막 도시의 초청장이 도착했다.": "ワールドファイナル。最後の都市からの招待状が届いた。", "파리": "パリ", "세계 상위 선수만 오르는 마지막 무대": "世界のトップ選手だけが立つ最後の舞台", "엘리오 마르탱": "エリオ・マルタン", "새벽 비행기로 도착한 도시는 비에 젖어 있었다.": "早朝の便で着いた街は、雨に濡れていた。", "월드 파이널. 지난 세 도시의 우승자들이 한자리에 모인다.": "ワールドファイナル。これまでの三都市の優勝者が一堂に会する。", "경기장 로비에는 역대 우승자들의 이름이 새겨져 있었다. 마지막 칸이 아직 비어 있다.": "会場のロビーには歴代優勝者の名前が刻まれていた。最後の枠はまだ空いている。", "소문의 신입이군요. 로비의 이름 봤죠? 저 벽에 제 이름이 두 번 있어요.": "噂の新人ですね。ロビーの名前、見ました？あの壁に僕の名前は二回ありますよ。", "그 옆에 제 이름 자리도 남겨 주세요.": "その隣に、僕の名前の場所も空けておいてください。", "천장이 높아서 공이 올라갈 때마다 한참 뒤에 내려오는 것 같다.": "天井が高くて、ボールが上がるたびに、なかなか落ちてこない気がする。", "첫 경기부터 만났네요. 좋은 경기 합시다.": "初戦から当たりましたね。いい試合にしましょう。", "객석이 가득 찼다. 점수가 날 때마다 박수가 다른 방향에서 터진다.": "客席は満員だ。点が入るたびに、拍手が別の方向から湧き起こる。", "여기까지 오면 누가 이겨도 이상하지 않아요.": "ここまで来たら、誰が勝ってもおかしくありません。", "결승. 코트로 올라가는 통로의 불이 꺼지고 이름이 불린다.": "決勝。コートへ続く通路の明かりが消え、名前が呼ばれる。", "엘리오 마르탱. 로비의 그 이름이에요.": "エリオ・マルタン。ロビーのあの名前です。", "오늘 하나 더 새겨질 거예요.": "今日、もうひとつ刻まれますよ。", "이긴 사람의 이름만 벽에 남는다. 코트 위에서 서로 고개를 숙였다.": "壁に残るのは勝った者の名前だけ。コートの上で、互いに頭を下げた。", "여기서 지는 건 부끄러운 일이 아니에요. 또 와요.": "ここで負けるのは恥ずかしいことじゃありません。また来てください。", "로비의 빈 칸은 아직 비어 있다.": "ロビーの空いた枠は、まだ空いたままだ。", "이름이 불렸고, 로비의 벽에 한 줄이 더 새겨졌다.": "名前が呼ばれ、ロビーの壁にもう一行が刻まれた。", "이제 당신도 이 벽의 사람이에요.": "これであなたも、この壁の一員です。", "네 도시를 돌아, 처음 서울 옥상의 바람을 떠올렸다. 그때처럼 손끝이 시렸다.": "四つの都市を巡り終えて、最初のソウルの屋上の風を思い出した。あのときのように、指先が冷たかった。", "한도윤": "ハン・ドユン", "서지호": "ソ・ジホ", "윤태민": "ユン・テミン", "강현우": "カン・ヒョヌ", "미즈노 하루토": "水野陽翔", "가타오카 렌": "片岡蓮", "구로사와 유마": "黒沢悠真", "이시다 소타": "石田蒼太", "자오밍위": "趙明宇", "루하오란": "陸浩然", "펑쯔쉬안": "彭子萱", "쉬자러": "許嘉楽", "루카스 브레너": "ルーカス・ブレナー", "요나스 팔크": "ヨナス・ファルク", "에리크 린드크비스트": "エリク・リンドクヴィスト", "오스카르 뉘베리": "オスカル・ニューベリ", "위고 메르시에": "ユーゴ・メルシエ", "테오 가르니에": "テオ・ガルニエ", "치아구 모우라": "チアゴ・モウラ", "하파엘 린스": "ハファエル・リンス", "오마르 파티": "オマル・ファティ", "유세프 아델": "ユセフ・アデル", "아르준 메타": "アルジュン・メータ", "로한 아이어": "ローハン・アイヤー", "이선 콜": "イーサン・コール", "라이언 브룩스": "ライアン・ブルックス", "린보한": "林柏翰", "천위팅": "陳雨婷", "탄웨이제": "譚偉傑", "툰데 오카포": "トゥンデ・オカフォー", "주앙 페하스": "ジョアン・ペハス", "마테이 노바크": "マテイ・ノヴァーク", "도시를 옮겨 가며 여는 8인 토너먼트예요. 이기면 다음 라운드, 우승하면 트로피와 다음 도시가 열려요. 결승에서는 그 도시의 라이벌이 기다려요. 지면 탈락이지만 한 번 더 도전할 수 있어요.": "都市を巡って開かれる8人トーナメントです。勝てば次のラウンドへ、優勝すればトロフィーと次の都市が開きます。決勝ではその都市のライバルが待っています。負けたら敗退ですが、もう一度挑戦できます。", "라이벌": "ライバル", "건너뛰기": "スキップ"});
 Object.assign(I18N.zh.t,{"서울": "首尔", "한강 너머로 불빛이 번지는 밤, 옥상 위의 작은 대회": "汉江对岸灯火晕开的夜晚，屋顶上的小型比赛", "백세훈": "白世勋", "퇴근길 인파가 빠져나갈 즈음, 빌딩 옥상에 조명이 하나씩 켜졌다.": "下班的人潮渐渐散去时，大楼屋顶的灯一盏盏亮了起来。", "시티 오픈. 상금은 크지 않지만, 여기서 이기면 다음 도시로 가는 초청장이 나온다.": "城市公开赛。奖金不多，但在这里赢了，就能拿到去下一座城市的邀请函。", "신입이라고요? 결승까지 올라오면 그때 인사하죠.": "新人？等你打进决赛，我们再打招呼吧。", "일단 첫 경기부터.": "先打好第一场再说。", "난간 너머로 한강 바람이 올라온다. 공을 던지는 손끝이 조금 시리다.": "汉江的风从栏杆外吹上来。抛球的指尖有点冰。", "잘 부탁드립니다. 옥상은 처음이죠? 바람 조심해요.": "请多指教。第一次在屋顶打吧？小心风。", "어느새 난간에 기대어 구경하는 사람들이 늘었다.": "不知不觉，靠在栏杆边看球的人多了起来。", "첫 판 깔끔하게 이겼다는 소문 들었어요.": "听说你第一场赢得很漂亮。", "결승. 반대편 대진을 쓸고 올라온 사람은 예상대로였다.": "决赛。从另一半区一路横扫上来的，果然是他。", "왔네요. 오늘은 봐주는 거 없습니다.": "你来了。今天我可不会手下留情。", "저도요.": "我也是。", "심판이 공을 건넸다. 옥상의 조명이 한 번 깜박였다.": "裁判递过球来。屋顶的灯闪了一下。", "나쁘지 않았어요. 한 번 더 하면 더 재밌겠는데.": "打得不错。再来一次应该会更有意思。", "난간에 기대 숨을 골랐다. 아직 끝난 게 아니다.": "靠在栏杆上喘口气。还没有结束。", "트로피를 들어 올리자 발밑으로 서울의 야경이 펼쳐졌다.": "举起奖杯的那一刻，首尔的夜景在脚下铺展开来。", "다음은 부산이에요. 바다에서는 바람이 더 셉니다.": "下一站是釜山。海边的风更大。", "초청장 봉투에는 '내셔널 컵'이라고 적혀 있었다.": "邀请函的信封上写着“全国杯”。", "부산": "釜山", "노을이 지는 해변, 전국에서 모인 선수들": "晚霞下的海滩，来自全国的选手", "오세찬": "吴世灿", "기차에서 내리자 짠 바람이 먼저 왔다. 해변에 탁구대 여덟 대가 줄지어 서 있었다.": "一下火车，先迎上来的是带着咸味的风。海滩上并排摆着八张球台。", "내셔널 컵. 전국 지역 대회 우승자들만 나올 수 있는 자리다.": "全国杯。只有各地比赛的冠军才能站上这里。", "서울에서 온 신입이죠? 모래 위 발놀림은 다르니까 각오해요.": "你就是从首尔来的新人吧？沙地上的步法可不一样，做好准备。", "발부터 적응해야겠네요.": "看来得先让脚适应一下。", "모래가 낀 신발 밑창이 미끄럽다. 한 걸음마다 몸이 느려지는 기분이다.": "鞋底卡着沙子，有点滑。每迈一步都觉得身体慢了半拍。", "먼저 시작하세요. 해 지기 전에 끝냅시다.": "你先开始吧。趁太阳下山前打完。", "해가 수평선에 걸렸다. 공이 주황색으로 보인다.": "太阳挂在了海平线上。球看起来是橙色的。", "이 시간대가 제일 힘들어요. 눈이 부시니까.": "这个时间段最难打了。晃眼睛。", "결승. 반대편에서 올라온 사람은 펜을 쥐고 있었다.": "决赛。从另一边打上来的人，握的是直拍。", "오세찬입니다. 이 해변에서 제가 제일 오래 쳤어요.": "我是吴世灿。在这片海滩上，打得最久的就是我。", "그럼 많이 배우겠습니다.": "那我就好好学习了。", "파도 소리 위로 첫 서브가 올라갔다.": "伴着海浪声，第一个发球抛了起来。", "바다에서는 지는 날도 있는 거죠. 다시 해요.": "在海边，总有输的日子。再来吧。", "젖은 모래를 털고 일어났다.": "拍掉湿沙，站了起来。", "해가 완전히 진 뒤에야 트로피를 받았다. 바다가 붉게 식어 가고 있었다.": "太阳完全落下后，我才接过奖杯。海面的红色正一点点冷却。", "다음은 상하이예요. 거기는 바람 대신 소리가 셉니다.": "下一站是上海。那里没有风，但声音很大。", "아시아 챔피언십. 이번에는 국경을 넘는다.": "亚洲锦标赛。这次要跨出国门了。", "상하이": "上海", "열두 나라의 국기가 걸린 체육관": "挂着十二国国旗的体育馆", "저우쓰한": "周思涵", "공항에서 체육관으로 가는 길에 통역이 이름표를 건넸다. 아시아 챔피언십, 열두 나라.": "从机场去体育馆的路上，翻译递来了名牌。亚洲锦标赛，十二个国家。", "체육관에 들어서자 응원 소리가 천장에서 되돌아왔다.": "一走进体育馆，加油声就从天花板上反弹回来。", "한국에서 왔다고요? 부산 소식은 여기까지 왔어요.": "你是从韩国来的？釜山的消息都传到这里了。", "벌써요?": "这么快？", "시차 때문에 몸이 아직 한 박자 늦다. 물을 한 모금 마시고 라켓을 쥐었다.": "因为时差，身体还慢半拍。喝了一口水，握紧球拍。", "잘 부탁합니다. 서로 좋은 경기 합시다.": "请多指教。我们都打一场好球吧。", "관중석 한쪽에서 처음 보는 깃발이 흔들린다. 나를 응원하는 건 아니겠지만.": "观众席一角飘着一面没见过的旗子。大概不是在为我加油吧。", "4강부터는 다들 한 번쯤 떨어요. 긴장하지 마세요.": "到了半决赛，谁都会紧张一下。放轻松。", "결승. 조명이 한 단계 더 밝아졌다.": "决赛。灯光又亮了一档。", "저우쓰한입니다. 결승에서 만나서 반갑네요.": "我是周思涵。很高兴在决赛遇到你。", "저야말로요. 오래 기다렸어요.": "我才是。等这一刻很久了。", "열두 나라의 국기 아래에서 첫 서브가 올라갔다.": "在十二国国旗下，第一个发球抛了起来。", "좋은 경기였어요. 이 정도면 내년에 또 볼 수 있겠네요.": "打得很好。照这样，明年还能再见吧。", "통역이 말없이 물병을 건네주었다.": "翻译默默地递来一瓶水。", "국기들이 천장에서 내려다보는 가운데 트로피가 내 손에 올라왔다.": "在天花板上那些国旗的注视下，奖杯落到了我手里。", "파리에서 봐요. 거기는 우리 같은 사람들만 부르는 곳이에요.": "巴黎见。那里只邀请我们这样的人。", "월드 파이널. 마지막 도시의 초청장이 도착했다.": "世界总决赛。最后一座城市的邀请函到了。", "파리": "巴黎", "세계 상위 선수만 오르는 마지막 무대": "只有世界顶尖选手才能登上的最后舞台", "엘리오 마르탱": "埃利奥·马丁", "새벽 비행기로 도착한 도시는 비에 젖어 있었다.": "搭清晨航班抵达时，这座城市正被雨打湿。", "월드 파이널. 지난 세 도시의 우승자들이 한자리에 모인다.": "世界总决赛。前三座城市的冠军齐聚一堂。", "경기장 로비에는 역대 우승자들의 이름이 새겨져 있었다. 마지막 칸이 아직 비어 있다.": "场馆大厅刻着历届冠军的名字。最后一格还空着。", "소문의 신입이군요. 로비의 이름 봤죠? 저 벽에 제 이름이 두 번 있어요.": "你就是传说中的新人吧。看到大厅里的名字了吗？那面墙上有两次是我的名字。", "그 옆에 제 이름 자리도 남겨 주세요.": "那旁边也给我留个位置吧。", "천장이 높아서 공이 올라갈 때마다 한참 뒤에 내려오는 것 같다.": "天花板太高了，每次球飞上去，好像要过很久才落下来。", "첫 경기부터 만났네요. 좋은 경기 합시다.": "第一场就碰上了。好好打一场吧。", "객석이 가득 찼다. 점수가 날 때마다 박수가 다른 방향에서 터진다.": "观众席坐满了。每得一分，掌声都从不同的方向响起。", "여기까지 오면 누가 이겨도 이상하지 않아요.": "到了这一步，谁赢都不奇怪。", "결승. 코트로 올라가는 통로의 불이 꺼지고 이름이 불린다.": "决赛。通往球场的通道灯光熄灭，名字被喊了出来。", "엘리오 마르탱. 로비의 그 이름이에요.": "埃利奥·马丁。就是大厅里那个名字。", "오늘 하나 더 새겨질 거예요.": "今天还会再多刻一个。", "이긴 사람의 이름만 벽에 남는다. 코트 위에서 서로 고개를 숙였다.": "只有赢家的名字会留在墙上。我们在球台前互相点头致意。", "여기서 지는 건 부끄러운 일이 아니에요. 또 와요.": "在这里输球并不丢人。下次再来。", "로비의 빈 칸은 아직 비어 있다.": "大厅里的那一格，依然空着。", "이름이 불렸고, 로비의 벽에 한 줄이 더 새겨졌다.": "名字被念出，大厅的墙上又多刻了一行。", "이제 당신도 이 벽의 사람이에요.": "现在你也是这面墙上的人了。", "네 도시를 돌아, 처음 서울 옥상의 바람을 떠올렸다. 그때처럼 손끝이 시렸다.": "走完四座城市，我想起了最初首尔屋顶上的风。指尖又像那时一样冰凉。", "한도윤": "韩道允", "서지호": "徐智浩", "윤태민": "尹泰民", "강현우": "姜贤宇", "미즈노 하루토": "水野阳翔", "가타오카 렌": "片冈莲", "구로사와 유마": "黑泽悠真", "이시다 소타": "石田苍太", "자오밍위": "赵明宇", "루하오란": "陆浩然", "펑쯔쉬안": "彭子萱", "쉬자러": "许嘉乐", "루카스 브레너": "卢卡斯·布伦纳", "요나스 팔크": "约纳斯·法尔克", "에리크 린드크비스트": "埃里克·林德奎斯特", "오스카르 뉘베리": "奥斯卡·尼贝里", "위고 메르시에": "雨果·梅西耶", "테오 가르니에": "泰奥·加尼耶", "치아구 모우라": "蒂亚戈·莫拉", "하파엘 린스": "拉斐尔·林斯", "오마르 파티": "奥马尔·法蒂", "유세프 아델": "优素福·阿德尔", "아르준 메타": "阿尔琼·梅塔", "로한 아이어": "罗汉·艾耶", "이선 콜": "伊森·科尔", "라이언 브룩스": "瑞安·布鲁克斯", "린보한": "林柏翰", "천위팅": "陈雨婷", "탄웨이제": "谭伟杰", "툰데 오카포": "通德·奥卡福", "주앙 페하스": "若昂·佩哈斯", "마테이 노바크": "马泰·诺瓦克", "도시를 옮겨 가며 여는 8인 토너먼트예요. 이기면 다음 라운드, 우승하면 트로피와 다음 도시가 열려요. 결승에서는 그 도시의 라이벌이 기다려요. 지면 탈락이지만 한 번 더 도전할 수 있어요.": "在各座城市举办的8人淘汰赛。赢了进入下一轮，夺冠就能拿到奖杯并解锁下一座城市。决赛里，那座城市的对手在等着你。输了就会出局，但可以再挑战一次。", "라이벌": "劲敌", "건너뛰기": "跳过"});
 Object.assign(I18N.zht.t,{"서울": "首爾", "한강 너머로 불빛이 번지는 밤, 옥상 위의 작은 대회": "漢江對岸燈火暈開的夜晚，屋頂上的小型比賽", "백세훈": "白世勳", "퇴근길 인파가 빠져나갈 즈음, 빌딩 옥상에 조명이 하나씩 켜졌다.": "下班的人潮漸漸散去時，大樓屋頂的燈一盞盞亮了起來。", "시티 오픈. 상금은 크지 않지만, 여기서 이기면 다음 도시로 가는 초청장이 나온다.": "城市公開賽。獎金不多，但在這裡贏了，就能拿到去下一座城市的邀請函。", "신입이라고요? 결승까지 올라오면 그때 인사하죠.": "新人？等你打進決賽，我們再打招呼吧。", "일단 첫 경기부터.": "先打好第一場再說。", "난간 너머로 한강 바람이 올라온다. 공을 던지는 손끝이 조금 시리다.": "漢江的風從欄杆外吹上來。拋球的指尖有點冰。", "잘 부탁드립니다. 옥상은 처음이죠? 바람 조심해요.": "請多指教。第一次在屋頂打吧？小心風。", "어느새 난간에 기대어 구경하는 사람들이 늘었다.": "不知不覺，靠在欄杆邊看球的人多了起來。", "첫 판 깔끔하게 이겼다는 소문 들었어요.": "聽說你第一場贏得很漂亮。", "결승. 반대편 대진을 쓸고 올라온 사람은 예상대로였다.": "決賽。從另一半區一路橫掃上來的，果然是他。", "왔네요. 오늘은 봐주는 거 없습니다.": "你來了。今天我可不會手下留情。", "저도요.": "我也是。", "심판이 공을 건넸다. 옥상의 조명이 한 번 깜박였다.": "裁判遞過球來。屋頂的燈閃了一下。", "나쁘지 않았어요. 한 번 더 하면 더 재밌겠는데.": "打得不錯。再來一次應該會更有意思。", "난간에 기대 숨을 골랐다. 아직 끝난 게 아니다.": "靠在欄杆上喘口氣。還沒有結束。", "트로피를 들어 올리자 발밑으로 서울의 야경이 펼쳐졌다.": "舉起獎盃的那一刻，首爾的夜景在腳下鋪展開來。", "다음은 부산이에요. 바다에서는 바람이 더 셉니다.": "下一站是釜山。海邊的風更大。", "초청장 봉투에는 '내셔널 컵'이라고 적혀 있었다.": "邀請函的信封上寫著「全國盃」。", "부산": "釜山", "노을이 지는 해변, 전국에서 모인 선수들": "晚霞下的海灘，來自全國的選手", "오세찬": "吳世燦", "기차에서 내리자 짠 바람이 먼저 왔다. 해변에 탁구대 여덟 대가 줄지어 서 있었다.": "一下火車，先迎上來的是帶著鹹味的風。海灘上並排擺著八張球桌。", "내셔널 컵. 전국 지역 대회 우승자들만 나올 수 있는 자리다.": "全國盃。只有各地比賽的冠軍才能站上這裡。", "서울에서 온 신입이죠? 모래 위 발놀림은 다르니까 각오해요.": "你就是從首爾來的新人吧？沙地上的步法可不一樣，做好準備。", "발부터 적응해야겠네요.": "看來得先讓腳適應一下。", "모래가 낀 신발 밑창이 미끄럽다. 한 걸음마다 몸이 느려지는 기분이다.": "鞋底卡著沙子，有點滑。每邁一步都覺得身體慢了半拍。", "먼저 시작하세요. 해 지기 전에 끝냅시다.": "你先開始吧。趁太陽下山前打完。", "해가 수평선에 걸렸다. 공이 주황색으로 보인다.": "太陽掛在了海平線上。球看起來是橘色的。", "이 시간대가 제일 힘들어요. 눈이 부시니까.": "這個時段最難打了。很刺眼。", "결승. 반대편에서 올라온 사람은 펜을 쥐고 있었다.": "決賽。從另一邊打上來的人，握的是直拍。", "오세찬입니다. 이 해변에서 제가 제일 오래 쳤어요.": "我是吳世燦。在這片海灘上，打得最久的就是我。", "그럼 많이 배우겠습니다.": "那我就好好學習了。", "파도 소리 위로 첫 서브가 올라갔다.": "伴著海浪聲，第一個發球拋了起來。", "바다에서는 지는 날도 있는 거죠. 다시 해요.": "在海邊，總有輸的日子。再來吧。", "젖은 모래를 털고 일어났다.": "拍掉濕沙，站了起來。", "해가 완전히 진 뒤에야 트로피를 받았다. 바다가 붉게 식어 가고 있었다.": "太陽完全落下後，我才接過獎盃。海面的紅色正一點點冷卻。", "다음은 상하이예요. 거기는 바람 대신 소리가 셉니다.": "下一站是上海。那裡沒有風，但聲音很大。", "아시아 챔피언십. 이번에는 국경을 넘는다.": "亞洲錦標賽。這次要跨出國門了。", "상하이": "上海", "열두 나라의 국기가 걸린 체육관": "掛著十二國國旗的體育館", "저우쓰한": "周思涵", "공항에서 체육관으로 가는 길에 통역이 이름표를 건넸다. 아시아 챔피언십, 열두 나라.": "從機場去體育館的路上，翻譯遞來了名牌。亞洲錦標賽，十二個國家。", "체육관에 들어서자 응원 소리가 천장에서 되돌아왔다.": "一走進體育館，加油聲就從天花板上反彈回來。", "한국에서 왔다고요? 부산 소식은 여기까지 왔어요.": "你是從韓國來的？釜山的消息都傳到這裡了。", "벌써요?": "這麼快？", "시차 때문에 몸이 아직 한 박자 늦다. 물을 한 모금 마시고 라켓을 쥐었다.": "因為時差，身體還慢半拍。喝了一口水，握緊球拍。", "잘 부탁합니다. 서로 좋은 경기 합시다.": "請多指教。我們都打一場好球吧。", "관중석 한쪽에서 처음 보는 깃발이 흔들린다. 나를 응원하는 건 아니겠지만.": "觀眾席一角飄著一面沒見過的旗子。大概不是在為我加油吧。", "4강부터는 다들 한 번쯤 떨어요. 긴장하지 마세요.": "到了準決賽，誰都會緊張一下。放輕鬆。", "결승. 조명이 한 단계 더 밝아졌다.": "決賽。燈光又亮了一階。", "저우쓰한입니다. 결승에서 만나서 반갑네요.": "我是周思涵。很高興在決賽遇到你。", "저야말로요. 오래 기다렸어요.": "我才是。等這一刻很久了。", "열두 나라의 국기 아래에서 첫 서브가 올라갔다.": "在十二國國旗下，第一個發球拋了起來。", "좋은 경기였어요. 이 정도면 내년에 또 볼 수 있겠네요.": "打得很好。照這樣，明年還能再見吧。", "통역이 말없이 물병을 건네주었다.": "翻譯默默地遞來一瓶水。", "국기들이 천장에서 내려다보는 가운데 트로피가 내 손에 올라왔다.": "在天花板上那些國旗的注視下，獎盃落到了我手裡。", "파리에서 봐요. 거기는 우리 같은 사람들만 부르는 곳이에요.": "巴黎見。那裡只邀請我們這樣的人。", "월드 파이널. 마지막 도시의 초청장이 도착했다.": "世界總決賽。最後一座城市的邀請函到了。", "파리": "巴黎", "세계 상위 선수만 오르는 마지막 무대": "只有世界頂尖選手才能登上的最後舞台", "엘리오 마르탱": "埃利奧·馬丁", "새벽 비행기로 도착한 도시는 비에 젖어 있었다.": "搭清晨班機抵達時，這座城市正被雨打濕。", "월드 파이널. 지난 세 도시의 우승자들이 한자리에 모인다.": "世界總決賽。前三座城市的冠軍齊聚一堂。", "경기장 로비에는 역대 우승자들의 이름이 새겨져 있었다. 마지막 칸이 아직 비어 있다.": "場館大廳刻著歷屆冠軍的名字。最後一格還空著。", "소문의 신입이군요. 로비의 이름 봤죠? 저 벽에 제 이름이 두 번 있어요.": "你就是傳說中的新人吧。看到大廳裡的名字了嗎？那面牆上有兩次是我的名字。", "그 옆에 제 이름 자리도 남겨 주세요.": "那旁邊也給我留個位置吧。", "천장이 높아서 공이 올라갈 때마다 한참 뒤에 내려오는 것 같다.": "天花板太高了，每次球飛上去，好像要過很久才落下來。", "첫 경기부터 만났네요. 좋은 경기 합시다.": "第一場就碰上了。好好打一場吧。", "객석이 가득 찼다. 점수가 날 때마다 박수가 다른 방향에서 터진다.": "觀眾席坐滿了。每得一分，掌聲都從不同的方向響起。", "여기까지 오면 누가 이겨도 이상하지 않아요.": "到了這一步，誰贏都不奇怪。", "결승. 코트로 올라가는 통로의 불이 꺼지고 이름이 불린다.": "決賽。通往球場的通道燈光熄滅，名字被喊了出來。", "엘리오 마르탱. 로비의 그 이름이에요.": "埃利奧·馬丁。就是大廳裡那個名字。", "오늘 하나 더 새겨질 거예요.": "今天還會再多刻一個。", "이긴 사람의 이름만 벽에 남는다. 코트 위에서 서로 고개를 숙였다.": "只有贏家的名字會留在牆上。我們在球桌前互相點頭致意。", "여기서 지는 건 부끄러운 일이 아니에요. 또 와요.": "在這裡輸球並不丟人。下次再來。", "로비의 빈 칸은 아직 비어 있다.": "大廳裡的那一格，依然空著。", "이름이 불렸고, 로비의 벽에 한 줄이 더 새겨졌다.": "名字被念出，大廳的牆上又多刻了一行。", "이제 당신도 이 벽의 사람이에요.": "現在你也是這面牆上的人了。", "네 도시를 돌아, 처음 서울 옥상의 바람을 떠올렸다. 그때처럼 손끝이 시렸다.": "走完四座城市，我想起了最初首爾屋頂上的風。指尖又像那時一樣冰涼。", "한도윤": "韓道允", "서지호": "徐智浩", "윤태민": "尹泰民", "강현우": "姜賢宇", "미즈노 하루토": "水野陽翔", "가타오카 렌": "片岡蓮", "구로사와 유마": "黑澤悠真", "이시다 소타": "石田蒼太", "자오밍위": "趙明宇", "루하오란": "陸浩然", "펑쯔쉬안": "彭子萱", "쉬자러": "許嘉樂", "루카스 브레너": "盧卡斯·布倫納", "요나스 팔크": "約納斯·法爾克", "에리크 린드크비스트": "埃里克·林德奎斯特", "오스카르 뉘베리": "奧斯卡·尼貝里", "위고 메르시에": "雨果·梅西耶", "테오 가르니에": "泰奧·加尼耶", "치아구 모우라": "蒂亞戈·莫拉", "하파엘 린스": "拉斐爾·林斯", "오마르 파티": "奧馬爾·法蒂", "유세프 아델": "優素福·阿德爾", "아르준 메타": "阿爾瓊·梅塔", "로한 아이어": "羅漢·艾耶", "이선 콜": "伊森·科爾", "라이언 브룩스": "瑞安·布魯克斯", "린보한": "林柏翰", "천위팅": "陳雨婷", "탄웨이제": "譚偉傑", "툰데 오카포": "通德·奧卡福", "주앙 페하스": "若昂·佩哈斯", "마테이 노바크": "馬泰·諾瓦克", "도시를 옮겨 가며 여는 8인 토너먼트예요. 이기면 다음 라운드, 우승하면 트로피와 다음 도시가 열려요. 결승에서는 그 도시의 라이벌이 기다려요. 지면 탈락이지만 한 번 더 도전할 수 있어요.": "在各座城市舉辦的8人淘汰賽。贏了進入下一輪，奪冠就能拿到獎盃並解鎖下一座城市。決賽裡，那座城市的對手在等著你。輸了就會出局，但可以再挑戰一次。", "라이벌": "勁敵", "건너뛰기": "跳過"});
