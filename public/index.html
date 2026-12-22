@@ -22204,7 +22204,11 @@ players.forEach(a=>{ a.sknOn=true; sknDress(a); });
 { const pr=pvRefresh; pvRefresh=function(){ const r=pr(); if(PV.ath&&PV.ath.skn) PV.ath.skn.g.visible=PV.mode==='kit'; return r; }; }
 // faces need light from where one looks: a soft lamp by the camera of the locker room and of the portraits
 const sknLamp=(sc,cam,i)=>{ const l=new T.DirectionalLight(0xfff1e4,i); l.name='face'; sc.add(l,l.target); const f=()=>{ l.position.copy(cam.position); l.position.y+=.35; l.target.position.set(0,1.1,0); }; return f; };
-{ const pi=pvInit; pvInit=function(){ const had=PV.r, ok=pi(); if(ok&&!had){ const f=sknLamp(PV.sc,PV.cam,.95), rr=PV.r.render.bind(PV.r); PV.r.render=(sc,cam)=>{ if(sc===PV.sc) f(); rr(sc,cam); }; } return ok; }; }
+// zooming in on the player of the locker room moves up to the face (it used to slide out of the top of the picture)
+const pvClose=cam=>{ const k=PV.mode==='kit'&&!PV.focus&&PV.ath.m.head?clamp((1-(PV.zoom||1))/.45,0,1)*(1-(PV.fk||0)):0; if(k<.001) return;
+  const e=k*k*(3-2*k), o=V(0,PV.fy==null?.92:PV.fy,0), h=PV.ath.m.head.getWorldPosition(V()); h.y-=.04; h.sub(o).multiplyScalar(e);
+  cam.position.sub(o).multiplyScalar(1-.45*e).add(o).add(h); };
+{ const pi=pvInit; pvInit=function(){ const had=PV.r, ok=pi(); if(ok&&!had){ const f=sknLamp(PV.sc,PV.cam,.95), rr=PV.r.render.bind(PV.r); PV.r.render=(sc,cam)=>{ if(sc===PV.sc){ pvClose(cam); f(); } rr(sc,cam); }; } return ok; }; }
 // portraits are drawn in one go, so the models are fetched ahead, one at a time once the game is up; a portrait asked for before that shows the old figure and is not kept
 { const es=portraitExprSpec; portraitExprSpec=function(...x){ const r=es(...x); return SKN.on?{...r,lookY:r.lookY+.06,camY:r.camY+.03,fov:r.fov*1.05}:r; };     // the new heads sit a little higher
   const po=portraitOf; let done=false;
