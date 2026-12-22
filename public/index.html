@@ -7336,7 +7336,7 @@ function drawTrail(style,tc,t,on){
   const glow=style.startsWith('r-');
   const isBead=BEAD_TRAIL_RE.test(style);
   const ptsSrc=G.trailPts, len=ptsSrc.length;
-  const boost=G.trailBoost||0, spd=G.ballSpd||0;
+  const hard=G.phase==='flight'&&G.inInfo?(G.inInfo.pw||0):0, boost=Math.max(G.trailBoost||0,hard), spd=G.ballSpd||0;
   const spdK=clamp((spd-1.6)/7.8,0,1);
   // Continuous tapered ribbon: primary look for basic & non-bead trails, subtle connecting core under particle trails
   if(on&&len>=3){
@@ -7358,8 +7358,8 @@ function drawTrail(style,tc,t,on){
     const headFade=clamp(.35+awayDot*.65,0,1);
     const isInk=style==='r-ink', isPulse=style==='r-pulse';
     const pulseK=isPulse?(1+.24*Math.sin(t*24)):1;
-    const halfW=BALL_R*(isBead?.78:(.95+.78*spdK+.48*boost))*pulseK;
-    const outerOp=isBead?(.22+.14*spdK):(isInk?.78:clamp(.38+.28*spdK+.18*boost,0,.84));
+    const halfW=BALL_R*(isBead?.78:(1.05+.8*spdK+.55*boost))*pulseK;
+    const outerOp=isBead?(.22+.14*spdK):(isInk?.78:clamp(.46+.28*spdK+.24*boost,0,.9));
     const coreCol=isInk?0x262936:(boost>.45||spdK>.65)?0xfff3c8:0xffffff;
     const colUse=isInk?0x1b1e29:tc;
     updateRibbonMesh(RIBBON.outer,RIBBON.pts,n,halfW,.82,colUse,coreCol,outerOp,isInk?.15:(.28+.38*spdK+.24*boost),headFade);
@@ -12495,13 +12495,13 @@ function pathHorizV(path,t){
 // ---- one physics for every flight (realistic Earth gravity, Magnus dip/lift, quadratic air drag & spin bounce kick) ----
 // Each segment keeps its start, end and duration (so timing windows stay fair & exact), while launch speed, air braking,
 // topspin late-dip, backspin Magnus lift/check, and low topspin bounce kick behave like a real 2.7 g table tennis ball.
-const PHYS={G:3.85,drag:.46,corTop:.66,cor0:.83,corBack:.81,corFloor:.72};
+const PHYS={G:3.85,drag:.46,corTop:.72,cor0:.83,corBack:.87,corFloor:.72};
 function physPath(path,o){
   o=o||{}; const segs=path&&path.segs; if(!segs||!segs.length) return path;
   const info=path.info||{}, top=info.top||0, str=Math.min(2,(info.str==null?1:info.str)*(o.spin||1));
   // Magnus vertical pull: heavy topspin adds downward acceleration; heavy backspin provides upward lift (flat chop glide)
-  const mul=info.smash?.76:clamp(1+.44*top*str,.46,1.88), G0=PHYS.G*mul, gLo=PHYS.G*.40, gHi=PHYS.G*2.7;
-  const corBase=top>.3?Math.max(.56,PHYS.corTop-.08*Math.max(0,str-1)):top<-.3?(info.depth==='short'?.70:PHYS.corBack):PHYS.cor0;
+  const mul=info.smash?1.05:clamp(1+.44*top*str,.46,1.88), G0=PHYS.G*mul, gLo=PHYS.G*.40, gHi=PHYS.G*2.7;
+  const corBase=top>.3?Math.max(.56,PHYS.corTop-.08*Math.max(0,str-1)):top<-.3?(info.depth==='short'?.78:PHYS.corBack):PHYS.cor0;
   const cor=corBase*(o.cor||1);   // heavy topspin bites & skids low; short backspin settles softly instead of popping up
   const D=segs.map(g=>g.b.clone().sub(g.a)), Y=segs.map(g=>g.b.y);              // displacements and end heights, before anything moves
   let vEnd=null, prevEnd=null, tAcc=0, gWas=0;                                    // gWas: the pull in the flight before the bounce
@@ -12584,7 +12584,7 @@ function shotPath(hitter,from,kind,speed,q){
     hp.p.x=clamp(c.x+(c.x-from.x)*(Math.abs(hp.p.z)-Math.abs(c.z))/(Math.abs(from.z)+Math.abs(c.z)),-1.05,1.05);
     hp.stroke=strokeFor(rcv,hp.p.x);
     T1=CV.T1; T2=CV.T2; a1=clearArc(from,bounce,CV.a1); a2=Math.max(.1,(hp.p.y-bounce.y)/4*1.2); q.cv=cv;
-    bounceKick=.78;
+    bounceKick=beatKick=.82;
   }else{
     c=chooseCourse(hitter,kind,q);
     bounce=V(c.x,TH+BALL_R,c.z); hp=hitPointFor(rcv,c.x,c.z,from.x,kind==='side'?'drive':kind,dp);
@@ -12666,7 +12666,7 @@ function shotPath(hitter,from,kind,speed,q){
       bounceKick=clamp(.94+.03*spE+.03*lpE,.90,1);
     }else{
       beatKick=clamp(1.05+.07*spE+.08*lpE+(isOpenLoop?.04:0)+(q.perfect?.03:0),1.02,1.22);
-      bounceKick=clamp(.985+.03*spE+.035*lpE+(isOpenLoop?.015:0)+(q.perfect?.01:0),.97,1.06);
+      bounceKick=clamp(1.01+.03*spE+.035*lpE+(isOpenLoop?.015:0)+(q.perfect?.015:0),.99,1.07);
     }
     T2=.28;   // exact T2 solved right after final hp & dragK below
   }
@@ -12745,8 +12745,8 @@ function shotPath(hitter,from,kind,speed,q){
   // Real aerodynamic drag (2.7g 40mm ball) & exact bounce-velocity-coupled T2
   const d1_xz=Math.hypot(bounce.x-from.x,bounce.z-from.z), d2_xz=Math.hypot(hp.p.x-bounce.x,hp.p.z-bounce.z);
   const spinMag=q.chance?.2:q.smash?.35:clamp((q.spin||1)*(1+.35*(q.loop||0))+(q.chop?.35:0),.5,2);
-  const pwK=k==='drive'?clamp(q.power||0,0,1):0;   // a charged drive leaves the racket much faster and brakes in the air
-  const dragA=clamp(airDragFor(d1_xz,spinMag,q.smash)*(1+1.6*pwK),.06,1.45), dragB=airDragFor(d2_xz,spinMag,q.smash);
+  const pwK=k==='drive'&&!q.smash?clamp(q.power||0,0,1):0;   // a charged drive leaves the racket much faster and brakes in the air
+  const dragA=clamp(airDragFor(d1_xz,spinMag,q.smash)*(q.smash?1.9:1+2.1*pwK),.06,1.8), dragB=airDragFor(d2_xz,spinMag,q.smash);
   // Magnus vertical dip (>0 late topspin dive, <0 backspin lift/glide) scaled cleanly to real drag
   if(q.chance) dip=0;
   else if(q.smash) dip=.04;
@@ -12761,10 +12761,11 @@ function shotPath(hitter,from,kind,speed,q){
   }
   const sB=seg(bounce,hp.p,T2,a2,'hit'); sB.dragK=dragB;
   let beat0=T1o+T2;
-  if(!q.chance&&beatKick) beat0=T1o+bounceTFor(wideRun?Math.hypot(wideRun,hp.p.z-bounce.z):d2_xz,segEndHorizV(sA)*beatKick,dragB,q.smash?.10:.11,.48);
-  if(pwK) beat0*=1-.1*pwK; if(k==='drive') beat0*=.955; else if(k==='side') beat0*=.915;   // the ball now keeps less speed on the table, so the next one would come later
+  if(!q.chance&&beatKick) beat0=T1o+bounceTFor(wideRun?Math.hypot(wideRun,hp.p.z-bounce.z):d2_xz,segEndHorizV({...sA,dragK:airDragFor(d1_xz,spinMag,q.smash)})*beatKick,dragB,q.smash?.10:.11,.48);   // the beat: as if the air braked it the usual way
+  if(pwK) beat0*=1-.05*pwK; if(q.smash) beat0*=1.06; if(k==='drive') beat0*=.955; else if(k==='side') beat0*=.915;   // the ball now keeps less speed on the table, so the next one would come later
   if(q.loop>0&&k!=='cut'&&!q.smash) sB.corK=clamp(.86-.10*q.loop,.74,.88);
   else if(k==='cut') sB.corK=q.chop?.88:q.chopBlock?.82:(dp==='short'?.84:.92);
+  if(k==='drive'&&!q.chance&&!q.smash&&!q.block) sB.dip=clamp(.16+.08*(q.loop||0)+.1*pwK+(q.perfect?.03:0),.16,.28);
   const ext=hp.p.clone().add(V((hp.p.x-c.x)*.8,0,dz*1.1)); ext.y=.03;
   if(sideG){ sA.bend=V(-sideG.cs*sideG.bA,0,0); sA.bendMax=sideG.bA*1.04; }
   else if(curl){ const bowK=isMildSide?.24:.38; sA.bend=V(-curl*bowK*sx,0,0); sB.bend=V(-curl*(isMildSide?.09:.13)*kick,0,0); }
@@ -12779,10 +12780,11 @@ function shotPath(hitter,from,kind,speed,q){
     T2=sB.T=bounceTFor(d2Now,segEndHorizV(sA)*bounceKick,sB.dragK,.11,q.chop?.46:.48);
     const uS2=sB.dragK>1e-3?sB.dragK/Math.log(1+sB.dragK):1;
     sB.bend=V(clamp((vS*T2-dx*uS2)/4,-.09,.09),0,0); ext.x=hx+(hx-c.x)*.8; }
+  if(k==='cut'&&!q.chance&&sB.bend) sB.bend.x*=.3;   // backspin brakes on the table and goes on nearly straight
   // the time from racket to racket is the game's beat and stays; how it is shared follows from the speed the ball keeps on the table
-  if(!q.chance){ const beat=beat0, kB=sB.dragK>1e-3?sB.dragK/Math.log(1+sB.dragK):1, d2=Math.hypot(hp.p.x-bounce.x,hp.p.z-bounce.z);
+  { const beat=beat0, kB=sB.dragK>1e-3?sB.dragK/Math.log(1+sB.dragK):1, d2=Math.hypot(hp.p.x-bounce.x,hp.p.z-bounce.z);
     const rT=(d2/Math.max(.5,segEndHorizV(sA)*bounceKick)*kB)/T1, b0=sB.bend?sB.bend.x/T2:0;
-    T1=clamp(beat/(1+rT),q.smash?.17:.2,.8); T2=T1*rT; sA.T=T1; sB.T=T2; if(sB.bend) sB.bend.x=b0*T2; }
+    T1=clamp(beat/(1+rT),q.smash?.17:.2,q.chance?1:.8); T2=T1*rT; sA.T=T1; sB.T=T2; if(sB.bend) sB.bend.x=b0*T2; }
   { // past the receiver it keeps its speed
     const g=sB, kE=g.dragK>1e-3?g.dragK/((1+g.dragK)*Math.log(1+g.dragK)):1, f=.5/1.215/g.T, bx=g.bend?g.bend.x:0;
     ext.x=hp.p.x+((hp.p.x-bounce.x)*kE-4*bx)*f; ext.z=hp.p.z+(hp.p.z-bounce.z)*kE*f; }
@@ -12803,6 +12805,7 @@ function shotPath(hitter,from,kind,speed,q){
   }
   p.info={kind:k,depth:q.chance?'normal':dp,str:clamp(baseStr,.18,1.95),chance:!!q.chance,smash:!!q.smash,curl,top:q.chance?.1:q.block?.45:k==='drive'?1:k==='side'?.6:k==='cut'?-1:0,sx,openLoop:isOpenLoop};
   if(q.cv) p.info.cv=q.cv;
+  p.info.pw=q.smash?1:pwK;   // a hard hit leaves a longer, brighter trail
   p.info.net=q.chance?0:rand(0,1)*(q.perfect?.07:.11)*(q.smash?.6:k==='cut'&&dp==='short'?.55:1);   // a clean hit stays closer to the net
   if(smashSide){ p.info.sx=.42; p.info.curl=smashSide*players[hitter].ax; }
   physPath(p,{spin:(q.spin||1)*(1+.32*(q.loop||0)),loop:q.loop||0});
