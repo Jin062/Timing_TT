@@ -8930,6 +8930,7 @@ class Athlete{
     if(this.isPreview&&!this.react&&!this.vpose){ hT=.89; leanT=.06; }
     /* (patch_lowfloor) chop + full stretch + crouch + rally sink stacked hT to ~.25: the player knelt or sat in wide chops; soft floor (serve squat .51 is untouched) */ if(hT<.6&&!this.serve&&!(this.swing&&this.swing.serve)) hT=.6-(.6-hT)*.25;
     { const S_=this.swing; if(S_&&!S_.serve&&S_.c&&(t-S_.t0)<(S_.tc||CONTACT_LAG)+.25){ const cf=S_.c.clone().sub(this.pos).dot(this.f); if(cf<.45) fwdT-=Math.min(S_.stroke==='bh'?.07:.2,(.45-cf)*.9); } }
+    if(this.finale&&this.missAt!=null&&t>this.missAt-.6&&t<this.missAt+1.3){ const L_=t<this.missAt-.02?.8:.5; yawT=clamp(yawT,-L_,L_); hipT=clamp(hipT,-L_*.7,L_*.7); }   // a swing at nothing neither turns its back first nor spins the body round after
     // ---- springs (fast athletic response during swings + crisp elastic recoil on attacks & serves) ----
     const spring=(x,v,tg,w,z=1)=>{v+=(w*w*(tg-x)-2*z*w*v)*dt;return[x+v*dt,v]};
     const fast=!!this.swing, svFast=fast&&!!this.swing.serve;
@@ -8945,7 +8946,6 @@ class Athlete{
     [this.shTilt,this.shTiltV]=spring(this.shTilt,this.shTiltV,clamp(shTiltT,-.12,.12),fast?22:13,powAtk?.72:svFast?.84:1);
     this.fwd=this.fwd||0; this.fwdV=this.fwdV||0; [this.fwd,this.fwdV]=spring(this.fwd,this.fwdV,fwdT,fast?20:this.serve?9:13);
     const stepping=this.feet.some(f=>f.step);
-    if(this.finale&&this.missAt!=null&&t>this.missAt-.02&&t<this.missAt+1.3){ yawT=clamp(yawT,-.5,.5); hipT=clamp(hipT,-.35,.35); }   // a swing at nothing does not spin the body round
     if(this.react&&this.react.kind==='final'&&this.react.H!=null&&!this.swing&&!this.prep) hT+=(.85+this.react.H-hT)*this.react.K;   // the celebration sets its own height: straight legs at the top, a real drop in the pumps
     else if(this.finale&&!this.serve) hT=Math.max(hT,.69);   // a rally that may be shown again in slow motion: never so low that it reads as sitting
     [this.h,this.hV]=spring(this.h,this.hV,hT+STAND_UP-this.dip-Math.min(.04,speed*.012),fast?(svFast?24:22):14,powAtk?.82:svFast?.86:1);
@@ -21847,11 +21847,11 @@ const FIN={on:false,kind:'',w:0,ph:'',t0:0,rp:null,rec:[],pool:[],ev:[],why:null
 const FIN_T={win:2.15,lose:1.9,game:1.95,wipe:.46};
 const finClk=()=>CLOCK!=null?CLOCK:rawT();
 const finCalm=()=>SET.fx===false||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
-{ const L={en:['Replay','Tap to skip','Press any key to skip','Game score','wins','Serve','opponent missed it','opponent hit the net','opponent hit it out','Victory','off the edge of the bat','clipped the net and out'],
-    ja:['リプレイ','タップでスキップ','キーを押してスキップ','ゲームスコア','の勝ち','サーブ','相手が返せず','相手がネットにかけた','相手がアウト','勝利','相手がラケットの角に当てた','相手がネットに当ててアウト'],
-    zh:['回放','点击跳过','按任意键跳过','局分','获胜','发球','对手未能回球','对手下网','对手出界','胜利','对手打在拍边','对手擦网出界'],
-    zht:['重播','點擊跳過','按任意鍵跳過','局分','獲勝','發球','對手未能回球','對手下網','對手出界','勝利','對手打在拍邊','對手擦網出界']},
-    K=['다시보기','눌러서 넘기기','아무 키나 눌러 넘기기','게임 스코어','승리했어요','서브로 득점','상대가 받지 못함','상대 공이 네트에 걸림','상대 공이 밖으로 나감','경기 승리','상대 라켓 모서리에 맞음','상대 공이 네트 맞고 나감'];
+{ const L={en:['Replay','Tap to skip','Press any key to skip','Game score','wins','Serve','opponent missed it','opponent hit the net','opponent hit it out','Victory','off the edge of the bat','clipped the net and out','opponent mishit it'],
+    ja:['リプレイ','タップでスキップ','キーを押してスキップ','ゲームスコア','の勝ち','サーブ','相手が返せず','相手がネットにかけた','相手がアウト','勝利','相手がラケットの角に当てた','相手がネットに当ててアウト','相手がミスヒット'],
+    zh:['回放','点击跳过','按任意键跳过','局分','获胜','发球','对手未能回球','对手下网','对手出界','胜利','对手打在拍边','对手擦网出界','对手没打正'],
+    zht:['重播','點擊跳過','按任意鍵跳過','局分','獲勝','發球','對手未能回球','對手下網','對手出界','勝利','對手打在拍邊','對手擦網出界','對手沒打正']},
+    K=['다시보기','눌러서 넘기기','아무 키나 눌러 넘기기','게임 스코어','승리했어요','서브로 득점','상대가 받지 못함','상대 공이 네트에 걸림','상대 공이 밖으로 나감','경기 승리','상대 라켓 모서리에 맞음','상대 공이 네트 맞고 나감','상대가 공을 빗맞힘'];
   for(const l in L) if(I18N[l]) K.forEach((k,i)=>{ if(I18N[l].t[k]==null) I18N[l].t[k]=L[l][i]; }); }
 
 // ---- the last rally, remembered ----
@@ -21889,7 +21889,8 @@ function finRecord(t){ for(const p of players) p.finale=!!FIN.armed;
     if(FIN.armed&&!FIN.on&&(type==='racket'||type==='bounce'||type==='net'||type==='tape'||type==='rim'||type==='floor')){ if(FIN.ev.length>59) FIN.ev.shift(); FIN.ev.push({t:now(),type,o:q?{...q,p:q.p&&q.p.clone?q.p.clone():q.p}:{}}); }
     return s0(type,force,o); };
   const nm=side=>{ const P=G.path, i=P&&P.info; if(!i||G.receiver!==side) return; FIN.lastShot=i.smash?'스매시':i.kind==='cut'?'커트':i.kind==='side'?'횡회전':i.kind==='knuckle'?'너클':'드라이브'; };
-  const f0=fail; fail=function(side,type,p,msg,opts){ nm(side); FIN.why={side,k:type==='net'||type==='dribble'||type==='tape'&&opts&&opts.back?'net':type==='rim'?'rim':type==='tape'||type==='post'?'tape':'out',t:now()}; const q=f0(side,type,p,msg,opts);
+  const f0=fail; fail=function(side,type,p,msg,opts){ nm(side); if(type==='dribble'&&FIN.armed&&isCPU(side)){ type='net'; msg='네트'; opts={...(opts||{}),low:true}; }   // the last ball of a match reaches the net rather than dropping by the bat
+    FIN.why={side,k:type==='dribble'?'dud':type==='net'||type==='tape'&&opts&&opts.back?'net':type==='rim'?'rim':type==='tape'||type==='post'?'tape':'out',t:now()}; const q=f0(side,type,p,msg,opts);
     if(FIN.armed&&G.path&&G.path.segs){ const S=G.path.segs, two=FIN.why.k==='tape'&&S[1], rim=FIN.why.k==='rim'; FIN.why.cap=G.pathStart+(rim?.28:S[0].T+(two?S[1].T:0)); players[side].easeAt=now()+.22; players[1-side].easeAt=FIN.why.cap-.05; if(rim){ FIN.why.at=now(); FIN.why.p=S[0].a.clone(); } else if(FIN.why.k==='out') FIN.why.at=FIN.why.cap;   // off the edge of the bat: the touch itself is the story
       if(two){ FIN.why.at=G.pathStart+S[0].T; FIN.why.p=S[0].b.clone(); } G.failUntil=Math.max(G.failUntil,Math.min(FIN.why.cap+.82,now()+2)); const wp=players[1-side]; if(!wp.swing||now()>wp.swing.t0+wp.swing.tc) clearOf(wp,wp.pos,G.path,.05,now(),.34,.55); } return q; };   // at match point the ball is seen to come down before the point is given
   const fallOn=P=>{ const T_=P.total, a=posAt(P,T_), b=posAt(P,T_-.02), v=a.clone().sub(b).divideScalar(.02); if(P.fell) return; P.fell=true; const g=9.8, down=a.y<.06, h=Math.max(0,a.y-.03), vy=clamp(v.y,-4,3), T1=(vy+Math.sqrt(vy*vy+2*g*h))/g, hv=V(v.x,0,v.z).clampLength(P.info&&FIN.why&&FIN.why.k==='miss'?3.4:0,7);
@@ -22059,7 +22060,7 @@ function finDraw(){ if(!FIN.on||!FIN.cv) return; const cv=FIN.cv, w=stW(), h=stH
       x.fillStyle='#fff'; x.font=`400 ${72*u}px ${HD}`; x.fillText(big,X+26*u,Y+91*u); x.globalAlpha=1; } } }
   else if(FIN.ph==='replay'){ const k=FIN.rp, i=FIN.info||{}, y=FIN.why||{}, X=Math.max(20*u,w*.04), Y=Math.max(18*u,h*.045), s=30*u; x.font=`400 ${24*u}px ${HD}`; const tw=x.measureText('다시보기').width;
     const tg=tw+66*u; skew(X,Y,tg,42*u,8*u,'rgba(9,13,28,.94)'); skew(X-6*u,Y,6*u,42*u,8*u,col); x.fillStyle='#fff'; x.beginPath(); x.moveTo(X+22*u,Y+12*u); x.lineTo(X+38*u,Y+21*u); x.lineTo(X+22*u,Y+30*u); x.closePath(); x.fill(); x.textAlign='left'; x.fillText('다시보기',X+48*u,Y+22*u);
-    if(k&&k.t>k.cap-.08){ const u0=u; { const u=Math.min(u0*(Math.min(w,h)<500?1.6:1.35),w/470); const shot=FIN.lastShot||'', why=y.k==='net'?'상대 공이 네트에 걸림':y.k==='rim'?'상대 라켓 모서리에 맞음':y.k==='tape'?'상대 공이 네트 맞고 나감':y.k==='out'?'상대 공이 밖으로 나감':'상대가 받지 못함', l1=trS(k.serve?'서브로 득점':shot), l2=trS(why); x.font=`700 ${24*u}px ${BD}`; const w1=x.measureText(l1).width; x.font=`700 ${22*u}px ${BD}`; const w2=x.measureText(l2).width, W=w1+w2+64*u, e=easeOut(clamp((k.t-k.cap+.08)/.1,0,1)), X2=w>=h&&h<500?X+tg+40*u0:(w-W)/2, Y2=w<h?Y+58*u:h<500?Y-2*u:h*.91-52*u;
+    if(k&&k.t>k.cap-.08){ const u0=u; { const u=Math.min(u0*(Math.min(w,h)<500?1.6:1.35),w/470); const shot=FIN.lastShot||'', why=y.k==='net'?'상대 공이 네트에 걸림':y.k==='rim'?'상대 라켓 모서리에 맞음':y.k==='dud'?'상대가 공을 빗맞힘':y.k==='tape'?'상대 공이 네트 맞고 나감':y.k==='out'?'상대 공이 밖으로 나감':'상대가 받지 못함', l1=trS(k.serve?'서브로 득점':shot), l2=trS(why); x.font=`700 ${24*u}px ${BD}`; const w1=x.measureText(l1).width; x.font=`700 ${22*u}px ${BD}`; const w2=x.measureText(l2).width, W=w1+w2+64*u, e=easeOut(clamp((k.t-k.cap+.08)/.1,0,1)), X2=w>=h?X+tg+40*u0:(w-W)/2, Y2=w<h?Y+58*u:Y-2*u;
       x.globalAlpha=e; skew(X2,Y2,W,50*u,10*u,'rgba(9,13,28,.94)'); skew(X2-7*u,Y2,7*u,50*u,10*u,col); x.fillStyle='#fff'; x.font=`700 ${24*u}px ${BD}`; x.fillText(l1,X2+26*u,Y2+26*u); x.fillStyle='#e8edf8'; x.font=`700 ${22*u}px ${BD}`; x.fillText(l2,X2+40*u+w1,Y2+26*u); x.globalAlpha=1; } } }
   if(a>.5&&!FIN.calm){ const s=COARSE?'눌러서 넘기기':'아무 키나 눌러 넘기기'; x.font=`600 ${19*u}px ${BD}`; const tw=x.measureText(s).width, W=tw+30*u, H=36*u, X=w-W-24*u, Y=h-H-16*u; skew(X,Y,W,H,7*u,'rgba(9,13,28,.72)'); x.textAlign='left'; x.fillStyle='#fff'; x.fillText(s,X+18*u,Y+H/2+1); }
   // the ball's way and the moment of contact, drawn over the picture so that a small screen shows them too
