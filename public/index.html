@@ -7450,10 +7450,11 @@ function ballTexOf(id){ if(!ballTexs[id]){ const c=document.createElement('canva
 const ballTex=ballTexOf('orange');
 const BALL_VEL_U={uVelLocal:{value:new T.Vector3(0,0,1)},uStretch:{value:0}};
 const ballMat=new T.MeshStandardMaterial({map:ballTex,emissive:0x5a2800,roughness:.35});
-ballMat.customProgramCacheKey=()=>'ball-vel-stretch-v1';
+ballMat.customProgramCacheKey=()=>'ball-vel-stretch-v2';
 ballMat.onBeforeCompile=sh=>{
   sh.uniforms.uVelLocal=BALL_VEL_U.uVelLocal;
   sh.uniforms.uStretch=BALL_VEL_U.uStretch;
+  sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n  { float rimF=abs(dot(normalize(vViewPosition),normalize(vNormal))); gl_FragColor.rgb*=mix(.06,1.0,smoothstep(.45,.72,rimF)); }');
   sh.vertexShader='uniform vec3 uVelLocal;\nuniform float uStretch;\n'+sh.vertexShader.replace(
     '#include <begin_vertex>',
     `#include <begin_vertex>
@@ -7468,6 +7469,7 @@ ballMat.onBeforeCompile=sh=>{
   );
 };
 const ball=new T.Mesh(new T.SphereGeometry(BALL_R*1.6,20,14),ballMat);
+const ballEdge=new T.Mesh(ball.geometry,new T.MeshBasicMaterial({color:0x14182a,side:T.BackSide})); ballEdge.scale.setScalar(1.2); ball.add(ballEdge);
 { const xr=new T.Mesh(new T.SphereGeometry(BALL_R*1.6*1.08,16,12),new T.MeshBasicMaterial({color:0xfff6e2,transparent:true,opacity:.95,depthWrite:false,depthFunc:T.GreaterDepth})); xr.renderOrder=5; xr.raycast=()=>{}; xr.castShadow=false; ball.add(xr);
   const xo=new T.Mesh(new T.SphereGeometry(BALL_R*1.6*1.42,16,12),new T.MeshBasicMaterial({color:0x14161c,transparent:true,opacity:.75,depthWrite:false,depthFunc:T.GreaterDepth})); xo.renderOrder=4.5; xo.raycast=()=>{}; xr.add(xo); ball.userData.xray=xr; xr.material.map=ballTex; xr.material.color.setHex(0xffffff); xr.scale.setScalar(1/1.08); xo.scale.setScalar(1.12/1.42); }   /* (patch_xrayball) ball seen through your own player */
 let ballSkin='orange';
@@ -7614,11 +7616,12 @@ function drawTrail(style,tc,t,on){
     const isInk=style==='r-ink', isPulse=style==='r-pulse';
     const pulseK=isPulse?(1+.24*Math.sin(t*24)):1;
     const halfW=BALL_R*(isBead?.78:(.95+.78*spdK+.48*boost))*pulseK;
-    const outerOp=isBead?(.22+.14*spdK):(isInk?.78:clamp(.38+.28*spdK+.18*boost,0,.84));
-    const coreCol=isInk?0x262936:(boost>.45||spdK>.65)?0xfff3c8:0xffffff;
+    const outerOp=isBead?(.22+.14*spdK):(isInk?.78:clamp((ball.position.z<-.2?.56:.38)+.28*spdK+.18*boost,0,.84));
+    ballMat.color.setHex(ball.position.z<-.1&&(g=>!g||!g.ball||g.ball==='orange')(GEAR[1-(G.receiver||0)])?0xffb860:0xffffff);
+    const coreCol=isInk?0x262936:(ball.position.z<-.2)?0xffa330:(boost>.45||spdK>.65)?0xfff3c8:0xffffff;
     const colUse=isInk?0x1b1e29:tc;
     updateRibbonMesh(RIBBON.outer,RIBBON.pts,n,halfW,.82,colUse,coreCol,outerOp,isInk?.15:(.28+.38*spdK+.24*boost),headFade);
-    const coreOp=(!isInk&&!isBead&&(spdK>.18||boost>.1))?clamp(.14+.38*spdK+.26*boost,0,.72):0;
+    const farK=ball.position.z<-.2, coreOp=(!isInk&&!isBead&&(farK||spdK>.18||boost>.1))?clamp((farK?.5:.14)+.38*spdK+.26*boost,0,.8):0;
     updateRibbonMesh(RIBBON.core,RIBBON.pts,n,halfW*.44,1.15,tc,0xffffff,coreOp,.85,Math.max(.55,headFade));
   } else {
     RIBBON.outer.mesh.visible=false;
@@ -7665,6 +7668,24 @@ const coreMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.
 const core=new T.Mesh(new T.RingGeometry(.82,1,32),coreMat); core.renderOrder=10; core.scale.setScalar(.075); scene.add(core);
 const landMat=new T.MeshBasicMaterial({color:0xffd25c,transparent:true,opacity:0,depthWrite:false});
 const land=new T.Mesh(new T.RingGeometry(.035,.055,32),landMat); land.rotation.x=-Math.PI/2; scene.add(land);
+const landUnder=new T.Mesh(new T.RingGeometry(.029,.063,32),new T.MeshBasicMaterial({color:0x0a0e1e,transparent:true,opacity:0,depthWrite:false})); landUnder.position.z=-.0005; landUnder.renderOrder=-1; land.add(landUnder);
+// three shapes, white with a dark edge: topspin an arrow head that shoots forward, backspin a bar that stops dead,
+// sidespin a hook that swings off to the side the ball breaks to
+const KICK_TEX=['top','cut','side'].map(k=>{ const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'); x.lineCap=x.lineJoin='round';
+  const path=()=>{ x.beginPath(); if(k==='top'){ x.moveTo(30,62); x.lineTo(64,24); x.lineTo(98,62); x.moveTo(30,102); x.lineTo(64,64); x.lineTo(98,102); }
+    else if(k==='cut'){ x.moveTo(30,46); x.lineTo(98,46); x.moveTo(30,86); x.lineTo(98,86); }
+    else { x.moveTo(42,108); x.bezierCurveTo(40,54,58,28,98,34); x.moveTo(98,34); x.lineTo(78,18); x.moveTo(98,34); x.lineTo(82,56); } };
+  x.strokeStyle='rgba(10,14,30,.85)'; x.lineWidth=k==='cut'?32:26; path(); x.stroke(); x.strokeStyle='#ffffff'; x.lineWidth=k==='cut'?18:13; path(); x.stroke(); return new T.CanvasTexture(c); });
+const kickMark=new T.Mesh(new T.PlaneGeometry(.29,.29),new T.MeshBasicMaterial({map:KICK_TEX[0],transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide})); kickMark.rotation.order='YXZ'; kickMark.rotation.x=-Math.PI/2; kickMark.visible=false; scene.add(kickMark);
+function kickShow(a,b,info,t){ if(Math.abs(b.x)>TW/2||Math.abs(b.z)>HALF) return; const dx=b.x-a.x, dz=b.z-a.z, L=Math.hypot(dx,dz)||1, top=(info&&info.top)||0, side=info&&info.kind==='side'?Math.sign(info.curl||0):0;
+  const k=side?2:top<-.3?1:0; kickMark.material.map=KICK_TEX[k]; kickMark.material.color.setHex((SET.cvd?SPIN_CVD:{drive:0xff6a3d,cut:0x9fe4ff,side:0xc58bff})[['drive','cut','side'][k]]||0xffffff); kickMark.userData={t,x:b.x,z:b.z,fx:dx/L,fz:dz/L,k,side};
+  kickMark.rotation.y=k===2?0:Math.atan2(-dx,-dz); kickMark.rotation.x=k===2?-1.2:k===1?-1.1:-1.25; kickMark.visible=true; }
+function kickTick(t){ if(!kickMark.visible) return; const u=kickMark.userData, k=(t-u.t)/.34; if(k>=1||k<0){ kickMark.visible=false; return; }
+  const e=1-(1-k)*(1-k), run=u.k===0?.2*e:u.k===1?-.01:.08*e, sd=u.side*.14*e;
+  // the hook is drawn curling to the walker's right; mirrored for the other side
+  const flip=u.k===2&&u.side*Math.sign(camera.position.z||1)<0?-1:1;
+  const far=1+.55*clamp((camera.position.z*u.z<0?Math.abs(camera.position.z-u.z)-3:0)/2,0,1);   // readable on the far half too
+  kickMark.position.set(u.x+u.fx*run+sd,TH+(u.k===2?.045:.03),u.z+u.fz*run); kickMark.scale.set((u.k===2?.75:1)*far*flip*(u.k===1?1.2-.3*e:1+.15*e),(u.k===2?.75:1)*far*(u.k===0?1+.5*e:1),1); kickMark.material.opacity=Math.min(1,1.6*(1-k)); }
 // Tactical Open-Court Target Zone (2 lightweight flat Basic meshes on opponent table half)
 const tactRingG=new T.Group(); tactRingG.visible=false; tactRingG.renderOrder=6;
 const tactRingMat=new T.MeshBasicMaterial({color:0x4ce6ff,transparent:true,opacity:.78,side:T.DoubleSide,depthWrite:false});
@@ -13455,7 +13476,7 @@ function pathHorizV(path,t){
 // ---- one physics for every flight (realistic Earth gravity, Magnus dip/lift, quadratic air drag & spin bounce kick) ----
 // Each segment keeps its start, end and duration (so timing windows stay fair & exact), while launch speed, air braking,
 // topspin late-dip, backspin Magnus lift/check, and low topspin bounce kick behave like a real 2.7 g table tennis ball.
-const PHYS={G:3.85,drag:.46,corTop:.64,cor0:.83,corBack:.87,corFloor:.72};
+const PHYS={G:3.85,drag:.46,corTop:.58,cor0:.83,corBack:.94,corFloor:.72};
 function physPath(path,o){
   o=o||{}; const segs=path&&path.segs; if(!segs||!segs.length) return path;
   const info=path.info||{}, top=info.top||0, str=Math.min(2,(info.str==null?1:info.str)*(o.spin||1));
@@ -13482,6 +13503,8 @@ function physPath(path,o){
       // a free flight from a contact (or off the net): the arc a ball under Magnus-shaded gravity makes in this time
       const physArc=gk*T0*T0/8;
       g.arc=(info.lob||info.chance)?Math.max(g.arc,physArc):physArc;
+      // a low, deep backspin ball hangs a touch longer rather than cutting through the net
+      if(k===0&&g.end==='bounce'&&g.a.z*g.b.z<0){ const u=-g.a.z/(g.b.z-g.a.z), need=(NET_TOP+.01-g.a.y-dy*u)/(4*u*(1-u)); if(need>g.arc) g.arc=need; }
     }else if(g.end==='hit'&&before){
       // after the bounce, up to the contact: the time is fixed, the contact height follows from the bounce
       if(gWas) gk=clamp(gk,gWas*.68,gWas*1.5);                                  // the same ball falls about as fast after the bounce as before it
@@ -13504,7 +13527,7 @@ function physPath(path,o){
       const uN=(0-g.a.z)/(g.b.z-g.a.z), seN=c>1e-3?(Math.pow(1+c,uN)-1)/c:uN;
       const st=g.ease&&g.ease>1?1-Math.pow(Math.max(0,1-seN),1/g.ease):seN;
       const lin=g.a.y+(g.b.y-g.a.y)*st, f=4*st*(1-st)*(1+(g.dip||0)*(2*st-1));
-      const netM=info.smash?.026:info.openLoop?.075:(o.loop&&o.loop>.25)?.062:top<-.3?(info.depth==='short'?.026:.032):top>.3?.034:.042, netR=netM+(info.net||0);
+      const netM=info.smash?.026:info.openLoop?.075:(o.loop&&o.loop>.25)?.062:top<-.3?(info.depth==='short'?.034:.046):top>.3?.034:.042, netR=netM+(info.net||0);
       if(Math.abs(g.a.x+(g.b.x-g.a.x)*uN+(g.bend?g.bend.x*4*st*(1-st):0))<TW/2+.2&&st>.02&&st<.98&&f>1e-3) g.arc=Math.max(g.arc,(NET_TOP+netR-lin)/f);
     }
     // a ball heading for the floor never passes through the table on the way
@@ -13621,13 +13644,13 @@ function shotPath(hitter,from,kind,speed,q){
     else if(kind==='cut'){
       const backM=clamp((sb-1)*.10+(inTop>.3?inStr*.06:0),0,.14);
       beatKick=clamp((q.chopBlock?.55:q.chop?.58:dp==='short'?.62:dp==='long'?.68:.66)-backM-(rub==='lp'?.06:rub==='anti'?.05:0),.48,.74);
-      bounceKick=clamp((q.chopBlock?.62:q.chop?.70:dp==='short'?.66:dp==='long'?.73:.72)-backM-(rub==='lp'?.06:rub==='anti'?.05:0),.55,.75);
+      bounceKick=clamp((q.chopBlock?.60:q.chop?.67:dp==='short'?.63:dp==='long'?.70:.69)-backM-(rub==='lp'?.06:rub==='anti'?.05:0),.50,.70);
     }else if(kind==='side'){
       beatKick=clamp(1.01+.05*spE+.06*lpE,.95,1.12);
       bounceKick=clamp(.94+.03*spE+.03*lpE,.90,1);
     }else{
       beatKick=clamp(1.05+.07*spE+.08*lpE+(isOpenLoop?.04:0)+(q.perfect?.03:0),1.02,1.22);
-      bounceKick=clamp(1.045+.02*spE+.02*lpE+(q.perfect?.01:0),1.03,1.075);
+      bounceKick=clamp(1.07+.02*spE+.02*lpE+(q.perfect?.01:0),1.06,1.078);
     }
     T2=.28;   // exact T2 solved right after final hp & dragK below
   }
@@ -13707,7 +13730,7 @@ function shotPath(hitter,from,kind,speed,q){
   const d1_xz=Math.hypot(bounce.x-from.x,bounce.z-from.z), d2_xz=Math.hypot(hp.p.x-bounce.x,hp.p.z-bounce.z);
   const spinMag=q.chance?.2:q.smash?.35:clamp((q.spin||1)*(1+.35*(q.loop||0))+(q.chop?.35:0),.5,2);
   const pwK=k==='drive'&&!q.smash?clamp(q.power||0,0,1):0;   // a charged drive leaves the racket much faster and brakes in the air
-  const dragA=clamp(airDragFor(d1_xz,spinMag,q.smash)*(q.smash?1.55:k==='cut'?.35:k==='drive'?.6+3.4*pwK:1),.06,1.9), dragB=airDragFor(d2_xz,spinMag,q.smash);
+  const dragA=clamp(airDragFor(d1_xz,spinMag,q.smash)*(q.smash?.85:k==='cut'?.12:k==='drive'?.5+.7*pwK:1),.06,1.9), dragB=airDragFor(d2_xz,spinMag,q.smash);
   // Magnus vertical dip (>0 late topspin dive, <0 backspin lift/glide) scaled cleanly to real drag
   if(q.chance) dip=0;
   else if(q.smash) dip=.04;
@@ -13723,9 +13746,10 @@ function shotPath(hitter,from,kind,speed,q){
   const sB=seg(bounce,hp.p,T2,a2,'hit'); sB.dragK=dragB;
   let beat0=T1o+T2;
   if(!q.chance&&beatKick) beat0=T1o+bounceTFor(wideRun?Math.hypot(wideRun,hp.p.z-bounce.z):d2_xz,segEndHorizV({...sA,dragK:airDragFor(d1_xz,spinMag,q.smash)})*beatKick,dragB,q.smash?.10:.11,.48);   // the beat: as if the air braked it the usual way
-  if(pwK) beat0*=1-.11*pwK; if(q.smash) beat0*=1.025; if(k==='drive') beat0*=.965; else if(k==='cut') beat0*=1.008; else if(k==='side') beat0*=.915;   // the ball now keeps less speed on the table, so the next one would come later
-  if(q.loop>0&&k!=='cut'&&!q.smash) sB.corK=clamp(.86-.10*q.loop,.74,.88);
-  else if(k==='cut') sB.corK=q.chop?.88:q.chopBlock?.82:(dp==='short'?.84:.92);
+  if(pwK) beat0*=1-.12*pwK; if(q.smash) beat0*=1.0; if(k==='drive') beat0*=1.01; else if(k==='cut') beat0*=1.06; else if(k==='side') beat0*=.915;   // the ball now keeps less speed on the table, so the next one would come later
+  if(q.smash&&!q.chance) sB.corK=1.14;
+  else if(q.loop>0&&k!=='cut'&&!q.smash) sB.corK=clamp(.96-.08*q.loop,.86,.96);
+  else if(k==='cut') sB.corK=q.chop?.80:q.chopBlock?.74:(dp==='short'?.76:.82);
   if(k==='drive'&&!q.chance&&!q.smash&&!q.block) sB.dip=clamp(.09+.06*(q.loop||0)+.08*pwK+(q.perfect?.02:0),.09,.2);
   const ext=hp.p.clone().add(V((hp.p.x-c.x)*.8,0,dz*1.1)); ext.y=.03;
   if(sideG){ sA.bend=V(-sideG.cs*sideG.bA,0,0); sA.bendMax=sideG.bA*1.04; }
@@ -13733,7 +13757,7 @@ function shotPath(hitter,from,kind,speed,q){
   if(curl&&!smashSide&&!q.chance&&sA.bend){ const dA=sA.dragK, dB=sB.dragK, uE=dA>1e-3?dA/((1+dA)*Math.log(1+dA)):1, uS=dB>1e-3?dB/Math.log(1+dB):1;
     const vB=((bounce.x-from.x)*uE-4*sA.bend.x)/T1, acc=curl*(isMildSide?1.0:1.45)*(sideG?1:kick), T22=.5*acc*T2*T2, lo=Math.max(-.95,-1.3-bounce.x), hi=Math.min(.95,1.3-bounce.x);
     // the table's friction takes from the sideways speed what it takes from the forward speed; a ball that would run too wide first loses its curve
-    let vS=vB*Math.min(1,bounceKick), t22=T22; const w0=vS*T2; if(w0+t22>hi) t22=Math.max(Math.min(0,T22),hi-w0); else if(w0+t22<lo) t22=Math.min(Math.max(0,T22),lo-w0);
+    let vS=vB*Math.min(1,bounceKick)+(sideG?sideG.cs*1.2:k==='side'?curl*sx*.72:0), t22=T22; const w0=vS*T2; if(w0+t22>hi) t22=Math.max(Math.min(0,T22),hi-w0); else if(w0+t22<lo) t22=Math.min(Math.max(0,T22),lo-w0);
     if(w0+t22>hi||w0+t22<lo) vS=((w0+t22>hi?hi:lo)-t22)/T2;
     const dx=clamp(vS*T2+t22,lo,hi), hx=bounce.x+dx; hp.p.x=hx; hp.stroke=strokeFor(rcv,hx);
     const d2Now=Math.hypot(hp.p.x-bounce.x,hp.p.z-bounce.z);
@@ -13779,7 +13803,7 @@ function lobPath(hitter,from,perfect,fish){
   const rcv=1-hitter, dz=FWD[hitter].z;
   const bounce=V(rand(-.5,.5),TH+BALL_R,dz*(fish?rand(.8,1.05):perfect?rand(1.12,1.26):rand(.9,1.15)));
   const hp=V(clamp(bounce.x+(bounce.x-from.x)*.4*Math.min(1,1.3/(Math.abs(from.z)+Math.abs(bounce.z))),-1.1,1.1),fish?rand(1.3,1.45):perfect?rand(1.62,1.8):rand(1.8,2.02),dz*(Math.abs(bounce.z)+(fish?rand(.45,.6):rand(.6,.75))));
-  const peak=fish?rand(1.9,2.25):perfect?rand(2.9,3.2):rand(3.2,3.6), T1=fish?.95:perfect?1.2:1.35, T2=fish?.48:.62;
+  const peak=fish?rand(1.9,2.25):perfect?rand(2.35,2.55):rand(2.55,2.8), T1=fish?.95:perfect?1.2:1.35, T2=fish?.48:.62;
   const a1=Math.max(clearArc(from,bounce,.5),peak-(from.y+bounce.y)/2);
   const sA=seg(from,bounce,T1,a1,'bounce'), sB=seg(bounce,hp,T2,(hp.y-bounce.y)/4,'hit');   // apex of the second bounce = contact
   sA.dragK=airDragFor(Math.hypot(bounce.x-from.x,bounce.z-from.z),.6,false); sB.dragK=airDragFor(Math.hypot(hp.x-bounce.x,hp.z-bounce.z),.5,false); sA.dip=.08;
@@ -17488,14 +17512,12 @@ function tickAt(t){
         if(e==='bounce'||e==='net'||e==='floor'||e==='tape'||e==='post'){
           const sg=G.path.segs[G.lastSeg], bSpd=sg.a.distanceTo(sg.b)/Math.max(.05,sg.T);
           sound(e,{p:sg.b,spd:bSpd});
+          if(e==='bounce'&&SET.fx!==false&&!(G.mode==='online'||G.mode==='2p'||(!SET.spin&&!G.tut))) kickShow(sg.a,sg.b,G.inInfo,t);
           if(e==='bounce'&&SET.fx!==false){
-            G.ballSq={t0:t,amp:clamp(.10+(bSpd-2.4)*.022,.10,.24)};
+            G.ballSq={t0:t,amp:clamp(.14+(bSpd-2.4)*.028,.14,.30)};
             const heavyKick=bSpd>3.9||(G.inInfo&&(G.inInfo.smash||(G.inInfo.str||0)>1.05));
             if(heavyKick){
-              land.position.set(sg.b.x,TH+.003,sg.b.z); land.userData.t=t;
-              landMat.color.setHex(G.inInfo&&G.inInfo.smash?0xffe08a:0xffffff);
-              landMat.opacity=clamp(.48+(bSpd-3.2)*.08,.48,.86);
-              if(bSpd>4.8&&SET.quality!=='low'){
+                            if(bSpd>4.8&&SET.quality!=='low'){
                 TV1.copy(sg.b).sub(sg.a).setY(.22).normalize();
                 sparks(sg.b,G.inInfo&&G.inInfo.smash?7:4,G.inInfo&&G.inInfo.smash?0xffe08a:0xeef5ff,1.35,TV1);
               }
@@ -17611,7 +17633,13 @@ function tickAt(t){
     coreMat.color.setHex(Math.abs(left)<=perf?0xffffff:0xb8c0d8); coreMat.opacity=Math.abs(left)<=perf?.9:.35;
     ring.quaternion.copy(camera.quaternion); core.quaternion.copy(camera.quaternion);
   }
-  if(landMat.opacity>0){const a=t-land.userData.t;landMat.opacity=Math.max(0,.9-a*.8);land.scale.setScalar(1+a*1.5)}
+  kickTick(t);
+  // a lob hangs against the crowd: a ring on the table closes in on where it will come down
+  { const P_=G.phase==='flight'&&G.path, u=P_&&P_.info&&P_.info.lob?(t-G.pathStart)/P_.segs[0].T:-1;
+    if(u>=0&&u<1){ land.position.set(P_.bounce.x,TH+.004,P_.bounce.z); land.userData.t=t-(1-u)*.001; landMat.color.setHex(0xffffff); landMat.opacity=.9; land.userData.lob=1+3*(1-u); }
+    else land.userData.lob=0;
+    landUnder.material.opacity=land.userData.lob?.6:0; }
+  if(landMat.opacity>0){const a=t-land.userData.t;landMat.opacity=Math.max(0,.9-a*(land.userData.lob?.8:1.7));land.scale.setScalar(land.userData.lob||1+a*1.5)}
   const fa=t-flash.userData.t; { const v=flash.userData.v, D=.08+.05*v; flashMat.opacity=fa<D?(1-fa/D)*(.6+.3*v):0; flash.scale.setScalar(.036+fa*(.35+.5*v)); }   /* gone before the ball reaches the net, and bigger the harder the hit */ flash.quaternion.copy(camera.quaternion);
   sparkTick(t);
 
@@ -23828,7 +23856,7 @@ function lookTick(){
   const bb=LOOK_B.ball; ball.getWorldPosition(lookV);
   if(!ball.visible||!ball.parent){ bb.visible=false; }
   else { const onT=Math.abs(lookV.x)<TW/2&&Math.abs(lookV.z)<TL/2&&lookV.y>TH-.01, y0=onT?TH+.003:.015, h=Math.max(0,lookV.y-y0);
-    bb.visible=h<3.5; bb.position.set(lookV.x,y0,lookV.z); const sz=.07+h*.05; bb.scale.set(sz,1,sz); bb.material.opacity=Math.max(.1,.55-h*.22)*(LOOK.lv==='low'?1.2:1); } }
+    bb.visible=h<3.5; bb.position.set(lookV.x,y0,lookV.z); const sz=.07+h*.05; bb.scale.set(sz,1,sz); bb.material.opacity=Math.max(.16,.72-h*.26)*(LOOK.lv==='low'?1.2:1); } }
 // every frame, just before the scene is drawn (one place, so snapshots get the same picture)
 { const rr=renderer.render.bind(renderer);
   renderer.render=function(sc,cam){
