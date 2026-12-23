@@ -25,3 +25,15 @@ test('crowd recordings load for a match, not on the menu, and the music stays ou
   const r = await g.run(async () => { SET.sound = true; SET.vol = 70; SET.bgm = true; SET.bgmVol = 60; sAudio(); G.phase = 'flight'; $('menu').hidden = true; for (let i = 0; i < 60 && !CRW.fx; i++) { crowdAudioTick(); await new Promise(r => setTimeout(r, 100)); } const o = { fx: !!CRW.fx, murmur: CRW.on.length, music: bgmWant() }; SET.sound = false; return o; });
   assert.deepEqual(r, { fx: true, murmur: 0, music: false });
 });
+
+test('shop: nothing of the player is left beside the racket after looking at clothes', async () => {
+  const left = await g.run(() => {
+    const wasOpen = CS.open; if (!wasOpen) openShop();
+    const inside = (o, top) => { for (let p = o; p; p = p.parent) if (p === top) return true; return false; };
+    const shown = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+    csPreview(accId(ACC_LIST.find(a => a.key === 'shoes' && a.set))); PV.ath.update(1, .016); csPreview(null);
+    let n = 0; PV.sc.traverse(o => { if (o.isMesh && shown(o) && !inside(o, PV.pad)) n++; });
+    const r = { mode: PV.mode, fingers: !!PV.ath.gr, n }; if (!wasOpen) closeShop(); return r;
+  });
+  assert.deepEqual(left, { mode: 'paddle', fingers: true, n: 0 });
+});

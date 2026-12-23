@@ -20513,6 +20513,8 @@ function pvRefresh(){
   PV.pad.visible=PV.mode==='paddle'; PV.ball.visible=PV.mode==='ball'; if(PV.plinth) PV.plinth.visible=PV.mode==='kit';
   for(const k in PV.ath.m) PV.ath.m[k].visible=PV.mode==='kit'; for(const k in PV.ath.joints) PV.ath.joints[k].visible=PV.mode==='kit'; PV.ath.paddle.visible=PV.mode==='kit';
   if(PV.ath.hand3) for(const sd of ['R','L']) for(const k in PV.ath.hand3[sd]) [PV.ath.hand3[sd][k]].flat(2).forEach(o=>o.visible=PV.mode==='kit');   // the hands too (1.4.100)
+  if(PV.ath.gr) PV.ath.gr.grp.visible=PV.mode==='kit';   // and the fingers, which are a group of their own
+  if(PV.mode!=='kit'&&PV.ath.fxA) PV.ath.fxA.g.visible=false;
 }
 function pvFrame(){
   PV.raf=requestAnimationFrame(pvFrame);
