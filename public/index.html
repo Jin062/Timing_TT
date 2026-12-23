@@ -7856,13 +7856,13 @@ void seeCut(){ if(seA.w<=0.) return; vec2 q=gl_FragCoord.xy, ab=seB.xy-seA.xy; f
 `;
 const SEE_OL=SEE_GLSL.replace('mix(.075,.15,h)','mix(.05,-.05,h)');   // outlines are the inside of the far wall: cut right up to the arm, or the chest showed as a black hole
 function celHook(m){ const f=x=>x.toFixed(3); if(!m||CEL_SEEN.has(m)||!m.isMeshStandardMaterial) return; CEL_SEEN.add(m);
-  m.onBeforeCompile=sh=>{ sh.uniforms.seA=CEL_U.seA; sh.uniforms.seB=CEL_U.seB; sh.fragmentShader=SEE_GLSL+sh.fragmentShader.replace('#include <clipping_planes_fragment>','seeCut();\n#include <clipping_planes_fragment>').replace('#include <output_fragment>',`{ vec3 cb=diffuseColor.rgb; float lb=max(dot(cb,vec3(.299,.587,.114)),.015);
+  m.onBeforeCompile=sh=>{ const fx=m.__kfx; if(fx) for(const q of ['kT','kA','kB','kG','kX']) sh.uniforms[q]=fx[q]; sh.uniforms.seA=CEL_U.seA; sh.uniforms.seB=CEL_U.seB; sh.fragmentShader=(fx?KFX_DECL:'')+SEE_GLSL+sh.fragmentShader.replace('#include <clipping_planes_fragment>','seeCut();\n#include <clipping_planes_fragment>').replace('#include <output_fragment>',`{ vec3 cb=diffuseColor.rgb; float lb=max(dot(cb,vec3(.299,.587,.114)),.015);
       float lt=dot(totalDiffuse+totalSpecular,vec3(.299,.587,.114))/lb; float s1=smoothstep(${f(CEL.soft[0])},${f(CEL.soft[1])},lt), s2=smoothstep(${f(CEL.soft[2])},${f(CEL.soft[3])},lt), q=mix(mix(${f(CEL.bands[0])},${f(CEL.bands[1])},s1),${f(CEL.bands[2])},s2)+${f(CEL.hi-1)}*smoothstep(1.1,1.35,lt);
       float gr=cb.g/max(cb.r,.001), bg=cb.b/max(cb.g,.001), sk=smoothstep(.28,.42,gr)*(1.-smoothstep(.72,.86,gr))*smoothstep(.2,.35,bg)*(1.-smoothstep(.75,.9,bg));      // skin: its shade is warm, not grey
-      cb*=mix(vec3(1.),mix(vec3(1.05,.90,.85),vec3(1.),s1*.5+s2*.5),sk);
-      outgoingLight=cb*q+totalEmissiveRadiance; }
+      cb*=mix(vec3(1.),mix(vec3(1.05,.90,.85),vec3(1.),s1*.5+s2*.5),sk);${fx?' vec3 kE=vec3(0.); { '+KFX_GLSL[fx.mode]+' }':''}
+      outgoingLight=cb*q+totalEmissiveRadiance${fx?'+kE':''}; }
     #include <output_fragment>`); };
-  m.customProgramCacheKey=()=>'cel4'; m.needsUpdate=true; }
+  m.customProgramCacheKey=()=>'cel4'+(m.__kfx?'k'+m.__kfx.mode:''); m.needsUpdate=true; }
 const CEL_OL=new T.ShaderMaterial({side:T.BackSide,uniforms:CEL_U,
   vertexShader:`uniform float olW; uniform float asp; void main(){ vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.); vec3 n=normalize(normalMatrix*normal);
     vec2 d=(projectionMatrix*vec4(n,0.)).xy; float l=length(d); if(l>1e-5) d/=l; d.x/=asp; p.xy+=d*olW*p.w; gl_Position=p; }`,
@@ -9288,7 +9288,7 @@ class Athlete{
     const tg=L.r0.clone().lerp(want,k), dtl=clamp(t-(this._frT==null?t-1/60:this._frT),1/240,.05); this._frT=t; const dl=tg.sub(this.reach).multiplyScalar(1-Math.exp(-34*dtl)); if(dl.length()>5*dtl) dl.setLength(5*dtl); this.reach.add(dl); this.reachV.set(0,0,0); return true;
   }
   pose(t,dt,speed){
-    if(CEL.on&&((this._cel=(this._cel||0)+1)%30===1)) celSync(this);
+    if(CEL.on&&((this._cel=(this._cel||0)+1)%30===1||this._cel===2)) celSync(this);   // (the 2nd step too: sleeves and shorts get their own surface at the end of the 1st, and their outlines must follow)
     const tw=this.bodyTurn(t,dt), yaw=this.yaw+tw, hy=this.hip+tw*.45;
     const rH=this.ry(this.r,hy), fH=this.ry(this.f,hy), rT=this.ry(this.r,yaw), fT=this.ry(this.f,yaw);
     // lean into acceleration (horizontal), like a body bracing against its own momentum
@@ -10016,7 +10016,7 @@ class Athlete{
           for(const [k,to] of [['o',sm.tO],['i',sm.tI]]){ const b=A[M][k], a=A[2*M][k];
             for(let q=0;q<M;q++){ const u=1-q/M, u2=u*u, u3=u2*u, h0=2*u3-3*u2+1, h1=u3-2*u2+u, h2=3*u2-2*u3, h3=u3-u2, v=A[q][k];
               for(const c of ['x','y','z']) v[c]=h0*b[c]+h1*(to[c]-a[c])*.5+h2*to[c]+h3*(to[c]-b[c]); } } } }
-      const rC=hiPow?1.0:.82, gC=hiPow?.76:.92, bC=hiPow?.38:1.0;
+      const kc=this.kfx&&(this.kfx.tc||(this.kfx.tc=new T.Color(this.kfx.trail))), rC=kc?kc.r*1.25:hiPow?1.0:.82, gC=kc?kc.g*1.25:hiPow?.76:.92, bC=kc?kc.b*1.25:hiPow?.38:1.0;
       for(let i=0;i<sm.N;i++){
         const f=Math.pow(Math.max(0,1-i/(sm.N-1)),1.7)*Math.min(1,.25+i/6)*sm.k*(hiPow?.85:.5), w=Math.pow(1-i/(sm.N-1),.6), a=sm.pts[i];   // tapers to the tail, faint at the blade itself
         const p0=i*6;
@@ -11501,7 +11501,7 @@ KITS.forEach(k=>{ if(['nat','champ','wtt','design','reward','shop'].includes(k.g
   // 3. theme / fantasy
   U('u-inferno','inferno','legend','Magma Carbon','매트 카본 직조 블랙 위로 번트 오렌지·앰버 골드·크림슨 하프톤 스피드 라인이 치솟아요.',{base:'#181617',trim:'#e85c1a',tip:'#f09b2c',num:'#fbe3cc',sl:['#181617','#181617'],shorts:'#141213',band:'#e85c1a',em:'#f09b2c',emInk:'#181617',nameInk:'#ffffff',nameEdge:'rgba(0,0,0,.72)',reward:'amateur',glow:0,aiKit:'u-inferno'}),
   U('u-frost','frost','legend','Nordic Mist','부드러운 실버 아이스 블루 바탕에 딥 슬레이트 네이비 옆판과 화이트·글레이셔 블루 더블 라인.',{base:'#d7e5f2',trim:'#183459',tip:'#5ca6de',num:'#183459',sl:['#d7e5f2','#d7e5f2'],shorts:'#183459',band:'#5ca6de',em:'#183459',emInk:'#ffffff',nameInk:'#183459',nameEdge:'rgba(255,255,255,.78)',reward:'block_30',glow:0,aiKit:'u-frost'}),
-  U('u-galaxy','galaxy','myth','Celestial Obsidian','딥 미드나잇 인디고의 은은한 별빛 도트 위에 펄 실버·아이스 바이올렛 궤도 리본이 우아하게 휘감아요.',{base:'#0f152e',trim:'#cfd6e6',tip:'#9a8ed4',num:'#f0f2fa',sl:['#0f152e','#0f152e'],shorts:'#0c1226',band:'#9a8ed4',em:'#cfd6e6',emInk:'#0f152e',nameInk:'#ffffff',nameEdge:'rgba(4,8,24,.72)',glow:0,price:4800,win:{days:[1,7]},aiKit:'u-galaxy'}),
+  U('u-galaxy','galaxy','myth','Celestial Obsidian','살아 움직이는 은하수 원단 위로 은빛 궤도가 감겨요. 몸 주위로 별의 고리가 돌고, 득점하면 별자리 날개가 펼쳐져요.',{base:'#0a0b24',trim:'#cfd6e6',tip:'#9a8ed4',num:'#f0f2fa',sl:['#0a0b24','#0a0b24'],shorts:'#0a0b24',band:'#9a8ed4',em:'#cfd6e6',emInk:'#0f152e',nameInk:'#ffffff',nameEdge:'rgba(4,8,24,.72)',glow:0,price:4800,win:{days:[1,7]},aiKit:'u-galaxy'}),
   U('u-solar','solar','legend','Solstice Gold','따뜻한 허니 오커 골드 자카드 바탕에 다크 에스프레소 기하학 셰브론과 크림 파이핑.',{base:'#cf9734',trim:'#241a18',tip:'#f2eadb',num:'#241a18',sl:['#cf9734','#cf9734'],shorts:'#241a18',band:'#cf9734',em:'#241a18',emInk:'#f2eadb',nameInk:'#241a18',nameEdge:'rgba(255,244,216,.65)',reward:'daily_7',glow:0,aiKit:'u-solar'}),
   U('u-samurai','samurai','legend','Ronin Steel','딥 차콜 사시코 다이아몬드 스티치 위에 버밀리언 크림슨 옆선과 앤티크 골드 얇은 절개선.',{base:'#1b1d22',trim:'#b81e2c',tip:'#caa34e',num:'#f0f0f2',sl:['#1b1d22','#1b1d22'],shorts:'#17191d',band:'#b81e2c',em:'#caa34e',emInk:'#17191d',nameInk:'#ffffff',nameEdge:'rgba(0,0,0,.72)',reward:'perf_1000',glow:0,aiKit:'u-samurai'}),
   U('u-thunder','thunder','epic','Voltage Navy','딥 스톰 네이비 바탕에 일렉트릭 골드·화이트·로얄 블루 각진 하프톤 스피드 리본.',{base:'#0e1d3b',trim:'#f2c12e',tip:'#f4f6fa',num:'#f7e6ad',sl:['#0e1d3b','#0e1d3b'],shorts:'#0c1833',band:'#f2c12e',em:'#f2c12e',emInk:'#0e1d3b',nameInk:'#ffffff',nameEdge:'rgba(6,12,28,.72)',reward:'wins_10',glow:0,aiKit:'u-thunder'}),
@@ -11910,7 +11910,7 @@ function k2finish(x,k,num,name,cl){
 }
 // ---- 1.4.209 printed uniforms (patch_kitai.py): the shirt, sleeves, shorts and glow come from print panels in kits/ ----
 const K2IMG={};
-function kitImgLoad(k){ const p=k.aiKit; if(K2IMG[p]) return K2IMG[p]; const o=K2IMG[p]={n:0}, q=/^(basic-blue|nat-)/.test(p)?'?v=2026':'?v=2026b';
+function kitImgLoad(k){ const p=k.aiKit; if(K2IMG[p]) return K2IMG[p]; const o=K2IMG[p]={n:0}, q=/^(basic-blue|nat-)/.test(p)?'?v=2026':p==='u-galaxy'?'?v=2026c':'?v=2026b';
   for(const part of ['front','back','shorts']){ const im=new Image(); im.onload=()=>{ if(++o.n===3) KITS.filter(x=>x.aiKit===p).forEach(x=>kitImgReady(x.id)); }; im.src='kits/'+p+'_'+part+'.webp'+q; o[part]=im; } return o; }
 function kitImgOk(k){ const o=k&&k.aiKit&&kitImgLoad(k); return o&&o.n===3?o:null; }
 function kitImgReady(id){   // anything drawn before the panels arrived is drawn again
@@ -11923,6 +11923,9 @@ function kitImgReady(id){   // anything drawn before the panels arrived is drawn
   const go=()=>{ try{ if(renderer.getContext().isContextLost()) return setTimeout(go,400);
     if(players&&players.length&&[0,1].some(i=>{ const s=kitShown(i); return s&&s.id===id; })) applyKits(); }catch(e){} };
   requestAnimationFrame(go);
+  // the shop too: a card or a fitting room drawn before the print arrived showed a plain stand-in for good
+  try{ const a=ACC_LIST.find(q=>q.kit&&q.kit.id===id), key=a&&accId(a); if(key&&CS.thumbs[key]){ delete CS.thumbs[key]; if(CS.open){ const it=csItem(key), im=document.querySelector('[data-cs="'+key+'"] .gcw>img'); if(im) im.src=csThumb(it); if(CS.sel===key) csDetail(); } }
+    if(PV.r&&PV.raf&&editGear().kit===id) pvRefresh(); }catch(e){}
   document.querySelectorAll('[data-kit="'+id+'"] img').forEach(im=>{ try{ im.src=kitPreview(KIT_BY[id]); }catch(e){} }); }
 const K2AI={ body(x,k){ const o=kitImgOk(k); if(!o) return; const F=o.front, B=o.back, fw=F.naturalWidth, fh=F.naturalHeight;
     x.drawImage(F,fw/2,0,fw/2,fh,0,0,128,256); x.drawImage(F,0,0,fw/2,fh,384,0,128,256); x.drawImage(B,0,0,B.naturalWidth,B.naturalHeight,128,0,256,256); },
@@ -12676,9 +12679,145 @@ function paintKit(pl,k,num,name,o){
     if(pl.look&&pl.look.pants){ pl.m.shortL.material.map=null; pl.m.shortL.material.color.set(pl.look.pants); pl.m.shortL.material.needsUpdate=true; }
     pl.collarS.material.color.copy(pl.trimMat.color);
     pl.setOutfit(o,k);
-    kitGlowApply(pl,k);
+    kitGlowApply(pl,k); kfxCloth(pl,k);
   }
 }
+
+// ---- what a uniform's rarity adds (KFX) ----
+// common, rare: the print alone. epic: a foil print and a racket trail in its colour. legendary: light running through the
+// print, its own sparks on a strong hit and a burst when the point is won. mythic: a living fabric, and an effect around the
+// player: a ring, a floor mark and drifting stars, with wings of stars when the point is won. Looks only.
+// While the ball is in play the ring lies down on the floor and everything round the body fades, so the ball stays clear.
+const KFX_KIT={
+  'k3-prism':{mode:1,a:'#8f7bff',b:'#ffd98a',trail:'#a892ff'},
+  'k3-phoenix':{mode:2,a:'#ffb03a',b:'#ff3a14',trail:'#ff8a2a',spark:0xffa03a,shape:1},
+  'u-galaxy':{mode:3,a:'#b79bff',b:'#58d6ff',trail:'#a48cff',spark:0xc9b8ff,shape:0,aura:'cosmos'}};
+const kfxOf=k=>k&&!k.alt&&KFX_KIT[k.id]||null, kfxAura=k=>k&&KFX_KIT[k.id]||null;   // (the away shirt has no moving print, but keeps the rest)
+const KFX_T={value:0}, KFX_LV={epic:1,legend:2,myth:3};
+let KFX_TILE=null;
+function kfxTile(){ if(KFX_TILE) return KFX_TILE; const t=KFX_TILE=new T.Texture(); t.wrapS=t.wrapT=T.RepeatWrapping; t.minFilter=T.LinearMipmapLinearFilter; const im=new Image(); im.onload=()=>{ t.image=im; t.needsUpdate=true; }; im.src='kits/fx-stars.webp'; return t; }
+// the moving print: runs inside the players' own cel shader (see celHook). mk: how far a pixel is from the shirt's ground colour
+const KFX_DECL='uniform float kT; uniform vec3 kA; uniform vec3 kB; uniform vec3 kG; uniform sampler2D kX;\n';
+const KFX_GLSL=[,
+  `float mk=smoothstep(.02,.12,distance(cb,kG)); float fr=dot(normal,normalize(vViewPosition));
+   float ip=6.2832*(fr*1.3+vUv.x*2.+vUv.y*.9+kT*.05); vec3 ir=mix(mix(kA,vec3(.10,.55,1.),.5+.5*sin(ip)),vec3(1.,.36,.80),pow(.5+.5*cos(ip*.5+1.),6.)); float sw=fract(vUv.y*.8+vUv.x*2.-kT*.17), bn=pow(max(0.,1.-abs(sw-.5)*7.),2.);
+   cb=mix(cb,cb*.8+ir*.34,mk*.7); kE=(mk*.55+.05)*bn*vec3(.85,.8,1.);`,
+  `float mk=smoothstep(.10,.34,distance(cb,kG)); float ph=vUv.y*1.9-kT*.42+sin(vUv.x*25.13)*.10, w=pow(.5+.5*sin(6.2832*ph),5.);
+   kE=mk*(w*kA*.85+(.10+.05*sin(kT*2.1))*kB); cb=mix(cb,cb*1.12,mk);`,
+  `vec2 p=vUv*vec2(4.,2.)+normal.xy*.16; vec3 n1=texture2D(kX,p*.5+vec2(kT*.012,-kT*.008)).rgb, n2=texture2D(kX,p*.83-vec2(kT*.017,kT*.005)+.37).rgb, st=texture2D(kX,p*1.6+vec2(0.,kT*.006)).rgb;
+   float lum=dot(cb,vec3(.33)), neb=smoothstep(.03,.20,lum), sil=smoothstep(.45,.75,min(cb.r,cb.g)), tw=.45+.55*sin(kT*2.6+vUv.x*90.+vUv.y*70.);
+   vec3 hu=mix(kA,mix(vec3(1.,.28,.62),kB,smoothstep(.3,.7,n1.g)),smoothstep(.35,.65,n2.r));
+   kE=(1.-sil)*(hu*smoothstep(.42,.85,n1.r*.6+n2.g*.55)*(.02+.58*neb)+st.b*st.b*(.35+.65*tw)*vec3(.85,.88,1.));
+   float gl=fract(vUv.x*2.+vUv.y*.6-kT*.11); kE+=sil*pow(max(0.,1.-abs(gl-.5)*9.),2.)*.8*mix(kA,vec3(1.),.6);`];
+function kfxCloth(pl,k){ const F=kfxOf(k), c=h=>new T.Color(h).convertSRGBToLinear();
+  const u=F?{mode:F.mode,kT:KFX_T,kA:{value:c(F.a)},kB:{value:c(F.b)},kG:{value:new T.Color(k.base)},kX:{value:F.mode===3?kfxTile():null}}:null;
+  const M=[pl.m.torso.material,pl.m.sleeveR.material,pl.m.sleeveL.material]; if(F&&F.mode===3) M.push(pl.m.shorts.material,pl.m.shortL.material);
+  for(const m of [pl.m.torso.material,pl.m.sleeveR.material,pl.m.sleeveL.material,pl.m.shorts.material,pl.m.shortL.material]){ const v=u&&M.includes(m)&&m.map?u:null; if((m.__kfx||null)!==v){ m.__kfx=v; m.needsUpdate=true; } }
+  pl.kfx=kfxAura(k); const mode=pl.kfx&&pl.kfx.aura||''; if(pl.fxA&&pl.fxA.id!==mode){ kfxFree(pl.fxA); pl.fxA=null; } }
+function kfxFree(A){ A.g.parent&&A.g.parent.remove(A.g); A.g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); }); }
+// ---- around the player ----
+const KFX_V='varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
+const KFX_HEAD='uniform float t; uniform float k; uniform float w; uniform vec3 a; uniform vec3 b; varying vec2 vU;\nfloat h1(float n){ return fract(sin(n*127.1)*43758.5453); }\n';
+// colours are added with a little of their own shade behind them (premultiplied), so they also show on a bright floor
+function kfxMat(fs,vs,U){ return new T.ShaderMaterial({uniforms:U,vertexShader:vs||KFX_V,fragmentShader:KFX_HEAD+fs,transparent:true,premultipliedAlpha:true,depthWrite:false,side:T.DoubleSide,toneMapped:false}); }
+function kfxMake(pl,F){
+  const U={t:KFX_T,k:{value:0},w:{value:0},a:{value:new T.Color(F.a)},b:{value:new T.Color(F.b)},px:{value:600}}, g=new T.Group(), add=(geo,m,o)=>{ const q=new T.Mesh(geo,m); q.frustumCulled=false; q.renderOrder=o; q.raycast=()=>{}; g.add(q); return q; };
+  const A={id:F.aura||'',g,U,s:0,y:.9,tl:.3,win:-9,lv:0};
+  // a burst of sparks: on a hit and when the point is won. All motion is in the vertex shader
+  const N=54, sd=new Float32Array(N*4), ps=new Float32Array(N*3); for(let i=0;i<sd.length;i++) sd[i]=Math.random(); const bg=new T.BufferGeometry(); bg.setAttribute('position',new T.BufferAttribute(ps,3)); bg.setAttribute('sd',new T.BufferAttribute(sd,4));
+  const burst=()=>{ const u={t:KFX_T,k:{value:1},w:{value:0},a:U.a,b:U.b,px:U.px,o:{value:V()},d:{value:V()},age:{value:9},big:{value:0}};
+    const m=kfxMat(`varying float vA; varying float vS; varying float vR; void main(){ vec2 q=gl_PointCoord*2.-1.; float c=cos(vR), s=sin(vR); q=mat2(c,-s,s,c)*q;
+      ${F.shape?'float r=length(q*vec2(2.6,1.)+vec2(q.y*q.y*.9-.4,0.)), v=smoothstep(1.,.2,r); vec3 col=mix(b,mix(a,vec3(1.,.86,.45),v*v*v),smoothstep(0.,.7,v));':'float r=length(q), v=max(smoothstep(.45,0.,r),pow(max(0.,1.-abs(q.x*q.y)*22.),3.)*smoothstep(1.,.1,r)); vec3 col=mix(mix(a,b,vS),vec3(1.),v*v*.8);'}
+      gl_FragColor=vec4(col*v*vA,v*vA*.6); }`,
+      `attribute vec4 sd; uniform vec3 o; uniform vec3 d; uniform float age; uniform float big; uniform float px; varying float vA; varying float vS; varying float vR;
+      void main(){ float life=mix(.24+sd.w*.22,1.0+sd.w*.9,big), e=age/life, th=sd.x*6.2832, ease=1.-exp(-age*mix(9.,3.2,big));
+        vec3 hv=normalize(d*1.2+vec3(cos(th),sd.y*2.-1.,sin(th))*.9)*(.10+.26*sd.z);
+        float sp=.30+.62*sd.z, tw=th+age*(1.6+sd.y*1.8); vec3 bv=vec3(cos(tw)*sp*(.35+ease*.65),(.15+sd.y*1.9)*ease,sin(tw)*sp*(.35+ease*.65));
+        vec3 p=o+mix(hv*ease,bv,big); vA=e>=1.?0.:(1.-e)*smoothstep(0.,.08,e+.04)*step(sd.w,mix(.42,1.,big)); vS=sd.y; vR=th+age*mix(6.,2.2,big)*(sd.z-.5);
+        vec4 q=projectionMatrix*modelViewMatrix*vec4(p,1.); gl_Position=vA>0.?q:vec4(2.,2.,2.,1.); gl_PointSize=min(64.,px*projectionMatrix[1][1]*mix(.044,${F.shape?'.095':'.066'},big)*(.5+sd.w)/q.w); }`,u);
+    const p=new T.Points(bg,m); p.frustumCulled=false; p.renderOrder=7; p.visible=false; p.raycast=()=>{}; g.add(p); return {p,u,t0:-9}; };
+  A.hit=burst(); A.big=burst();
+  // the floor under a won point: one ring opening out
+  A.wave=add(new T.PlaneGeometry(2.6,2.6).rotateX(-Math.PI/2),kfxMat(`void main(){ vec2 q=vU*2.-1.; float r=length(q), e=w, R=.12+.8*(1.-exp(-e*3.)), d=abs(r-R), l=smoothstep(.10,0.,d)*step(r,R)+smoothstep(.016,0.,d)*1.2, f=(1.-smoothstep(.5,1.,e))*smoothstep(1.,.8,r); vec3 c=mix(b,a,smoothstep(.3,.9,r)); gl_FragColor=vec4(c*l*f,l*f*.4); }`,null,{t:KFX_T,k:{value:1},w:{value:1},a:U.a,b:U.b}),3); A.wave.visible=false;
+  if(F.aura==='cosmos') kfxCosmos(A,add,U);
+  (pl.root&&pl.root.parent||scene).add(g); return A; }
+function kfxCosmos(A,add,U){
+  // the floor mark: a star chart that turns slowly
+  A.disc=add(new T.PlaneGeometry(1.7,1.7).rotateX(-Math.PI/2),kfxMat(`
+    float ln(float d,float s){ return smoothstep(s,0.,abs(d)); }
+    void main(){ vec2 q=vU*2.-1.; float r=length(q), an=atan(q.y,q.x), c=t*.10, l=ln(r-.92,.012)+ln(r-.86,.006)*.7+ln(r-.55,.007)*.8;
+      float tk=abs(fract((an+c)/6.2832*48.)-.5); l+=smoothstep(.40,.5,tk)*step(.86,r)*step(r,.92)*.9;
+      float s8=abs(fract((an-c*.6)/6.2832*8.)-.5)*2.; l+=smoothstep(1.-.022/max(r,.05),1.,s8)*step(.55,r)*step(r,.86)*.55;
+      float R=.55*cos(.7854)/cos(mod(an-c*1.4,1.5708)-.7854); l+=ln(r-R,.008)*.8; float R2=.55*cos(.7854)/cos(mod(an-c*1.4+.7854,1.5708)-.7854); l+=ln(r-R2,.008)*.5;
+      for(int i=0;i<5;i++){ float f=float(i), aa=f*1.2566+c*(1.5+.4*f), rr=i<2?.55:.89; vec2 p=q-vec2(cos(aa),sin(aa))*rr; float d=length(p); l+=smoothstep(.034,.018,d)*1.4+smoothstep(.11,0.,d)*.35; }
+      float gl=smoothstep(.95,.1,r)*.30, m=smoothstep(1.,.93,r); vec3 col=mix(a,b,.5+.5*sin(an*2.+t*.5)); l=min(l,1.6);
+      gl_FragColor=vec4((col*l*.85+mix(a,vec3(.30,.16,.75),.6)*gl)*k*m,(gl*.9+l*.35)*k*m); }`,null,U),2);
+  // the ring round the hips: fine bands with gaps and a comet running on it
+  A.ring=add(new T.RingGeometry(.43,.70,96,1),kfxMat(`void main(){ vec2 q=(vU*2.-1.)*.70; float r=(length(q)-.43)/.27, an=atan(q.y,q.x);
+      float bd=.35+.65*abs(sin(r*19.)*sin(r*7.3+1.)); bd*=smoothstep(0.,.10,r)*smoothstep(1.,.86,r)*(1.-.85*smoothstep(.05,0.,abs(r-.62)));
+      float gr=h1(floor(r*26.)+floor((an+t*(.25+.12*h1(floor(r*26.))))*34.)*57.); float sp=smoothstep(.955,1.,gr);
+      float u=fract(an/6.2832-t*.16), cm=pow(u,9.)*smoothstep(1.,.975,u)*smoothstep(.10,0.,abs(r-.74)); float lit=.55+.45*sin(an+.8);
+      vec3 col=mix(b,a,smoothstep(.1,.8,r)); float v=bd*.50*lit+sp*bd*.9;
+      gl_FragColor=vec4((col*v+mix(b,vec3(1.),u*u*.8)*cm*1.2)*k,(bd*.78*lit+cm*.7)*k); }`,null,U),5);
+  // drifting stars, two of them small planets on the ring's orbit
+  const N=34, sd=new Float32Array(N*4), ps=new Float32Array(N*3), g=new T.BufferGeometry(); for(let i=0;i<N;i++){ sd[i*4]=i<2?i*.42:Math.random(); sd[i*4+1]=Math.random(); sd[i*4+2]=Math.random(); sd[i*4+3]=i<2?2+i:Math.random(); }
+  g.setAttribute('position',new T.BufferAttribute(ps,3)); g.setAttribute('sd',new T.BufferAttribute(sd,4));
+  U.ry={value:.9}; U.rq={value:new T.Matrix4()};
+  const m=kfxMat(`varying float vA; varying vec2 vK; void main(){ vec2 q=gl_PointCoord*2.-1.; float r=length(q);
+      if(vK.x>1.5){ if(r>1.) discard; float z=sqrt(1.-r*r), li=clamp(dot(vec3(q.x,-q.y,z),normalize(vec3(-.5,.6,.6))),0.,1.); vec3 c=vK.x<2.5?mix(vec3(.20,.10,.45),vec3(.80,.66,1.),li):mix(vec3(.04,.18,.35),vec3(.55,.92,1.),li); c+=pow(1.-z,2.)*a*.5; float e=smoothstep(1.,.88,r); gl_FragColor=vec4(c*e,e)*vA; return; }
+      float v=max(smoothstep(.5,0.,r),pow(max(0.,1.-abs(q.x*q.y)*26.),3.)*smoothstep(1.,.1,r)); vec3 c=mix(mix(a,b,vK.y),vec3(1.),v*v*.75); gl_FragColor=vec4(c*v*vA,v*vA*.3); }`,
+    `attribute vec4 sd; uniform float t; uniform float k; uniform float px; uniform float w; uniform mat4 rq; uniform vec3 a; varying float vA; varying vec2 vK;
+    void main(){ vec3 p; float s; if(sd.w>1.5){ float an=sd.x*6.2832-t*(sd.w>2.5?.62:.40); p=(rq*vec4(cos(an)*.60,sin(an)*.60,0.,1.)).xyz; s=sd.w>2.5?.034:.052; vA=min(1.,k*1.3); }
+      else { float f=fract(sd.x+t*(.045+.05*sd.z)), th=sd.y*6.2832+t*(.12+.2*sd.w); float R=.34+.38*sd.z; p=vec3(cos(th)*R,.05+f*mix(.55,1.75,k),sin(th)*R); s=.016+.030*sd.w*sd.w; vA=k*smoothstep(0.,.12,f)*smoothstep(1.,.6,f)*(.55+.45*sin(t*3.+sd.x*60.)); }
+      vK=vec2(sd.w,sd.y); vec4 q=projectionMatrix*modelViewMatrix*vec4(p,1.); gl_Position=q; gl_PointSize=min(90.,px*projectionMatrix[1][1]*s/q.w); }`,U);
+  A.dust=new T.Points(g,m); A.dust.frustumCulled=false; A.dust.renderOrder=6; A.dust.raycast=()=>{}; A.g.add(A.dust);
+  // wings of stars (after a won point): bones drawn as thin quads, with a star on every joint
+  const L=[], P=[], UV=[], K=[], I=[];   // K: kind (0 line, 1 star, 2 film between two feathers), when it appears 0..1
+  const quad=(p,uv,kd,at)=>{ const b0=P.length/3; for(let i=0;i<4;i++){ P.push(p[i][0],p[i][1],0); UV.push(uv[i][0],uv[i][1]); K.push(kd,Array.isArray(at)?at[i]:at); } I.push(b0,b0+1,b0+2,b0,b0+2,b0+3); }, SQ=[[0,0],[1,0],[1,1],[0,1]];
+  const seg=(p,q,at0,at1,wd)=>{ const dx=q[0]-p[0], dy=q[1]-p[1], l=Math.hypot(dx,dy)||1, nx=-dy/l*wd, ny=dx/l*wd; quad([[p[0]-nx,p[1]-ny],[p[0]+nx,p[1]+ny],[q[0]+nx,q[1]+ny],[q[0]-nx,q[1]-ny]],SQ,0,[at0,at0,at1,at1]); };
+  const star=(p,r,at)=>quad([[p[0]-r,p[1]-r],[p[0]+r,p[1]-r],[p[0]+r,p[1]+r],[p[0]-r,p[1]+r]],SQ,1,at);
+  const arm=[[.05,-.02],[.17,.20],[.34,.36],[.54,.43]], tip=[[1.06,.74],[1.13,.52],[1.10,.31],[1.01,.13],[.87,-.01],[.70,-.10],[.52,-.14],[.34,-.13]];
+  const on=u=>{ const x=Math.min(2.999,u*3), i=Math.floor(x), f=x-i; return [arm[i][0]+(arm[i+1][0]-arm[i][0])*f,arm[i][1]+(arm[i+1][1]-arm[i][1])*f]; };
+  for(const s of [-1,1]){ const f=([x,y])=>[x*s,y]; arm.forEach((p,i)=>{ if(i) seg(f(arm[i-1]),f(p),(i-1)*.12,i*.12,.0065); star(f(p),.04+.012*i,i*.12); });
+    tip.forEach((p,i)=>{ const u=1-i*.125, r=on(u), at=u*.36, dx=p[0]-r[0], dy=p[1]-r[1], wd=.075, m=[r[0]+dx*.62,r[1]+dy*.62];   // one feather: a leaf from the arm to its star
+      quad([f(r),f([m[0]-dy*wd*1.5,m[1]+dx*wd*1.5]),f(p),f([m[0]+dy*wd*1.5,m[1]-dx*wd*1.5])],[[0,.5],[.62,0],[1,.5],[.62,1]],2,[at,at+.28,at+.45,at+.28]);
+      seg(f(r),f(p),at,at+.45,.0032); star(f(p),i%2?.032:.052,at+.45); }); }
+  const wg=new T.BufferGeometry(); wg.setAttribute('position',new T.Float32BufferAttribute(P,3)); wg.setAttribute('uv',new T.Float32BufferAttribute(UV,2)); wg.setAttribute('kd',new T.Float32BufferAttribute(K,2)); wg.setIndex(I);
+  const wu={t:KFX_T,k:{value:0},w:{value:0},a:U.a,b:U.b};
+  A.wing=add(wg,kfxMat(`varying vec2 vK; varying vec2 vP; void main(){ float on=smoothstep(vK.y,vK.y+.12,w*1.0); vec3 c=mix(a,b,clamp(length(vP)*.9,0.,1.)); float v,al;
+      if(vK.x<.5){ v=smoothstep(.0,.5,min(vU.x,1.-vU.x)*2.); c=mix(c,vec3(1.),.45); al=.55; } else if(vK.x<1.5){ vec2 q=vU*2.-1.; float r=length(q); v=max(smoothstep(.34,.1,r),pow(max(0.,1.-abs(q.x*q.y)*30.),3.)*smoothstep(1.,.05,r)); v*=.8+.2*sin(t*5.+vP.x*20.); c=mix(c,vec3(1.),.7*v); al=.6; }
+      else { v=(.16+.42*pow(abs(vU.y-.5)*2.,1.5)+.22*vU.x)*(.8+.2*sin(t*1.7+vP.x*9.+vP.y*7.)); al=1.; } gl_FragColor=vec4(c*v,v*al)*on*k; }`,
+    `attribute vec2 kd; uniform float w; varying vec2 vU; varying vec2 vK; varying vec2 vP; void main(){ vU=uv; vK=kd; vP=position.xy; float op=.35+.65*(1.-exp(-w*4.)); vec3 p=position; float x=abs(p.x), an=(1.-op)*1.1; p.x*=mix(.55,1.,op); p.y+=x*(op-1.)*.8; p.z=-x*x*.22; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,wu),6); A.wu=wu; A.wing.visible=false; }
+// one step for one player. calm: 1 while the ball is in play, 0 between points
+function kfxStep(pl,t,dt,calm,px,hide){
+  const F=pl.kfx; if(!F||F.mode<2){ if(pl.fxA) pl.fxA.g.visible=false; return; }
+  const A=pl.fxA||(pl.fxA=kfxMake(pl,F)), U=A.U; A.g.visible=!hide&&(!pl.root||pl.root.visible!==false); if(!A.g.visible) return; U.px.value=px;
+  for(const B of [A.hit,A.big]){ const a=t-B.t0; B.p.visible=a>=0&&a<2; B.u.age.value=a; }
+  const wa=t-A.big.t0; A.wave.visible=wa>=0&&wa<1; if(A.wave.visible) A.wave.material.uniforms.w.value=wa;
+  if(!A.ring) return;
+  const to=pl.m.torso, foot=pl.pos, e=(x,v,s)=>x+(v-x)*Math.min(1,dt*s), won=wa>=0&&wa<2.6;
+  A.s=e(A.s,1-calm,calm>.5?7:2.6); const s=smooth(clamp(A.s,0,1)); A.x=A.x==null?foot.x:e(A.x,foot.x,14); A.z=A.z==null?foot.z:e(A.z,foot.z,14);
+  U.k.value=(.20+.80*s)*(SET.fx===false?.5:1);
+  A.disc.position.set(A.x,.008,A.z); A.dust.position.set(A.x,0,A.z);
+  const y=.03+(Math.max(.5,to.position.y-.10)-.03)*s+(won?.10*Math.sin(Math.min(1,wa)*Math.PI):0), R=A.ring;
+  R.position.set(A.x+(to.position.x-A.x)*s,y,A.z+(to.position.z-A.z)*s); R.rotation.set(-Math.PI/2+.30*s*Math.cos(t*.35),.24*s*Math.sin(t*.35),0,'XYZ'); const sc=(.86+.14*s)*(won?1+.25*Math.sin(Math.min(1,wa/1.2)*Math.PI):1); R.scale.setScalar(sc); R.updateMatrix();
+  U.rq.value.copy(R.matrix); U.rq.value.elements[12]-=A.x; U.rq.value.elements[14]-=A.z;
+  const W=A.wing; W.visible=won; if(won){ A.wu.w.value=wa*1.25; A.wu.k.value=smooth(clamp((2.6-wa)/.6,0,1))*(A.wk==null?1:A.wk);
+    const tf=pl._tf; W.position.copy(to.position); if(tf) W.position.addScaledVector(tf.y,.36*tf.sy).addScaledVector(tf.z,-.20); else W.position.y+=.36; W.quaternion.copy(to.quaternion); } }
+function kfxHit(pl,p,dir,power){ const F=pl&&pl.kfx, A=pl&&pl.fxA; if(!F||!A||SET.fx===false) return; A.hit.t0=KFX_T.now||0; A.hit.u.o.value.copy(p); A.hit.u.d.value.copy(dir||UP).normalize(); }
+function kfxWin(pl){ const A=pl&&pl.fxA; if(!A||SET.fx===false) return; A.big.t0=KFX_T.now||0; A.big.u.big.value=1; A.big.u.o.value.set(pl.pos.x,.02,pl.pos.z); A.wave.position.set(pl.pos.x,.012,pl.pos.z); }
+function kfxFrame(t,dt,bp){ KFX_T.now=t; KFX_T.value=t%1000; const calm=G.phase==='flight'||G.phase==='toss'||G.phase==='contact'?1:G.phase==='serveWait'&&G.mode!=='demo'?.35:0, px=renderer.domElement.height*.5;
+  players.forEach((pl,i)=>{ if(pl.fxA&&bp&&G.phase==='serveWait') pl.fxA.big.t0=Math.min(pl.fxA.big.t0,t-2.1); kfxStep(pl,t,dt,calm,px,!!pl._fpv||!!FIN.rp); }); }
+
+// what comes with a uniform, by rarity (the fitting room's list). Each step up keeps what the one below has
+const KFX_PARTS=['유니폼 디자인','빛나는 원단과 라켓 궤적','강타·득점 이펙트','몸 주변 이펙트'];
+function kfxList(k){ if(!k||!k.v2) return ''; const F=KFX_KIT[k.id]; if(!F) return ''; const n=1+F.mode;
+  return `<ul class="kfxl r-${k.rar}" style="--rc:${K2RAR[k.rar][1]}">${KFX_PARTS.map((p,i)=>`<li class="${i<n?'on':''}">${trS(p)}</li>`).join('')}</ul>`+(F.mode>1?`<button class="csreset kfxp" data-kfxprev="1">▶ ${trS('득점 연출 보기')}</button>`:''); }
+function kfxPreview(){ const a=PV.ath; if(!a||!a.kfx||a.kfx.mode<2) return; if(!a.fxA) a.fxA=kfxMake(a,a.kfx); a.react={kind:'win',style:'fistUp',t0:performance.now()/1000,dir:1}; KFX_T.now=performance.now()/1000; kfxWin(a); }
+Object.assign(I18N.en.t,{"유니폼 디자인":"Uniform design","빛나는 원단과 라켓 궤적":"Shimmering fabric and racket trail","강타·득점 이펙트":"Power-hit and point effects","몸 주변 이펙트":"Effects around you","득점 연출 보기":"See the point effect","살아 움직이는 은하수 원단 위로 은빛 궤도가 감겨요. 몸 주위로 별의 고리가 돌고, 득점하면 별자리 날개가 펼쳐져요.":"Silver orbits wrap a living Milky Way fabric. A ring of stars circles you, and constellation wings open when you win a point."});
+Object.assign(I18N.ja.t,{"유니폼 디자인":"ユニフォームデザイン","빛나는 원단과 라켓 궤적":"輝く生地とラケットの軌跡","강타·득점 이펙트":"強打・得点エフェクト","몸 주변 이펙트":"体のまわりのエフェクト","득점 연출 보기":"得点演出を見る","살아 움직이는 은하수 원단 위로 은빛 궤도가 감겨요. 몸 주위로 별의 고리가 돌고, 득점하면 별자리 날개가 펼쳐져요.":"動く天の川の生地に銀の軌道が巻きつきます。体のまわりを星の輪が回り、得点すると星座の翼が広がります。"});
+Object.assign(I18N.zh.t,{"유니폼 디자인":"球衣设计","빛나는 원단과 라켓 궤적":"流光面料与球拍轨迹","강타·득점 이펙트":"重击与得分特效","몸 주변 이펙트":"环身特效","득점 연출 보기":"查看得分特效","살아 움직이는 은하수 원단 위로 은빛 궤도가 감겨요. 몸 주위로 별의 고리가 돌고, 득점하면 별자리 날개가 펼쳐져요.":"流动的银河面料上缠绕着银色轨道。星环围绕身体旋转，得分时展开星座之翼。"});
+Object.assign(I18N.zht.t,{"유니폼 디자인":"球衣設計","빛나는 원단과 라켓 궤적":"流光布料與球拍軌跡","강타·득점 이펙트":"重擊與得分特效","몸 주변 이펙트":"環身特效","득점 연출 보기":"查看得分特效","살아 움직이는 은하수 원단 위로 은빛 궤도가 감겨요. 몸 주위로 별의 고리가 돌고, 득점하면 별자리 날개가 펼쳐져요.":"流動的銀河布料上纏繞著銀色軌道。星環圍繞身體旋轉，得分時展開星座之翼。"});
 
 // 1.4.104, once: shoes / headbands you have on that are now sold become yours, the old shop uniforms are refunded,
 // and a worn reward shirt swaps to the new shirt from the same achievement
@@ -14586,6 +14725,7 @@ function hapHit(side,perfect,power,smash){
 }
 function hitFx(side,perfect,power,smash,p,dir,kind,atkTier=0){
   if(!SET.fx||G.mode==='demo') return;
+  if(perfect||smash||power>=.45||atkTier>=1) kfxHit(players[side],p,dir);
   const hum=!isCPU(side)&&!isRemote(side);
   const kx=dir?clamp(dir.x,-1,1):0, ky=dir?clamp(dir.y*.45,-.5,.5):0;
   // Heavy rally exchanges (non-perfect smashes, heavy power drives, 3rd-ball attacks, or intense counter-loops) get crisp physical weight while standard rallies stay clean
@@ -14686,7 +14826,7 @@ function awardPoint(){
     const wSt=big?(Math.random()<.45?'fistUp':'cho'):(Math.random()<.55?'cho':Math.random()<.80?'fistUp':'nodWalk');
     const lSt=Math.random()<.40?'sighUp':Math.random()<.75?'headShake':'briefReset';
     players[w].react=celeFor(w,tn)||{kind:'win',style:wSt,t0:tn,dir:Math.random()<.5?1:-1};
-    players[1-w].react={kind:'lose',style:lSt,t0:tn,dir:Math.random()<.5?1:-1}; }
+    players[1-w].react={kind:'lose',style:lSt,t0:tn,dir:Math.random()<.5?1:-1}; if(G.mode!=='demo') kfxWin(players[w]); }
   { const st=players[w].style; if(st&&st.shout&&G.mode!=='2p'&&G.mode!=='online'&&Math.random()<.75) popup(w,st.shout,'var(--gold)'); }
   const[a,b]=G.score;
   const tg=G.target||11;
@@ -16513,7 +16653,7 @@ function atbCollect(){ const all=[];
   let ch=true; while(ch){ ch=false; for(const o of ok){ let bad=false; o.traverse(c=>{ if(c!==o&&(c.isMesh||c.isLine||c.isPoints||c.isSprite)&&!ok.has(c)) bad=true; }); if(bad){ ok.delete(o); ch=true; } } }
   return {all,list:[...ok]}; }
 function atbEv(o){ if(!(o.layers.mask&1)) return false; for(let x=o;x&&x!==scene;x=x.parent) if(!atbVis(x)) return false; return true; }
-function atbMergeable(m){ return m.isMeshStandardMaterial&&!m.isMeshPhysicalMaterial&&!m.vertexColors; }
+function atbMergeable(m){ return !m.__kfx&&m.isMeshStandardMaterial&&!m.isMeshPhysicalMaterial&&!m.vertexColors; }
 function atbMKey(m){ const e=m.emissive; return 'C|'+m.side+'|'+m.transparent+'|'+m.opacity+'|'+m.visible+'|'+m.roughness+'|'+m.metalness+'|'+(e?e.getHex():0)+'|'+m.emissiveIntensity+'|'+m.flatShading+'|'+(m.envMap?m.envMap.uuid:'')+'|'+m.envMapIntensity+'|'+(m.map?m.map.uuid:'')+'|'+(m.normalMap?m.normalMap.uuid:'')+'|'+(m.emissiveMap?m.emissiveMap.uuid:'')+'|'+(m.alphaMap?m.alphaMap.uuid:'')+'|'+m.alphaTest+'|'+m.depthWrite+'|'+m.depthTest+'|'+m.fog+'|'+m.wireframe+'|'+(CEL_SEEN.has(m)?1:0)+'|'+m.polygonOffset+'|'+m.toneMapped; }
 function atbKey(o){ const m=o.material; return (atbMergeable(m)?atbMKey(m):m.uuid)+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+'|'+o.renderOrder; }
 function atbSig(L){ let s=''; for(const o of L){ o.updateWorldMatrix(true,false); s+=o.id+':'+o.geometry.id+':'+o.geometry.attributes.position.version+':'+o.material.id+':'+(o.matrixWorld.determinant()<0?1:0)+':'+(o.parent&&o.parent.id)+';'; } return s; }
@@ -16868,6 +17008,7 @@ function tickAt(t){
       pl.markBlade(t); pl.smearStep(dt);
     }); }
   try{ finStep(t); }catch(e){ console.warn('[finale]',e); finFlush(); }
+  try{ kfxFrame(t,dt,bp); }catch(e){ console.warn('[kfx]',e); }
   seeTick(dt);
   // lock held serve ball directly onto the final rendered palm mesh after pose() finishes (zero levitation, zero 1-frame lag)
   if(G.phase==='serveWait'){ const pl=players[G.server]; if(pl&&pl.palmBall){ bp=pl.palmBall.clone(); ball.position.copy(bp); ball.visible=true; } }
@@ -17700,7 +17841,7 @@ function csFlushThumbs(){
 }
 function csCard(it,big){ if(!it.rar&&(it.type==='blade'||it.type==='rubber')) it.rar=gearRar(it); const deal=it.price<it.base, sel=CS.sel===it.id;
   const cached=CS.thumbs[it.id];
-  return `<button class="cscard${it.own?' own':''}${sel?' sel':''}${big?' big':''}${it.rar?' r-'+it.rar:''}${it.soon?' soon':''}" data-cs="${it.id}" style="--cc:${CS_COL[it.cat]}${it.rar?';--rc:'+K2RAR[it.rar][1]:''}">${it.rar?`<span class="csrar">${trS(K2RAR[it.rar][0])}</span>`:''}${it.until?`<span class="cslim">~${kitDate(it.until)}</span>`:''}
+  return `<button class="cscard${it.own?' own':''}${sel?' sel':''}${big?' big':''}${it.rar?' r-'+it.rar:''}${it.soon?' soon':''}${it.cat==='kit'&&KFX_KIT[it.a.id]?' kfx':''}" data-cs="${it.id}" style="--cc:${CS_COL[it.cat]}${it.rar?';--rc:'+K2RAR[it.rar][1]:''}">${it.rar?`<span class="csrar">${trS(K2RAR[it.rar][0])}</span>`:''}${it.until?`<span class="cslim">~${kitDate(it.until)}</span>`:''}
     <span class="csimg"><span class="gcw">${cached?`<img src="${cached}" alt="">${gcHolo(it)}`:`<img data-cst="${it.id}" src="${CS_BLANK}" alt="">`}</span>${it.type!=='acc'?`<img class="csmark" src="${brandMarkUrl(it.x.brand)}" alt="">`:''}</span>
     ${deal&&!it.own?`<span class="csrib">-${Math.round(100-100*it.price/it.base)}%</span>`:''}${it.isNew&&!it.own&&!deal?'<span class="csnew">NEW</span>':''}${it.own?`<span class="csown">${trS('보유')}</span>`:''}
     <span class="csname">${it.brand?`<small>${it.x&&BRAND_LOGO[it.x.brand]?`<img class="bwm2 blk" src="${brandLockUrl(it.x.brand)}" style="--k:${brandLockK(it.x.brand)}" alt="${it.brand}">`:it.brand}</small>`:''}<b>${it.name}</b><em>${it.sub}</em>${gearTagHtml(it)}</span>
@@ -17724,7 +17865,7 @@ function csDetail(){ const el=$('csDetail'), it=CS.sel&&csItem(CS.sel);
   const bar=(l,v)=>v==null||isNaN(v)?'':`<div class="csstat"><span>${trS(l)}</span><i><b style="width:${v*10}%"></b></i><em>${(+v).toFixed(1)}</em></div>`;
   const cmt=it.type!=='acc'?gearCmt(it.x):'';
   const accHint=it.cat==='kit'?'캐릭터 · 유니폼 › 유니폼에서 언제든 갈아입을 수 있어요.':it.cat==='rcol'?'장비 › 러버 색상에서 모든 러버에 자유롭게 고를 수 있어요.':it.cat==='snd'||it.cat==='cele'||it.cat==='arena'||it.cat==='banner'?'캐릭터 · 유니폼 › 포즈 · 연출에서 언제든 바꿀 수 있어요.':'유니폼 › 옷차림에서 언제든 바꿔 입을 수 있어요.';
-  const st=it.type==='acc'?`<p class="csdesc">${it.a.desc?trS(it.a.desc)+'<br>':''}${it.until?`<b class="cswin">⏳ ${kitDate(it.until)}${trS('까지 판매')}</b><br>`:''}${it.a.kit&&it.a.kit.glow?`<b class="cswin glow">✨ ${trS('은은하게 빛나는 효과')}</b><br>`:''}<small>${trS(accHint)}</small></p>`:`<p class="csdesc">${trS(styleOf(it.x))}</p>${cmt?`<p class="cscmt">${trS(cmt)}</p>`:''}${bar('속도',rkTX(it).speed)}${it.type==='rubber'?bar('회전',rkTX(it).spin):''}${bar('안정성',rkTX(it).ctrl)}${itemTraitBox(it.x)}`;
+  const st=it.type==='acc'?`<p class="csdesc">${it.a.desc?trS(it.a.desc)+'<br>':''}${it.until?`<b class="cswin">⏳ ${kitDate(it.until)}${trS('까지 판매')}</b><br>`:''}${it.a.kit&&it.a.kit.glow?`<b class="cswin glow">✨ ${trS('은은하게 빛나는 효과')}</b><br>`:''}${it.a.kit?kfxList(it.a.kit):''}<small>${trS(accHint)}</small></p>`:`<p class="csdesc">${trS(styleOf(it.x))}</p>${cmt?`<p class="cscmt">${trS(cmt)}</p>`:''}${bar('속도',rkTX(it).speed)}${it.type==='rubber'?bar('회전',rkTX(it).spin):''}${bar('안정성',rkTX(it).ctrl)}${itemTraitBox(it.x)}`;
   const ok=W.bal>=it.price;
   el.innerHTML=`<div class="csdh"><img src="${csThumb(it)}" alt=""><div><small>${it.brand&&it.x&&BRAND_LOGO[it.x.brand]?`<img class="bwm2 blk" src="${brandLockUrl(it.x.brand)}" style="--k:${brandLockK(it.x.brand)}" alt="${it.brand}">`:(it.brand||it.sub)}</small><b>${it.name}</b>${it.type!=='acc'?`<em>${it.sub}</em>`:''}</div></div>${st}`+(it.cat==='snd'?`<button class="csreset" data-sndprev="${it.a.id}">🔊 ${trS('타구음 미리 듣기')}</button>`:'')+(it.type==='rubber'?rubThkPick(it):'')+
     (it.soon?`<button class="csbuy" disabled>📅 ${kitDate(it.soon)} ${trS('판매 시작')}</button>`:it.own?`<button class="csbuy own" data-equip="1">${trS('장착하기')}</button>`:`<button class="csbuy" data-buy="1" ${ok?'':'disabled'}>${fmtP(it.price)} ${trS('구매하기')}</button>${ok?'':`<small class="cslack">${fmtP(it.price-W.bal)} ${trS('부족')}</small>`}`)+(it.type==='rubber'?rubShopNote(it):'')+
@@ -17732,7 +17873,7 @@ function csDetail(){ const el=$('csDetail'), it=CS.sel&&csItem(CS.sel);
 function csRestore(g,o){ for(const k of Object.keys(g)) if(!(k in o)) delete g[k]; Object.assign(g,o); }   // keys the try-on added (an outfit slot never set before) go too
 function csPreview(id){ const g=GEAR[0]; csRestore(g,CS.orig); SHOP_RCOL_PREV=null; const it=id&&csItem(id);
   if(it){ if(it.type==='blade') g.blade=id; else if(it.type==='rubber'){ g.fh=id; if(BY_ID[g.blade].grip!=='jp') g.bh=id; } else if(it.cat==='rcol'){ SHOP_RCOL_PREV=it.a.id; g.fhCol=it.a.id; if(g.bhCol!=='black') g.bhCol='black'; } else if(it.cat==='snd'){ g.snd=it.a.id; try{ sPackPreview(it.a.id); }catch(e){} } else g[it.a.key]=it.a.id; }
-  fixColors(g); PV.sw=it&&(it.cat==='arena'||it.cat==='banner')?{k:it.cat,id:it.a.id}:null; PV.bare=!!(it&&it.type==='blade'); PV.cele=it&&it.cat==='cele'?it.a.id:null; if(PV.ath){ if(PV.cele){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:performance.now()/1000}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } else PV.ath.react=null; } gearTab=it&&it.type==='acc'&&it.cat!=='rcol'&&it.cat!=='snd'?'acc':'blade'; PV.focus=it&&it.type==='acc'&&it.cat!=='kit'?({shoes:[-.08,.72],socks:[.2,.68],band:[1.4,.6],wrist:[.95,.8],shorts:[.78,.78]})[it.a.key]||null:null; try{ pvRefresh(); }catch(e){} }
+  fixColors(g); PV.sw=it&&(it.cat==='arena'||it.cat==='banner')?{k:it.cat,id:it.a.id}:null; PV.bare=!!(it&&it.type==='blade'); PV.cele=it&&it.cat==='cele'?it.a.id:null; if(PV.ath){ if(PV.cele){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:performance.now()/1000}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } else PV.ath.react=null; } gearTab=it&&it.type==='acc'&&it.cat!=='rcol'&&it.cat!=='snd'?'acc':'blade'; PV.focus=it&&it.type==='acc'&&it.cat!=='kit'?({shoes:[-.08,.72],socks:[.2,.68],band:[1.4,.6],wrist:[.95,.8],shorts:[.78,.78]})[it.a.key]||null:null; try{ pvRefresh(); }catch(e){} { const k=it&&it.cat==='kit'&&KFX_KIT[it.a.id], h=$('csPv'); h.dataset.fx=k?k.mode:0; if(k){ PV.th=Math.PI-.42; PV.ph=1.38; PV.last=performance.now(); } if(k&&k.mode>1) setTimeout(()=>{ if(CS.open&&CS.sel===id) kfxPreview(); },700); } }
 function csEquip(it){ const o=CS.orig; if(it.type==='blade'){ const bid=it.id; setTimeout(()=>{ closeShop(true); rkView='bl'; gearTab='blade'; renderGear(); rkDetail(bid); },0); return; } else if(it.type==='rubber'){ rkAsk(o,BY_ID[o.blade].grip==='jp'?['fh']:['fh','bh'],it.id,()=>{ try{ csPreview(CS.sel); csRender(); }catch(e){} },true); return; } else if(it.cat==='rcol'){ o.fhCol=it.a.id; if(o.bhCol!=='black') o.bhCol='black'; } else { o[it.a.key]=it.a.id; if(it.cat==='snd') try{ sPackPreview(it.a.id); }catch(e){} if(it.cat==='arena') try{ applyArenaSkin(); }catch(e){} if(it.cat==='banner') try{ applyBanner(); }catch(e){} } fixColors(o); try{ saveGear(); }catch(e){} try{ recEvent('gearCh'); }catch(e){} }
 function csModal(html){ const m=$('csModal'); m.innerHTML=html?`<div class="csmbox">${html}</div>`:''; m.hidden=!html; }
 function csConfirm(){ const it=csItem(CS.sel); if(!it||it.own) return; const after=W.bal-it.price;
@@ -19605,7 +19746,7 @@ function p3Loop(){ const s=P3, cv=s.r.domElement, W=cv.clientWidth, H=cv.clientH
     w.style.setProperty('--gp',(50+(u-.5)*70+(v-.5)*50).toFixed(0)+'%'); w.style.setProperty('--go',(.3+.7*Math.min(1,Math.hypot(u-.5,v-.5)*2.2)).toFixed(2)); });
   list.addEventListener('pointerleave',untilt); list.addEventListener('scroll',untilt,{passive:true});
   window.__P3=P3; window.__csCaseView=view; })();
-$('csDetail').addEventListener('click',e=>{ const sp=e.target.closest('[data-sndprev]'); if(sp){ try{ sPackPreview(sp.dataset.sndprev); }catch(err){} return; } const th=e.target.closest('[data-thk]'); if(th){ CS.thk=th.dataset.thk; csDetail(); return; } if(e.target.closest('[data-buy]')) csConfirm(); else if(e.target.closest('[data-reset]')){ CS.sel=null; csPreview(null); csRender(); }
+$('csDetail').addEventListener('click',e=>{ if(e.target.closest('[data-kfxprev]')){ kfxPreview(); return; } const sp=e.target.closest('[data-sndprev]'); if(sp){ try{ sPackPreview(sp.dataset.sndprev); }catch(err){} return; } const th=e.target.closest('[data-thk]'); if(th){ CS.thk=th.dataset.thk; csDetail(); return; } if(e.target.closest('[data-buy]')) csConfirm(); else if(e.target.closest('[data-reset]')){ CS.sel=null; csPreview(null); csRender(); }
   else if(e.target.closest('[data-equip]')){ const it=csItem(CS.sel); if(it){ csEquip(it); csPreview(CS.sel); csRender(); } } });
 $('csModal').addEventListener('click',e=>{ const b=e.target.closest('[data-m]'); if(!b){ if(e.target.id==='csModal') csModal(''); return; } const m=b.dataset.m;
   if(m==='buy') csBuy(); else if(m==='equip'){ const it=csItem(CS.sel); if(it) csEquip(it); csModal(''); csPreview(CS.sel); csRender(); } else csModal(''); });
@@ -19964,7 +20105,8 @@ function pvFrame(){
   const r=(fitW?fitW/(Math.tan(PV.cam.fov*Math.PI/360)*Math.min(PV.cam.aspect,1.5)):base)*(PV.zoom||1)*(PV.mode==='kit'?(PV.fr==null?1:PV.fr):1);
   PV.cam.position.set(tgt.x+r*Math.sin(PV.ph)*Math.sin(PV.th),tgt.y+r*Math.cos(PV.ph),tgt.z+r*Math.sin(PV.ph)*Math.cos(PV.th)); PV.cam.lookAt(tgt);
   if(PV.mode==='kit') PV.ath.paddle.visible=!(PV.ath.attn&&!PV.ath.vpose&&!PV.ath.react);
-  if(PV.mode==='kit'){ PV.ath.pos.set(0,0,0); PV.ath.vel.set(0,0,0); if(PV.ath.reach) PV.ath.reach.set(0,0,0); PV.ath.update(t,dt); }
+  if(PV.mode==='kit'){ PV.ath.pos.set(0,0,0); PV.ath.vel.set(0,0,0); if(PV.ath.reach) PV.ath.reach.set(0,0,0); PV.ath.update(t,dt); KFX_T.now=t; KFX_T.value=t%1000; kfxStep(PV.ath,t,dt,0,PV.r.domElement.height*.5,false); }
+  else if(PV.ath.fxA) PV.ath.fxA.g.visible=false;
   if(PV.mode==='ball') PV.ball.rotation.y+=dt*.6;
   PV.r.render(PV.mode==='arena'||PV.mode==='banner'?PV.sc2:PV.sc,PV.cam);
 }
@@ -23869,6 +24011,26 @@ html:root body #cshop .cscard .csimg::before{content:'';position:absolute;inset:
 html:root body #cshop .cscard .csimg img:not(.csmark){position:relative;z-index:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
 html:root body #cshop .cscard.r-legend .csimg,html:root body #cshop .cscard.r-myth .csimg{background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--rc) 62%,#2a2140) 0%,color-mix(in srgb,var(--rc) 25%,#141a33) 50%,#10152b 100%)!important}
 html:root body #cshop .cscard.r-myth .csimg::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,79,160,.18),rgba(176,124,255,.12) 40%,rgba(63,215,255,.16) 70%,rgba(255,255,255,0));pointer-events:none;mix-blend-mode:screen}
+/* samples of the rarity steps: epic a passing sheen, legendary turning rays and a lit edge, mythic a moving sky */
+html:root body #cshop .cscard.kfx.r-epic .csimg::after{content:'';position:absolute;inset:0;z-index:2;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.38) 50%,transparent 60%) 120% 0/260% 100% no-repeat;animation:kfxSheen 3.4s linear infinite;pointer-events:none}
+html:root body #cshop .cscard.kfx.r-legend{border-color:#ffb43a!important;box-shadow:0 0 0 1px #ff7a1a,0 10px 26px rgba(255,120,20,.28)!important}
+html:root body #cshop .cscard.kfx.r-legend .csimg::before{animation:kfxTurn 26s linear infinite;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,196,90,.34) 0 7deg,rgba(255,255,255,0) 7deg 22deg)}
+html:root body #cshop .cscard.kfx.r-myth{border:2px solid transparent!important;background:linear-gradient(180deg,#1b1444,#0d0a28) padding-box,linear-gradient(120deg,#ff5fb0,#b79bff 35%,#58d6ff 65%,#ff5fb0) 0 0/300% 100% border-box!important;box-shadow:0 0 22px rgba(150,110,255,.5)!important;animation:kfxEdge 6s linear infinite}
+html:root body #cshop .cscard.kfx.r-myth .csimg{background:radial-gradient(circle at 18% 24%,#fff 0 1px,transparent 1.8px) 0 0/73px 61px,radial-gradient(circle at 70% 62%,#cfe6ff 0 1px,transparent 2px) 0 0/101px 87px,radial-gradient(circle at 78% 28%,rgba(88,214,255,.55),transparent 46%),radial-gradient(circle at 22% 76%,rgba(255,95,176,.55),transparent 48%),radial-gradient(circle at 50% 50%,#7a45dc,#2a1a78 60%,#0b0a28)!important;animation:kfxSky 40s linear infinite}
+@keyframes kfxSheen{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
+@keyframes kfxTurn{to{transform:rotate(360deg)}}
+@keyframes kfxEdge{to{background-position:0 0,300% 0}}
+@keyframes kfxSky{to{background-position:219px 183px,101px 174px,0 0,0 0,0 0}}
+html:root body #cshop #csPv[data-fx="2"]{background:radial-gradient(ellipse 60% 20% at 50% 88%,rgba(255,140,40,.45),transparent 70%),radial-gradient(circle at 50% 40%,#5a1a14,#140a12 78%)!important}
+html:root body #cshop #csPv[data-fx="3"]{background:radial-gradient(circle at 50% 42%,rgba(138,75,224,.62),rgba(42,26,120,.5) 45%,rgba(9,8,34,.4) 80%),#090822!important}
+.kfxl{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.kfxl li{position:relative;padding:4px 6px 4px 20px;border-radius:7px;font-size:11px;line-height:1.3;word-break:keep-all;color:#77809f}
+.kfxl li::before{content:'';position:absolute;left:7px;top:8px;width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #59617d}
+.kfxl li.on{color:#fff;font-weight:700;background:color-mix(in srgb,var(--rc) 20%,transparent)}
+html:root body #cshop .kfxp{display:block;width:100%;margin:0 0 8px;padding:7px 10px;border:1px solid rgba(255,255,255,.28);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-weight:700}
+html:root body #cshop .cscard[class*=' r-'] .csnew{right:auto!important;left:8px!important}html:root body #cshop .cscard[class*=' r-'] .cslim~.csnew{top:34px!important}
+.kfxl li.on::before{background:var(--rc);box-shadow:none}
+@media (prefers-reduced-motion:reduce){html:root body #cshop .cscard.kfx,html:root body #cshop .cscard.kfx .csimg,html:root body #cshop .cscard.kfx .csimg::before,html:root body #cshop .cscard.kfx .csimg::after{animation:none!important}}
 html:root body #cshop .cscard .csname small{color:color-mix(in srgb,var(--rc,#aab3cf) 85%,#fff)!important;font-weight:900!important;letter-spacing:.06em!important}
 html:root body #cshop .cscard .csname b{color:#fff!important}
 html:root body #cshop .cscard .csname em{color:#9aa3c0!important}
