@@ -37,46 +37,55 @@ def bias(d,k,**t):     # lean limbs toward a wanted line, keeping their own move
 def lp(v,k): 
     for _ in range(k): v=np.concatenate([v[:1],(v[:-2]+2*v[1:-1]+v[2:])/4,v[-1:]])
     return v
-CF=dict(A0=4.02,Ar=1.06,nA=53,B0=4.80,cut=.75,L=6.62,Br=1.0,rise=.42,end=.94,st=1.,tw=36,uLU=[.74,-.62,-.24],fLU=[.66,-.74,.10],uLP=[.62,-.62,-.48],fLP=[-.10,.10,.99],uU=[-.80,.52,.10],fU=[-.62,.77,.06],hU=[-.40,.90,.10],nU=[.10,-.05,1],uP=[-.34,-.06,.94],fP=[-.14,.02,.99],hP=[-.04,.60,.80],nP=[.05,-.80,.60])
+CF=dict(A0=4.20,Ar=1.0,nA=47,B0=4.80,nB=30,S0=3.35,S1=3.87,Sr=.54,hit=3.665,hold=3,lift=.55,wide=.025,end=1.22,hy=24,tw=30,wt=.10,dip=.02,L=6.62,
+  uW=[-.30,-.80,.52],fW=[.72,-.40,.56],hW=[.75,-.1,.65],nW=[.2,-.95,.2],uP=[-.36,-.36,.86],fP=[.02,-.20,.98],hP=[-.02,.24,.97],nP=[.16,-.95,.24],uLW=[.70,-.70,-.1],fLW=[.3,-.5,.8],uLP=[.74,-.62,-.24],fLP=[-.66,-.70,.28])
+def aim(y,z):    # a racket whose blade lies along y; z: the way its face looks (None: the way the arm swings)
+    z=np.cross(np.array([1.,0,0]),y) if z is None else np.repeat(np.array(z,float)[None],len(y),0); z=nrm(z-y*np.sum(y*z,1,keepdims=True)); return m2q(np.stack([np.cross(y,z),y,z],2))
+def soft(d,s,a,b,k,flat):   # a high kick of a step made a long low one: from the floor up only a part of the height is kept
+    y0=d['an'+s][a:b,1].min(); w=sm(np.minimum(np.arange(b-a)/5,np.arange(b-a)[::-1]/5)); y=d['an'+s][a:b,1]; hi=np.maximum(0,y-y0-.05); d['an'+s][a:b,1]=y-w*hi*(1-k)
+    d['f'+s+'q'][a:b]=slerp(d['f'+s+'q'][a:b],np.repeat(m2q(np.eye(3)[None]),b-a,0),(np.clip(w*hi/.25,0,1)*flat)[:,None])
 def make(c=CF):
     # ---- A: the walk out of the light
-    s=c['A0']+np.arange(c['nA'])/FPS*c['Ar']; A=clip('105_33-machowalk.glb',s,s[len(s)//2]); face(A,heading(A)); 
-    shift(A,-A['P'][0]*[1,0,1]-np.array([0,0,.42])); fA=min(ballof(A,q)[:,1].min() for q in 'RL'); shift(A,np.array([0,-fA,0])); cA=ground(A,{'R':0,'L':0})
-    # ---- B: strides, the high step, the wide stop, in one take
-    n1=int(round((c['L']-c['B0'])/c['Br']*FPS)); nr=int(c['rise']*FPS); ne=int(c['end']*FPS); nB=n1+nr+ne; t=np.arange(nB)/FPS
-    s=np.minimum(c['B0']+t*c['Br'],c['L']+.35*(1-np.exp(-np.maximum(0,t-n1/FPS)*4))); B=clip('131_01-start-walk-stop.glb',s,6.9)
-    shift(B,-B['P'][0]*[1,0,1]); fB=min(ballof(B,q)[:,1].min() for q in 'RL'); shift(B,np.array([0,-fB,0])); cB=ground(B,{'R':0,'L':0})
-    # keep the way straight down the runway, starting a stride on from where A ends
-    v=B['P'][-1]-B['P'][0]; face(B,-np.arctan2(v[0],v[2])*c['st']); shift(B,-B['P'][-1]*[1,0,0]+np.array([0,0,A['P'][-1][2]+.42]))
-    # ---- the racket: up and out in the stop, then levelled at whoever is watching
-    n=nB; tt=(np.arange(n)-n1)/FPS; up=sm((tt+.10)/.14)[:,None]; pt=(np.arange(n)-n1-nr)/FPS
-    wd=sm((pt+.10)/.10)*(1-sm((pt-.0)/.08)); e=np.where(pt>0,1-np.exp(-15*pt)*np.cos(15*pt),0.); E_=np.clip(e,0,1.12)[:,None]; br=np.sin(np.maximum(0,tt)*4.2)*sm(tt/.4)
-    B['uR']=nrm(B['uR']*(1-up)+up*tgtv(c['uU'])); B['fR']=nrm(B['fR']*(1-up)+up*tgtv(c['fU']))
-    B['hand']=toward(B['hand'],frame(c['hU'],c['nU']),up)
-    B['uR']=nrm(B['uR']+wd[:,None]*np.array([-.10,.35,-.35])); B['fR']=nrm(B['fR']+wd[:,None]*np.array([.15,.10,-.45]))
-    B['uR']=nrm(B['uR']*(1-E_)+E_*(tgtv(c['uP'])+br[:,None]*np.array([0,.03,0]))); B['fR']=nrm(B['fR']*(1-E_)+E_*(tgtv(c['fP'])+br[:,None]*np.array([0,.045,0])))
-    B['hand']=slerp(B['hand'],np.repeat(m2q(frame(c['hP'],c['nP'])[None]),n,0),np.clip(E_,0,1))
-    ul=sm((tt+.14)/.16)[:,None]; e2=np.where(pt>-.03,1-np.exp(-17*(pt+.03))*np.cos(13*(pt+.03)),0.); E2=np.clip(e2,0,1.1)[:,None]
-    B['uL']=nrm(B['uL']*(1-ul)+ul*tgtv(c['uLU'])); B['fL']=nrm(B['fL']*(1-ul)+ul*tgtv(c['fLU'])); B['uL']=nrm(B['uL']*(1-E2)+E2*(tgtv(c['uLP'])+br[:,None]*np.array([0,.03,0]))); B['fL']=nrm(B['fL']*(1-E2)+E2*tgtv(c['fLP']))
-    # the trunk goes with the arm; the eyes stay on the opponent
-    tw=np.clip(e,0,1.1)*sm(pt/.05); th=np.radians(c['tw'])*tw; 
-    for i in range(n):
-        Y=yawM(th[i]); B['sl'][i]=Y@B['sl'][i]
-    B['P'][:,1]+=-.035*np.clip(e,0,1.1)+.010*br-.05*sm(tt/.07)*np.exp(-np.maximum(0,tt-.07)*7)*np.cos(np.maximum(0,tt-.07)*12); B['P'][:,2]+=.07*np.clip(e,0,1.05)
-    hd=sm((np.arange(n)-n1+20)/16)[:,None]; B['head']=toward(B['head'],rot(.06,.05,.0),hd*.9)
-    reach(B); return A,B,cA,cB,n1,nr,ne,s
+    s=c['A0']+np.arange(c['nA'])/FPS*c['Ar']; A=clip('105_23-coolwalk.glb',s,s[len(s)//2]); face(A,heading(A))
+    shift(A,-A['P'][0]*[1,0,1]-np.array([0,0,.42])); A['anR'][:,0]-=c['wide']; A['anL'][:,0]+=c['wide']; fA=min(ballof(A,q)[:,1].min() for q in 'RL'); shift(A,np.array([0,-fA,0])); cA=ground(A,{'R':0,'L':0})
+    # ---- B: past the camera, a ball thrown up from the free hand on the way
+    s=c['B0']+np.arange(c['nB'])/FPS; B=clip('131_01-start-walk-stop.glb',s,6.9); shift(B,-B['P'][0]*[1,0,1]); fB=min(ballof(B,q)[:,1].min() for q in 'RL'); shift(B,np.array([0,-fB,0])); cB=ground(B,{'R':0,'L':0})
+    v=B['P'][-1]-B['P'][0]; face(B,-np.arctan2(v[0],v[2])); shift(B,-B['P'][-1]*[1,0,0]+np.array([0,0,A['P'][-1][2]+.42]))
+    y=nrm(B['fR']+np.array([-.05,-.25,.55])); B['hand']=aim(y,np.array([-1,0,.25]))   # the coloured side to the camera
+    k=sm((np.arange(c['nB'])/FPS-.22)/.16)[:,None]*(1-sm((np.arange(c['nB'])/FPS-.52)/.2))[:,None]; B['fL']=nrm(B['fL']*(1-.6*k)+.6*k*np.array([-.1,.75,.65]))
+    # ---- C: the smash: a pitcher's stride and whip (CMU 124_01), a racket in the hand
+    s=np.arange(c['S0'],c['S1'],c['Sr']/FPS); ih=int(np.argmin(abs(s-c['hit']))); s=np.concatenate([s[:ih],c['hit']+np.arange(c['hold'])*.0012,s[ih:]+c['hold']*.0012]); nC=len(s);   # the hit is held for a moment
+    C=clip('124_01-baseball-pitch.glb',s,2.0); fw=C['anL'][-1]-C['anR'][0]; face(C,-np.arctan2(fw[0],fw[2])+.10)
+    up_=q2m(C['body'])[:,:,2]; C['body']=slerp(C['body'],m2q(np.stack([yawM(np.arctan2(v[0],v[2])) for v in up_])),np.full((nC,1),.42))
+    a0=C['anL'][:,1]; C['anL'][:,1]=np.where(a0>.12,.12+(a0-.12)*c['lift'],a0); fC=min(ballof(C,q)[:,1].min() for q in 'RL'); shift(C,np.array([0,-fC,0])); cC=ground(C,{'R':0,'L':0})
+    shift(C,-C['P'][-1]*[1,0,1]+np.array([.05,0,3.0])); g=(s-c['hit'])/c['Sr']; lag=-.55+1.0*sm((g+.05)/.10)-.25*sm((g-.10)/.12); h=np.interp(g,[-.10,-.01,.03,.12],[0,1,1,0])[:,None]; C['uR']=nrm(C['uR']*(1-.6*h)+.6*h*tgtv([-.42,.80,.42])); C['fR']=nrm(C['fR']*(1-.7*h)+.7*h*tgtv([-.12,.90,.42])); y=nrm(C['fR']+lag[:,None]*np.array([0,0,1.])); C['hand']=aim(y,None)
+    k=(1-sm((g+.12)/.14))[:,None]; q=sm((np.arange(nC)/FPS)/.12)[:,None]; T1=nrm(tgtv([.62,.02,.78])*k+tgtv([.62,-.70,.10])*(1-k)); T2=nrm(tgtv([.12,.52,.84])*k+tgtv([-.50,.05,.86])*(1-k)); C['uL']=nrm(C['uL']*(1-.8*q)+.8*q*T1); C['fL']=nrm(C['fL']*(1-.8*q)+.8*q*T2)   # the free arm up for balance, pulled in at the hit
+    ln=sm((g+.06)/.16); C['body']=qmul_(np.stack([m2q(rot(x,0,0)[None])[0] for x in .30*ln]),C['body']); C['P'][:,1]-=.05*ln
+    C['head']=toward(C['head'],rot(.12,.0,.0),np.full((nC,1),.65))
+    # ---- D: seen from close by, racket side leading, weight on the front leg: the racket comes down onto whoever is watching
+    ne=int(round(c['end']*FPS)); t=np.arange(ne)/FPS; D=clip('131_01-start-walk-stop.glb',c['L']+.35*(1-np.exp(-(t+.4)*4)),6.9); shift(D,-D['P'][-1]*[1,0,1]); fD=min(ballof(D,q)[:,1].min() for q in 'RL'); shift(D,np.array([0,-fD,0]))
+    for q in 'RL':
+        for n in ('an','kn','ba'): D[n+q]=np.repeat(D[n+q][-1:],ne,0)
+        D['f'+q+'q']=np.repeat(D['f'+q+'q'][-1:],ne,0)
+    face(D,np.radians(c['hy'])); shift(D,np.array([0,0,2.8])); m=ne; pt=t
+    e=1-np.exp(-17*pt)*np.cos(15*pt); E=e[:,None]; ec=np.clip(e,0,1)[:,None]; live=sm((pt-.25)/.3); b2=np.sin((pt-.25)*5.2)*live; jab=np.exp(-((pt-.62)/.075)**2)
+    jab=np.exp(-((pt-.86)/.085)**2); mix=lambda a,b,o=0: nrm(tgtv(a)*(1-E)+E*(tgtv(b)+b2[:,None]*np.array([0,o,0])))
+    D['uR']=mix(c['uW'],c['uP'],.035); D['fR']=mix(c['fW'],c['fP'],.05); D['hand']=slerp(np.repeat(m2q(frame(c['hW'],c['nW'])[None]),m,0),np.repeat(m2q(frame(c['hP'],c['nP'])[None]),m,0),np.clip(e,0,1.0)[:,None])
+    w=sm((pt-.42)/.36)*2*np.pi; R_=q2m(D['hand']); D['hand']=m2q(np.stack([R_[:,:,0]*np.cos(w)[:,None]-R_[:,:,2]*np.sin(w)[:,None],R_[:,:,1],R_[:,:,2]*np.cos(w)[:,None]+R_[:,:,0]*np.sin(w)[:,None]],2))   # the racket twirled once in the fingers
+    D['uL']=nrm(tgtv(c['uLW'])*(1-ec)+ec*(tgtv(c['uLP'])+b2[:,None]*np.array([.0,.03,0]))); D['fL']=nrm(tgtv(c['fLW'])*(1-ec)+ec*tgtv(c['fLP']))
+    foot=(D['anR'][0]-D['P'][0])*[1,0,1]; D['P']=D['P']+foot*(c['wt']*(.35+.65*E)+.10*jab[:,None]); D['P'][:,1]-=c['dip']*np.clip(e,0,1.1)-.012*b2
+    Y=[yawM(np.radians(c['tw'])*(x*1.6-.6)) for x in np.clip(e,0,1.08)]; D['sl']=np.stack([y@v for y,v in zip(Y,D['sl'])])
+    D['head']=np.repeat(m2q(rot(.20,.12,.0)[None]),m,0); reach(B); reach(C); reach(D); return A,B,C,D,cA,cB,cC
+def qmul_(a,b): return m2q(q2m(a)@q2m(b))
 def frame(y,z): y=nrm(np.array(y,float)); z=np.array(z,float); z=nrm(z-y*(y@z)); return np.stack([np.cross(y,z),y,z],1)
 if __name__=='__main__':
-    A,B,cA,cB,n1,nr,ne,s=make()
-    for d,c in((A,cA),(B,cB)):
-        print(c,'P0',d['P'][0].round(2),'P1',d['P'][-1].round(2),'n',len(d['P']))
-        for q in 'RL': b=ballof(d,q); print(q,[tuple(b[i].round(2)) for i in range(0,len(b),6)])
-    X=export((A,B),'/tmp/w/ent.json'); nA=len(A['P']); T0=nA/FPS; st=[]
-    for d,c,o in((A,cA,0),(B,cB,T0)):
+    A,B,C,D,cA,cB,cC=make(); c=CF
+    X=export((A,B,C,D),'/tmp/w/ent.json'); T0=c['nA']/FPS; T1=T0+c['nB']/FPS; T2=T1+len(C['P'])/FPS; st=[]
+    for d,k,o in((A,cA,0),(B,cB,T0),(C,cC,T1)):
         for q in 'RL':
             b=ballof(d,q)
-            for a_,b_ in c[q]:
-                if a_>2 and b_-a_>6: st.append([round(o+a_/FPS,3),round(float(b[a_+2,0]),2),round(float(b[a_+2,2]),2)])
-    st.sort(); land=T0+n1/FPS; print(st)
-    tm=dict(moc='walk',open=.16,cut=T0,cut2=round(T0+CF['cut'],3),land=round(land-.05,3),point=round(land+CF['rise']+.05,3),dur=round(len(X)/FPS,3),end=[round(float(B['P'][-1][0]),2),round(float(B['P'][-1][2]),2)],steps=st[:6])
-    json.dump(tm,open('/tmp/w/entm.json','w')); print(tm,X.shape,abs(X).max())
+            for a_,b_ in k[q]:
+                if a_>2 and b_-a_>4: st.append([round(o+a_/FPS,3),round(float(b[a_+2,0]),2),round(float(b[a_+2,2]),2)])
+    st.sort(); r=lambda v:round(float(v),3)
+    tm=dict(moc='walk',open=.16,cut=r(T0),toss=r(T0+.42),cut2=r(T1),land=r(T1+(c['hit']-c['S0'])/c['Sr']),cut3=r(T2),point=r(T2+.10),hold=r(c['hold']/FPS),dur=r(len(X)/FPS),end=[r(D['P'][-1][0]),r(D['P'][-1][2])],steps=st[:6])
+    json.dump(tm,open('/tmp/w/entm.json','w')); print(X.shape,abs(X).max(),cC); print(tm)
