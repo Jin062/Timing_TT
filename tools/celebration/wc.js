@@ -3,7 +3,10 @@
 // pelvis's own upright frame, where every rule of pose() about "up" still holds, and the whole figure (root) is then turned
 // and carried through the air. Looks only: nothing here touches the score, the rewards or the replay.
 // Motion: the data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
-const MOC={flip:/*MOC*/null};
+const MOC={flip:/*MOC flip*/null,
+ kick:/*MOC kick*/null,
+ moon:/*MOC moon*/null,
+ wall:/*MOC wall*/null};
 function mocData(id){ const M=MOC[id]; if(!M.f){ const b=atob(M.d), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); M.f=new Int16Array(u.buffer); } return M; }
 // one instant of a motion: two frames mixed, never across a cut
 function mocAt(M,t,mir,o){ let x=Math.max(0,t*M.fps), i=Math.min(M.n-1,Math.floor(x)), k=x-i; if(i>=M.n-1||M.cut.includes(i+1)){ k=0; } const w=M.w, a=i*w, b=k?a+w:a, F=M.f, sg=mir?-1:1, S=1/8000;
@@ -18,38 +21,58 @@ function mocPose(a,M,B){ mocAt(M.m,M.t,a.lefty,M); const mir=a.lefty?-1:1, ax=(y
     const leg=ik(B.hips[i],M.an[i],.43,.43,M.kn[i]); B.knees[i].mid.copy(leg.mid); B.knees[i].end.copy(leg.end); B.ankles[i].copy(leg.end); }
   B.elR.mid.copy(B.sh[1]).addScaledVector(M.uR,.29); B.elR.end.copy(B.elR.mid).addScaledVector(M.fR,.28); B.elL.mid.copy(B.sh[0]).addScaledVector(M.uL,.29); B.elL.end.copy(B.elL.mid).addScaledVector(M.fL,.28);
   a.headDir.copy(UP).applyQuaternion(M.hand); a.normal.set(0,0,1).applyQuaternion(M.hand); a.face=1; a.shY=a.zPrev=a.penY=a._qT1=a._qin=a.wPerp=null; a._pgO=0; if(a._hgO) a._hgO.set(0,0,0); if(a._hoff) a._hoff.set(0,0,0);
-  a.celeO={k:0,Lh:M.t>=(M.fist==null?1e9:M.fist)?'fist':null}; }
+  a.celeO={k:0,Lh:M.t>=(M.fist==null?1e9:M.fist)?'fist':null};
+  // a hand that carries the body lies flat on the floor: which way is down, and how far the wrist has bent to it
+  const f=M.flat, k=f?smooth(clamp((M.t-f[0])/.14,0,1))*(1-smooth(clamp((M.t-f[1])/.16,0,1))):0; a.celeO.flat=k>0?{k,n:V(0,-1,0).applyQuaternion(M.body.clone().invert()),d:V(mir*.35,0,.94).applyQuaternion(M.body.clone().invert())}:null; }
 function mocPlace(a,M){ a._mcOn=true; const Y=new T.Quaternion().setFromAxisAngle(UP,M.yaw), R=a.root; R.quaternion.copy(Y).multiply(M.body); R.position.copy(M.P).applyQuaternion(Y).add(M.at); R.updateMatrixWorld(true);
   if(M.fly&&M.t>M.fly.t0&&M.t<M.fly.t1){ const f=M.fly, p=wcFly(f,M.t); a.paddle.position.copy(R.worldToLocal(p.p)); a.paddle.quaternion.copy(R.quaternion).invert().multiply(p.q); a.paddle.updateMatrixWorld(true); } }
 // the thrown racket: a true throw under gravity between the hand that lets go and the hand that catches, turning end over end
 function wcFly(f,t){ const u=(t-f.t0)/(f.t1-f.t0), w=f.warp?f.warp(u):u, T_=f.T, h=w*T_, p=f.a.clone().lerp(f.b,w); p.y=f.a.y+(f.b.y-f.a.y)*w+4.905*h*(T_-h); const q=w<.2?f.qa.clone().slerp(f.qm,smooth(w/.2)):f.qm.clone().slerp(f.qb,smooth(clamp((w-.80)/.2,0,1))); q.premultiply(new T.Quaternion().setFromAxisAngle(f.ax,f.turns*Math.PI*2*w)); return {p,q}; }
 
 
-const WC={flip:{moc:'flip',dur:3.98,rel:.52,cut:1.55,cut2:2.70,cat:2.03,land:1.42}};
+// one entry per celebration: its motion, its moments (seconds), where the figure stands (spot), its cameras (eye) and its stage (sets)
+//  cat: the moment the crowd answers; probe: the moments whose views must be clear; mid: the middle of the stage along the way the winner faces
+const WC={
+  flip:{moc:'flip',dur:3.98,rel:.52,cut:1.55,cut2:2.70,cat:2.03,land:1.42,fist:2.03,mid:-.62,probe:[0,2,3.5],more:[.85,1.54],spot:t=>t<1?[0,0]:[0,-1.02],sets:['flag','beam'],snd:[['whoosh',.54,.5],['stomp',1.42,1],['stomp',2.03,.7],['impact',2.03,.5]]},
+  kick:{moc:'kick',dur:4.2,cut:2.25,cat:1.36,hit:1.36,stomp:2.86,mid:-.62,probe:[0,1.4,3.4],more:[.8,2.3],spot:t=>t<1?[0,0]:t<2.2?[.5,-.45]:[.25,-.7],sets:['balls','rack','beam'],snd:[['whoosh',.95,.6],['smash',1.36,1],['stomp',1.80,.8],['stomp',2.86,.8]]},
+  moon:{moc:'moon',dur:4.15,cut:1.9,cut2:2.7,cat:3.06,mid:-1.0,probe:[0,1.8,3.4],more:[.9,2.3],spot:t=>t<.5?[0,.1]:t<1?[0,-.7]:[0,-1.7],sets:['moon'],snd:[['whoosh',1.92,.4],['stomp',3.06,.7]]},
+  wall:{moc:'wall',dur:4.15,cut:2.45,cat:3.02,flat:[.22,1.86],fist:2.45,mid:-.35,probe:[0,1.3,3.4],more:[.7,2.0],spot:t=>t<.5?[-.25,-.75]:t<2.4?[0,-.1]:[0,0],sets:['wall'],snd:[['stomp',.16,1],['whoosh',.5,.4],['stomp',1.98,.8],['whoosh',2.6,.5],['stomp',3.02,.6]]}};
 const wcOf=w=>{ const id=window.__WC||(paddleGear(w)||{}).fin; return id&&WC[id]&&(window.__WC||w!==0||accOwn({key:'fin',id,price:FIN_SHOP[id].price}))?id:null; };
 // the thrown racket's way, from where the hand lets go to where it catches
 function wcToss(pl,K,sd,now){ const mc=pl.mc, yaw=mc.yaw, snap=t=>{ mc.t=t; pl.pose(now,0,0); pl.root.updateMatrixWorld(true); return [pl.paddle.getWorldPosition(V()),pl.paddle.getWorldQuaternion(new T.Quaternion())]; };
   const A=snap(K.rel), B=snap(K.cat); mc.fly={t0:K.rel,t1:K.cat,T:1.13,a:A[0],b:B[0],qa:A[1],qb:B[1],ax:V(Math.sin(yaw+sd*.62),.0,Math.cos(yaw+sd*.62)),qm:new T.Quaternion().setFromAxisAngle(UP,yaw+sd*.62),turns:3}; mc.t=0; }
 const wcBack=1.02;   // how far behind the starting spot the flip lands
+// a point of the motion (x to the winner's left, z ahead) in the hall
+const wcPt=(at,yaw,x,y,z)=>V(at.x+Math.cos(yaw)*x+Math.sin(yaw)*z,y,at.z-Math.sin(yaw)*x+Math.cos(yaw)*z);
 function wcStart(id,w){ finPieces(); finAside(0); const K=WC[id], M=mocData(K.moc), pl=players[w]; pl.swing=pl.prep=pl.serve=pl.react=pl.jump=null; pl.ballInHand=null;
-  const S=wcPlace(w), {at,yaw}=S, side=Math.sign(wcEye(at,yaw,S.sd,2,S.tall).p.x); finAside(side);   // boards and neighbouring tables on the camera's side step out, as they do for the replay
-  const mc=pl.mc={m:M,t:0,yaw,at,fly:null,fist:K.cat};
-  wcToss(pl,K,S.sd,finClk());
-  const nm=trS((($('n'+w)||{}).textContent||'').trim()).split(' · ')[0], W={id,K,w,mc,pl,yaw,at,sd:S.sd,near:S.tall,lx:pl.lefty?-.126:.126,ev:{},name:!nm||nm==='나'||nm===trS('나')?'WINNER':nm}; try{ wcStage(W); }catch(e){ console.warn('[wc]',e); } return W; }
+  const S=wcPlace(w,K), {at,yaw}=S, side=Math.sign(wcEye(K,at,yaw,S.sd,K.probe[2],S.tall,pl.lefty?-1:1).p.x); finAside(side);   // boards and neighbouring tables on the camera's side step out, as they do for the replay
+  const mc=pl.mc={m:M,t:0,yaw,at,fly:null,fist:K.fist,flat:K.flat};
+  if(K.rel!=null) wcToss(pl,K,S.sd,finClk());
+  const nm=trS((($('n'+w)||{}).textContent||'').trim()).split(' · ')[0], W={id,K,w,mc,pl,yaw,at,sd:S.sd,near:S.tall,mx:pl.lefty?-1:1,lx:pl.lefty?-.126:.126,ev:{},name:!nm||nm==='나'||nm===trS('나')?'WINNER':nm}; try{ wcStage(W); }catch(e){ console.warn('[wc]',e); } return W; }
 // where to stand and which way to face: the side with the clearest view for both cameras
-function wcPlace(w){ const f=FWD[w], base=Math.atan2(f.x,f.z), up=stW()<stH(); let best=null;
-  for(const tall of up?[1,.82,.68]:[0]) for(const d of [3.0,2.65]) for(const sd of players[w].lefty?[-1,1]:[1,-1]) for(const o of [.95,1.35,.55]){ const at=V(0,0,f.z<0?d:-d), yaw=base+sd*o, c=[wcEye(at,yaw,sd,0,tall),wcEye(at,yaw,sd,2,tall),wcEye(at,yaw,sd,3.5,tall)], b=at.clone().add(V(-Math.sin(yaw),0,-Math.cos(yaw)).multiplyScalar(wcBack));
-    let bad=0; for(const h of [.3,1.1,1.8]){ if(finRay(c[0].p,at.clone().setY(h))) bad+=2; if(finRay(c[1].p,b.clone().setY(h))) bad+=2; if(finRay(c[2].p,b.clone().setY(h))) bad+=2; if(finRay(b.clone().setY(h),V(b.x-Math.sin(yaw)*1.5,h,b.z-Math.cos(yaw)*1.5),1.5,.05)) bad+=.7; }
-    for(const e of [wcEye(at,yaw,sd,0,tall),wcEye(at,yaw,sd,.85,tall),wcEye(at,yaw,sd,1.54,tall),c[1],c[2]]){ const dr=e.l.clone().sub(e.p).setY(0).normalize(); for(const [s,y] of [[-.62,-.1],[-.62,.3],[-.35,.1],[0,.1],[.35,.1],[.62,-.1],[.62,.3]]) if(finRay(e.p,e.p.clone().addScaledVector(dr.clone().applyAxisAngle(UP,s),3).setY(e.p.y+y*3),2.1,.03)) bad+=.4; }
+function wcPlace(w,K){ const f=FWD[w], base=Math.atan2(f.x,f.z), up=stW()<stH(), mx=players[w].lefty?-1:1; let best=null;
+  for(const tall of up?[1,.82,.68]:[0]) for(const d of [3.0,2.65]) for(const sd of mx<0?[-1,1]:[1,-1]) for(const o of [.95,1.35,.55]){ const at=V(0,0,f.z<0?d:-d), yaw=base+sd*o, eye=t=>wcEye(K,at,yaw,sd,t,tall,mx), c=K.probe.map(eye), pt=K.probe.map(t=>{ const q=K.spot(t); return h=>wcPt(at,yaw,q[0]*mx,h,q[1]); });
+    let bad=0; for(const h of [.3,1.1,1.8]){ for(const i of [0,1,2]) if(finRay(c[i].p,pt[i](h))) bad+=2; const b=pt[2](h); if(finRay(b,V(b.x-Math.sin(yaw)*1.5,h,b.z-Math.cos(yaw)*1.5),1.5,.05)) bad+=.7; }
+    for(const e of [...K.more.map(eye),...c]){ const dr=e.l.clone().sub(e.p).setY(0).normalize(); for(const [s,y] of [[-.62,-.1],[-.62,.3],[-.35,.1],[0,.1],[.35,.1],[.62,-.1],[.62,.3]]) if(finRay(e.p,e.p.clone().addScaledVector(dr.clone().applyAxisAngle(UP,s),3).setY(e.p.y+y*3),2.1,.03)) bad+=.4; }
     bad+=(o===.95?0:.2)+(d===3?0:.1)+(tall?(1-tall)*2:0); if(!best||bad<best.bad) best={at,yaw,sd,bad,tall}; }
   return best; }
 // tall = 0 on a wide screen; on an upright phone how near the camera stands (1 = the full distance): nearer means a wider lens, for halls with little room
 const wcFov=(f,k)=>Math.atan(Math.tan(f*Math.PI/360)/k)*360/Math.PI;
-function wcEye(at,yaw,sd,a,tall,lx=.126){ const F=V(Math.sin(yaw),0,Math.cos(yaw)), dir=(an,d,h,o)=>V(o.x+Math.sin(yaw+sd*an)*d,h,o.z+Math.cos(yaw+sd*an)*d), K=WC.flip, b=at.clone().addScaledVector(F,-wcBack).add(V(Math.cos(yaw),0,-Math.sin(yaw)).multiplyScalar(lx));
-  if(a<K.cut){ const u=a/K.cut, m=at.clone().addScaledVector(F,-.15-.62*smooth(clamp((a-.5)/.9,0,1))); return {p:dir(1.12-.22*u,tall?4.5*tall:3.10,.42,at.clone().addScaledVector(F,-.4)),l:m.setY((tall?1.0:1.06)+.64*Math.sin(Math.PI*clamp((a-.50)/.95,0,1))),fov:tall?wcFov(54,tall):44+6*smooth(clamp((a-.55)/.35,0,1))}; }
+function wcEye(K,at,yaw,sd,a,tall,mx=1){ const dir=(an,d,h,o)=>V(o.x+Math.sin(yaw+sd*an)*d,h,o.z+Math.cos(yaw+sd*an)*d); return WC_EYE[K.moc](K,(x,y,z)=>wcPt(at,yaw,x*mx,y,z),dir,a,tall,sd*mx); }
+const WC_EYE={
+ flip(K,pt,dir,a,tall){ const b=pt(.126,0,-wcBack);
+  if(a<K.cut){ const u=a/K.cut, m=pt(0,0,-.15-.62*smooth(clamp((a-.5)/.9,0,1))); return {p:dir(1.12-.22*u,tall?4.5*tall:3.10,.42,pt(0,0,-.4)),l:m.setY((tall?1.0:1.06)+.64*Math.sin(Math.PI*clamp((a-.50)/.95,0,1))),fov:tall?wcFov(54,tall):44+6*smooth(clamp((a-.55)/.35,0,1))}; }
   if(a<K.cut2){ const u=(a-K.cut)/(K.cut2-K.cut); return {p:dir(.34-.06*u,tall?4.9*tall:3.65,.55,b),l:b.clone().setY(tall?1.36:1.38),fov:tall?wcFov(52,tall):45}; }
-  const u=(a-K.cut2)/(K.dur-K.cut2); return {p:dir(.30-.16*u,tall?3.95*tall:3.55,.50,b),l:b.clone().setY(tall?1.40:1.22),fov:tall?wcFov(52,tall):43}; }
-function wcCam(W,a,tall){ a=Math.min(W.mc.t,a); const s=wcEye(W.at,W.yaw,W.sd,a,tall?W.near||1:0,W.lx); if(W.S) W.S.wall.rotation.y=Math.atan2(s.p.x-W.S.g.position.x,s.p.z-W.S.g.position.z)-W.yaw; camera.fov=s.fov; camera.position.copy(s.p); camera.lookAt(s.l); camera.updateProjectionMatrix(); }
+  const u=(a-K.cut2)/(K.dur-K.cut2); return {p:dir(.30-.16*u,tall?3.95*tall:3.55,.50,b),l:b.clone().setY(tall?1.40:1.22),fov:tall?wcFov(52,tall):43}; },
+ // low in front while the ball comes down and is kicked apart; then square on, for the foot on the ball and the name on the rack
+ kick(K,pt,dir,a,tall,s){ if(a<K.cut){ const u=a/K.cut, k=smooth(clamp((a-.35)/.8,0,1)); return {p:dir(.30-.10*u,tall?4.5*tall:3.75,.40,pt(.35,0,-.35)),l:pt(.10+.35*k,(tall?1.15:1.02)+.40*k-.30*smooth(clamp((a-1.6)/.4,0,1)),-.35),fov:tall?wcFov(56,tall):50}; }
+  const u=(a-K.cut)/(K.dur-K.cut); return {p:dir(.24-.14*u,tall?4.3*tall:3.65-.10*u,.62,pt(.32,0,-.7)),l:pt(.32,tall?1.46:1.33,-.7),fov:tall?wcFov(54,tall):45}; },
+ // side on, gliding along with the walk; the turn and the last pose from the front
+ moon(K,pt,dir,a,tall,s){ if(a<K.cut){ const u=a/K.cut; return {p:dir(1.50-.06*u,tall?4.5*tall:3.55,.50,pt(0,0,-.55-.45*u)),l:pt(0,tall?1.35:1.18,-.62-.36*u),fov:tall?wcFov(52,tall):44}; }
+  const u=(a-K.cut)/(K.dur-K.cut); return {p:dir(.30-.22*u,tall?4.4*tall:3.65-.25*u,.52,pt(-.05,0,-1.7)),l:pt(-.02,tall?1.38:1.24,-1.7),fov:tall?wcFov(52,tall):44}; },
+ wall(K,pt,dir,a,tall,s){ if(a<K.cut){ const u=a/K.cut; return {p:dir(.30-.14*u,tall?4.4*tall:3.55,.50,pt(-.02,0,-.3)),l:pt(.02,tall?1.30:1.20,-.3),fov:tall?wcFov(52,tall):46}; }
+  const u=(a-K.cut)/(K.dur-K.cut); return {p:dir(-.16+.14*u,tall?4.2*tall:3.45-.12*u,.46,pt(.04,0,0)),l:pt(.04,tall?1.46:1.35,0),fov:tall?wcFov(54,tall):47}; } };
+function wcCam(W,a,tall){ a=Math.min(W.mc.t,a); const s=wcEye(W.K,W.at,W.yaw,W.sd,a,tall?W.near||1:0,W.mx); if(W.S){ W.S.wall.rotation.y=Math.atan2(s.p.x-W.S.g.position.x,s.p.z-W.S.g.position.z)-W.yaw; if(W.S.wx) W.S.wx.rotation.y=W.S.wall.rotation.y; } camera.fov=s.fov; camera.position.copy(s.p); camera.lookAt(s.l); camera.updateProjectionMatrix(); }
 
 // ---- the stage: the hall goes dark round one pool of light, then a flag with the winner's name drops and paper flies ----
 const WC_T={value:0}, WC_G='float h(float n){ return fract(sin(n*91.7)*43758.5453); }\n';
@@ -59,18 +82,31 @@ const wcHex=(c,k=1)=>{ const a=hexRgb(c); return new T.Vector3(a[0]*k/255,a[1]*k
 // half a ring behind the winner, going on straight to both sides: seen from the camera's side it covers the whole hall
 function wcWall(){ const P=[], I=[], pt=[[16,0]]; for(let i=0;i<=40;i++){ const a=i/40*Math.PI; pt.push([Math.cos(a)*2.62,-Math.sin(a)*2.62]); } pt.push([-16,0]); pt.forEach(([x,z],i)=>{ P.push(x,-7,z,x,12,z); if(i){ const q=i*2; I.push(q-2,q-1,q,q-1,q+1,q); } }); const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setIndex(I); return g; }
 function wcStage(W){ let S=WC.stage; if(!S){ S=WC.stage={g:new T.Group()}; scene.add(S.g); const add=(geo,m,o)=>{ const q=new T.Mesh(geo,m); q.frustumCulled=false; q.renderOrder=o; q.raycast=()=>{}; S.g.add(q); return q; };
-    S.U={dk:{value:0},dw:{value:0},fl:{value:0},sx:{value:1.85},c0:{value:V()},c1:{value:V()},c2:{value:V()},tc:{value:9},map:{value:null}};
+    S.U={dk:{value:0},dw:{value:0},da:{value:.6},fl:{value:0},sx:{value:1.85},c0:{value:V()},c1:{value:V()},c2:{value:V()},tc:{value:9},map:{value:null}};
     // everything beyond the ring darkens (a wall seen from inside), and the floor outside the pool of light with it
-    const DK='const vec3 DC=vec3(.022,.030,.075); const float DA=.60;';
+    const DK='const vec3 DC=vec3(.022,.030,.075); uniform float da;';
     S.wall=add(wcWall(),wcMat('varying vec2 q; void main(){ q=vec2(position.x>2.619?4.2-position.z*0.+position.x:position.x<-2.619?-4.2+position.x:atan(position.x,-position.z)*2.62,position.y); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',DK+`uniform float dw; uniform float fl; uniform float tc; uniform float t; varying vec2 q;
-      void main(){ vec3 c=DC; float a=DA*dw; if(fl>.5&&tc>0.&&tc<8.&&q.y>.95&&q.y<1.75){ vec2 g=q*vec2(5.,6.), id=floor(g), f=fract(g)-.5; float r=h(id.x*3.1+id.y*17.7), k=floor(tc*2.2+r*7.), on=step(.83,h(r*31.+k*1.7)), u=fract(tc*2.2+r*7.), s=on*smoothstep(0.,.06,u)*smoothstep(.30,.08,u); vec2 o=f-(vec2(h(r+k),h(r*2.+k))-.5)*.5; float d=length(o/vec2(5.,6.)), w=smoothstep(.030,.012,d)+.35*smoothstep(.10,.0,d); a=mix(a,1.,s*min(w,1.)); c=mix(c,vec3(.93,.96,1.),s*min(w,1.)); } gl_FragColor=vec4(c,a); }`,{dw:S.U.dw,fl:S.U.fl,tc:S.U.tc},{side:T.DoubleSide,depthWrite:true}),20);
-    S.lid=add(new T.PlaneGeometry(40,40).rotateX(Math.PI/2),wcMat('void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',DK+'uniform float dk; void main(){ gl_FragColor=vec4(DC,DA*dk); }',{dk:S.U.dk},{side:T.DoubleSide,depthWrite:true}),20);
-    S.pool=add(new T.PlaneGeometry(12,12).rotateX(-Math.PI/2),wcMat('varying vec2 q; void main(){ q=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',DK+'uniform float dk; varying vec2 q; void main(){ float r=length(q), e=smoothstep(1.92,2.10,r), i=smoothstep(2.05,.2,r); vec4 d=vec4(DC,DA*dk*e); vec3 L=vec3(1.); float a=.10*i*dk*(1.-e); gl_FragColor=vec4(mix(L,d.rgb,e),mix(a,d.a,e)); }',{dk:S.U.dk},{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),21); S.pool.position.y=.006;
+      void main(){ vec3 c=DC; float a=da*dw; if(fl>.5&&tc>0.&&tc<8.&&q.y>.95&&q.y<1.75){ vec2 g=q*vec2(5.,6.), id=floor(g), f=fract(g)-.5; float r=h(id.x*3.1+id.y*17.7), k=floor(tc*2.2+r*7.), on=step(.83,h(r*31.+k*1.7)), u=fract(tc*2.2+r*7.), s=on*smoothstep(0.,.06,u)*smoothstep(.30,.08,u); vec2 o=f-(vec2(h(r+k),h(r*2.+k))-.5)*.5; float d=length(o/vec2(5.,6.)), w=smoothstep(.030,.012,d)+.35*smoothstep(.10,.0,d); a=mix(a,1.,s*min(w,1.)); c=mix(c,vec3(.93,.96,1.),s*min(w,1.)); } gl_FragColor=vec4(c,a); }`,{dw:S.U.dw,da:S.U.da,fl:S.U.fl,tc:S.U.tc},{side:T.DoubleSide,depthWrite:true}),20);
+    S.lid=add(new T.PlaneGeometry(40,40).rotateX(Math.PI/2),wcMat('void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',DK+'uniform float dk; void main(){ gl_FragColor=vec4(DC,da*dk); }',{dk:S.U.dk,da:S.U.da},{side:T.DoubleSide,depthWrite:true}),20);
+    S.pool=add(new T.PlaneGeometry(12,12).rotateX(-Math.PI/2),wcMat('varying vec2 q; void main(){ q=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',DK+'uniform float dk; varying vec2 q; void main(){ float r=length(q), e=smoothstep(1.92,2.10,r), i=smoothstep(2.05,.2,r); vec4 d=vec4(DC,da*dk*e); vec3 L=vec3(1.); float a=.10*i*dk*(1.-e); gl_FragColor=vec4(mix(L,d.rgb,e),mix(a,d.a,e)); }',{dk:S.U.dk,da:S.U.da},{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),21); S.pool.position.y=.006;
     { const n=40, P=[], I=[]; for(let i=0;i<=n;i++){ const a=i/n*Math.PI*2, c=Math.cos(a), s=Math.sin(a); P.push(c*2.0,0,s*2.0,c*.35+.0,7.5,s*.35-1.2); if(i){ const q=i*2; I.push(q-2,q-1,q,q-1,q+1,q); } } const b=new T.BufferGeometry(); b.setAttribute('position',new T.Float32BufferAttribute(P,3)); b.setIndex(I);
       S.beam=add(b,wcMat('varying float y; varying float e; void main(){ y=position.y; vec4 v=modelViewMatrix*vec4(position,1.); vec3 n=normalize(normalMatrix*vec3(position.x,0.,position.z+y*.16)); e=abs(dot(n,normalize(v.xyz))); gl_Position=projectionMatrix*v; }','uniform float dk; varying float y; varying float e; void main(){ gl_FragColor=vec4(vec3(.62,.72,1.),dk*.085*smoothstep(.0,.75,e)*smoothstep(0.,2.6,y)); }',{dk:S.U.dk},{side:T.BackSide,blending:T.AdditiveBlending}),23); }
-    wcFlagMesh(S,add); wcPaper(S,add); }
+    S.add=add; S.made={}; }
   const k=wcKit(W.w); S.U.c0.value.copy(wcHex(k.a)); S.U.c1.value.copy(wcHex(k.b)); S.U.c2.value.copy(wcHex(k.c));
-  const F=V(Math.sin(W.yaw),0,Math.cos(W.yaw)); S.g.position.set(W.at.x,0,W.at.z).addScaledVector(F,-.62); S.g.rotation.y=W.yaw; S.g.visible=true; W.tall=stW()<stH(); S.flag.position.x=S.bar.position.x=W.lx-W.sd*(W.tall?.30:.24); S.flag.scale.x=S.bar.scale.x=W.tall?.79:1; S.flag.rotation.y=S.bar.rotation.y=W.sd*.22; { const o=S.g.position.clone().addScaledVector(F,-1.6).setY(1), h=finRay(o,o.clone().setY(9),5,.4), H=h?1+h.distance:0; S.lid.visible=H>0&&H<5.5; S.lid.position.y=H-.05; S.flag.position.y=Math.min(3.42,H?H-.07:9); S.flag.scale.y=S.flag.position.y/3.42; S.bar.position.y=S.flag.position.y; W.low=S.flag.scale.y<.93; } wcFlagArt(S,W,k); S.U.fl.value=VEN.crowds&&VEN.crowds[VEN.cur]?1:0; S.U.sx.value=W.tall?1.02:1.85; S.U.tc.value=9; S.U.dk.value=0; W.S=S; }
+  const K=W.K, F=V(Math.sin(W.yaw),0,Math.cos(W.yaw)); S.g.position.set(W.at.x,0,W.at.z).addScaledVector(F,K.mid); S.g.rotation.y=W.yaw; S.g.visible=true; W.tall=stW()<stH(); W.F=F; W.S=S;
+  { const o=wcPt(W.at,W.yaw,0,1,K.mid-1.6), h=finRay(o,o.clone().setY(9),5,.4); W.H=h?1+h.distance:0; S.lid.visible=W.H>0&&W.H<5.5; S.lid.position.y=W.H-.05; }
+  S.U.fl.value=VEN.crowds&&VEN.crowds[VEN.cur]?1:0; S.U.tc.value=9; S.U.dk.value=0; S.U.da.value=.6;
+  // the pieces of this celebration: made the first time they are needed, the others put away
+  for(const n of Object.keys(S.made)) if(!K.sets.includes(n)) for(const q of S.made[n]) q.visible=false;
+  S.beam.visible=K.sets.includes('beam'); S.wall.visible=true;
+  for(const n of K.sets) if(WC_SET[n]){ if(!S.made[n]){ const L=S.made[n]=[], add=S.add; WC_SET[n].make(S,(g,m,o,to)=>{ const q=add(g,m,o); if(to) to.add(q); L.push(q); return q; }); } for(const q of S.made[n]) q.visible=true; WC_SET[n].set(S,W,k); } }
+// where and when the feet come down on the moonwalk (seconds, left, ahead)
+const WC_STEPS=[[.10,-.09,-.23],[.64,.10,-.75],[1.14,-.02,-1.20],[1.68,.08,-1.78],[1.95,-.20,-1.86],[2.55,-.42,-1.95],[2.90,.0,-1.66],[3.18,-.21,-1.67],[3.22,.45,-1.60]];
+const WC_SET={
+ flag:{ make(S,add){ wcFlagMesh(S,add); wcPaper(S,add); },
+  set(S,W,k){ S.flag.position.x=S.bar.position.x=W.lx-W.sd*(W.tall?.30:.24); S.flag.scale.x=S.bar.scale.x=W.tall?.79:1; S.flag.rotation.y=S.bar.rotation.y=W.sd*.22; S.flag.position.y=Math.min(3.42,W.H?W.H-.07:9); S.flag.scale.y=S.flag.position.y/3.42; S.bar.position.y=S.flag.position.y; W.low=S.flag.scale.y<.93; wcFlagArt(S,W,k); S.U.sx.value=W.tall?1.02:1.85; },
+  step(S,W,a){ S.flag.visible=S.bar.visible=a>=W.K.cut; } },
+/*SETS*/};
 // the kit's own colours: main, light and dark of the pair
 function wcKit(w){ const k=kitShown(w), lum=c=>{ const a=hexRgb(c); return .3*a[0]+.59*a[1]+.11*a[2]; }; let a=k.base, b=k.trim||'#ffffff', c=k.band||b; if(lum(a)<46) [a,b]=[lum(b)>46?b:'#3b6fe0','#ffffff']; if(lum(a)>215) a=lum(b)<200?b:'#e5484d'; if(Math.abs(lum(a)-lum(b))<40) b='#ffffff'; const sat=c=>{ const q=hexRgb(c); return Math.max(...q)-Math.min(...q); };
   // the flag's cloth: a yellow or white shirt gets the pair's deeper colour behind it, so the cloth never turns olive or grey
@@ -112,9 +148,9 @@ function wcPaper(S,add){ const N=230, g=new T.InstancedBufferGeometry(), b=new T
       void main(){ float f=position.x; vec3 p=at(f,position.z), d=at(min(1.,f+.03),position.z)-at(max(0.,f-.03),position.z); vec4 v=modelViewMatrix*vec4(p,1.); vec3 dv=(modelViewMatrix*vec4(d,0.)).xyz; vec2 nn=normalize(vec2(-dv.y,dv.x)+1e-5); float tw=cos(tc*7.+f*15.+sd.w*20.); v.xy+=nn*position.y*.024*(.35+.65*abs(tw))*(1.-.75*f*f)*smoothstep(0.,.10,tc); vC=pick(fract(sd.w*3.7))*(tw>0.?1.:.74); gl_Position=(tc<=0.||tc>8.)?vec4(2.,2.,2.,1.):projectionMatrix*v; }`,'varying vec3 vC; void main(){ gl_FragColor=vec4(vC,1.); }',{tc:S.U.tc,sx:S.U.sx,c0:S.U.c0,c1:S.U.c1,c2:S.U.c2},{side:T.DoubleSide,transparent:false,depthWrite:true}),25); }
 
 function wcStep(W,a){ const K=W.K, S=W.S, E=W.ev; W.mc.t=Math.min(a,K.dur); W.pl.pos.set(W.at.x,0,W.at.z).add(V(W.mc.P?W.mc.P.x:0,0,W.mc.P?W.mc.P.z:0).applyAxisAngle(UP,W.yaw)); W.pl.vel.set(0,0,0); W.pl.move=null;
-  if(S){ S.U.dk.value=smooth(clamp(a/.30,0,1)); S.U.dw.value=S.U.dk.value*(1-.30*smooth(clamp((a-K.cat)/.25,0,1))); S.U.tc.value=Math.max(0,a-K.cat-.02); CEL_U.olC.value.set(.055,.06,.085).lerp(WC_RIM,S.U.dk.value); S.flag.visible=S.bar.visible=a>=K.cut; }
-  const cue=(n,t,f)=>{ if(!E[n]&&a>=t){ E[n]=1; try{ f(); }catch(e){} } }, p=W.pl.pos;
-  cue('up',K.rel+.02,()=>sound('whoosh',{side:W.w,p,power:.5})); cue('land',K.land,()=>sound('stomp',{p,v:1})); cue('cat',K.cat,()=>{ VEN.cheer=performance.now()/1000; sound('stomp',{p,v:.7}); sound('impact',{p,v:.5}); }); 
+  if(S){ S.U.dk.value=smooth(clamp(a/.30,0,1)); S.U.dw.value=S.U.dk.value*(1-.30*smooth(clamp((a-K.cat)/.25,0,1))); S.U.tc.value=Math.max(0,a-K.cat-.02); CEL_U.olC.value.set(.055,.06,.085).lerp(WC_RIM,S.U.dk.value); for(const n of K.sets) if(WC_SET[n]&&S.made[n]) WC_SET[n].step(S,W,a); }
+  const p=W.pl.pos; K.snd.forEach(([n,t,v],i)=>{ if(!E[i]&&a>=t){ E[i]=1; try{ sound(n==='smash'?'impact':n,n==='whoosh'?{side:W.w,p,power:v}:{p,v}); }catch(e){} } });
+  if(!E.cat&&a>=K.cat){ E.cat=1; VEN.cheer=performance.now()/1000; }
   if(a>=K.dur) wcHide(W); }
 function wcHide(W){ if(W&&W.S) W.S.g.visible=false; }
 function wcEnd(W){ if(!W) return; finAside(0); CEL_U.olC.value.set(.055,.06,.085); W.pl.mc=null; wcHide(W); }
