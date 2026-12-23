@@ -7856,10 +7856,10 @@ void seeCut(){ if(seA.w<=0.) return; vec2 q=gl_FragCoord.xy, ab=seB.xy-seA.xy; f
 `;
 const SEE_OL=SEE_GLSL.replace('mix(.075,.15,h)','mix(.05,-.05,h)');   // outlines are the inside of the far wall: cut right up to the arm, or the chest showed as a black hole
 function celHook(m){ const f=x=>x.toFixed(3); if(!m||CEL_SEEN.has(m)||!m.isMeshStandardMaterial) return; CEL_SEEN.add(m);
-  m.onBeforeCompile=sh=>{ const fx=m.__kfx; if(fx) for(const q of ['kT','kA','kB','kG','kX','kF']) sh.uniforms[q]=fx[q]; sh.uniforms.seA=CEL_U.seA; sh.uniforms.seB=CEL_U.seB; sh.fragmentShader=(fx?KFX_DECL:'')+SEE_GLSL+sh.fragmentShader.replace('#include <clipping_planes_fragment>','seeCut();\n#include <clipping_planes_fragment>').replace('#include <output_fragment>',`{ vec3 cb=diffuseColor.rgb; float lb=max(dot(cb,vec3(.299,.587,.114)),.015);
+  m.onBeforeCompile=sh=>{ const fx=m.__kfx; if(fx) for(const q of ['kT','kA','kB','kG','kX','kF','kY']) sh.uniforms[q]=fx[q]; sh.uniforms.seA=CEL_U.seA; sh.uniforms.seB=CEL_U.seB; sh.fragmentShader=(fx?KFX_DECL+(fx.mode>3?KFX_SPR:''):'')+SEE_GLSL+sh.fragmentShader.replace('#include <clipping_planes_fragment>','seeCut();\n#include <clipping_planes_fragment>').replace('#include <output_fragment>',`{ vec3 cb=diffuseColor.rgb; float lb=max(dot(cb,vec3(.299,.587,.114)),.015);
       float lt=dot(totalDiffuse+totalSpecular,vec3(.299,.587,.114))/lb; float s1=smoothstep(${f(CEL.soft[0])},${f(CEL.soft[1])},lt), s2=smoothstep(${f(CEL.soft[2])},${f(CEL.soft[3])},lt), q=mix(mix(${f(CEL.bands[0])},${f(CEL.bands[1])},s1),${f(CEL.bands[2])},s2)+${f(CEL.hi-1)}*smoothstep(1.1,1.35,lt);
       float gr=cb.g/max(cb.r,.001), bg=cb.b/max(cb.g,.001), sk=smoothstep(.28,.42,gr)*(1.-smoothstep(.72,.86,gr))*smoothstep(.2,.35,bg)*(1.-smoothstep(.75,.9,bg));      // skin: its shade is warm, not grey
-      cb*=mix(vec3(1.),mix(vec3(1.05,.90,.85),vec3(1.),s1*.5+s2*.5),sk);${fx?' vec3 kE=vec3(0.); { '+KFX_GLSL[fx.mode]+' }':''}
+      cb*=mix(vec3(1.),mix(vec3(1.05,.90,.85),vec3(1.),s1*.5+s2*.5),sk);${fx?' vec3 kE=vec3(0.); { '+(fx.mode>3?'vec2 vW=vec2(vUv.x,mix(vUv.y,1./(1.+exp((.335-vUv.y)*11.)),kY)); ':'')+KFX_GLSL[fx.mode]+' }':''}
       outgoingLight=cb*q+totalEmissiveRadiance${fx?'+kE':''}; }
     #include <output_fragment>`); };
   m.customProgramCacheKey=()=>'cel4'+(m.__kfx?'k'+m.__kfx.mode:''); m.needsUpdate=true; }
@@ -8276,7 +8276,7 @@ class Athlete{
     this.outfit=o; const acc=kitAcc(k);
     const sh=OUTFIT.shoes.find(x=>x.id===o.shoes)||OUTFIT.shoes[0], M=this.shoeM;
     M.up.color.set(sh.up); M.sole.color.set(sh.sole); M.flash.color.set(sh.flash==='kit'?acc:sh.flash); M.gum.color.set(sh.gum||'#8a5a3a'); M.lace.color.set(sh.lace||'#f4f4f6');
-    try{ paintShoe(this.shoeM3,shoeSpecOf(sh.id),acc); }catch(e){}
+    try{ paintShoe(this.shoeM3,sh.id==='classic'&&k&&!k.alt&&KFX_SHOE[k.id]||shoeSpecOf(sh.id),acc); }catch(e){}
     this.sockLen=({low:.14,crew:.34,high:.58})[o.sockLen]||.34;
     const bc=o.band==='white'?'#f4f5f8':o.band==='black'?'#17181d':(OUTFIT.band.find(x=>x.id===o.band)||{}).c||k.band; this.bandMat.color.set(bc); this.bandOff=o.band==='none'; this.applyBand();
     const wc=o.wristCol==='white'?'#f4f5f8':o.wristCol==='black'?'#17181d':bc; this.wbMat.color.set(wc); this.wrist=o.wrist||'none';
@@ -11519,16 +11519,16 @@ KITS.forEach(k=>{ if(['nat','champ','wtt','design','reward','shop'].includes(k.g
   U('u-court','court','rare','Court Polo','코트 초록 바탕에 옆선을 따라 흐르는 흰 두 줄.',{base:'#238a57',trim:'#f4f6f2',tip:'#17613c',num:'#f4f6f2',sl:['#238a57','#238a57'],shorts:'#17613c',band:'#f4f6f2',em:'#f4f6f2',emInk:'#17613c',nameInk:'#f4f6f2',price:1600,base:'#0a5729',trim:'#0c5d2c',tip:'#0c5d2c',num:'#aac6b5',sl:['#0a5729','#0a5729'],shorts:'#0c2d20',band:'#0c5d2c',em:undefined,emInk:undefined,nameInk:undefined,nameEdge:undefined,glow:0,aiKit:'u-court'}),  // 1.4.210 print (patch_kitai2)
   U('u-zip','zip','rare','Zip Neck','숯색 바탕에 어깨에서 내려오는 라임 곡선과 라임 옆판.',{base:'#343942',trim:'#b5f23d',tip:'#20242b',num:'#b5f23d',sl:['#343942','#343942'],shorts:'#20242b',band:'#b5f23d',em:'#b5f23d',emInk:'#20242b',nameInk:'#b5f23d',price:1600,base:'#363638',trim:'#a6d527',tip:'#a6d527',num:'#dff0b3',sl:['#363638','#363638'],shorts:'#2e2d30',band:'#a6d527',em:undefined,emInk:undefined,nameInk:undefined,nameEdge:undefined,glow:0,aiKit:'u-zip'}),  // 1.4.210 print (patch_kitai2)
   // 5. seasons (mythic, sold only in their season)
-  U('s-spring','spring','myth','Sakura Silk','포슬린 화이트에서 연한 블러시 핑크로 번지는 바탕에 미니멀 벚꽃잎 포인트와 더스티 로즈 리본.',{base:'#f8f4f6',trim:'#e89db2',tip:'#c4607c',num:'#2a2b33',sl:['#f8f4f6','#f8f4f6'],shorts:'#2a2b33',band:'#e89db2',em:'#c4607c',emInk:'#ffffff',nameInk:'#2a2b33',nameEdge:'rgba(255,255,255,.78)',price:3200,win:{from:315,to:430},glow:0,aiKit:'s-spring'}),
-  U('s-summer','summer','myth','Riviera Teal','펄 화이트에서 터콰이즈·딥 마린 네이비로 흐르는 물결 리본과 선 골드 헤어라인.',{base:'#f4f8fa',trim:'#16a2b8',tip:'#e3b34c',num:'#0f2d4a',sl:['#f4f8fa','#f4f8fa'],shorts:'#0f2d4a',band:'#e3b34c',em:'#16a2b8',emInk:'#ffffff',nameInk:'#0f2d4a',nameEdge:'rgba(255,255,255,.8)',price:3200,win:{from:701,to:831},glow:0,aiKit:'s-summer'}),
-  U('s-autumn','autumn','myth','Kyoto Amber','딥 버건디 헤링본 바탕에 테라코타와 브러시드 앤티크 골드·크림 기하학 셰브론.',{base:'#4c1b1d',trim:'#d4a24a',tip:'#efe2cb',num:'#f5e7d0',sl:['#4c1b1d','#4c1b1d'],shorts:'#331315',band:'#d4a24a',em:'#d4a24a',emInk:'#331315',nameInk:'#ffffff',nameEdge:'rgba(32,8,10,.7)',price:3200,win:{from:1001,to:1130},glow:0,aiKit:'s-autumn'}),
-  U('s-winter','winter','myth','Alpine Slate','알파인 슬레이트 네이비 바탕에 화이트·글레이셔 블루 각진 노르딕 기하학 셰브론.',{base:'#16263d',trim:'#edf2f7',tip:'#7ab6e0',num:'#edf2f7',sl:['#16263d','#16263d'],shorts:'#132136',band:'#7ab6e0',em:'#edf2f7',emInk:'#16263d',nameInk:'#ffffff',nameEdge:'rgba(8,16,30,.72)',price:3200,win:{from:102,to:228},glow:0,aiKit:'s-winter'}),
-  U('s-halloween','halloween','myth','Phantom Ember','매트 차콜 블랙 자카드 위에 다크 플럼 윙 패널과 번트 오렌지 얇은 레이싱 라인.',{base:'#18171d',trim:'#e86a24',tip:'#5b306e',num:'#f7e3d4',sl:['#18171d','#18171d'],shorts:'#16151b',band:'#e86a24',em:'#e86a24',emInk:'#16151b',nameInk:'#ffffff',nameEdge:'rgba(0,0,0,.72)',price:3400,win:{from:1015,to:1107},glow:0,aiKit:'s-halloween'}),
-  U('s-xmas','xmas','myth','Noel Velvet','깊은 에메랄드 헤링본 위에 크림 아이보리·헤리티지 크림슨 더블 리본과 샴페인 골드 엣지.',{base:'#0e3b2e',trim:'#d4ad55',tip:'#a61c24',num:'#f2ece1',sl:['#0e3b2e','#0e3b2e'],shorts:'#0c3026',band:'#d4ad55',em:'#d4ad55',emInk:'#0c3026',nameInk:'#f2ece1',nameEdge:'rgba(6,24,18,.72)',price:3400,win:{from:1201,to:1231},glow:0,aiKit:'s-xmas'}),
-  U('s-lunar','lunar','myth','Imperial Vermilion','로열 크림슨 바탕으로 번지는 은은한 구름 자카드와 브러시드 앤티크 골드 사선 리본.',{base:'#9c1620',trim:'#d8b04c',tip:'#f2e0a8',num:'#f7ebd0',sl:['#9c1620','#9c1620'],shorts:'#590c12',band:'#d8b04c',em:'#d8b04c',emInk:'#590c12',nameInk:'#ffffff',nameEdge:'rgba(48,4,8,.7)',price:3400,win:{from:120,to:225},glow:0,aiKit:'s-lunar'}),
-  U('s-neon','neon','myth','Tokyo Midnight','매트 미드나잇 인디고 위로 일렉트릭 시안과 마젠타 트윈 하프톤 스피드 리본이 갈라져요.',{base:'#101426',trim:'#20d6ee',tip:'#e03a9e',num:'#e8f8fc',sl:['#101426','#101426'],shorts:'#0e1120',band:'#20d6ee',em:'#20d6ee',emInk:'#0e1120',nameInk:'#ffffff',nameEdge:'rgba(6,8,20,.72)',price:3400,win:{from:601,to:630},glow:0,aiKit:'s-neon'}),
-  U('s-worlds','worlds','myth','Champion Ivory','순백 포슬린 매트 메쉬 양옆을 로얄 네이비와 브러시드 샴페인 골드 아크가 감싸는 파이널 에디션.',{base:'#f3f2ef',trim:'#122246',tip:'#c8a54a',num:'#122246',sl:['#f3f2ef','#f3f2ef'],shorts:'#122246',band:'#c8a54a',em:'#c8a54a',emInk:'#122246',nameInk:'#122246',nameEdge:'rgba(255,255,255,.8)',price:3600,win:{from:501,to:531},glow:0,aiKit:'s-worlds'}),
-  U('s-anniv','anniv','myth','Atelier Gold','딥 옵시디언 네이비 다이아몬드 자카드 위로 브러시드 샴페인 골드 더블 사선 띠가 빛나는 기념판.',{base:'#10192b',trim:'#caa24c',tip:'#efeae0',num:'#f3ead8',sl:['#10192b','#10192b'],shorts:'#0f1829',band:'#caa24c',em:'#caa24c',emInk:'#0f1829',nameInk:'#f3ead8',nameEdge:'rgba(4,8,20,.72)',price:3600,win:{from:1110,to:1130},glow:0,aiKit:'s-anniv'})];
+  U('s-spring','spring','myth','Sakura Silk','포슬린 화이트에서 연한 블러시 핑크로 번지는 바탕에 미니멀 벚꽃잎 포인트와 더스티 로즈 리본.',{base:'#ffe3ec',trim:'#e89db2',tip:'#c4607c',num:'#7a1f4c',sl:['#ffb9d0','#ffb9d0'],shorts:'#8a2f60',band:'#e89db2',em:'#c4607c',emInk:'#ffffff',nameInk:'#7a1f4c',nameEdge:'rgba(255,255,255,.78)',price:3200,win:{from:315,to:430},glow:0,aiKit:'s-spring'}),
+  U('s-summer','summer','myth','Riviera Teal','펄 화이트에서 터콰이즈·딥 마린 네이비로 흐르는 물결 리본과 선 골드 헤어라인.',{base:'#a8eef2',trim:'#16a2b8',tip:'#e3b34c',num:'#06345c',sl:['#5fd2e2','#5fd2e2'],shorts:'#0b5a92',band:'#e3b34c',em:'#16a2b8',emInk:'#ffffff',nameInk:'#06345c',nameEdge:'rgba(255,255,255,.8)',price:3200,win:{from:701,to:831},glow:0,aiKit:'s-summer'}),
+  U('s-autumn','autumn','myth','Kyoto Amber','딥 버건디 헤링본 바탕에 테라코타와 브러시드 앤티크 골드·크림 기하학 셰브론.',{base:'#5a1216',trim:'#d4a24a',tip:'#efe2cb',num:'#f5e7d0',sl:['#7a1a16','#7a1a16'],shorts:'#8a2814',band:'#d4a24a',em:'#d4a24a',emInk:'#331315',nameInk:'#ffffff',nameEdge:'rgba(32,8,10,.7)',price:3200,win:{from:1001,to:1130},glow:0,aiKit:'s-autumn'}),
+  U('s-winter','winter','myth','Alpine Slate','알파인 슬레이트 네이비 바탕에 화이트·글레이셔 블루 각진 노르딕 기하학 셰브론.',{base:'#12387a',trim:'#edf2f7',tip:'#7ab6e0',num:'#edf2f7',sl:['#1a5098','#1a5098'],shorts:'#2a6cb4',band:'#7ab6e0',em:'#edf2f7',emInk:'#16263d',nameInk:'#ffffff',nameEdge:'rgba(8,16,30,.72)',price:3200,win:{from:102,to:228},glow:0,aiKit:'s-winter'}),
+  U('s-halloween','halloween','myth','Phantom Ember','매트 차콜 블랙 자카드 위에 다크 플럼 윙 패널과 번트 오렌지 얇은 레이싱 라인.',{base:'#160a28',trim:'#e86a24',tip:'#8a3cff',num:'#f7e3d4',sl:['#2a1048','#2a1048'],shorts:'#2a1048',band:'#e86a24',em:'#e86a24',emInk:'#16151b',nameInk:'#ffffff',nameEdge:'rgba(0,0,0,.72)',price:3400,win:{from:1015,to:1107},glow:0,aiKit:'s-halloween'}),
+  U('s-xmas','xmas','myth','Noel Velvet','깊은 에메랄드 헤링본 위에 크림 아이보리·헤리티지 크림슨 더블 리본과 샴페인 골드 엣지.',{base:'#0a4632',trim:'#d4ad55',tip:'#a61c24',num:'#f2ece1',sl:['#0c5a40','#0c5a40'],shorts:'#0a4632',band:'#d4ad55',em:'#d4ad55',emInk:'#0c3026',nameInk:'#f2ece1',nameEdge:'rgba(6,24,18,.72)',price:3400,win:{from:1201,to:1231},glow:0,aiKit:'s-xmas'}),
+  U('s-lunar','lunar','myth','Imperial Vermilion','로열 크림슨 바탕으로 번지는 은은한 구름 자카드와 브러시드 앤티크 골드 사선 리본.',{base:'#8a0e16',trim:'#d8b04c',tip:'#f2e0a8',num:'#f7ebd0',sl:['#b01c1c','#b01c1c'],shorts:'#a81a18',band:'#d8b04c',em:'#d8b04c',emInk:'#590c12',nameInk:'#ffffff',nameEdge:'rgba(48,4,8,.7)',price:3400,win:{from:120,to:225},glow:0,aiKit:'s-lunar'}),
+  U('s-neon','neon','myth','Tokyo Midnight','매트 미드나잇 인디고 위로 일렉트릭 시안과 마젠타 트윈 하프톤 스피드 리본이 갈라져요.',{base:'#0a0a2c',trim:'#20d6ee',tip:'#e03a9e',num:'#e8f8fc',sl:['#181048','#181048'],shorts:'#241058',band:'#20d6ee',em:'#20d6ee',emInk:'#0e1120',nameInk:'#ffffff',nameEdge:'rgba(6,8,20,.72)',price:3400,win:{from:601,to:630},glow:0,aiKit:'s-neon'}),
+  U('s-worlds','worlds','myth','Champion Ivory','순백 포슬린 매트 메쉬 양옆을 로얄 네이비와 브러시드 샴페인 골드 아크가 감싸는 파이널 에디션.',{base:'#fbf3dc',trim:'#122246',tip:'#c8a54a',num:'#122246',sl:['#f6e2a8','#f6e2a8'],shorts:'#c88a1c',band:'#c8a54a',em:'#c8a54a',emInk:'#122246',nameInk:'#122246',nameEdge:'rgba(255,255,255,.8)',price:3600,win:{from:501,to:531},glow:0,aiKit:'s-worlds'}),
+  U('s-anniv','anniv','myth','Atelier Gold','딥 옵시디언 네이비 다이아몬드 자카드 위로 브러시드 샴페인 골드 더블 사선 띠가 빛나는 기념판.',{base:'#0e1838',trim:'#caa24c',tip:'#efeae0',num:'#f3ead8',sl:['#14224a','#14224a'],shorts:'#101a3c',band:'#caa24c',em:'#caa24c',emInk:'#0f1829',nameInk:'#f3ead8',nameEdge:'rgba(4,8,20,.72)',price:3600,win:{from:1110,to:1130},glow:0,aiKit:'s-anniv'})];
   L.forEach(o=>{ const i=KITS.findIndex(k=>k.id===o.id); if(i>=0){ for(const key of Object.keys(KITS[i])) delete KITS[i][key]; Object.assign(KITS[i],o); KIT_BY[o.id]=KITS[i]; } else { KITS.push(o); KIT_BY[o.id]=o; } });
   // 2026 national team uniforms: all listed in the shop as legend rarity at a uniform price
   const NAT_SHOP={
@@ -11910,7 +11910,7 @@ function k2finish(x,k,num,name,cl){
 }
 // ---- 1.4.209 printed uniforms (patch_kitai.py): the shirt, sleeves, shorts and glow come from print panels in kits/ ----
 const K2IMG={};
-function kitImgLoad(k){ const p=k.aiKit; if(K2IMG[p]) return K2IMG[p]; const o=K2IMG[p]={n:0}, q=/^(basic-blue|nat-)/.test(p)?'?v=2026':p==='u-galaxy'?'?v=2026c':'?v=2026b';
+function kitImgLoad(k){ const p=k.aiKit; if(K2IMG[p]) return K2IMG[p]; const o=K2IMG[p]={n:0}, q=/^(basic-blue|nat-)/.test(p)?'?v=2026':p==='u-galaxy'?'?v=2026c':/^s-/.test(p)?'?v=2026e':'?v=2026b';
   for(const part of ['front','back','shorts']){ const im=new Image(); im.onload=()=>{ if(++o.n===3) KITS.filter(x=>x.aiKit===p).forEach(x=>kitImgReady(x.id)); }; im.src='kits/'+p+'_'+part+'.webp'+q; o[part]=im; } return o; }
 function kitImgOk(k){ const o=k&&k.aiKit&&kitImgLoad(k); return o&&o.n===3?o:null; }
 function kitImgReady(id){   // anything drawn before the panels arrived is drawn again
@@ -11930,7 +11930,7 @@ function kitImgReady(id){   // anything drawn before the panels arrived is drawn
 const K2AI={ body(x,k){ const o=kitImgOk(k); if(!o) return; const F=o.front, B=o.back, fw=F.naturalWidth, fh=F.naturalHeight;
     x.drawImage(F,fw/2,0,fw/2,fh,0,0,128,256); x.drawImage(F,0,0,fw/2,fh,384,0,128,256); x.drawImage(B,0,0,B.naturalWidth,B.naturalHeight,128,0,256,256); },
   sleeve(x,k,j){ const o=kitImgOk(k); if(!o) return; const F=o.front, w=F.naturalWidth, h=F.naturalHeight;   // the shoulder corner of the front print, shoulder at v 64
-    x.save(); x.translate(0,64); x.scale(1,-1); x.drawImage(F,j?w*.72:0,0,w*.28,h*.3,0,0,128,64); x.restore();
+    x.save(); x.translate(0,64); x.scale(1,-1); if(/^s-/.test(k.aiKit)) x.drawImage(o.shorts,0,0,o.shorts.naturalWidth,o.shorts.naturalHeight*.6,0,0,128,64); else x.drawImage(F,j?w*.72:0,0,w*.28,h*.3,0,0,128,64); x.restore();
     x.fillStyle=k.trim; x.fillRect(0,0,128,5);
     if(k.tri){ x.fillStyle=k.tri[0]; x.fillRect(0,5.1,128,1.1); x.fillStyle=k.tri[1]; x.fillRect(0,6.2,128,1.1); x.fillStyle=k.tri[2]; x.fillRect(0,7.3,128,1.1); }
     else if(k.tip&&k.tip!==k.trim){ x.fillStyle=k.tip; x.fillRect(0,5.2,128,1.8); } },
@@ -12691,13 +12691,33 @@ function paintKit(pl,k,num,name,o){
 const KFX_KIT={
   'k3-prism':{mode:1,a:'#8f7bff',b:'#ffd98a',trail:'#a892ff'},
   'k3-phoenix':{mode:2,a:'#ffb03a',b:'#ff3a14',trail:'#ff8a2a',spark:0xffa03a,shape:1},
-  'u-galaxy':{mode:3,a:'#b79bff',b:'#58d6ff',trail:'#a48cff',spark:0xc9b8ff,shape:0,aura:'cosmos'}};
+  'u-galaxy':{mode:3,a:'#b79bff',b:'#58d6ff',trail:'#a48cff',spark:0xc9b8ff,shape:0,aura:'cosmos'},
+  // the ten seasonal mythics. th: art sheets kits/fx-<th>-*.webp (tools/kits), op: how the picture behind the player opens, dust: 1 falls, -1 rises
+  's-spring':{mode:4,a:'#ffd3e2',b:'#ff6fa3',trail:'#ff9cc2',spark:0xffb3cf,aura:'spring',op:'bloom',spin:.12,dust:1},
+  's-summer':{mode:5,a:'#c4fbff',b:'#17b3d6',trail:'#4fe0f0',spark:0x9ff2ff,aura:'summer',op:'rise',dust:-1},
+  's-autumn':{mode:6,a:'#ffd566',b:'#e0481c',trail:'#ff9a34',spark:0xffb44a,aura:'autumn',op:'fan',dust:1},
+  's-winter':{mode:7,a:'#eefaff',b:'#58b8ff',trail:'#a4e2ff',spark:0xd4f2ff,aura:'winter',op:'bloom',spin:.10,dust:1},
+  's-halloween':{mode:8,a:'#ff9a3a',b:'#8a3cff',trail:'#ff8a2a',spark:0xff9a4a,aura:'halloween',op:'rise',dust:-1},
+  's-xmas':{mode:9,a:'#ffe28a',b:'#25c47a',trail:'#ffd870',spark:0xffe6a0,aura:'xmas',op:'rise',dust:1},
+  's-lunar':{mode:10,a:'#ffe08a',b:'#ff4a24',trail:'#ffb43a',spark:0xffc85a,aura:'lunar',op:'bloom',spin:0,dust:-1},
+  's-neon':{mode:11,a:'#25f0ff',b:'#ff2ab0',trail:'#25e8ff',spark:0x7af4ff,aura:'neon',op:'rise',dust:-1},
+  's-worlds':{mode:12,a:'#fff0b0',b:'#e8a81c',trail:'#ffd45a',spark:0xffe08a,aura:'worlds',op:'bloom',spin:0,dust:1},
+  's-anniv':{mode:13,a:'#ffe49a',b:'#d8941c',trail:'#ffcf5a',spark:0xffdc8a,aura:'anniv',op:'bloom',spin:-.16,dust:-1}};
+// the free default shoes turn into a matching pair with a seasonal mythic (shoes you picked yourself stay as they are)
+const KFX_SHOE=Object.fromEntries([['spring','#ff9dc0','#fff0f5','#c23a78','#ffffff','petal','#ffffff','#ffd3e2'],['summer','#18a0c8','#d8fbff','#07427c','#ffe08a','wave','#7fe8ee','#c4fbff'],['autumn','#8a1c16','#e0761c','#4a0c12','#ffd566','fade','#f0a030','#6a1418'],['winter','#2a7cc8','#e8f8ff','#12427e','#ffffff','crystal','#e4f8ff','#8fd4ff'],['halloween','#2a1048','#ff7a1c','#160a28','#ff9a3a','flame','#ff7a1c','#8a3cff'],['xmas','#0c5c40','#c81e2c','#083a2a','#ffe28a','chip','#ffffff','#ffd24a'],['lunar','#b01c1c','#ffcf5a','#6a0a12','#ffe08a','marble','#ffcf5a','#ffe9a8'],['neon','#12103c','#ff2ab0','#25f0ff','#25f0ff','galaxy','#8a5aff','#ff2ab0'],['worlds','#e0a82c','#fffdf6','#122a72','#ffffff','fade','#fff0b0','#c88a1c'],['anniv','#14224a','#d8a43c','#d8a43c','#ffe49a','marble','#ffd97a','#fff0b0']].map(([t,base,toe,heel,mark,pat,p1,p2])=>['s-'+t,{base,toe,heel,mark,shape:'wave',mid:t==='neon'?'#25f0ff':t==='halloween'?'#ff8a2a':t==='worlds'||t==='anniv'||t==='lunar'?'#ffd97a':'#ffffff',gum:heel,lace:'#ffffff',collar:heel,pat,p1,p2,p3:p2}]));
 const kfxOf=k=>k&&!k.alt&&KFX_KIT[k.id]||null, kfxAura=k=>k&&KFX_KIT[k.id]||null;   // (the away shirt has no moving print, but keeps the rest)
 const KFX_T={value:0}, KFX_LV={epic:1,legend:2,myth:3};
 let KFX_TILE=null;
 function kfxTile(){ if(KFX_TILE) return KFX_TILE; const t=KFX_TILE=new T.Texture(); t.wrapS=t.wrapT=T.RepeatWrapping; t.minFilter=T.LinearMipmapLinearFilter; const im=new Image(); im.onload=()=>{ t.image=im; t.needsUpdate=true; }; im.src='kits/fx-stars.webp'; return t; }
+const KFX_ART={};
+// the art of a seasonal mythic: 'sheet' (floor mark, 16 sprites, band) and 'fin' (the picture on a won point). Loaded when someone wears it
+function kfxArt(th,part){ const n=th+'-'+part; if(KFX_ART[n]) return KFX_ART[n]; const t=KFX_ART[n]=new T.Texture(); t.premultiplyAlpha=true; if(part==='sheet'){ t.minFilter=T.LinearFilter; t.generateMipmaps=false; } const im=new Image(); im.onload=()=>{ t.image=im; t.needsUpdate=true; }; im.src='kits/fx-'+n+'.webp?v=2'; return t; }
+const KFX_SPR='vec4 spr(sampler2D x,float n,vec2 q){ q=clamp(q,.02,.98); n=floor(mod(n,16.)); return texture2D(x,vec2(.5+(mod(n,4.)+q.x)*.125,1.-(floor(n/4.)+q.y)*.125)); }\n';
+// small motifs drifting over the cloth: n across, n down, how fast they fall, how many cells hold one
+const kfxDrift=(nx,ny,v,rate)=>`{ vec2 g=vec2(vW.x*${nx}.,(1.-vW.y)*${ny}.); float cx=floor(g.x), h=fract(sin(cx*91.7)*4375.5); g.y-=kT*${v}*(.6+.8*h)+h*7.; float id=fract(sin(cx*12.9+mod(floor(g.y),97.)*78.2)*43758.5); vec2 q=fract(g)-.5; float an=kT*(id-.5)*2.4+id*6.3; q=mat2(cos(an),-sin(an),sin(an),cos(an))*q*1.35+.5; if(id<${rate}&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){ vec4 z=spr(kX,id*160.,q); cb=mix(cb,z.rgb*z.rgb/max(z.a,.01),z.a); kE+=z.rgb*z.rgb*.18; } }`;
+const kfxSweep=(c,sp)=>`{ float gl=fract(vW.x*2.+vW.y*.7-kT*${sp}); kE+=pow(max(0.,1.-abs(gl-.5)*8.),2.)*${c}; }`;
 // the moving print: runs inside the players' own cel shader (see celHook). mk: how far a pixel is from the shirt's ground colour
-const KFX_DECL='uniform float kT; uniform vec3 kA; uniform vec3 kB; uniform vec3 kG; uniform float kF; uniform sampler2D kX;\n';
+const KFX_DECL='uniform float kT; uniform vec3 kA; uniform vec3 kB; uniform vec3 kG; uniform float kF; uniform sampler2D kX; uniform float kY;\n';
 const KFX_GLSL=[,
   `float mk=.35+.65*smoothstep(.0,.35,distance(cb,kG)); float fr=dot(normal,normalize(vViewPosition));
    float ip=6.2832*(fr*1.3+vUv.x*2.+vUv.y*.9+kT*.05); vec3 ir=mix(mix(kA,vec3(.10,.55,1.),.5+.5*sin(ip)),vec3(1.,.36,.80),pow(.5+.5*cos(ip*.5+1.),2.5)); ir=mix(ir,vec3(1.,.74,.34),.75*pow(.5+.5*sin(ip*.5+2.6),8.)); float sw=fract(vUv.y*.8+vUv.x*2.-kT*.17), bn=pow(max(0.,1.-abs(sw-.5)*7.),2.);
@@ -12709,11 +12729,31 @@ const KFX_GLSL=[,
    float lum=dot(cb,vec3(.33)), neb=smoothstep(.03,.20,lum), sil=smoothstep(.45,.75,min(cb.r,cb.g)), tw=.45+.55*sin(kT*2.6+vUv.x*94.2478+vUv.y*70.);
    vec3 hu=mix(kA,mix(vec3(1.,.28,.62),kB,smoothstep(.3,.7,n1.g)),smoothstep(.35,.65,n2.r));
    kE=(1.-sil)*(hu*smoothstep(.36,.80,n1.r*.6+n2.g*.55)*(.24+.40*neb)+st.b*st.b*(.35+.65*tw)*vec3(.85,.88,1.));
-   float gl=fract(vUv.x*2.+vUv.y*.6-kT*.11); kE+=sil*pow(max(0.,1.-abs(gl-.5)*9.),2.)*.8*mix(kA,vec3(1.),.6);`];
+   float gl=fract(vUv.x*2.+vUv.y*.6-kT*.11); kE+=sil*pow(max(0.,1.-abs(gl-.5)*9.),2.)*.8*mix(kA,vec3(1.),.6);`,
+  // 4 spring: petals blow across the cloth
+  kfxDrift(14,7,'.22','.34')+kfxSweep('vec3(1.,.80,.88)*.22','.09'),
+  // 5 summer: light playing under water
+  `{ vec2 p=vec2(vW.x*12.566,vW.y*7.); vec2 i=p; float c=0.; for(int n=0;n<3;n++){ float tt=kT*(.55+.12*float(n)); i=p+vec2(cos(tt-i.y)+sin(tt+i.x),sin(tt-i.y)+cos(tt+i.x)); c+=1./length(vec2(sin(i.x+tt)*9.,cos(i.y+tt)*9.)+.35); } c=pow(clamp(c*.42,0.,1.),1.4); float dk=1.-smoothstep(.45,.9,cb.r); kE+=c*vec3(.55,.95,1.)*(.20+.55*dk); }`+kfxDrift(12,6,'-.20','.20'),
+  // 6 autumn: leaves come down, the gold threads catch the light
+  `{ float au=smoothstep(.10,.45,cb.g); kE+=au*vec3(1.,.55,.12)*(.10+.12*sin(kT*1.6+vW.y*9.)); }`+kfxDrift(12,6,'.17','.36')+kfxSweep('vec3(1.,.66,.22)*.34','.08'),
+  // 7 winter: facets flash as they turn, frost runs up the seams
+  `{ float fr=dot(normal,normalize(vViewPosition)), lu=dot(cb,vec3(.33)); float fl=pow(.5+.5*sin(lu*46.+fr*9.+kT*1.5),10.); kE+=fl*vec3(.62,.86,1.)*(.22+.40*smoothstep(.1,.6,lu)); float gl=fract(vW.y*1.1-kT*.16+.10*sin(vW.x*37.7)); kE+=pow(max(0.,1.-abs(gl-.5)*7.),2.)*vec3(.35,.72,1.)*.55; }`+kfxDrift(14,8,'.16','.22'),
+  // 8 halloween: the moon breathes, violet mist creeps up
+  `{ float or=smoothstep(.12,.5,cb.r-cb.b); kE+=or*vec3(1.,.38,.06)*(.26+.20*sin(kT*1.9)); float m=.5+.25*sin(vW.x*25.13+kT*.7+sin(vW.y*11.-kT)*1.6)+.25*sin(vW.x*12.566-kT*.5+vW.y*15.); kE+=(1.-or)*pow(m,3.)*vec3(.40,.10,.95)*(.34+.4*(1.-vW.y)); }`+kfxDrift(10,6,'-.18','.26'),
+  // 9 christmas: the lights blink in turn and snow falls
+  `{ float mx=max(cb.r,max(cb.g,cb.b)), mn=min(cb.r,min(cb.g,cb.b)), li=smoothstep(.45,.85,mx); float ph=floor(vW.x*24.)+floor(vW.y*9.)*3.; kE+=li*mix(cb,vec3(mx),.15)*(.25+.75*step(.35,fract(ph*.381+kT*.55))); }`+kfxDrift(16,8,'.24','.30'),
+  // 10 lunar: light runs along the dragon's scales
+  `{ float go=smoothstep(.16,.5,cb.g); float w=pow(.5+.5*sin(vW.x*25.13-kT*2.6+vW.y*9.),6.); kE+=go*vec3(1.,.70,.22)*(.12+.85*w); kE+=(1.-go)*vec3(.9,.10,.02)*.10*(1.+sin(kT*1.3+vW.y*7.)); }`+kfxDrift(12,6,'-.20','.20'),
+  // 11 neon: the city lights hum and a scan line climbs
+  `{ float mx=max(cb.r,max(cb.g,cb.b)), mn=min(cb.r,min(cb.g,cb.b)), li=smoothstep(.22,.7,mx-mn*.6); kE+=li*cb*(.75+.45*sin(kT*3.1+floor(vW.x*18.)*1.7)); float sc=fract(vW.y-kT*.22); kE+=smoothstep(.045,0.,abs(sc-.5))*mix(kA,kB,.5+.5*sin(vW.x*12.566+kT))*.75; kE+=(1.-li)*step(.94,fract(vW.y*46.))*kA*.05; float ga=fract(sin(floor(kT*7.)*3.1+floor(vW.y*14.)*17.3)*437.5); cb=mix(cb,cb.bgr,step(.965,ga)); }`,
+  // 12 worlds: polished gold
+  `{ float fr=dot(normal,normalize(vViewPosition)), go=smoothstep(.06,.30,cb.r-cb.b); float mt=.5+.5*sin(fr*13.+vW.y*7.+vW.x*12.566); cb=mix(cb,mix(vec3(.50,.24,.03),vec3(1.,.80,.34),mt),go*.26); kE+=go*pow(mt,5.)*vec3(1.,.78,.36)*.30; }`+kfxSweep('vec3(1.,.84,.45)*.42','.12')+kfxDrift(12,7,'.18','.20'),
+  // 13 anniversary: polished gears, power running through the cracks
+  `{ float fr=dot(normal,normalize(vViewPosition)), go=smoothstep(.10,.40,cb.r-cb.b*.6); float mt=.5+.5*sin(fr*13.+vW.y*9.+vW.x*12.566+kT*.8); cb=mix(cb,mix(vec3(.40,.19,.02),vec3(1.,.76,.30),mt),go*.6); float w=pow(.5+.5*sin(vW.y*8.-kT*2.4+vW.x*12.566),5.); kE+=go*(pow(mt,5.)*.40+w*.75)*vec3(1.,.72,.26); }`+kfxDrift(12,7,'-.16','.20')];
 function kfxCloth(pl,k){ const F=kfxOf(k), c=h=>new T.Color(h).convertSRGBToLinear();
-  const u=F?{mode:F.mode,kT:KFX_T,kA:{value:c(F.a)},kB:{value:c(F.b)},kG:{value:new T.Color(k.base)},kX:{value:F.mode===3?kfxTile():null},kF:pl.kfF||(pl.kfF={value:9})}:null;
+  const u=F?{mode:F.mode,kT:KFX_T,kA:{value:c(F.a)},kB:{value:c(F.b)},kG:{value:new T.Color(k.base)},kX:{value:F.mode===3?kfxTile():F.mode>3?kfxArt(F.aura,'sheet'):null},kF:pl.kfF||(pl.kfF={value:9}),kY:{value:0}}:null, ut=u&&{...u,kY:{value:1}};   // (kY: the shirt's own uneven stretch, undone in the seasonal prints)
   const M=[pl.m.torso.material,pl.m.sleeveR.material,pl.m.sleeveL.material]; if(F&&F.mode!==2) M.push(pl.m.shorts.material,pl.m.shortL.material);
-  for(const m of [pl.m.torso.material,pl.m.sleeveR.material,pl.m.sleeveL.material,pl.m.shorts.material,pl.m.shortL.material]){ const v=u&&M.includes(m)&&m.map?u:null, w=m.__kfx; if(v&&w&&w.mode===v.mode){ for(const q of ['kA','kB','kG','kX']) w[q].value=v[q].value; continue; }   // same shader: its uniforms stay bound, so change what they hold
+  for(const m of [pl.m.torso.material,pl.m.sleeveR.material,pl.m.sleeveL.material,pl.m.shorts.material,pl.m.shortL.material]){ const v=u&&M.includes(m)&&m.map?m===pl.m.torso.material?ut:u:null, w=m.__kfx; if(v&&w&&w.mode===v.mode){ for(const q of ['kA','kB','kG','kX']) w[q].value=v[q].value; continue; }   // same shader: its uniforms stay bound, so change what they hold
     if((w||null)!==v){ m.__kfx=v; m.needsUpdate=true; } }
   pl.kfx=kfxAura(k); const mode=pl.kfx&&pl.kfx.aura||''; if(pl.fxA&&pl.fxA.id!==mode){ kfxFree(pl.fxA); pl.fxA=null; } }
 function kfxFree(A){ A.g.parent&&A.g.parent.remove(A.g); A.g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); }); }
@@ -12727,8 +12767,9 @@ function kfxMake(pl,F){
   const A={id:F.aura||'',g,U,s:0,y:.9,tl:.3,win:-9,lv:0};
   // a burst of sparks: on a hit and when the point is won. All motion is in the vertex shader
   const N=54, sd=new Float32Array(N*4), ps=new Float32Array(N*3); for(let i=0;i<sd.length;i++) sd[i]=Math.random(); const bg=new T.BufferGeometry(); bg.setAttribute('position',new T.BufferAttribute(ps,3)); bg.setAttribute('sd',new T.BufferAttribute(sd,4));
-  const burst=()=>{ const u={t:KFX_T,k:{value:1},w:{value:0},a:U.a,b:U.b,px:U.px,o:{value:V()},d:{value:V()},age:{value:9},big:{value:0}};
-    const m=kfxMat(`varying float vA; varying float vS; varying float vR; void main(){ vec2 q=gl_PointCoord*2.-1.; float c=cos(vR), s=sin(vR); q=mat2(c,-s,s,c)*q;
+  const burst=()=>{ const u={t:KFX_T,k:{value:1},w:{value:0},a:U.a,b:U.b,px:U.px,o:{value:V()},d:{value:V()},age:{value:9},big:{value:0}}; if(F.op) u.x={value:kfxArt(F.aura,'sheet')};
+    const m=kfxMat(`${F.op?'uniform sampler2D x; '+KFX_SPR:''}varying float vA; varying float vS; varying float vR; void main(){ vec2 q=gl_PointCoord*2.-1.; float c=cos(vR), s=sin(vR); q=mat2(c,-s,s,c)*q;
+      ${F.op?'if(max(abs(q.x),abs(q.y))>1.) discard; gl_FragColor=spr(x,vS*160.,q*.5+.5)*min(1.,vA*1.6); return;':''}
       ${F.shape?'float y=.5-q.y*.5, wv=sin(y*7.-t*14.+vS*30.)*.22*y, wd=.62*sqrt(max(0.,1.-y))*smoothstep(-.02,.30,y)+.001, x=abs(q.x+wv)/wd, v=smoothstep(1.,.15,x)*smoothstep(1.,.75,y); vec3 col=mix(b*.9,mix(a,vec3(1.,.93,.62),smoothstep(.70,1.,v*(1.1-y*.7))),smoothstep(.15,.85,v));':'float r=length(q), v=max(smoothstep(.45,0.,r),pow(max(0.,1.-abs(q.x*q.y)*22.),3.)*smoothstep(1.,.1,r)); vec3 col=mix(mix(a,b,vS),vec3(1.),v*v*.8);'}
       gl_FragColor=vec4(col*v*vA,v*vA*${F.shape?'.9':'.6'}); }`,
       `attribute vec4 sd; uniform vec3 o; uniform vec3 d; uniform float age; uniform float big; uniform float px; varying float vA; varying float vS; varying float vR;
@@ -12736,7 +12777,7 @@ function kfxMake(pl,F){
         vec3 hv=normalize(d*1.2+vec3(cos(th),sd.y*2.-1.,sin(th))*.9)*(.10+.26*sd.z);
         float sp=.30+.62*sd.z, tw=th+age*(1.6+sd.y*1.8); vec3 bv=vec3(cos(tw)*sp*(.35+ease*.65),(.15+sd.y*1.9)*ease,sin(tw)*sp*(.35+ease*.65));
         vec3 p=o+mix(hv*ease,bv,big); vA=e>=1.?0.:(1.-e)*smoothstep(0.,.08,e+.04)*step(sd.w,mix(.42,1.,big)); vS=sd.y; vR=${F.shape?'(sd.z-.5)*.9':'th+age*mix(6.,2.2,big)*(sd.z-.5)'};
-        vec4 q=projectionMatrix*modelViewMatrix*vec4(p,1.); gl_Position=vA>0.?q:vec4(2.,2.,2.,1.); gl_PointSize=min(64.,px*projectionMatrix[1][1]*mix(${F.shape?'.115,.150':'.085,.066'},big)*(.5+sd.w)/q.w); }`,u);
+        vec4 q=projectionMatrix*modelViewMatrix*vec4(p,1.); gl_Position=vA>0.?q:vec4(2.,2.,2.,1.); gl_PointSize=min(${F.op?'110.':'64.'},px*projectionMatrix[1][1]*mix(${F.shape?'.115,.150':F.op?'.120,.135':'.085,.066'},big)*(.5+sd.w)/q.w); }`,u);
     const p=new T.Points(bg,m); p.frustumCulled=false; p.renderOrder=7; p.visible=false; p.raycast=()=>{}; g.add(p); return {p,u,t0:-9}; };
   A.hit=burst(); A.big=burst();
   // the floor under a won point: one ring opening out
@@ -12748,7 +12789,7 @@ function kfxMake(pl,F){
     A.emb=new T.Points(e,kfxMat(`varying float vA; varying float vS; void main(){ vec2 q=gl_PointCoord*2.-1.; float y=.5-q.y*.5, wv=sin(y*6.-t*11.+vS*30.)*.24*y, x=abs(q.x+wv)/(.55*sqrt(max(0.,1.-y))*smoothstep(-.02,.3,y)+.001), v=smoothstep(1.,.1,x)*smoothstep(1.,.7,y); vec3 c=mix(b,mix(a,vec3(1.,.9,.55),smoothstep(.75,1.,v)),smoothstep(.1,.8,v)); gl_FragColor=vec4(c*v,v*.85)*vA; }`,
       `attribute vec4 sd; uniform float t; uniform float k; uniform float px; varying float vA; varying float vS; void main(){ float f=fract(sd.x+t*(.32+.30*sd.z)), th=sd.y*6.2832+sin(t*.8+sd.w*6.)*.4, R=.22+.12*sd.w+.10*f; vec3 p=vec3(cos(th)*R,.62+sd.w*.5+f*.62,sin(th)*R*.8); vS=sd.y; vA=k*smoothstep(0.,.15,f)*smoothstep(1.,.45,f);
         vec4 q=projectionMatrix*modelViewMatrix*vec4(p,1.); gl_Position=q; gl_PointSize=min(48.,px*projectionMatrix[1][1]*(.045+.055*sd.z)*(1.-.45*f)/q.w); }`,U)); A.emb.frustumCulled=false; A.emb.renderOrder=6; A.emb.raycast=()=>{}; g.add(A.emb); }
-  if(F.aura==='cosmos') kfxCosmos(A,add,U);
+  if(F.aura==='cosmos') kfxCosmos(A,add,U); else if(F.op) kfxTheme(A,add,U,F);
   (pl.root&&pl.root.parent||scene).add(g); return A; }
 function kfxCosmos(A,add,U){
   // the floor mark: a star chart that turns slowly
@@ -12797,6 +12838,24 @@ function kfxCosmos(A,add,U){
       if(vK.x<.5){ v=smoothstep(.0,.5,min(vU.x,1.-vU.x)*2.); c=mix(c,vec3(1.),.45); al=.55; } else if(vK.x<1.5){ vec2 q=vU*2.-1.; float r=length(q); v=max(smoothstep(.34,.1,r),pow(max(0.,1.-abs(q.x*q.y)*30.),3.)*smoothstep(1.,.05,r)); v*=.8+.2*sin(t*5.+vP.x*20.); c=mix(c,vec3(1.),.7*v); al=.6; }
       else { float ed=pow(abs(vU.y-.5)*2.,2.), sh=.75+.25*sin(t*1.7+vP.x*9.+vP.y*7.); vec3 f=mix(mix(vec3(.13,.05,.40),vec3(.42,.14,.78),vU.x),vec3(.10,.46,.92),smoothstep(.55,1.,vU.x)*.7)*(.75+.35*sh)*(.82+.30*smoothstep(.2,.9,abs(fract(vU.x*11.-abs(vU.y-.5)*5.)-.5)*2.))+c*ed*.45+a*.25*pow(sh,4.); gl_FragColor=vec4(f,1.)*.84*on*k; return; } gl_FragColor=vec4(c*v,v*al)*on*k; }`,
     `attribute vec2 kd; uniform float w; varying vec2 vU; varying vec2 vK; varying vec2 vP; void main(){ vU=uv; vK=kd; vP=position.xy; float op=.35+.65*(1.-exp(-w*4.)); vec3 p=position*.80; float x=abs(p.x), an=(1.-op)*1.1; p.x*=mix(.55,1.,op); p.y+=x*(op-1.)*.8; p.z=-x*x*.22; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,wu),6); A.wu=wu; A.wing.visible=false; }
+// a seasonal mythic: its floor mark, a band circling the hips, motifs in the air and a picture that opens behind the player
+function kfxTheme(A,add,U,F){ const sh={value:kfxArt(F.aura,'sheet')}, X='uniform sampler2D x;', solo=F.aura==='lunar'?1:F.aura==='neon'||F.aura==='anniv'?2:3; U.x=sh;
+  A.disc=add(new T.PlaneGeometry(1.8,1.8).rotateX(-Math.PI/2),kfxMat(`${X} void main(){ vec2 q=vU-.5; float c=cos(t*.16), s=sin(t*.16); q=mat2(c,-s,s,c)*q; float r=length(q); vec4 z=texture2D(x,vec2(.25+q.x*.5,.75+q.y*.5))*step(r,.495); float p=.5+.5*sin(r*26.-t*2.2); gl_FragColor=vec4(z.rgb*(1.+.35*p),z.a)*k*.92; }`,null,U),2);
+  A.ring=add(new T.CylinderGeometry(.60,.60,1,64,1,true),kfxMat(`${X} void main(){ float u=vU.x*${solo}.-t*${F.aura==='lunar'?'.17':'.10'}; vec2 q=vec2(gl_FrontFacing?u:-u,.125+vU.y*.25); q.x=fract(q.x); vec4 z=texture2D(x,q); gl_FragColor=vec4(z.rgb*(gl_FrontFacing?1.08:.72),z.a)*smoothstep(.15,.75,k); }`,null,U),5); A.rh=[0,.42,.26,.27][solo]; A.band=1;
+  const N=26, sd=new Float32Array(N*4), g=new T.BufferGeometry(); for(let i=0;i<sd.length;i++) sd[i]=Math.random(); g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*3),3)); g.setAttribute('sd',new T.BufferAttribute(sd,4));
+  A.dust=new T.Points(g,kfxMat(`${X} ${KFX_SPR}varying float vA; varying float vR; varying float vN; void main(){ vec2 q=gl_PointCoord*2.-1.; float c=cos(vR), s=sin(vR); q=mat2(c,-s,s,c)*q*1.1; if(max(abs(q.x),abs(q.y))>1.) discard; gl_FragColor=spr(x,vN,q*.5+.5)*vA; }`,
+    `attribute vec4 sd; uniform float t; uniform float k; uniform float px; varying float vA; varying float vR; varying float vN;
+    void main(){ float f=fract(sd.x+t*(.07+.08*sd.z)), y=${F.dust>0?'2.0*(1.-f)':'.08+f*1.8'}, th=sd.y*6.2832+t*(.25+.35*sd.w)+f*1.5, R=.42+.42*sd.z; vec3 p=vec3(cos(th)*R,y,sin(th)*R); vA=k*smoothstep(0.,.12,f)*smoothstep(1.,.75,f); vR=${F.aura==='halloween'||F.aura==='lunar'||F.aura==='summer'?'sin(t*1.5+sd.x*20.)*.3':'t*(sd.w-.5)*2.6+sd.x*6.3'}; vN=sd.y*160.;
+      vec4 q=projectionMatrix*modelViewMatrix*vec4(p,1.); gl_Position=q; gl_PointSize=min(80.,px*projectionMatrix[1][1]*(.055+.065*sd.w)*(.4+.6*k)/q.w); }`,U)); A.dust.frustumCulled=false; A.dust.renderOrder=6; A.dust.raycast=()=>{}; A.g.add(A.dust);
+  // the picture: always on the far side of the player, so it frames the body and never covers it
+  const rise=F.op==='rise', fan=F.op==='fan', wu=A.wu={t:KFX_T,k:{value:0},w:{value:0},a:U.a,b:U.b,x:{value:kfxArt(F.aura,'fin')}};
+  A.fin=add(new T.PlaneGeometry(1,1),kfxMat(`${X} void main(){ vec2 q=vU; float e=1.;
+      ${rise?'float up=1.-pow(1.-clamp(w/.55,0.,1.),3.); q.y+=1.-up; if(q.y>1.) discard; e=smoothstep(0.,.05,q.x)*smoothstep(1.,.95,q.x)*smoothstep(0.,.13,vU.y);':''}
+      ${F.aura==='neon'?'float gz=1.-smoothstep(.12,.38,w); q.x+=(h1(floor(q.y*24.)+floor(t*24.)*7.)-.5)*.10*gz; q.x=clamp(q.x,0.,1.);':''}
+      ${F.aura==='summer'?'q.x+=sin(q.y*9.+t*3.)*.012*q.y; q.y+=sin(q.x*8.+t*2.4)*.012;':''}
+      ${fan?'vec2 d=q-vec2(.5,.326); float an=atan(d.x,d.y), op=1.-pow(1.-clamp(w/.6,0.,1.),3.); e=smoothstep(op*1.98+.02,op*1.98-.02,abs(an));':''}
+      vec4 z=texture2D(x,q); float sw=pow(max(0.,1.-abs(fract(q.x*.5+q.y*.35-w*.75)-.5)*7.),2.); gl_FragColor=vec4(z.rgb+z.a*(sw*.35*mix(a,vec3(1.),.5)+.7*exp(-w*7.)),z.a)*e*k; }`,
+    `uniform float w; varying vec2 vU; void main(){ vU=uv; vec3 c=modelMatrix[3].xyz, n=c-cameraPosition; n.y=0.; n=normalize(n); vec3 r=vec3(-n.z,0.,n.x); float o=clamp(w/.5,0.,1.), s=${rise||fan?'1.':'(1.+2.3*pow(o-1.,3.)+1.3*pow(o-1.,2.))'}, an=${F.op==='bloom'?`(1.-o)*(1.-o)*-1.6+w*${(F.spin||0).toFixed(2)}`:'0.'}; vec2 p=position.xy*s*${rise?'2.05':fan?'2.2':'1.95'}; p=mat2(cos(an),-sin(an),sin(an),cos(an))*p; gl_Position=projectionMatrix*viewMatrix*vec4(c+n*.34+r*p.x+vec3(0.,p.y+${rise?'1.0':fan?'1.32':'1.14'},0.),1.); }`,wu),4); A.fin.visible=false; }
 // one step for one player. calm: 1 while the ball is in play, 0 between points
 function kfxStep(pl,t,dt,calm,px,hide){
   const F=pl.kfx; if(pl.kfF) pl.kfF.value=clamp(t-(pl.kfT==null?-9:pl.kfT),0,9); if(!F||F.mode<2){ if(pl.fxA) pl.fxA.g.visible=false; return; }
@@ -12811,7 +12870,7 @@ function kfxStep(pl,t,dt,calm,px,hide){
   U.k.value=(.32+.68*s)*(SET.fx===false?.5:1);
   A.disc.position.set(A.x,.008,A.z); A.dust.position.set(A.x,0,A.z);
   const y=.03+(Math.max(.5,to.position.y-.10)-.03)*s+(won?.10*Math.sin(Math.min(1,wa)*Math.PI):0), R=A.ring;
-  R.position.set(A.x+(to.position.x-A.x)*s,y,A.z+(to.position.z-A.z)*s); R.rotation.set(-Math.PI/2+.30*s*Math.cos(t*.35),.24*s*Math.sin(t*.35),0,'XYZ'); const sc=(.86+.14*s)*(won?1+.25*Math.sin(Math.min(1,wa/1.2)*Math.PI):1); R.scale.setScalar(sc); R.updateMatrix();
+  R.position.set(A.x+(to.position.x-A.x)*s,y,A.z+(to.position.z-A.z)*s); R.rotation.set(-Math.PI/2+.30*s*Math.cos(t*.35),.24*s*Math.sin(t*.35),0,'XYZ'); const sc=(.86+.14*s)*(won?1+.25*Math.sin(Math.min(1,wa/1.2)*Math.PI):1); R.scale.setScalar(sc); if(A.band){ R.rotation.set(.16*s*Math.cos(t*.5),0,.16*s*Math.sin(t*.5)); R.scale.y=A.rh*(.35+.65*s)*sc; R.position.y=y-.13*s+.06*(1-s); A.fin.visible=won&&wa<2.4; if(A.fin.visible){ A.wu.w.value=wa; A.wu.k.value=smooth(clamp((2.4-wa)/.45,0,1)); A.fin.position.set(A.x,0,A.z); } return; } R.updateMatrix();
   U.rq.value.copy(R.matrix); U.rq.value.elements[12]-=A.x; U.rq.value.elements[14]-=A.z;
   const W=A.wing; W.visible=won; if(won){ A.wu.w.value=wa*1.25; A.wu.k.value=smooth(clamp((2.6-wa)/.6,0,1))*(A.wk==null?1:A.wk);
     const tf=pl._tf; W.position.copy(to.position); if(tf) W.position.addScaledVector(tf.y,.36*tf.sy).addScaledVector(tf.z,-.145); else W.position.y+=.36; W.quaternion.copy(to.quaternion); } }
