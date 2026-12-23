@@ -22,6 +22,6 @@ test('low quality stays light', async () => {
 
 test('crowd recordings load for a match, not on the menu, and the music stays out of the rally', async () => {
   assert.ok(!g.requests.some(u => /crowd-/.test(u)));
-  const r = await g.run(async () => { SET.sound = true; SET.vol = 70; SET.bgm = true; SET.bgmVol = 60; sAudio(); G.phase = 'flight'; $('menu').hidden = true; for (let i = 0; i < 60 && !CRW.fx; i++) { crowdAudioTick(); await new Promise(r => setTimeout(r, 100)); } const o = { bed: !!CRW.bed, fx: !!CRW.fx, music: bgmWant() }; SET.sound = false; return o; });
-  assert.deepEqual(r, { bed: true, fx: true, music: false });
+  const r = await g.run(async () => { SET.sound = true; SET.vol = 70; SET.bgm = true; SET.bgmVol = 60; sAudio(); G.phase = 'flight'; $('menu').hidden = true; for (let i = 0; i < 60 && !CRW.fx; i++) { crowdAudioTick(); await new Promise(r => setTimeout(r, 100)); } const o = { fx: !!CRW.fx, murmur: CRW.on.length, music: bgmWant() }; SET.sound = false; return o; });
+  assert.deepEqual(r, { fx: true, murmur: 0, music: false });
 });
