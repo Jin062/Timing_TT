@@ -238,6 +238,8 @@ insert into public.tt_price(id,kind,price,free_tape) values
   ('acc:snd:hinoki','acc',1300,false),
   ('acc:snd:tacky','acc',1200,false),
   ('acc:snd:crisp','acc',1500,false),
+  ('acc:fin:flip','acc',6000,false),
+  ('acc:ent:walk','acc',6000,false),
   ('acc:arena:obsidian','acc',2600,false),
   ('acc:arena:emerald','acc',2200,false),
   ('acc:arena:midnight','acc',2400,false),
