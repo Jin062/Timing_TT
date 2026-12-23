@@ -7198,8 +7198,7 @@ ballMat.onBeforeCompile=sh=>{
 };
 const ball=new T.Mesh(new T.SphereGeometry(BALL_R*1.6,20,14),ballMat);
 { const xr=new T.Mesh(new T.SphereGeometry(BALL_R*1.6*1.08,16,12),new T.MeshBasicMaterial({color:0xfff6e2,transparent:true,opacity:.95,depthWrite:false,depthFunc:T.GreaterDepth})); xr.renderOrder=5; xr.raycast=()=>{}; xr.castShadow=false; ball.add(xr);
-  const rim=new T.Mesh(xr.geometry,new T.MeshBasicMaterial({color:0x14161c,transparent:true,opacity:.6,depthWrite:false,side:T.BackSide})); rim.raycast=()=>{}; rim.scale.setScalar(1.22/1.08); ball.add(rim);
-  const xo=new T.Mesh(new T.SphereGeometry(BALL_R*1.6*1.42,16,12),new T.MeshBasicMaterial({color:0x14161c,transparent:true,opacity:.75,depthWrite:false,depthFunc:T.GreaterDepth})); xo.renderOrder=4.5; xo.raycast=()=>{}; xr.add(xo); ball.userData.xray=xr; xr.material.map=ballTex; xr.material.color.setHex(0xffffff); xr.scale.setScalar(1/1.08); xo.scale.setScalar(.95); }   /* (patch_xrayball) ball seen through your own player */
+  const xo=new T.Mesh(new T.SphereGeometry(BALL_R*1.6*1.42,16,12),new T.MeshBasicMaterial({color:0x14161c,transparent:true,opacity:.75,depthWrite:false,depthFunc:T.GreaterDepth})); xo.renderOrder=4.5; xo.raycast=()=>{}; xr.add(xo); ball.userData.xray=xr; xr.material.map=ballTex; xr.material.color.setHex(0xffffff); xr.scale.setScalar(1/1.08); xo.scale.setScalar(1.12/1.42); }   /* (patch_xrayball) ball seen through your own player */
 let ballSkin='orange';
 function applyBallLook(side){
   const id=(typeof G!=='undefined'&&G.story&&G.mode==='cpu')?stageBall(G.story.i):(GEAR[side]&&BALL_BY[GEAR[side].ball])?GEAR[side].ball:'orange'; if(id===ballSkin) return; ballSkin=id;   // story mode: the stage's ball
@@ -7302,7 +7301,7 @@ function updateRibbonMesh(layer,pts,n,baseHalfW,taperPow,colHex,coreHex,opacity,
     if(sd.lengthSq()<1e-6) sd.set(1,0,0);
     else sd.normalize();
     const u=i/denom;
-    const w=baseHalfW*(.10+.90*Math.pow(u,taperPow))*clamp(camP.distanceTo(p)/3.4,1,1.55);   // stays readable at the far end
+    const w=baseHalfW*(.10+.90*Math.pow(u,taperPow));   // stays readable at the far end
     const k=i*6, ku=i*4;
     pos[k]=p.x-sd.x*w;   pos[k+1]=p.y-sd.y*w;   pos[k+2]=p.z-sd.z*w;
     pos[k+3]=p.x+sd.x*w; pos[k+4]=p.y+sd.y*w;   pos[k+5]=p.z+sd.z*w;
@@ -7343,8 +7342,8 @@ function drawTrail(style,tc,t,on){
     const headFade=clamp(.35+awayDot*.65,0,1);
     const isInk=style==='r-ink', isPulse=style==='r-pulse';
     const pulseK=isPulse?(1+.24*Math.sin(t*24)):1;
-    const halfW=BALL_R*(isBead?.78:(1.28+.85*spdK+.75*boost))*pulseK;
-    const outerOp=isBead?(.22+.14*spdK):(isInk?.78:clamp(.56+.28*spdK+.24*boost,0,.93));
+    const halfW=BALL_R*(isBead?.78:(.95+.78*spdK+.48*boost))*pulseK;
+    const outerOp=isBead?(.22+.14*spdK):(isInk?.78:clamp(.38+.28*spdK+.18*boost,0,.84));
     const coreCol=isInk?0x262936:(boost>.45||spdK>.65)?0xfff3c8:0xffffff;
     const colUse=isInk?0x1b1e29:tc;
     updateRibbonMesh(RIBBON.outer,RIBBON.pts,n,halfW,.82,colUse,coreCol,outerOp,isInk?.15:(.28+.38*spdK+.24*boost),headFade);
@@ -8458,6 +8457,7 @@ class Athlete{
       handTarget=this.shR?this.shR.clone().addScaledVector(this.ry(this.r,this.yaw),.11).addScaledVector(this.ry(this.f,this.yaw),.18).addScaledVector(UP,-.40):this.local(.26,.92,.18);
       dirs=this.pen?[this.dirL(.08,-.22,.96),this.dirL(-.35,-.84,.42)]:[this.dirL(.14,-.34,.92),this.dirL(-.92,-.08,.36)];
     }
+    if(this.attn&&!this.vpose&&!this.react&&this.shR){ handTarget=this.shR.clone().addScaledVector(this.ry(this.r,this.yaw),.035).addScaledVector(this.ry(this.f,this.yaw),.015).addScaledVector(UP,-.56); dirs=[this.dirL(0,-.98,.2),this.dirL(-1,0,0)]; }
     if(this._swE&&this._swE.fh&&!this.prep&&!this.swing&&!this.serve){ const k_=smooth(clamp((t-this._swE.t)/.32,0,1)); if(k_<1) handTarget=handTarget.clone().addScaledVector(this.ry(this.f,this.yaw),.2*(1-k_)).addScaledVector(this.ry(this.r,this.yaw),.07*(1-k_)); }   /* (patch_probody) back down out in front */   // ready: forearm level in front, the hand at elbow height
     this._svStyle=null;
     if(this.serve){
@@ -8907,6 +8907,7 @@ class Athlete{
     /* keep rallying knees athletically bent (~<=132°): never pop up onto straight legs on drive follow-throughs or retreats */
     if(!this.isPreview&&!this.serve&&!(this.swing&&this.swing.serve)&&!wlk_&&hT>.765) hT=.765;
     if(this.isPreview&&!this.react&&!this.vpose){ hT=.89; leanT=.06; }
+    const attn=this.attn&&!this.vpose&&!this.react; if(attn){ hT=1.065; leanT=0; yawT=0; hipT=0; }
     /* (patch_lowfloor) chop + full stretch + crouch + rally sink stacked hT to ~.25: the player knelt or sat in wide chops; soft floor (serve squat .51 is untouched) */ if(hT<.6&&!this.serve&&!(this.swing&&this.swing.serve)) hT=.6-(.6-hT)*.25;
     { const S_=this.swing; if(S_&&!S_.serve&&S_.c&&(t-S_.t0)<(S_.tc||CONTACT_LAG)+.25){ const cf=S_.c.clone().sub(this.pos).dot(this.f); if(cf<.45) fwdT-=Math.min(S_.stroke==='bh'?.07:.2,(.45-cf)*.9); } }
     // ---- springs (fast athletic response during swings + crisp elastic recoil on attacks & serves) ----
@@ -9125,6 +9126,8 @@ class Athlete{
     const LAT=v=>v.clone().sub(this.pos).dot(this.r), MINSEP=crossSprint?-.04:lungeC?.2:.26-.08*((!this.prep&&!this.swing)?(this._rx||0):0);
     { const d=LAT(want[1])-LAT(want[0]); if(d<MINSEP){ const push=(MINSEP-d)/2; want[1].addScaledVector(this.r,push); want[0].addScaledVector(this.r,-push); } }
     /* (patch_maxsep) far step + chop widening + crossed targets stacked to 1.2-1.6 m between the feet and the player sat on the floor in wide chops; the trailing foot comes in */ { const MAXS=lungeC||strNow>.55?1.02:.92, gp=want[0].distanceTo(want[1]); if(gp>MAXS){ const tr=farStep?1-farFoot:lungeC?0:(want[0].distanceTo(this.pos)>want[1].distanceTo(this.pos)?0:1); want[tr].lerp(want[1-tr],(gp-MAXS)/gp).setY(0); } }
+    const atAtt=this.attn&&!this.vpose&&!this.react;   // fitting room: standing at attention, heels together
+    if(atAtt){ want[0]=this.pos.clone().addScaledVector(rF,-.1).setY(0); want[1]=this.pos.clone().addScaledVector(rF,.1).setY(0); }
     // each foot keeps the yaw it landed with while planted (no skating); a big body turn makes it pivot-step
     const mir=this.lefty?-1:1, wy=bhSt?[Math.atan2(fF.x,fF.z)+.20*mir,Math.atan2(fF.x,fF.z)-.16*mir]:[0,1].map(i=>Math.atan2(fF.x,fF.z)+(i?-.3:.3)*mir);
     // forehand attack: as the racket goes back the racket-side foot opens out (toes turned to the side, about square to
@@ -9133,6 +9136,7 @@ class Athlete{
     const S_=this.swing, fhAtk=!!S_&&!S_.serve&&S_.stroke==='fh'&&/^(drive|hookIn|hookOut|smash)$/.test(S_.kind), sAge=S_?t-S_.t0-(S_.tc||CONTACT_LAG):0;
     const fhLoad=!this.serve&&((this.prep&&this.prep.stroke==='fh'&&!this.prep.short&&(this.backK||0)>.05&&!S_)||(fhAtk&&sAge<0));
     if(fhLoad) wy[1]=Math.atan2(fF.x,fF.z)-1.3*mir;
+    if(atAtt){ wy[0]=Math.atan2(fF.x,fF.z)+.16; wy[1]=Math.atan2(fF.x,fF.z)-.16; this.feet.forEach((f,i)=>{ f.p.copy(want[i]); f.yaw=wy[i]; f.step=null; }); }
     const heelUp=fhAtk&&sAge>-.03?smooth(clamp((sAge+.03)/.12,0,1))*(1-smooth(clamp((sAge-.3)/.25,0,1))):0;
     this.feet.forEach((f,i)=>{ if(f.yaw==null) f.yaw=wy[i]; });
     const angD=(a,b)=>{ let d=b-a; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI; return d; };
@@ -9260,7 +9264,7 @@ class Athlete{
     // the pelvis never runs away from the feet: keep rally knees springily flexed (<=~134°), walking knees natural (<=~160°)
     const hw=this.hpW||.12;
     const hipOf=s=>P.clone().addScaledVector(rH,s?hw:-hw).addScaledVector(UP,-.06+(s?1:-1)*hipDrop);
-    { const P0=P.clone(); const REACH=isWalkMode?.835:.740, gLim=isWalkMode?.848:.782;
+    { const P0=P.clone(); const straight=this.attn&&!this.vpose&&!this.react, REACH=straight?.856:isWalkMode?.835:.740, gLim=straight?.858:isWalkMode?.848:.782;
       if(air<=0){
         let ex=0; for(let s=0;s<2;s++) ex=Math.max(ex,hipOf(s).distanceTo(footPos[s].clone().setY(footPos[s].y+.07))-REACH);
         if(ex>0) P.y-=Math.min(ex*.95,isWalkMode?.045:.15);
@@ -9300,7 +9304,7 @@ class Athlete{
     const sh=[seamC.clone().addScaledVector(tR,-swEff).addScaledVector(tY,scapTilt),seamC.clone().addScaledVector(tR,swEff).addScaledVector(tY,-scapTilt)];
     const ankles=footPos.map(p=>p.clone().setY(p.y+.07));
     // a leg near full extension comes up lightly onto the toes (heel lift)
-    const heelLim=isWalkMode?.838:.776, stepLim=isWalkMode?.848:.790;
+    const straightL=this.attn&&!this.vpose&&!this.react, heelLim=straightL?.859:isWalkMode?.838:.776, stepLim=straightL?.859:isWalkMode?.848:.790;
     for(let i=0;i<2;i++){ const e=hips[i].distanceTo(ankles[i])-heelLim;
       if(e>0&&air<=0){ const lift=Math.min(e,.075); ankles[i].y+=lift; footPos[i].y+=lift*.45; footPitch[i]=Math.max(footPitch[i],lift*4.5); }
       // a leg mid-step (or emergency planted stretch) stays inside coiled leg reach (<=~134° rally, <=~160° walk)
@@ -9381,6 +9385,7 @@ class Athlete{
       else this._arcO=null; }
     if(this.polarSh){ this.hand.addScaledVector(sh[1].clone().sub(this.polarSh[0]),this.polarSh[1]); this.polarSh=null; }
     if(this.vpose){ const P=this.vpose, rel=(o,v)=>o.clone().addScaledVector(rT,v[0]).addScaledVector(UP,v[1]).addScaledVector(fT,v[2]); this.hand.copy(rel(sh[1],P.R)); poleR.copy(rel(sh[1],P.pR)); }
+    else if(this.attn&&!this.react){ this.hand.copy(sh[1]).addScaledVector(rT,.03).addScaledVector(UP,-.64).addScaledVector(fT,.015); poleR.copy(sh[1]).addScaledVector(rT,.12).addScaledVector(UP,-.35).addScaledVector(fT,-.4); }
     else if(this.celeO&&this.celeO.Rrel&&!this.swing&&!this.serve){ const rel=(o,v)=>o.clone().addScaledVector(rT,v[0]).addScaledVector(UP,v[1]).addScaledVector(fT,v[2]); this.hand.lerp(rel(sh[1],this.celeO.Rrel),this.celeO.k); if(this.celeO.pR) poleR.lerp(rel(sh[1],this.celeO.pR),this.celeO.k); }
     const cleanHand=this.hand.clone();
     { const S=this.swing, ts_=S?t-S.t0-(S.tc||CONTACT_LAG):0, near=S&&!S.serve&&ts_>-.1&&ts_<.03; if(!near) armOut(this,sh[1],this.hand,.06*(this.armK||1)); }   // (patch_armfree)
@@ -9499,7 +9504,7 @@ class Athlete{
         handL=at(hx,hy,hz); }
       const v=handL.clone().sub(sh[0]), L=v.length(); if(L>reachL) handL.copy(sh[0]).addScaledVector(v,reachL/L); }
     this.palm.copy(palm); this.palmHold=null;
-    const PL=this.vpose, relL=v=>sh[0].clone().addScaledVector(rT,v[0]).addScaledVector(UP,v[1]).addScaledVector(fT,v[2]); if(PL) handL=relL(PL.L); else if(this.isPreview&&!this.celeO&&!this.swing&&!this.prep&&!(this.serve&&this.serve.kind)){ handL=sh[0].clone().addScaledVector(rT,-.10).addScaledVector(UP,-.46).addScaledVector(fT,.06); } else if((this._rx||0)>.001&&!this.prep&&!this.swing&&!(this.serve&&this.serve.kind)){ const sw=this._wsw||0, rl=sh[0].clone().addScaledVector(rT,-.11).addScaledVector(UP,-.50).addScaledVector(fT,.04-.09*sw); handL=handL.clone().lerp(rl,this._rx); }
+    const PL=this.vpose, relL=v=>sh[0].clone().addScaledVector(rT,v[0]).addScaledVector(UP,v[1]).addScaledVector(fT,v[2]); if(PL) handL=relL(PL.L); else if(this.attn&&!this.react){ handL=sh[0].clone().addScaledVector(rT,-.035).addScaledVector(UP,-.56).addScaledVector(fT,.015); } else if(this.isPreview&&!this.celeO&&!this.swing&&!this.prep&&!(this.serve&&this.serve.kind)){ handL=sh[0].clone().addScaledVector(rT,-.10).addScaledVector(UP,-.46).addScaledVector(fT,.06); } else if((this._rx||0)>.001&&!this.prep&&!this.swing&&!(this.serve&&this.serve.kind)){ const sw=this._wsw||0, rl=sh[0].clone().addScaledVector(rT,-.11).addScaledVector(UP,-.50).addScaledVector(fT,.04-.09*sw); handL=handL.clone().lerp(rl,this._rx); }
     if(this.celeO&&!(this.serve&&this.serve.kind)){
       const ck=this.serve?this.celeO.k*(this._rx||0):this.celeO.k;
       if(this.celeO.L) handL=handL.clone().lerp(this.celeO.L,ck);
@@ -16429,7 +16434,6 @@ function tickAt(t){
     if(u>=0&&u<1){ const k=G.ballSq.amp*Math.sin(Math.PI*u)*(1-u); ball.scale.set(1+k*.36,1-k*.52,1+k*.36); }
     else { ball.scale.set(1,1,1); G.ballSq=null; }
   }else if(ball.scale.y!==1) ball.scale.set(1,1,1);
-  if(bp&&(G.phase==='flight'||G.phase==='fail')) ball.scale.multiplyScalar(1+.3*clamp((camera.position.distanceTo(bp)-3.6)/2.2,0,1));   // likewise the ball
   ghostTick(t,bp);
   { const n=(G.phase==='flight'||G.phase==='contact')&&G.inInfo&&!G.inInfo.chance?(G.chainFx||0):0, k=n>=2?Math.min(1,(n-1)/7):0;
     aura.visible=!!bp&&k>0; if(aura.visible){ aura.position.copy(ball.position); const pulse=1+.12*Math.sin(t*22); aura.scale.setScalar((1.12+.5*k)*pulse);
@@ -17216,7 +17220,7 @@ function csDetail(){ const el=$('csDetail'), it=CS.sel&&csItem(CS.sel);
 function csRestore(g,o){ for(const k of Object.keys(g)) if(!(k in o)) delete g[k]; Object.assign(g,o); }   // keys the try-on added (an outfit slot never set before) go too
 function csPreview(id){ const g=GEAR[0]; csRestore(g,CS.orig); SHOP_RCOL_PREV=null; const it=id&&csItem(id);
   if(it){ if(it.type==='blade') g.blade=id; else if(it.type==='rubber'){ g.fh=id; if(BY_ID[g.blade].grip!=='jp') g.bh=id; } else if(it.cat==='rcol'){ SHOP_RCOL_PREV=it.a.id; g.fhCol=it.a.id; if(g.bhCol!=='black') g.bhCol='black'; } else if(it.cat==='snd'){ g.snd=it.a.id; try{ sPackPreview(it.a.id); }catch(e){} } else g[it.a.key]=it.a.id; }
-  fixColors(g); PV.bare=!!(it&&it.type==='blade'); PV.cele=it&&it.cat==='cele'?it.a.id:null; if(PV.ath){ if(PV.cele){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:performance.now()/1000}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } else PV.ath.react=null; } gearTab=it&&it.type==='acc'&&it.cat!=='rcol'&&it.cat!=='snd'?'acc':'blade'; PV.focus=it&&it.type==='acc'&&it.cat!=='kit'?({shoes:[-.08,.72],socks:[.2,.68],band:[1.4,.6],wrist:[.95,.8],shorts:[.78,.78]})[it.a.key]||null:null; try{ pvRefresh(); }catch(e){} }
+  fixColors(g); PV.sw=it&&(it.cat==='arena'||it.cat==='banner')?{k:it.cat,id:it.a.id}:null; PV.bare=!!(it&&it.type==='blade'); PV.cele=it&&it.cat==='cele'?it.a.id:null; if(PV.ath){ if(PV.cele){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:performance.now()/1000}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } else PV.ath.react=null; } gearTab=it&&it.type==='acc'&&it.cat!=='rcol'&&it.cat!=='snd'?'acc':'blade'; PV.focus=it&&it.type==='acc'&&it.cat!=='kit'?({shoes:[-.08,.72],socks:[.2,.68],band:[1.4,.6],wrist:[.95,.8],shorts:[.78,.78]})[it.a.key]||null:null; try{ pvRefresh(); }catch(e){} }
 function csEquip(it){ const o=CS.orig; if(it.type==='blade'){ const bid=it.id; setTimeout(()=>{ closeShop(true); rkView='bl'; gearTab='blade'; renderGear(); rkDetail(bid); },0); return; } else if(it.type==='rubber'){ rkAsk(o,BY_ID[o.blade].grip==='jp'?['fh']:['fh','bh'],it.id,()=>{ try{ csPreview(CS.sel); csRender(); }catch(e){} },true); return; } else if(it.cat==='rcol'){ o.fhCol=it.a.id; if(o.bhCol!=='black') o.bhCol='black'; } else { o[it.a.key]=it.a.id; if(it.cat==='snd') try{ sPackPreview(it.a.id); }catch(e){} if(it.cat==='arena') try{ applyArenaSkin(); }catch(e){} if(it.cat==='banner') try{ applyBanner(); }catch(e){} } fixColors(o); try{ saveGear(); }catch(e){} try{ recEvent('gearCh'); }catch(e){} }
 function csModal(html){ const m=$('csModal'); m.innerHTML=html?`<div class="csmbox">${html}</div>`:''; m.hidden=!html; }
 function csConfirm(){ const it=csItem(CS.sel); if(!it||it.own) return; const after=W.bal-it.price;
@@ -17233,7 +17237,7 @@ function openShop(){ if(CS.open) return; walInit(); CS.open=true; CS.orig={...GE
   csRender(); clearInterval(CS.timer); CS.timer=setInterval(()=>{ const t=$('csTime'); if(t) t.textContent=csUntilMidnight(); if(t&&csUntilMidnight()==='00:00:00') setTimeout(csRender,1200); },1000);
   $('csX').focus(); }
 function closeShop(toGear){ if(!CS.open) return; CS.open=false; clearInterval(CS.timer); csModal(''); SHOP_RCOL_PREV=null; csRestore(GEAR[0],CS.orig); fixColors(GEAR[0]); try{ applyArenaSkin(); applyBanner(); }catch(e){}
-  if(PV.r){ PV.host=null; PV.focus=null; PV.bare=false; PV.cele=null; if(PV.ath) PV.ath.react=null; $('pv').prepend(PV.r.domElement); } $('cshop').hidden=true; gearMode='main'; gearTab='blade'; closeGear(); if(toGear) openGear(false); }
+  if(PV.r){ PV.host=null; PV.sw=null; PV.focus=null; PV.bare=false; PV.cele=null; if(PV.ath) PV.ath.react=null; $('pv').prepend(PV.r.domElement); } $('cshop').hidden=true; gearMode='main'; gearTab='blade'; closeGear(); if(toGear) openGear(false); }
 // drag to turn the fitting-room view (the gear screen's own handlers sit on its preview box)
 (()=>{ const el=$('csPv'); let d=null; el.addEventListener('pointerdown',e=>{ d={x:e.clientX,y:e.clientY}; PV.last=performance.now(); el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove',e=>{ if(!d) return; const dx=e.clientX-d.x, dy=e.clientY-d.y; d={x:e.clientX,y:e.clientY}; PV.th-=dx*.012; PV.ph=clamp(PV.ph-dy*.012,.06,Math.PI-.06); PV.last=performance.now(); });
@@ -18654,7 +18658,7 @@ function shopBar(){ const b=document.getElementById('shopBar'); if(!b) return; c
   b.hidden=false; b.innerHTML=`<span><b>${fullName(x.id)}</b> <small>${trS(styleOf(x))}</small><br><small>${trS('미리 보기')} · ${trS('가진 핑')} ${fmtP(W.bal)}${ok?'':' · '+fmtP(pr-W.bal)+' '+trS('부족')}</small></span>`+
     `<button class="go" id="shopBuy" ${ok?'':'disabled'}>${fmtP(pr)} ${trS('구매하고 장착')}</button>`;
   document.getElementById('shopBuy').onclick=()=>{ const id=x.id; if(!pingBuy(id)) return; SHOP.try=null; const g=editGear(); g[gearTab==='blade'?'blade':gearTab]=id; rubBoth(id); fixColors(g); SHOP.pend=null; recEvent('gearCh'); renderGear(); }; }
-function closeGear(){ tryOff(); SHOP.pend=null; try{ tpPrevClear(); }catch(e){} if(gearMode==='main') try{ rkDetClose(); rkLeave(); rkStore(GEAR[0]); walSave(); }catch(e){} $('gear').hidden=true; pvStop(); if(gearMode==='story'){ saveSG(); saveGear(); applyPaddleLook(0); gearMode='main'; renderStoryGear(); restoreFocus(); return; } ballSkin=null; applyBallLook(G.phase==='menu'?0:(G.server||0)); saveGear(); if(NET.sub) NET.sub.presence({gear:GEAR[0]}).catch(()=>{}); players.forEach((_,i)=>applyPaddleLook(i)); renderGearSummary(); restoreFocus(); }
+function closeGear(){ PV.sw=null; tryOff(); SHOP.pend=null; try{ tpPrevClear(); }catch(e){} if(gearMode==='main') try{ rkDetClose(); rkLeave(); rkStore(GEAR[0]); walSave(); }catch(e){} $('gear').hidden=true; pvStop(); if(gearMode==='story'){ saveSG(); saveGear(); applyPaddleLook(0); gearMode='main'; renderStoryGear(); restoreFocus(); return; } ballSkin=null; applyBallLook(G.phase==='menu'?0:(G.server||0)); saveGear(); if(NET.sub) NET.sub.presence({gear:GEAR[0]}).catch(()=>{}); players.forEach((_,i)=>applyPaddleLook(i)); renderGearSummary(); restoreFocus(); }
 function statRow(label,v){return `<div class="stat"><span>${label}</span><div class="bar"><b style="width:${(v*10).toFixed(0)}%"></b></div><em>${v.toFixed(1)}</em></div>`}
 const ballPrevs={};
 function ballPreview(id){
@@ -18789,8 +18793,9 @@ function pvInit(){
   PV.pad=new T.Group(); pv.paddle.position.set(0,-.12,0); PV.pad.add(pv.paddle); PV.padParts=pv.padParts; PV.sc.add(PV.pad);
   // a player in relaxed upright showcase stance centered squarely on the plinth
   PV.ath=new Athlete(0,'#e23a33','7',PV.sc); PV.ath.isPreview=true; PV.ath.pos.set(0,0,0); PV.ath.feet=[{p:PV.ath.local(-.22,0,.04),step:null},{p:PV.ath.local(.22,0,-.06),step:null}];
-  PV.ath.hand=PV.ath.local(.14,1.04,.30); PV.ath.lookAt=V(0,1.25,-3);
+  PV.ath.attn=true; PV.ath.feet=[{p:PV.ath.local(-.11,0,0),step:null},{p:PV.ath.local(.11,0,0),step:null}]; PV.ath.hand=PV.ath.local(.24,.8,.02); PV.ath.lookAt=V(0,1.25,-3);
   PV.ball=new T.Mesh(new T.SphereGeometry(.02,32,24),new T.MeshStandardMaterial({roughness:.35})); PV.sc.add(PV.ball);
+  pvShowcase();
   const el=$('pv');
   el.addEventListener('pointerdown',e=>{ el.classList.add('used'); PV.drag={x:e.clientX,y:e.clientY}; PV.last=performance.now(); el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove',e=>{ if(!PV.drag) return; const dx=e.clientX-PV.drag.x, dy=e.clientY-PV.drag.y; PV.drag={x:e.clientX,y:e.clientY};
@@ -18800,13 +18805,48 @@ function pvInit(){
   el.addEventListener('dblclick',()=>{ PV.th=PV.mode==='kit'?Math.PI-.42:.6; PV.ph=PV.mode==='kit'?1.38:1.25; PV.zoom=1; });
   return true;
 }
+// court skins and match banners in the preview: a small table in the skin's colours, a score card in the banner's style
+function pvShowcase(){
+  const mk=c=>new T.MeshStandardMaterial({color:c,roughness:.55,metalness:.05});
+  const m=PV.courtM={top:mk(0x2257b0),leg:mk(0x1b1e2a),line:mk(0xf6f7fb),net:new T.MeshBasicMaterial({color:0xf2f4f8,transparent:true,opacity:.38,side:T.DoubleSide,depthWrite:false})};
+  const G_=PV.court=new T.Group(), box=(w,h,d,mat,x,y,z)=>{ const b=new T.Mesh(new T.BoxGeometry(w,h,d),mat); b.position.set(x,y,z); G_.add(b); };
+  box(1.525,.04,2.74,m.top,0,-.02,0);
+  for(const x of [-.7525,.7525]) box(.02,.002,2.74,m.line,x,.001,0);
+  for(const z of [-1.36,1.36]) box(1.525,.002,.02,m.line,0,.001,z);
+  box(.006,.002,2.74,m.line,0,.001,0);
+  for(const x of [-.6,.6]) for(const z of [-1.05,1.05]){ box(.07,.72,.07,m.leg,x,-.4,z); }
+  for(const z of [-1.05,1.05]) box(1.2,.06,.05,m.leg,0,-.09,z);
+  for(const x of [-.6,.6]) box(.05,.06,2.1,m.leg,x,-.09,0);
+  box(1.83,.14,.002,m.net,0,.0825,0); box(1.83,.015,.008,m.line,0,.155,0);
+  for(const x of [-.915,.915]) box(.02,.17,.02,m.leg,x,.085,0);
+  const sc=PV.sc2=new T.Scene(); sc.add(new T.HemisphereLight(0xeef4ff,0x1e2538,.68)); for(const [c_,i_,a,b_,c2] of [[0xfff8ee,.92,1.8,3.6,-2.6],[0x7eb8ff,.58,-2.4,2.4,2.4]]){ const l=new T.DirectionalLight(c_,i_); l.position.set(a,b_,c2); sc.add(l); }
+  sc.add(G_); G_.visible=false;
+  const c=PV.banC=document.createElement('canvas'); c.width=1024; c.height=400;
+  const tx=PV.banT=new T.CanvasTexture(c); tx.anisotropy=4;
+  PV.ban=new T.Mesh(new T.PlaneGeometry(1,400/1024),new T.MeshBasicMaterial({map:tx,transparent:true,toneMapped:false})); sc.add(PV.ban); PV.ban.visible=false;
+}
+function pvBanner(id){
+  const b=BANNERS[id]||BANNERS.std, c=PV.banC, x=c.getContext('2d'), [acc]=b.sw, plain=id==='std';
+  const box=(a,y,w,h,rad)=>{ x.beginPath(); x.roundRect(a,y,w,h,rad); };
+  x.clearRect(0,0,1024,400); box(12,40,1000,320,36); x.fillStyle='#10141f'; x.fill(); x.strokeStyle='rgba(255,255,255,.14)'; x.lineWidth=3; x.stroke();
+  const row=(y,name,pt,mine)=>{
+    if(mine&&!plain){ x.save(); box(40,y,944,124,22); x.clip();
+      if(id==='obsidian'){ x.fillStyle='rgba(12,16,26,.9)'; x.fillRect(40,y,944,124); x.strokeStyle='rgba(255,255,255,.1)'; x.lineWidth=16; for(let i=-140;i<960;i+=40){ x.beginPath(); x.moveTo(40+i,y+124); x.lineTo(40+i+90,y); x.stroke(); } }
+      else { const g=x.createLinearGradient(40,0,984,0); g.addColorStop(0,acc+'66'); g.addColorStop(.85,acc+'14'); g.addColorStop(1,acc+'00'); x.fillStyle=g; x.fillRect(40,y,944,124); }
+      x.fillStyle=acc; x.fillRect(40,y,11,124); x.restore(); }
+    x.textBaseline='middle'; x.fillStyle=mine?'#ffffff':'#9aa3b5'; x.font='700 60px system-ui,sans-serif'; x.textAlign='left'; x.fillText(name,90,y+64);
+    x.textAlign='right'; x.font='800 84px Oswald,"Arial Narrow",sans-serif'; x.fillText(String(pt),948,y+66); };
+  row(68,trS('나'),11,true); row(208,trS('상대'),9,false); PV.banT.needsUpdate=true;
+}
+
 function pvRefresh(){
   if(!PV.r) return;
   const g=editGear();
   if(gearTab!=='deco'||!tpMine()||gearMode!=='main'||(TP_PREV.blade&&TP_PREV.blade!==g.blade)) tpPrevClear();
   const prevMode=PV.mode;
   PV.mode=['kit','outfit','char','pose','acc'].includes(gearTab)||performance.now()<(PV.headUntil||0)?'kit':gearTab==='ball'?'ball':'paddle';
-  if(PV.mode!==prevMode){ PV.th=PV.mode==='kit'?Math.PI-.42:.6; PV.ph=PV.mode==='kit'?1.38:1.25; PV.last=performance.now(); }
+  if(PV.sw&&(gearTab==='pose'||gearTab==='acc')) PV.mode=PV.sw.k; else PV.sw=null;
+  if(PV.mode!==prevMode){ PV.th=PV.mode==='kit'?Math.PI-.42:PV.mode==='banner'?0:.6; PV.ph=PV.mode==='kit'?1.38:PV.mode==='banner'?Math.PI/2:PV.mode==='arena'?1.02:1.25; PV.zoom=1; PV.last=performance.now(); }
   const pg=(tpMine()&&gearMode==='main'&&(TP_PREV.edge||TP_PREV.grip))?Object.assign({},g,TP_PREV.edge?{edge:TP_PREV.edge}:{},TP_PREV.grip?{grip:TP_PREV.grip}:{}):g;
   paintPaddle(PV.padParts,pg); paintPaddle(PV.ath.padParts,pg);
   { const pp=PV.padParts, m0=pp.blade.material[0]; if(PV.bare&&PV.host){ for(const o of [pp.red,pp.blk,pp.tape,pp.spF,pp.spB,pp.jpFace,pp.jpSp,pp.csBump]) if(o) o.visible=false;   // shop: a blade on its own is bare wood with printed specs
@@ -18814,6 +18854,10 @@ function pvRefresh(){
     else if(m0.map){ m0.map=null; m0.needsUpdate=true; } } PV.ath.setGrip(gripOf(g.blade)); PV.ath.setGearHand(handGear().hand==='L'); PV.ath.setBody(handGear().body==='F'?'F':'M');
   { const kk=KIT_BY[g.kit]||KITS[gearWho]; paintKit(PV.ath,kk,KIT_NUM[gearWho],(typeof backName==='function'&&G.mode!=='demo')?backName(gearWho):(gearWho?'Player 2':backName(0)),outfitOf(g,kk)); }
   PV.ball.material.map=ballTexOf(g.ball); PV.ball.material.emissive.setHex((BALL_BY[g.ball]||BALLS[0]).em); PV.ball.material.needsUpdate=true;
+  PV.court.visible=PV.mode==='arena'; PV.ban.visible=PV.mode==='banner';
+  if(PV.mode==='arena'){ const sk=ARENA_SKINS[PV.sw.id]||ARENA_SKINS.std, m=PV.courtM, h=v=>parseInt(String(v).slice(1),16);
+    m.top.color.setHex(sk.top!=null?sk.top:h(sk.sw[0])); m.leg.color.setHex(sk.leg!=null?sk.leg:0x1b1e2a); m.line.color.setHex(sk.line!=null?sk.line:0xf6f7fb); }
+  if(PV.mode==='banner') pvBanner(PV.sw.id);
   PV.pad.visible=PV.mode==='paddle'; PV.ball.visible=PV.mode==='ball'; if(PV.plinth) PV.plinth.visible=PV.mode==='kit';
   for(const k in PV.ath.m) PV.ath.m[k].visible=PV.mode==='kit'; for(const k in PV.ath.joints) PV.ath.joints[k].visible=PV.mode==='kit'; PV.ath.paddle.visible=PV.mode==='kit';
   if(PV.ath.hand3) for(const sd of ['R','L']) for(const k in PV.ath.hand3[sd]) [PV.ath.hand3[sd][k]].flat(2).forEach(o=>o.visible=PV.mode==='kit');   // the hands too (1.4.100)
@@ -18825,17 +18869,19 @@ function pvFrame(){
   const t=performance.now()/1000, dt=Math.min(.05,t-(PV.tPrev||t)); PV.tPrev=t;
   if(PV.cele&&PV.mode==='kit'&&(PV.host||gearTab==='pose')&&(!PV.ath.react||t-PV.ath.react.t0>1.85)){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:t}; }   // celebration preview, on a loop
   if(PV.cele&&PV.mode==='kit'&&!PV.drag){ const tf=Math.PI-.32; PV.th+=(tf-PV.th)*Math.min(1,dt*3.5); }
-  else if(!PV.drag&&performance.now()-PV.last>3500) PV.th+=dt*.22;            // turns slowly on its own when left alone
+  else if(PV.mode!=='banner'&&!PV.drag&&performance.now()-PV.last>3500) PV.th+=dt*.22;            // turns slowly on its own when left alone
   // just picked a hair style: close in on the head for a few seconds, then ease back out to the whole player
   PV.fk=(PV.fk||0)+((PV.mode==='kit'&&performance.now()<(PV.headUntil||0)?1:0)-(PV.fk||0))*Math.min(1,dt*5);
   const hw=PV.fk>.001?PV.ath.m.head.getWorldPosition(V()):null;
   const tgt=PV.mode==="kit"?V(hw?hw.x*PV.fk:0,.92+(hw?(hw.y-.92)*PV.fk:0),hw?hw.z*PV.fk:0):V(0,0,0), base=PV.mode==="kit"?2.65*(1-.66*PV.fk)*(1+.48*(PV.fitK==null?1:PV.fitK)*(1-PV.fk)):PV.mode==='ball'?.13:.48;
   { const F=PV.mode==='kit'&&!hw&&PV.focus, k=Math.min(1,dt*4); PV.fitK=(PV.fitK==null?1:PV.fitK)+((F?0:1)-(PV.fitK==null?1:PV.fitK))*k; PV.fy=(PV.fy==null?.92:PV.fy)+((F?F[0]:.92)-(PV.fy==null?.92:PV.fy))*k; PV.fr=(PV.fr==null?1:PV.fr)+((F?F[1]:1)-(PV.fr==null?1:PV.fr))*k; if(PV.mode==='kit'&&!hw) tgt.y=PV.fy; }   // shop: the fitting room closes in on the item (1.4.102)
-  const r=base*(PV.zoom||1)*(PV.mode==='kit'?(PV.fr==null?1:PV.fr):1);
+  if(PV.mode==='arena'){ tgt.set(0,-.2,0); } const fitW=PV.mode==='arena'?1.8:PV.mode==='banner'?.56:0;
+  const r=(fitW?fitW/(Math.tan(PV.cam.fov*Math.PI/360)*Math.min(PV.cam.aspect,1.5)):base)*(PV.zoom||1)*(PV.mode==='kit'?(PV.fr==null?1:PV.fr):1);
   PV.cam.position.set(tgt.x+r*Math.sin(PV.ph)*Math.sin(PV.th),tgt.y+r*Math.cos(PV.ph),tgt.z+r*Math.sin(PV.ph)*Math.cos(PV.th)); PV.cam.lookAt(tgt);
+  if(PV.mode==='kit') PV.ath.paddle.visible=!(PV.ath.attn&&!PV.ath.vpose&&!PV.ath.react);
   if(PV.mode==='kit'){ PV.ath.pos.set(0,0,0); PV.ath.vel.set(0,0,0); if(PV.ath.reach) PV.ath.reach.set(0,0,0); PV.ath.update(t,dt); }
   if(PV.mode==='ball') PV.ball.rotation.y+=dt*.6;
-  PV.r.render(PV.sc,PV.cam);
+  PV.r.render(PV.mode==='arena'||PV.mode==='banner'?PV.sc2:PV.sc,PV.cam);
 }
 function pvStart(){ if(!pvInit()) { $('pv').hidden=true; return; } pvRefresh(); cancelAnimationFrame(PV.raf); PV.tPrev=0; pvFrame(); }
 function pvStop(){ cancelAnimationFrame(PV.raf); PV.raf=0; }
@@ -18925,13 +18971,13 @@ $('gearDone').addEventListener('click',closeGear); $('gearX').addEventListener('
 $('gear').addEventListener('click',e=>{if(e.target.id==='gear')closeGear()});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gear').hidden){e.stopImmediatePropagation();closeGear()}},true);
 document.querySelectorAll('#gearWho .opt').forEach(o=>o.addEventListener('click',()=>{gearWho=+o.dataset.who;renderGear()}));
-document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{tryOff();SHOP.pend=null;gearTab=t.dataset.tab==='fh'?(rubSide==='bh'?'bh':'fh'):t.dataset.tab;gearBrand='전체';renderGear()}));
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{PV.sw=null;tryOff();SHOP.pend=null;gearTab=t.dataset.tab==='fh'?(rubSide==='bh'?'bh':'fh'):t.dataset.tab;gearBrand='전체';renderGear()}));
 $('gearBrands').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){gearBrand=c.dataset.brand;renderGear()}});
-$('gearItems').addEventListener('click',e=>{ const ks=e.target.closest('[data-shop]'); if(ks){ closeGear(); CS.cat='kit'; CS.sort=''; openShop(); return; } const ac=e.target.closest('[data-acc]'); if(ac){ accTry(ac.dataset.acc); return; } const ce=e.target.closest('[data-cele]'); if(ce){ const g=editGear(); if(ce.dataset.cele){ g.cele=ce.dataset.cele; PV.cele=ce.dataset.cele; if(PV.ath){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:performance.now()/1000}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } } else { delete g.cele; PV.cele=null; if(PV.ath){ PV.ath.vpose=null; PV.ath.react={kind:'win',style:'cho',t0:performance.now()/1000,dir:1}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } } saveGear(); renderGear(); return; }
+$('gearItems').addEventListener('click',e=>{ const ks=e.target.closest('[data-shop]'); if(ks){ closeGear(); CS.cat='kit'; CS.sort=''; openShop(); return; } const ac=e.target.closest('[data-acc]'); if(ac){ accTry(ac.dataset.acc); return; } const ce=e.target.closest('[data-cele]'); if(ce){ PV.sw=null; const g=editGear(); if(ce.dataset.cele){ g.cele=ce.dataset.cele; PV.cele=ce.dataset.cele; if(PV.ath){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:performance.now()/1000}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } } else { delete g.cele; PV.cele=null; if(PV.ath){ PV.ath.vpose=null; PV.ath.react={kind:'win',style:'cho',t0:performance.now()/1000,dir:1}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } } saveGear(); renderGear(); return; }
     const sn=e.target.closest('[data-snd]'); if(sn){ const g=editGear(); g.snd=sn.dataset.snd; saveGear(); try{ sPackPreview(g.snd); }catch(err){} renderGear(); return; }
-    const ar=e.target.closest('[data-arena]'); if(ar){ const g=editGear(); g.arena=ar.dataset.arena; saveGear(); try{ applyArenaSkin(); }catch(err){} renderGear(); return; }
-    const bn=e.target.closest('[data-banner]'); if(bn){ const g=editGear(); g.banner=bn.dataset.banner; saveGear(); try{ applyBanner(); }catch(err){} renderGear(); return; }
-    const pc=e.target.closest('[data-pose]'); if(pc&&!pc.disabled){ PV.cele=null; if(PV.ath) PV.ath.react=null; const g=editGear(); g.pose=pc.dataset.pose; renderGear(); return; } const oc=e.target.closest('[data-of]'); if(oc){ const g=editGear(); g[oc.dataset.of]=oc.dataset.v; try{ recEvent('outfitCh'); }catch(e){} if(oc.dataset.of==='band'){ PV.headUntil=performance.now()+3000; clearTimeout(PV.headT); PV.headT=setTimeout(()=>{ if(!$('gear').hidden) renderGear(); },3100); } renderGear(); return; } const it=e.target.closest('.item');if(!it)return;
+    const ar=e.target.closest('[data-arena]'); if(ar){ const g=editGear(); g.arena=ar.dataset.arena; PV.sw={k:'arena',id:g.arena}; saveGear(); try{ applyArenaSkin(); }catch(err){} renderGear(); return; }
+    const bn=e.target.closest('[data-banner]'); if(bn){ const g=editGear(); g.banner=bn.dataset.banner; PV.sw={k:'banner',id:g.banner}; saveGear(); try{ applyBanner(); }catch(err){} renderGear(); return; }
+    const pc=e.target.closest('[data-pose]'); if(pc&&!pc.disabled){ PV.sw=null; PV.cele=null; if(PV.ath) PV.ath.react=null; const g=editGear(); g.pose=pc.dataset.pose; renderGear(); return; } const oc=e.target.closest('[data-of]'); if(oc){ const g=editGear(); g[oc.dataset.of]=oc.dataset.v; try{ recEvent('outfitCh'); }catch(e){} if(oc.dataset.of==='band'){ PV.headUntil=performance.now()+3000; clearTimeout(PV.headT); PV.headT=setTimeout(()=>{ if(!$('gear').hidden) renderGear(); },3100); } renderGear(); return; } const it=e.target.closest('.item');if(!it)return;
   if((it.dataset.ball||it.dataset.trail||it.dataset.kit)&&it.disabled) return;
   if(it.dataset.ball||it.dataset.trail||it.dataset.kit){ const g=editGear(); if(it.dataset.ball) g.ball=it.dataset.ball; else if(it.dataset.kit){ g.kit=it.dataset.kit; try{ recEvent('kitCh'); }catch(e){} } else g.trail=it.dataset.trail; renderGear(); return; }if(it.disabled) return; if(it.classList.contains('shop')||it.classList.contains('locked')){ tryOn(it.dataset.id); return; } tryOff(); SHOP.pend=null; if(editGear()[gearTab==='blade'?'blade':gearTab]!==it.dataset.id) recEvent('gearCh'); editGear()[gearTab==='blade'?'blade':gearTab]=it.dataset.id; rubBoth(it.dataset.id); renderGear()});
 function rubBoth(id){ if(gearTab==='blade'||rubSide!=='both') return; const g=editGear(), b=BY_ID[g.blade]; if(b&&b.grip==='jp') return; g.fh=id; g.bh=id; fixColors(g); }
