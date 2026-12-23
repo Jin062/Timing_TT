@@ -35,7 +35,7 @@ function wcFly(f,t){ const u=(t-f.t0)/(f.t1-f.t0), w=f.warp?f.warp(u):u, T_=f.T,
 const WC={
   flip:{moc:'flip',dur:3.75,rel:.52,cut:1.55,cat:2.15,land:1.42,fist:9,mid:-.62,probe:[0,2,3.5],more:[.85,1.54],spot:t=>t<1?[0,0]:[.1,-1.15],sets:['flag','beam'],snd:[['whoosh',.54,.5],['stomp',1.42,1],['impact',2.15,.5],['stomp',2.45,.6]]},
   kick:{moc:'kick',dur:4.35,cut:2.0,cat:1.28,hit:1.28,stomp:2.80,card:3.25,mid:.20,probe:[0,1.3,3.4],more:[.8,2.1],spot:t=>t<1?[0,-.7]:t<2?[0,-.1]:[.25,.2],sets:['balls','rack','beam'],snd:[['whoosh',.85,.6],['smash',1.28,1],['stomp',1.60,1],['stomp',2.24,.5],['stomp',2.80,.8]]},
-  moon:{moc:'moon',dur:4.1,cut:1.4,cat:2.48,mid:-1.0,probe:[0,1.3,3.4],more:[.7,1.8],spot:t=>t<.5?[0,0]:t<1.35?[0,-1.0]:[0,-1.6],sets:['moon'],snd:[['whoosh',1.55,.5],['whoosh',1.85,.4],['stomp',2.48,1]]},
+  moon:{moc:'moon',dur:4.35,cut:1.4,cat:2.48,mid:-1.0,probe:[0,1.3,3.4],more:[.7,1.8],spot:t=>t<.5?[0,0]:t<1.35?[0,-1.0]:[0,-1.6],sets:['moon'],snd:[['whoosh',1.55,.5],['whoosh',1.85,.4],['stomp',2.48,1],['stomp',3.0,.5]]},
   wall:{moc:'wall',dur:4.45,cut:2.5,cat:3.50,card:3.45,flat:[.20,1.80],fist:2.5,mid:-.35,probe:[0,1.3,3.4],more:[.7,2.0],spot:t=>t<.5?[-.2,-.7]:t<2.4?[0,-.1]:[-.05,-.4],sets:['wall'],snd:[['stomp',.18,1],['whoosh',.5,.4],['stomp',1.96,.8],['stomp',2.78,.6],['whoosh',2.98,.6]]}};
 const wcOf=w=>{ const id=window.__WC||(paddleGear(w)||{}).fin; return id&&WC[id]&&(window.__WC||w!==0||accOwn({key:'fin',id,price:FIN_SHOP[id].price}))?id:null; };
 // the thrown racket's way, from where the hand lets go to where it catches
