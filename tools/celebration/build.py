@@ -105,19 +105,19 @@ def build(c=CFG,log=False):
     nC=int(c['Cd']*FPS); u=np.arange(nC)/FPS; K={n:np.repeat(M[n][-1:],nC,0) for n in M}; k0={n:M[n][-1] for n in M}
     wd=sm(u/.17); v=np.maximum(0,u-.15); e=1-np.exp(-11*v)*np.cos(12*v); g=np.clip(e,0,1); W_=(wd*(1-g))[:,None]; E=e[:,None]; Z=np.clip(1-wd-0*g,0,1)[:,None]*(1-g)[:,None]
     br=np.sin(np.maximum(0,u-.55)*5.0)*sm((u-.55)/.3)
-    pump=sm((u-.56)/.14)*(1-sm((u-.72)/.09)); v2=np.maximum(0,u-.74); kick=np.exp(-9*v2)*np.sin(15*v2)*(u>.74); X_=(-pump+.45*kick)      # one more thrust of the racket, then still but breathing
+    pump=sm((u-.64)/.14)*(1-sm((u-.80)/.09)); v2=np.maximum(0,u-.82); kick=np.exp(-9*v2)*np.sin(15*v2)*(u>.82); X_=(-pump+.45*kick)      # one more thrust of the racket, then still but breathing
     def key(n,wind,end): a_=k0[n][None]; return nrm(a_*Z+tgtv(wind)*W_+tgtv(end)*E)
     def keyq(n,wind,end):
         a_=np.repeat(k0[n][None],nC,0); q1=toward(a_,wind,wd[:,None]); return slerp(q1,np.repeat(m2q(end[None]),nC,0)*np.sign((q1[0]*m2q(end[None])[0]).sum()),E)
     Rw=rot(.10,.42,-.10); R_=rot(-.09,-.26,-.17); ex_=np.array([1.,0,0])
     K['body']=keyq('body',Rw,R_); K['sl']=key('sl',Rw@rot(0,.12,0)@ex_,R_@rot(0,-.10,0)@ex_); K['hl']=key('hl',rot(0,.15,0)@ex_,rot(0,-.12,-.04)@ex_)
-    K['uR']=key('uR',[-.02,-.72,.69],[-.80,.58,.14]); K['fR']=key('fR',[.72,-.22,.66],[-.70,.70,.12]); K['uL']=key('uL',[.80,-.55,-.10],[.74,-.60,-.30]); K['fL']=key('fL',[-.15,.25,.95],[-.70,-.36,.62])
+    K['uR']=key('uR',[-.02,-.72,.69],[-.64,.77,.04]); K['fR']=key('fR',[.72,-.22,.66],[-.70,.71,.04]); K['uL']=key('uL',[.80,-.55,-.10],[.74,-.60,-.30]); K['fL']=key('fL',[-.15,.25,.95],[-.70,-.36,.62])
     K['uR']=nrm(K['uR']+X_[:,None]*np.array([.02,.62,-.30])); K['fR']=nrm(K['fR']+X_[:,None]*np.array([-.55,-.10,-.10]))
-    K['hand']=keyq('hand',rot(.2,.5,-1.0),rot(.05,-.05,.50)); K['head']=keyq('head',rot(.30,.15,0),rot(.26,-.12,.02))
-    bL,bR=k0['ballL']*[1,0,1],k0['ballR']*[1,0,1]; stp=sm((u-.13)/.17); lift=np.sin(np.pi*np.clip((u-.13)/.17,0,1))*.08; toR=bL+np.array([-.62,0,.10])
+    K['hand']=keyq('hand',rot(.2,.5,-1.0),rot(.05,-.05,.30)); K['head']=keyq('head',rot(.30,.15,0),rot(.26,-.12,.02))
+    bL,bR=k0['ballL']*[1,0,1],k0['ballR']*[1,0,1]; stp=sm((u-.13)/.17); lift=np.sin(np.pi*np.clip((u-.13)/.17,0,1))*.08; toR=bL+np.array([-.60,0,.06])
     f0=lambda y:np.repeat(m2q((yawM(y)@q2m(q0[None])[0])[None]),nC,0); K['fRq']=slerp(K['fRq'],f0(-.62),stp[:,None]); K['fLq']=slerp(K['fLq'],f0(.38),sm((u-.05)/.25)[:,None])
-    P0=k0['P']; Pw=bL*[1,0,1]+np.array([-.10,.80,-.02]); Pe=bL+np.array([-.22,.835,-.03]); K['P']=P0*Z+Pw*W_+Pe*np.minimum(1,1-Z-W_); K['P'][:,1]+=.014*br+.05*X_
-    K['uR'][:,1]+=.02*br; K['uL'][:,1]+=.03*br
+    P0=k0['P']; Pw=bL*[1,0,1]+np.array([-.10,.80,-.02]); Pe=bL+np.array([-.43,.905,-.03]); K['P']=P0*Z+Pw*W_+Pe*np.minimum(1,1-Z-W_); K['P'][:,1]+=.020*br+.05*X_
+    K['uR'][:,1]+=.045*br; K['uL'][:,1]+=.045*br
     for s_,b in(('R',bR+(toR-bR)*stp[:,None]),('L',np.repeat(bL[None],nC,0))):
         a_=b-np.einsum('nij,j->ni',q2m(K['f'+s_+'q']),[0,-.07,.12]); a_[:,1]=.072+(lift if s_=='R' else 0); K['an'+s_]=a_; hip=K['P']+K['hl']*(-.12 if s_=='R' else .12); K['kn'+s_]=(hip+a_)/2+np.array([-.16 if s_=='R' else .14,0,.30]); K['ball'+s_]=b
     reach(K)

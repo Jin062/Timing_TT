@@ -9,6 +9,6 @@ const r=await g.run(()=>{ window.__begin({mode:'cpu',lv:1}); __play(.3); const R
  const p=players[0]; let T0=go('flip'), mx=0; while(CLOCK<T0+4.05){ CLOCK+=1/60; tick(); }
  R.grip=mx;
  // skip
- R.skip=[]; for(const t of [.6,1.3,2.2,3.0,3.8]){ T0=go('flip'); while(CLOCK<T0+t){ CLOCK+=1/60; tick(); } const c=CLOCK; try{ finSkip(); }catch(e){ R.skipErr=String(e); } let n=0; while(FIN.on&&n<120){ CLOCK+=1/60; tick(); n++; } R.skip.push(+(CLOCK-c).toFixed(2)); }
- R.fn=typeof finSkip; R.score=G.score.join(); T0=go('flip'); let n=0; while(FIN.on&&n<900){ CLOCK+=1/60; tick(); n++; } R.whole=+(CLOCK-T0).toFixed(2); R.mc=p.mc; return R; }).catch(e=>String(e).slice(0,600));
+ R.skip=[]; for(const t of [.6,1.3,2.2,3.0,3.8]){ T0=go('flip'); while(CLOCK<T0+t){ CLOCK+=1/60; tick(); } const c=CLOCK; window.dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true})); let n=0; while(FIN.on&&n<120){ CLOCK+=1/60; tick(); n++; } R.skip.push(+(CLOCK-c).toFixed(2)); }
+ R.score=G.score.join(); T0=go('flip'); let n=0; while(FIN.on&&n<900){ CLOCK+=1/60; tick(); n++; } R.whole=+(CLOCK-T0).toFixed(2); R.mc=p.mc; return R; }).catch(e=>String(e).slice(0,600));
 console.log(JSON.stringify(r)); console.log(g.errors.slice(0,3)); await app.close();
