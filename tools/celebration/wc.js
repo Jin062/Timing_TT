@@ -34,9 +34,9 @@ function wcFly(f,t){ const u=(t-f.t0)/(f.t1-f.t0), w=f.warp?f.warp(u):u, T_=f.T,
 //  cat: the moment the crowd answers; probe: the moments whose views must be clear; mid: the middle of the stage along the way the winner faces
 const WC={
   flip:{moc:'flip',dur:3.75,rel:.52,cut:1.55,cat:2.15,land:1.42,fist:9,mid:-.62,probe:[0,2,3.5],more:[.85,1.54],spot:t=>t<1?[0,0]:[.1,-1.15],sets:['flag','beam'],snd:[['whoosh',.54,.5],['stomp',1.42,1],['impact',2.15,.5],['stomp',2.45,.6]]},
-  kick:{moc:'kick',dur:4.27,cut:2.0,cat:1.28,hit:1.28,stomp:2.74,mid:.20,probe:[0,1.3,3.4],more:[.8,2.1],spot:t=>t<1?[0,-.1]:t<2?[0,.6]:[.25,.2],sets:['balls','rack','beam'],snd:[['whoosh',.85,.6],['smash',1.28,1],['stomp',1.60,1],['stomp',2.24,.5],['stomp',2.74,.8]]},
+  kick:{moc:'kick',dur:4.35,cut:2.0,cat:1.28,hit:1.28,stomp:2.80,card:3.25,mid:.20,probe:[0,1.3,3.4],more:[.8,2.1],spot:t=>t<1?[0,-.7]:t<2?[0,-.1]:[.25,.2],sets:['balls','rack','beam'],snd:[['whoosh',.85,.6],['smash',1.28,1],['stomp',1.60,1],['stomp',2.24,.5],['stomp',2.80,.8]]},
   moon:{moc:'moon',dur:4.1,cut:1.4,cat:2.48,mid:-1.0,probe:[0,1.3,3.4],more:[.7,1.8],spot:t=>t<.5?[0,0]:t<1.35?[0,-1.0]:[0,-1.6],sets:['moon'],snd:[['whoosh',1.55,.5],['whoosh',1.85,.4],['stomp',2.48,1]]},
-  wall:{moc:'wall',dur:4.3,cut:2.5,cat:3.16,flat:[.20,1.80],fist:2.5,mid:-.35,probe:[0,1.3,3.4],more:[.7,2.0],spot:t=>t<.5?[-.2,-.7]:t<2.4?[0,-.1]:[0,0],sets:['wall'],snd:[['stomp',.18,1],['whoosh',.5,.4],['stomp',1.96,.8],['whoosh',2.72,.6],['stomp',3.16,.6]]}};
+  wall:{moc:'wall',dur:4.45,cut:2.5,cat:3.50,card:3.45,flat:[.20,1.80],fist:2.5,mid:-.35,probe:[0,1.3,3.4],more:[.7,2.0],spot:t=>t<.5?[-.2,-.7]:t<2.4?[0,-.1]:[-.05,-.4],sets:['wall'],snd:[['stomp',.18,1],['whoosh',.5,.4],['stomp',1.96,.8],['stomp',2.78,.6],['whoosh',2.98,.6]]}};
 const wcOf=w=>{ const id=window.__WC||(paddleGear(w)||{}).fin; return id&&WC[id]&&(window.__WC||w!==0||accOwn({key:'fin',id,price:FIN_SHOP[id].price}))?id:null; };
 // the thrown racket's way, from where the hand lets go to where it catches
 function wcToss(pl,K,sd,now){ const mc=pl.mc, yaw=mc.yaw, snap=t=>{ mc.t=t; pl.pose(now,0,0); pl.root.updateMatrixWorld(true); return [pl.paddle.getWorldPosition(V()),pl.paddle.getWorldQuaternion(new T.Quaternion())]; };
@@ -65,12 +65,11 @@ const WC_EYE={
   // one shot from the landing to the end: it starts wide enough for the racket in the air and eases in as it is caught
   const u=(a-K.cut)/(K.dur-K.cut), k=smooth(clamp((a-2.0)/.9,0,1)); return {p:dir(.36-.20*u,(tall?(4.9-.85*k)*tall:3.75-.20*k),.53,b),l:b.clone().setY(tall?1.40:1.36-.14*k),fov:tall?wcFov(52,tall):45-1.5*k}; },
  // low in front while the ball comes down and is kicked apart; then square on, for the foot on the ball and the name on the rack
- kick(K,pt,dir,a,tall,s){ if(a<K.cut){ const u=a/K.cut, k=smooth(clamp((a-.35)/.7,0,1)); return {p:dir(.16-.08*u,tall?4.6*tall:3.85,.42,pt(-.08,0,.25)),l:pt(-.02-.18*k+.30*smooth(clamp((a-1.45)/.45,0,1)),(tall?1.15:1.02)+.42*k-.38*smooth(clamp((a-1.45)/.4,0,1)),.25),fov:tall?wcFov(58,tall):50}; }
-  const u=(a-K.cut)/(K.dur-K.cut), k=1-smooth(clamp((a-2.85)/.7,0,1)); return {p:dir(.22-.12*u,(tall?4.35*tall:3.60)+.25*k,.60,pt(.30,0,.20)),l:pt(.30,(tall?1.46:1.30)+.10*k,.20),fov:tall?wcFov(54,tall):45}; },
+ kick(K,pt,dir,a,tall,s){ const c=(e,f)=>smooth(clamp((a-e)/f,0,1)), k=c(.35,.7), b=c(1.72,.75), mix=(p,q)=>p+(q-p)*b, X=mix(-.08,.30), Z=mix(-.40,.20), z2=1-c(2.95,.7);
+  return {p:dir(mix(.14,.18)-.02*a,mix(tall?4.6*tall:3.85,(tall?4.35*tall:3.60)+.25*z2),mix(.42,.58),pt(X,0,Z)),l:pt(mix(-.02-.18*k,.30),mix((tall?1.15:1.02)+.42*k-.42*c(1.42,.3),(tall?1.46:1.32)+.10*z2),Z),fov:mix(tall?wcFov(58,tall):50,tall?wcFov(54,tall):46)}; },
  // one take: beside the walk, then round to the front while the winner turns
  moon(K,pt,dir,a,tall,s){ const u=a/K.dur, k=smooth(clamp((a-1.30)/.95,0,1)), z=-.50-1.10*smooth(clamp(a/1.9,0,1)); return {p:dir(1.46-1.24*k-.06*u,tall?4.5*tall:3.60-.10*k,.48,pt(0,0,z)),l:pt(-.02*k,(tall?1.36:1.20)+.04*k,z),fov:tall?wcFov(52,tall):44}; },
- wall(K,pt,dir,a,tall,s){ if(a<K.cut){ const u=a/K.cut; return {p:dir(.24-.14*u,tall?4.75*tall:3.60,.50,pt(-.10,0,-.3)),l:pt(-.10,tall?1.34:1.22,-.3),fov:tall?wcFov(55,tall):47}; }
-  const u=(a-K.cut)/(K.dur-K.cut); return {p:dir(-.10+.10*u,tall?4.2*tall:3.45-.12*u,.46,pt(.04,0,0)),l:pt(.04,tall?1.46:1.35,0),fov:tall?wcFov(54,tall):47}; } };
+ wall(K,pt,dir,a,tall,s){ const b=smooth(clamp((a-2.15)/.75,0,1)), mix=(p,q)=>p+(q-p)*b; return {p:dir(mix(.24,.05)-.03*a,mix(tall?4.75*tall:3.60,tall?4.45*tall:3.55),mix(.50,.80),pt(-.10,0,mix(-.3,-.45))),l:pt(mix(-.10,-.05),mix(tall?1.34:1.22,tall?1.46:1.36),mix(-.3,-.45)),fov:tall?wcFov(55,tall):47}; } };
 function wcCam(W,a,tall){ a=Math.min(W.mc.t,a); const s=wcEye(W.K,W.at,W.yaw,W.sd,a,tall?W.near||1:0,W.mx); if(W.S){ W.S.wall.rotation.y=Math.atan2(s.p.x-W.S.g.position.x,s.p.z-W.S.g.position.z)-W.yaw; if(W.S.wx){ W.S.wx.rotation.y=W.S.wall.rotation.y; if(W.id==='moon'){ const q=s.l.clone().sub(W.S.g.position).applyAxisAngle(UP,-W.yaw); W.S.wx.position.set(q.x,0,q.z); } } } camera.fov=s.fov; camera.position.copy(s.p); camera.lookAt(s.l); camera.updateProjectionMatrix(); }
 
 // ---- the stage: the hall goes dark round one pool of light, then a flag with the winner's name drops and paper flies ----
