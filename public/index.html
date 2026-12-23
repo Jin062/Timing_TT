@@ -17704,6 +17704,8 @@ Object.keys(BANNERS).filter(id=>BANNERS[id].price>0).forEach(id=>ACC_LIST.push({
 try{ if(!CELE_ON&&!localStorage.getItem('tt3d-mig110c')){ walInit(); let back=0; W.own=W.own.filter(id=>{ const m=/^acc:cele:(.+)$/.exec(id); if(!m) return true; if(CELE[m[1]]) back+=CELE[m[1]].price; return false; }); W.bal+=back; GEAR.forEach(g=>{ delete g.cele; }); walSave(); saveGear(); localStorage.setItem('tt3d-mig110c','1'); } }catch(e){}
 // 1.4.279: national and epic uniforms got cheaper. A guest's wallet gets the difference back once (signed-in wallets: supabase/refund_1_4_279.sql)
 try{ if(!localStorage.getItem('tt3d-mig279')){ walInit(); let back=0; for(const k of KITS) if(k.price&&!SS_IS(k.id)&&W.own.includes('acc:kit:'+k.id)) back+=k.rar==='nat'?2300:k.rar==='epic'&&/^k3-/.test(k.id)?100:0; if(back){ W.bal+=back; walSave(); } localStorage.setItem('tt3d-mig279','1'); } }catch(e){}
+// off sale (1.4.279): the recoloured shoes, headbands, shorts and socks from before the sets. Owned ones can still be worn, and the server keeps their prices for older clients
+function accOff(a){ return /^(shoes|band|shorts|socks)$/.test(a.key)&&!a.set; }
 function accId(a){ return 'acc:'+a.key+':'+a.id; }
 function accOwn(a){ walInit(); return !a.price||W.own.includes(accId(a)); }
 function shopDay(){ const d=new Date(); d.setDate(d.getDate()-(d.getDay()+6)%7); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }   // the Monday of this week (local)
@@ -17712,7 +17714,7 @@ function basePrice(id){ const x=BY_ID[id]; return x&&GEAR_PRICE[x.id]!=null?GEAR
 function dealsToday(){ const k=shopDay(); if(dealsToday.k===k) return dealsToday.v; let h=7; for(const ch of k) h=(h*31+ch.charCodeAt(0))>>>0;
   const rnd=()=>((h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296), pick=a=>a.length?a[Math.floor(rnd()*a.length)]:null;
   const paid=Object.keys(GEAR_PRICE).filter(i=>GEAR_PRICE[i]>0&&BY_ID[i]);
-  const v=[pick(paid.filter(i=>BLADES.includes(BY_ID[i]))),pick(paid.filter(i=>RUBBERS.includes(BY_ID[i]))),pick(ACC_LIST.filter(a=>!a.kit||(!a.kit.win&&a.kit.rar!=='myth')).map(accId))].filter(Boolean);
+  const v=[pick(paid.filter(i=>BLADES.includes(BY_ID[i]))),pick(paid.filter(i=>RUBBERS.includes(BY_ID[i]))),pick(ACC_LIST.filter(a=>!accOff(a)&&(!a.kit||(!a.kit.win&&a.kit.rar!=='myth'))).map(accId))].filter(Boolean);
   dealsToday.k=k; dealsToday.v=v; return v; }
 function dealOff(id,p){ try{ return dealsToday().includes(id)?Math.round(p*.7/10)*10:p; }catch(e){ return p; } }
 function accPrice(a){ return dealOff(accId(a),a.price||0); }
@@ -17731,11 +17733,11 @@ function renderAccTab(g){
   const sw=a=>a.key==='rcol'?`<i class="accsw" style="background:${RCOL[a.id]||'#3b82f6'}"></i>`:a.key==='snd'?`<i class="accsw" style="background:${(SND_PACKS[a.id]||{}).col||'#f59e0b'}"></i>`:a.key==='arena'?`<i class="accsw" style="background:${((ARENA_SKINS[a.id]||{}).sw||['#1c2028'])[0]}"></i>`:a.key==='banner'?`<i class="accsw" style="background:${((BANNERS[a.id]||{}).sw||['#c9a85c'])[0]}"></i>`:a.key==='cele'?`<i class="accsw" style="background:#fb923c"></i>`:a.key==='socks'?`<i class="accsw" style="background:${a.c}"></i>`:a.key==='shoes'?`<i class="accsw shoe" style="--c:${a.up};--c2:${a.flash}"></i>`:a.key==='band'?`<i class="accsw band" style="--c:${a.c}"></i>`:a.key==='wrist'?`<i class="accsw wrist ${a.id}"></i>`:`<i class="accsw shorts" style="--c:${a.id}"></i>`;
   const card=a=>{ const own=accOwn(a), pr=accPrice(a), deal=pr<a.price;
     return `<button class="item ballitem accitem${own?' own':''}${SHOP.acc===accId(a)?' pend':''}" data-acc="${accId(a)}" aria-pressed="${g[a.key]===a.id}">${sw(a)}<b>${trS(a.name)}</b><small>${own?trS('보유 중'):(deal?`<s>${fmtP(a.price)}</s> `:'')+fmtP(pr)}</small></button>`; };
-  $('gearItems').innerHTML=Object.keys(ACC_KEY_NAME).map(k=>`<h4 class="itemhead">${trS(ACC_KEY_NAME[k])}</h4><div class="ballgrid accgrid">${ACC_LIST.filter(a=>a.key===k).map(card).join('')}</div>`).join('')+
+  $('gearItems').innerHTML=Object.keys(ACC_KEY_NAME).map(k=>`<h4 class="itemhead">${trS(ACC_KEY_NAME[k])}</h4><div class="ballgrid accgrid">${ACC_LIST.filter(a=>a.key===k&&!accOff(a)).map(card).join('')}</div>`).join('')+
     `<p class="typenote">${trS('산 액세서리는 캐릭터 · 유니폼 › 옷차림에서 언제든 바꿔 입을 수 있어요.')}</p>`;
   accBar(); }
 function renderDeals(){ const el=$('dealRow'); if(!el) return; if(gearMode==='story'||gearMode==='style'||gearWho!==0||!$('gearWho').hidden){ el.hidden=true; return; } walInit();
-  if(gearMode!=='shop'){ const n=Object.keys(GEAR_PRICE).filter(k=>BY_ID[k]&&!pingOwn(k)).length+ACC_LIST.filter(a=>!accOwn(a)).length;
+  if(gearMode!=='shop'){ const n=Object.keys(GEAR_PRICE).filter(k=>BY_ID[k]&&!pingOwn(k)).length+ACC_LIST.filter(a=>!accOwn(a)&&!accOff(a)).length;
     el.hidden=false; el.className='deals tolink'; el.innerHTML=`<button class="toshop" data-shop="1"><span>🛒 ${trS('상점')}</span><small>${trS('이번 주 특가')} · ${n} ${trS('개 판매 중')}</small><i>›</i></button>`; return; }
   el.hidden=false; el.className='deals';
   el.innerHTML=`<span class="dlab">⏰ ${trS('이번 주 특가')} <small>−30% · ${trS('매주 월요일 0시에 바뀌어요')}</small></span><div class="dcards">`+dealsToday().map(id=>{ const acc=id.startsWith('acc:'), a=acc&&ACC_LIST.find(x=>accId(x)===id), x=!acc&&BY_ID[id]; if(!a&&!x) return '';
@@ -17755,7 +17757,7 @@ function csItem(id){
     const kk=a.kit, own=accOwn(a); return {id,type:'acc',cat:a.key,a,name:trS(a.name),sub:trS(ACC_KEY_NAME[a.key])+(kk&&kk.rar?' · '+trS(K2RAR[kk.rar][0]):''),price:accPrice(a),base:a.price,own,isNew:!!a.set,rar:kk&&kk.rar,soon:kk&&kk.win&&!own&&!kitWin(kk)?kitNextSale(kk):null,until:kk&&kk.win&&!own&&kitWin(kk)?kitSaleEnd(kk):null}; }
   const x=BY_ID[id]; if(!x) return null; const bl=BLADES.includes(x);
   return {id,type:bl?'blade':'rubber',cat:bl?'blade':'rubber',x,name:prName(x),brand:brName(x),sub:trS(TYPE_NAME[x.type]||''),price:priceOf(id),base:basePrice(id),own:bl?pingOwn(id):false,have:!bl&&rubCount(id)>0}; }
-function csAll(){ walInit(); const g=[...BLADES,...RUBBERS].filter(x=>(GEAR_PRICE[x.id]||0)>0).map(x=>csItem(x.id)); return g.concat(ACC_LIST.filter(a=>a.price&&(!a.kit||!a.kit.win||kitWin(a.kit)||accOwn(a)||(kitNextSale(a.kit)||0)-Date.now()<45*864e5)).map(a=>csItem(accId(a)))).filter(Boolean); }
+function csAll(){ walInit(); const g=[...BLADES,...RUBBERS].filter(x=>(GEAR_PRICE[x.id]||0)>0).map(x=>csItem(x.id)); return g.concat(ACC_LIST.filter(a=>a.price&&!accOff(a)&&(!a.kit||!a.kit.win||kitWin(a.kit)||accOwn(a)||(kitNextSale(a.kit)||0)-Date.now()<45*864e5)).map(a=>csItem(accId(a)))).filter(Boolean); }
 // item pictures, drawn once
 function csThumbOld(it){ const k=it.id; if(CS.thumbs[k]) return CS.thumbs[k]; const S=160, c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d');
   const rr=(px,py,w,h,r)=>{ x.beginPath(); x.moveTo(px+r,py); x.arcTo(px+w,py,px+w,py+h,r); x.arcTo(px+w,py+h,px,py+h,r); x.arcTo(px,py+h,px,py,r); x.arcTo(px,py,px+w,py,r); x.closePath(); };
