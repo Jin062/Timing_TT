@@ -199,11 +199,41 @@ THEMES.kraken={ bare:1,
 THEMES.valkyrie={ bare:1,
   fin(x){ glow(x,'#ffc0b4',26,()=>ring(x,512,470,300,9,'#f0c4b8')); ring(x,512,470,280,3,'#fff0ec'); mirror(x,()=>{ for(const [n,l0,l1,w,X,Y,a0,a1,c] of [[9,520,330,46,70,560,.42,2.25,['#8a3a48','#d8a49c','#fff4f0']],[8,360,220,42,66,540,.50,2.10,['#a85a62','#ecc4ba','#ffffff']],[7,220,130,36,60,520,.55,1.95,['#c88a84','#ffe9e2','#ffffff']]]) for(let i=n-1;i>=0;i--){ const u=i/(n-1); at(x,X+u*14,Y+u*50,a0+(a1-a0)*u,1,()=>glow(x,'rgba(70,16,30,.55)',10,()=>feather(x,(l0+(l1-l0)*u)*.92,w,...c))); } }); },
   sprite(x,i){ i%4===1?spark(x,'#ffc8bc'):at(x,0,0,i*1.3,1,()=>{ x.translate(0,44); feather(x,88,20,'#d8a49c','#fff0ec','#fff'); }); } };
+// ---- season pass (ss1..4: sprites and win picture of the last tier's uniform) and ranked rewards (rk1..4: effects, rk<season>a/b/c: the gold, diamond and master prints) ----
+const SEAS=[['#0b2a4a','#3f9fe0','#c9f0ff','#ffffff'],['#5a123c','#e85a9c','#ffc4dc','#fff4f8'],['#0c1230','#3aa8b8','#9ff0e4','#f2fffc'],['#3a0c08','#e8501c','#ffb45a','#fff2d8']];
+const motif=(x,n)=>{ if(n===0) flake(x,'#ffffff',7); else if(n===1) at(x,0,0,0,.55,()=>blossom(x)); else if(n===2){ x.beginPath(); x.arc(0,0,44,.5,TAU-.5); x.arc(20,0,34,TAU-.75,.75,true); x.closePath(); x.fillStyle='#d8fff8'; x.fill(); } else { x.beginPath(); x.moveTo(0,50); x.bezierCurveTo(-46,34,-34,-6,-12,-18); x.bezierCurveTo(-14,-36,2,-46,6,-54); x.bezierCurveTo(10,-30,38,-10,34,16); x.bezierCurveTo(32,38,18,48,0,50); x.fillStyle=lg(x,0,-50,0,50,'#fff2b0','#ffa02c','#e03a10'); x.fill(); } };
+SEAS.forEach((c,n)=>{
+  const wing=(x,k)=>mirror(x,()=>{ for(const [m,l0,l1,w,X,Y,a0,a1,q] of [[10,500,300,46,64,600,.30,2.05,[c[0],c[1],c[2]]],[8,350,200,42,60,580,.38,1.95,[c[1],c[2],c[3]]],[6,210,120,34,54,560,.46,1.80,[c[2],c[3],'#ffffff']]]) for(let i=m-1;i>=0;i--){ const u=i/(m-1); at(x,X+u*14,Y+u*50,a0+(a1-a0)*u,k,()=>glow(x,c[1],12,()=>feather(x,(l0+(l1-l0)*u)*.92,w,...q))); } });
+  THEMES['ss'+(n+1)]={ bare:1,
+    fin(x){ if(n===2){ for(let i=0;i<60;i++){ star(x,R(60,964),R(60,964),R(5,20),.16); x.fillStyle=i%3?'#d8fff8':'#fff2c0'; x.fill(); } glow(x,c[1],60,()=>{ x.beginPath(); x.arc(512,500,400,.35,TAU-1.35); x.arc(600,430,330,TAU-1.25,.42,true); x.closePath(); x.fillStyle=lg(x,130,900,700,120,c[1],c[2],c[3]); x.fill(); }); ring(x,512,500,446,4,c[2]); ring(x,512,500,466,2,c[1]); }
+      else { glow(x,c[2],30,()=>ring(x,512,440,290,8,c[2])); ring(x,512,440,268,3,c[3]); wing(x,1); at(x,512,170,0,1.5,()=>glow(x,c[2],24,()=>motif(x,n))); } },
+    sprite(x,i){ i%4===1?spark(x,c[2]):i%4===3?at(x,0,0,i,.8,()=>{ poly(x,[[0,-46],[13,0],[0,46],[-13,0]]); x.fillStyle=lg(x,0,-46,0,46,c[3],c[1]); x.fill(); }):at(x,0,0,n===3?0:i*.7,.85,()=>motif(x,n)); } };
+  // the crest: a shield with two rackets, laurel and wings
+  const shield=(x,g)=>{ x.beginPath(); x.moveTo(0,-150); x.quadraticCurveTo(70,-120,136,-128); x.quadraticCurveTo(150,40,0,170); x.quadraticCurveTo(-150,40,-136,-128); x.quadraticCurveTo(-70,-120,0,-150); x.closePath(); x.fillStyle=lg(x,0,-150,0,170,c[1],c[0]); glow(x,'rgba(0,0,0,.55)',16,()=>x.fill()); x.lineWidth=15; x.strokeStyle=g; x.stroke();
+    for(const d of [-1,1]) at(x,0,6,d*.72,1,()=>{ x.fillStyle='#e8c48a'; x.fillRect(-9,34,18,66); x.beginPath(); x.ellipse(0,-18,46,54,0,0,TAU); x.fillStyle=d<0?'#d8283a':'#1b1e28'; x.fill(); x.lineWidth=6; x.strokeStyle='#fff2c8'; x.stroke(); }); star(x,0,-96,26,.45,5); x.fillStyle='#fff'; x.fill(); };
+  THEMES['rk'+(n+1)]={ only:'fx',
+    fin(x){ for(let i=0;i<24;i++) at(x,512,500,i*TAU/24,1,()=>{ poly(x,[[-8,-150],[8,-150],[26,-506],[-26,-506]]); x.fillStyle=rg(x,0,0,150,506,c[2]+'cc',c[1]+'66',c[1]+'00'); x.fill(); }); wing(x,.92); laurel(x,512,500,300,.16,2.5,13,1.05); at(x,512,500,0,1.35,()=>shield(x,GOLD(x,-140,-150,140,170))); for(let i=0;i<3;i++) at(x,512,800+i*50,0,1,()=>{ poly(x,[[-120+i*24,-26],[0,30],[120-i*24,-26],[120-i*24,0],[0,58],[-120+i*24,0]]); x.fillStyle=GOLD(x,-120,0,120,0); glow(x,'rgba(60,30,0,.6)',8,()=>x.fill()); }); },
+    floor(x){ circ(x,256,256,238); x.fillStyle=rg(x,256,256,10,238,c[2]+'aa',c[1]+'66',c[0]+'88'); x.fill(); ring(x,256,256,236,7,'#ffd97a'); ring(x,256,256,140,3,c[3]); laurel(x,256,256,186,.1,3.0,13,.6); for(let i=0;i<6;i++) at(x,256,256,i*TAU/6,1,()=>{ poly(x,[[-26,-104],[0,-132],[26,-104],[26,-88],[0,-116],[-26,-88]]); x.fillStyle='#ffe28a'; x.fill(); }); star(x,256,256,88,.45,5); x.fillStyle='#fff2c0'; x.fill(); },
+    sprite(x,i){ i%4===1?spark(x,c[2]):i%4===3?at(x,0,0,i,.8,()=>leaf(x)):i%4===2?at(x,0,0,i*.7,.8,()=>motif(x,n)):(star(x,0,0,44,.45,5),x.fillStyle=GOLD(x,-40,-40,40,40),x.fill()); },
+    band(x,W,H){ for(const y of [52,H-52]){ x.fillStyle=GOLD(x,0,0,W,0); x.fillRect(0,y-4,W,8); } for(let i=0;i<24;i++) at(x,(i+.5)*W/24,H/2,0,1,()=>{ if(i%6===3){ glow(x,'#ffb820',10,()=>{ star(x,0,0,44,.45,5); x.fillStyle='#fff0b0'; x.fill(); }); return; } poly(x,[[-16,-34],[16,0],[-16,34],[-2,34],[30,0],[-2,-34]]); x.fillStyle=c[2]; glow(x,c[1],8,()=>x.fill()); }); } };
+  for(const [k,g,b0,b1] of [['a',['#6a7486','#dfe6f0','#ffffff','#9aa6b8'],'#161b2a','#2a3350'],['b',['#8a5a14','#f6d77a','#fff6cf','#c8871f'],c[0],c[1]],['c',['#b07cff','#ffe28a','#ffffff','#7ae8ff'],'#0a0a16',c[0]]])
+    THEMES['rk'+(n+1)+k]={ only:'print', name:b0,
+      print(x,S,side){ const G=()=>lg(x,0,S*.3,S,S*.9,...g); x.fillStyle=lg(x,0,0,0,S,b0,b0,b1); x.fillRect(0,0,S,S); x.globalAlpha=.08; for(let i=-10;i<22;i++){ x.fillStyle=i%2?'#fff':c[1]; poly(x,[[i*S/11,S],[(i+.45)*S/11,S],[(i+6.45)*S/11,0],[(i+6)*S/11,0]]); x.fill(); } x.globalAlpha=1;
+        const V=(y,h,d)=>{ poly(x,[[0,y*S-d*S],[S/2,y*S],[S,y*S-d*S],[S,(y+h)*S-d*S],[S/2,(y+h)*S],[0,(y+h)*S-d*S]]); };
+        const D=side?0:.12;
+        V(.60+D,.6,.17); x.fillStyle=lg(x,0,S*.6,0,S,c[0],b0); x.fill(); V(.60+D,.075,.17); x.fillStyle=G(); glow(x,'rgba(0,0,0,.5)',S*.02,()=>x.fill()); V(.70+D,.04,.17); x.fillStyle=c[1]; x.fill(); V(.76+D,.025,.17); x.fillStyle=G(); x.fill(); V(.585+D,.006,.17); x.fillStyle='#fff'; x.fill();
+        if(k==='c') for(let i=0;i<70;i++){ star(x,R(0,S),R(S*.1,S),R(.004,.014)*S,.14); x.fillStyle=i%2?c[2]:'#ffe9a8'; x.fill(); }
+        if(side) return; const Y=.56;
+        if(k!=='a') for(const [m,l,w,q] of [[7,390,44,[g[0],g[1],g[2]]],[5,250,38,[c[1],c[2],'#fff']]]) for(const d of [-1,1]) for(let i=m-1;i>=0;i--) at(x,S*(.5+d*.05),S*(Y+.05),d*(.42+i*(m>5?.20:.24)),S/1024,()=>glow(x,'rgba(0,0,0,.45)',10,()=>feather(x,l-i*26,w,...q)));
+        if(k==='c') laurel(x,S*.5,S*Y,S*.17,.2,2.3,9,S/1024*.8);
+        at(x,S*.5,S*Y,0,S/1024*(k==='a'?.62:.74),()=>shield(x,GOLD(x,-140,-150,140,170))); } }; });
 const YV=[-.5,-.482,-.44,-.396,-.327,-.223,-.091,.045,.162,.245,.300,.341,.372,.396,.418,.438,.456,.471,.484,.495,.5], WV=[.496,.489,.471,.442,.420,.412,.441,.485,.527,.553,.565,.561,.542,.507,.462,.410,.357,.303,.251,.198,.17];
-window.build=t=>{ const T=THEMES[t], o={}; seed=77; const f=mk(1024); T.fin(f); o.fin=f.canvas;
+window.build=t=>{ const T=THEMES[t], o={}; seed=77; if(T.only==='print') return prints(T,o); const f=mk(1024); T.fin(f); o.fin=f.canvas;
   const s=mk(1024); s.save(); s.beginPath(); s.rect(0,0,512,512); s.clip(); if(!T.bare) T.floor(s); s.restore(); for(let i=0;i<16;i++){ s.save(); s.beginPath(); s.rect(512+(i%4)*128,(i>>2)*128,128,128); s.clip(); s.translate(576+(i%4)*128,64+(i>>2)*128); s.scale(1.15,1.15); T.sprite(s,i); s.restore(); }
   s.save(); s.translate(0,512+128); s.beginPath(); s.rect(0,0,1024,256); s.clip(); if(!T.bare) T.band(s,1024,256); s.restore(); o.sheet=s.canvas;
   if(T.bare){ for(const [k,n] of [['fin',768],['sheet',512]]){ const q=mk(n); q.imageSmoothingQuality='high'; q.drawImage(o[k],0,0,n,n); o[k]=q.canvas; } return o; }
+  return T.only==='fx'?o:prints(T,o); };
+const prints=(T,o)=>{
   // the shirt mesh stretches its texture (rows bunch at the shoulders, spread at the waist): YV and WV are its height and half-width per 0.05 of v, so the print is squeezed the other way first
   const N=1024, lerp=(A,v)=>{ const q=Math.min(19.999,Math.max(0,v*20)), i=Math.floor(q); return A[i]+(A[i+1]-A[i])*(q-i); }, H=768;
   for(const [n,k] of [['front',0],['back',1]]){ seed=31+k; const p=mk(N); T.print(p,N,k); if(k){ p.save(); p.translate(N/2,N*.17); p.scale(1,.42); p.fillStyle=rg(p,0,0,0,N*.32,T.name+'ee',T.name+'aa',T.name+'33',T.name+'00'); circ(p,0,0,N*.32); p.fill(); p.restore(); }
