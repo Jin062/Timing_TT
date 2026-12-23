@@ -79,7 +79,7 @@ def plantk(s,ups): # weight 1 on the floor, 0 in the given stretches (source tim
 GUARD=lambda P,**k:spec(P,**k)
 
 def kick(log=False):
-    s,n=rate_map(.16,2.02,[(1.13,1.29,.36,.08)]); A=mclip('88_06-jump-and-spin-kick.glb',s,.05,-.05)
+    s,n=rate_map(.30,1.92,[(1.13,1.29,.36,.08)]); A=mclip('88_06-jump-and-spin-kick.glb',s,.05,-2.25)
     pl={'R':plantk(s,[(.82,1.46)]),'L':plantk(s,[(1.02,1.84)])}
     footfix(A,{'R':8,'L':8},pl,45); centre(A)
     for sd,a,b in(('R',.0,.80),('R',1.52,3),('L',.55,.98),('L',1.90,3)):
@@ -88,47 +88,88 @@ def kick(log=False):
     reach(A); k0=last(A)
     # the second shot is cut to the front: a guard, then the foot comes down on the ball
     Pz=lambda y,x=0,z=0:(x,y,z)
-    g0=spec((-.05,.80,0),body=(.22,.25,0),sl=.2,R=((-.30,.12,.30),(-1,-.6,-.2)),L=((.26,.20,.34),(1,-.6,0)),hand=(-.3,.2,-.4),head=(-.15,-.2,0),fR=(-.24,.0,-.5),fL=(.26,.02,.5))
-    up=spec((-.12,.90,-.02),body=(.02,.10,.05),sl=.12,R=((-.46,.46,.22),(-1,-.5,-.3)),L=((.42,.36,.20),(1,-.5,0)),hand=(-.2,.3,.2),head=(.10,-.08,0),fR=(-.24,.0,-.5),fL=(.20,.30,.18,.58,.1))
+    # cut on the landing: deep down with the free hand on the floor, then up, and the foot goes on the ball
+    dn=spec((-.04,.50,-.04),body=(.78,.30,.04),sl=.25,R=((-.52,.40,-.10),(-.4,-.3,-1)),L=((.20,-.05,.50),(1,.2,-.2)),hand=((-.75,.55,-.2),(.3,.3,.9)),head=(-.52,-.15,0),fR=(-.30,-.10,-.55),fL=(.32,.14,.55))
+    up=spec((-.10,.93,-.02),body=(.0,.10,.05),sl=.12,R=((-.50,.40,.18),(-.6,-1,-.3)),L=((.46,.30,.22),(.6,-1,0)),hand=((-.45,.85,.1),(.2,.1,1)),head=(.06,-.08,0),fR=(-.24,.0,-.5),fL=(.20,.30,.18,.58,.1))
     on_=lambda w,bl,y,hd:spec((-.10,y,-.02),body=(.16,-.12,.02),sl=-.16,hl=.05,R=(w,(-1,-.55,.05)),L=((.35,.075,.40),(1,.2,-.4)),hand=(bl,(-.2,.3,1)),head=hd,fR=(-.24,.0,-.5),fL=(.17,.36,.20,.40,.0))
     on=on_((-.33,.33,.24),(-.10,.86,-.50),.885,(-.12,.10,-.03)); tap=on_((-.35,.36,.30),(-.30,.95,.02),.900,(-.20,.06,-.10))
-    k=act(dict_from(g0),int(1.95*FPS),[(0,g0,16,.8,.2,0),(.22,up,17,.75,.20,.05),(.50,on,19,.52,.13,.0),(1.10,tap,22,.8,.1,0),(1.24,on,24,.5,.1,0),(1.46,tap,22,.8,.1,0),(1.60,on,24,.5,.1,0)])
-    move(k,np.array([.35,0,-.7])); return [A,k],s,dict(cut=n/FPS)
+    out=spec((-.13,.90,-.03),body=(.02,-.20,.09),sl=-.22,hl=.05,R=((-.60,.72,.16),(-.4,-1,-.2)),L=((.35,.05,.40),(1,.2,-.4)),hand=((-.62,.78,.08),(.35,.2,1)),head=(.02,.20,-.02),fR=(-.24,.0,-.5),fL=(.17,.36,.20,.40,.0))
+    k=act(dict_from(dn),int(2.28*FPS),[(0,dn,20,.6,.2,0),(.26,up,14,.72,.24,.06),(.62,on,19,.52,.13,.0),(1.22,tap,24,.8,.1,0),(1.36,out,17,.50,.1,0)])
+    move(k,np.array([.33,0,.20])); return [A,k],s,dict(cut=n/FPS)
 def dict_from(o):   # a pose as a starting frame
     k={c:(m2q(o[c][None])[0] if c in QK else o[c]) for c in o if c!='foot'}
     for s in 'RL':
         f=o['foot'][s]; k['f'+s+'q']=m2q(yawM(f[2])[None])[0]; k['ball'+s]=np.array([f[0],0,f[1]],float)
     return k
+def lim(v,a): return np.array(v)
 def moon():
-    s,n=rate_map(2.72,4.62,[]); A=mclip('90_32-moonwalk.glb',s,2.4); th=np.arctan2(*(A['P'][-1]-A['P'][0])[[0,2]]); turn(A,np.pi-th)   # straight back along -z
-    footfix(A,{'R':2,'L':2},{x:np.ones(n) for x in 'RL'},42); centre(A)
-    s2=np.linspace(4.42,5.24,int(.80*FPS)); B=mclip('88_10-stretch-and-spin.glb',s2,4.42,-.35); contin(B); footfix(B,{'R':6,'L':6},{'R':plantk(s2,[(5.0,5.18)]),'L':plantk(s2,[(4.72,5.10)])},45)
-    for sd,a,b in(('R',0,5.0),('L',0,4.72)):
-        i,j=np.searchsorted(s2,[a,b]); lock(B,sd,i,j,eout=4)
-    reach(B); move(B,-(B['P'][-1])*[1,0,1]); k0=last(B); yB=np.arctan2(*(q2m(k0['body'][None])[0][:,2])[[0,2]]); print('spin ends facing',yB)
-    # the end: up on the toes for a moment, then the racket pulled down over the eyes like the brim of a hat and the free arm thrown out
-    toe=spec((0,.97,0),body=(-.06,.0,0),sl=.05,R=((-.16,.60,.26),(-1,.1,-.1)),L=((.16,.10,.26),(1,-.4,-.2)),hand=(.9,.2,.9),head=(.10,.05,0),fR=(-.10,.02,-.25,0,.75),fL=(.12,.05,.25,0,.75))
-    hat_=lambda w,hd,Pz,L_:spec((-.13,Pz,-.02),body=(.08,-.28,-.13),sl=-.12,hl=-.10,R=(w,(-1,.10,.05)),L=(L_,(.3,-1,-.2)),hand=((.93,.12,.10),(.05,.62,.78)),head=hd,fR=(-.20,.03,-.42),fL=(.46,.10,.62,0,.0))
-    hat=hat_((-.205,.675,.20),(.36,.06,-.12),.875,(.60,.26,.20)); lift=hat_((-.21,.735,.27),(-.06,.02,-.05),.893,(.63,.33,.16))
-    k=act(k0,int(1.45*FPS),[(0,toe,15,.75,.16,.05),(.34,hat,17,.50,.16,.03),(.98,lift,11,.75,.1,0)],vel(B)); L=A['P'][-1]*[1,0,1]
-    for d in(B,k): move(d,L)
-    return [A,B,k],s,dict(cut=n/FPS,cut2=None)
+    s,n=rate_map(2.78,4.60,[]); s=np.interp(np.linspace(0,1,int(1.40*FPS)),np.linspace(0,1,len(s)),s); n=len(s); A=mclip('90_32-moonwalk.glb',s,2.4); th=np.arctan2(*(A['P'][-1]-A['P'][0])[[0,2]]); turn(A,np.pi-th); contin(A)
+    A['P'][:,1]+=.015; centre_=(A['anR'][0]+A['anL'][0])/2*[1,0,1]
+    # the foot that slides back is flat; the one that stands is high on its toes
+    for x in 'RL':
+        v=np.linalg.norm(np.gradient(A['an'+x][:,[0,2]],axis=0),axis=1)*FPS; v=np.convolve(np.pad(v,3,'edge'),np.ones(7)/7,'valid'); fl=sm((v-.45)/.7)
+        out=[]
+        for i,m in enumerate(q2m(A['f'+x+'q'])):
+            y=np.arctan2(m[0,2],m[2,2])*.6; p=(1-fl[i])*.78; c,k_=np.cos(p),np.sin(p); out.append(yawM(y)@np.array([[1,0,0],[0,c,-k_],[0,k_,c]]))
+        Q=np.array(out); ball=A['an'+x]+np.einsum('nij,j->ni',q2m(A['f'+x+'q']),[0,-.07,.12]); a=ball*[1,0,1]-np.einsum('nij,j->ni',Q,[0,-.07,.12]); heel=a+np.einsum('nij,j->ni',Q,[0,-.07,-.05]); a[:,1]-=np.minimum(0,heel[:,1]); A['f'+x+'q']=m2q(Q); A['an'+x]=a; A['ball'+x]=ball*[1,0,1]
+    A['P'][:,1]+=.02; move(A,-centre_)
+    # the racket is held over the brow like the brim of a hat all along the walk; the trunk leans over it
+    w=sm((np.arange(n)/FPS-.02)/.26)[:,None]; B=q2m(A['body']); Lx=np.array([[1,0,0],[0,np.cos(.10),-np.sin(.10)],[0,np.sin(.10),np.cos(.10)]]); B=B@Lx; A['body']=m2q(B); A['P'][:,2]-=0
+    u,f=arm('R',(-.17,.665,.235),(-1,.02,.10)); H=blade((.90,.10,.30),(-.1,.62,.78)); A['uR']=nrm(A['uR']*(1-w)+w*(B@u)); A['fR']=nrm(A['fR']*(1-w)+w*(B@f)); A['hand']=slerp(A['hand'],m2q(B@H),w); A['head']=slerp(A['head'],m2q(B@rot(.30,.0,-.05)),w)
+    reach(A); contin(A); k0=last(A); g=A['P'][-1]*[1,0,1]; m=(k0['ballR']+k0['ballL'])/2
+    c=np.array([0,0,0.])
+    wide=spec((0,.80,0),body=(.12,-.45,0),sl=-.45,R=((-.60,.36,.10),(-.3,-1,0)),L=((.50,.34,.34),(.3,-1,0)),hand=((-.9,.2,.3),(.2,.2,1)),head=(.0,.35,0),fR=(-.13,-.02,-.2,0,.10),fL=(.13,.05,.2,0,.30))
+    spin=spec((0,.985,0),body=(-.02,0,0),sl=.05,R=((.02,.27,.29),(-1,-.45,.1)),L=((-.03,.20,.25),(1,-.5,.1)),hand=((.30,.95,.05),(.1,-.1,1)),head=(.0,0,0),fR=(-.055,.0,-.08,0,.80),fL=(.055,.03,.08,0,.80))
+    toe=spec((0,1.035,0),body=(-.10,0,0),sl=.0,R=((-.07,.93,.14),(-1,0,.1)),L=((.12,.92,.14),(1,0,.1)),hand=((.10,.99,-.05),(.1,.0,1)),head=(-.12,0,0),fR=(-.055,.0,-.08,0,.80),fL=(.055,.03,.08,0,.80))
+    pt=spec((-.10,.845,-.02),body=(.0,.16,.20),sl=.10,hl=-.08,R=((-.66,.76,.10),(-.3,-1,-.1)),L=((.22,.02,.02),(1,.25,-.45)),hand=((-.66,.75,.05),(.4,.2,1)),head=(-.04,.42,.03),fR=(-.24,.03,-.50),fL=(.56,.06,.66,0,.0))
+    brim=spec((-.14,.84,.0),body=(.10,-.16,-.06),sl=-.10,hl=-.08,R=((-.185,.665,.225),(-1,.05,.08)),L=((.22,.02,.02),(1,.25,-.45)),hand=((.93,.10,.16),(-.05,.62,.78)),head=(.36,.02,-.10),fR=(-.24,.03,-.50),fL=(.56,.06,.66,0,.0))
+    for z_ in(wide,spin,toe,pt,brim):
+        z_['P']=z_['P']+0; 
+    b0=dict(k0); 
+    for q in('P','anR','anL','knR','knL','ballR','ballL'): b0[q]=k0[q]-g
+    K=act(b0,int(2.72*FPS),[(0,wide,17,.8,.14,.02),(.14,spin,20,.75,.12,.02),(.70,toe,17,.72,.08,0),(.98,pt,20,.50,.13,.05),(1.78,brim,15,.62,.1,0)],vel(A),br=.009)
+    t=np.arange(len(K['P']))/FPS; e=np.clip((t-.13)/.70,0,1); yw=2*np.pi*2*(e*e*(3-2*e)*.55+.45*(1-(1-e)**2)); piv=np.zeros(3)      # two turns on the toes, quickest in the middle
+    for i in range(len(t)):
+        Y=yawM(yw[i])
+        for q in K:
+            K[q][i]=(m2q((Y@q2m(K[q][i:i+1])[0])[None])[0] if q in QK else Y@K[q][i])
+    contin(K); move(K,g); print('moon at',g,'hit',n/FPS+.98+.12)
+    J=cat([{q:d[q] for q in K} for d in(A,K)]); return [contin(J)],s,dict(cut=n/FPS)
 def wall():
-    s,n=rate_map(15.45,17.62,[(16.35,16.95,.72,.15)]); A=mclip('89_04-spins-flips-stand-on-one-hand.glb',s,15.2,0,True); contin(A)
+    s,n=rate_map(15.50,17.98,[(16.40,16.80,.80,.12),(17.55,17.98,1.25,.1)]); A=mclip('89_04-spins-flips-stand-on-one-hand.glb',s,15.2,0,True); contin(A)
     ro=sm((s-16.80)/.25)[:,None]; A['uR']=nrm(A['uR']*(1-ro)+ro*tgtv([-.88,.05,.35])); A['fR']=nrm(A['fR']*(1-ro)+ro*tgtv([-.62,.62,.35])); A['hand']=slerp(A['hand'],np.repeat(m2q(rot(.2,.2,.75)[None]),n,0),ro)   # the racket arm stays out: this is a stand on one hand
     B=q2m(A['body']); hand=A['P']+B[:,:,1]*.405+A['sl']*.188+A['uL']*.29+A['fL']*.28; w=sm((s-15.66)/.16)*(1-sm((s-17.30)/.14)); i,j=np.searchsorted(s,[15.80,17.32]); to=hand[i:j].mean(0)*[1,0,1]+[0,.052,0]
     v=(to-hand)*w[:,None]; j1=np.searchsorted(s,17.44); v[j:]=v[j][None]*(w[j:]/max(w[j],1e-6))[:,None]; v[:,1]+=np.where(w<1,0,0); 
     for q in('P','anR','anL','knR','knL'): A[q]=A[q]+v
-    pl={'L':1-sm((s-15.84)/.06),'R':(1-sm((s-15.52)/.08))+sm((s-17.36)/.05)}      # (mirrored: the recorded right foot is the left one here)
+    pl={'L':1-sm((s-15.84)/.06),'R':(1-sm((s-15.54)/.08))+sm((s-17.36)/.05)}      # (mirrored: the recorded right foot is the left one here)
     footfix(A,{'R':8,'L':8},pl,50); lock(A,'L',0,int(np.searchsorted(s,15.84)),eout=4); lock(A,'R',int(np.searchsorted(s,17.40)),n,ein=3); reach(A)
     m=to*[1,0,1]
     move(A,-m)
-    lo=spec((.0,.62,.0),body=(.62,.30,0),sl=.25,R=((-.44,.10,.34),(-1,.2,-.3)),L=((.22,-.16,.34),(1,-.2,-.2)),hand=(.3,.2,.6),head=(-.35,-.1,0),fR=(-.36,-.12,-.55),fL=(.30,.12,.5))
-    sw=spec((.02,.86,.0),body=(.02,.0,0),sl=.05,R=((-.52,.42,.20),(-.4,-1,-.2)),L=((.52,.40,.22),(.4,-1,-.2)),hand=(-.1,.1,.6),head=(.02,0,0),fR=(-.30,.02,-.52),fL=(.32,.05,.5))
-    cr=spec((.07,.865,-.03),body=(-.13,.16,-.05),sl=.05,hl=-.05,R=((.10,.235,.30),(-1,-.55,.10)),L=((-.12,.165,.245),(1,-.55,.10)),hand=(-.10,.0,-.30),head=(.20,-.20,.10),fR=(-.32,.06,-.60),fL=(.30,.02,.52))
+    # cut while rising and turning; the racket arm sweeps over the head as the name goes on, then the arms fold
+    lo=spec((.02,.74,.0),body=(.42,.85,.05),sl=.25,R=((-.50,.22,.26),(-.5,-1,-.3)),L=((.40,.02,.34),(1,-.4,-.2)),hand=((-.6,.7,.3),(.3,0,1)),head=(-.25,-.45,0),fR=(-.32,-.10,-.45),fL=(.30,.10,.55))
+    s1=spec((-.05,.86,.0),body=(-.02,.34,.07),sl=.18,R=((-.56,.68,.10),(-.5,-1,-.2)),L=((.36,.06,.26),(1,-.5,-.3)),hand=((-.55,.83,.0),(.2,.1,1)),head=(-.06,.12,0),fR=(-.30,.02,-.52),fL=(.31,.05,.5))
+    s2=spec((.06,.875,.0),body=(-.04,-.24,-.07),sl=-.16,R=((.14,.90,.20),(-1,-.1,.4)),L=((.40,.02,.12),(1,-.3,-.4)),hand=((.55,.83,.0),(.1,.1,1)),head=(-.10,-.14,0),fR=(-.30,.02,-.52),fL=(.31,.05,.5))
+    cr=spec((.05,.880,-.03),body=(-.10,.16,-.05),sl=.05,hl=-.05,R=((.09,.205,.31),(-1,-.70,.10)),L=((-.11,.125,.25),(1,-.70,.10)),hand=((.42,.90,.05),(.1,-.1,1)),head=(.14,-.18,.08),fR=(-.27,.05,-.50),fL=(.26,.02,.46))
     nod=dict(cr); nod['head']=cr['body']@rot(.42,-.16,.04); nod['P']=cr['P']+np.array([0,-.018,.01])
-    k=act(dict_from(lo),int(1.72*FPS),[(0,lo,16,.8,.2,0),(.12,sw,15,.72,.2,0),(.42,cr,17,.55,.16,.03),(1.02,nod,16,.75,.1,0),(1.20,cr,16,.55,.1,0)])
+    k=act(dict_from(lo),int(1.82*FPS),[(0,s1,15,.8,.2,0),(.20,s2,11,.9,.2,0),(.60,cr,18,.55,.16,.0),(1.16,nod,16,.75,.1,0),(1.36,cr,16,.55,.1,0)])
     return [A,k],s,dict(cut=n/FPS)
+def flip():
+    """the back flip as before; from the landing on one single movement: the knees give, he comes up out of the crouch looking for the racket, reaches, and the catch itself swings into the last pose"""
+    A,M,K0,nA,nB,nC,sA,sB=build(); contin(A); k0=last(A); g=(k0['anR']+k0['anL'])/2*[1,0,1]
+    b0=dict(k0)
+    for q in('P','anR','anL','knR','knL'): b0[q]=k0[q]-g
+    for S in 'RL': b0['ball'+S]=(b0['an'+S]+q2m(k0['f'+S+'q'][None])[0]@np.array([0,-.07,.12]))*[1,0,1]
+    bR,bL=b0['ballR'],b0['ballL']; yw=lambda S:(lambda m:np.arctan2(m[0,2],m[2,2]))(q2m(k0['f'+S+'q'][None])[0]); fR=(bR[0],bR[2],yw('R')); fL=(bL[0],bL[2],yw('L'))
+    dip=spec((0,.63,-.03),body=(.62,.0,0),sl=0,R=((-.42,.06,.30),(-1,-.2,-.5)),L=((.42,.06,.30),(1,-.2,-.5)),hand=(.3,.1,.3),head=(-.30,0,0),fR=fR,fL=fL)
+    wR=(bR[0]-.24,bR[2]+.02,-.55); wL=(bL[0]+.02,bL[2]+.02,.42)
+    rise=spec((-.07,.80,-.02),body=(.08,-.14,-.02),sl=-.12,R=((-.40,.62,.36),(-1,-.5,-.1)),L=((.38,.10,.30),(1,-.4,-.3)),hand=(-.1,.1,.25),head=(-.52,-.12,0),fR=wR,fL=wL)
+    get=spec((-.12,.89,-.02),body=(-.05,-.22,-.05),sl=-.18,R=((-.40,.90,.22),(-1,-.2,-.1)),L=((.40,-.02,.18),(1,-.3,-.4)),hand=(.0,.05,.22),head=(-.50,-.20,.0),fR=wR,fL=wL)
+    # caught: the arm gives with the racket, comes round and down past the shoulder, and is thrown up long as the leg steps out: one swing
+    give=spec((-.12,.85,-.02),body=(-.02,-.18,-.08),sl=-.10,R=((-.50,.76,.18),(-1,-.5,-.2)),L=((.42,.18,.26),(1,-.5,-.2)),hand=(.05,.1,.30),head=(-.10,-.05,.03),fR=wR,fL=wL)
+    end=spec((-.13,.885,-.03),body=(-.07,-.24,-.13),sl=-.10,hl=-.08,R=((-.52,.86,.10),(-.6,-1,-.1)),L=((.215,.01,.03),(1,.25,-.45)),hand=((-.42,.90,.02),(.3,.1,1)),head=(.20,-.02,.06),fR=wR,fL=wL)
+    more=dict(end); more['P']=end['P']+np.array([-.015,.012,0]); more['head']=end['body']@rot(.02,.12,.02)
+    k=act(b0,int(2.20*FPS),[(0,dip,17,.9,.2,0),(.13,rise,11,.92,.26,.05),(.36,get,13,.9,.2,0),(.60,give,18,.85,.2,0),(.69,end,12,.68,.2,0),(1.45,more,7,.8,.2,0)],vel(A),br=.010)
+    move(k,g); J=cat([{q:d[q] for q in k} for d in(A,k)]); print('flip: caught at',nA/FPS+.60,'land',nA/FPS,g); return [contin(J)],sA,dict(cut=nA/FPS)
 if __name__=='__main__':
     np.set_printoptions(precision=2,suppress=True)
     for name in sys.argv[1:]:
