@@ -24,11 +24,14 @@ after(() => app.close());
 test('gamepad: from the home screen into a match, pause and back, without a mouse', async () => {
   await g.run(() => { __plug(true); });
   const on = w => g.run(w => !!document.activeElement.closest(w), w), wait = () => g.page.waitForTimeout(400);
-  const go = async want => { for (const d of ['down', 'down', 'right', 'down', 'down', 'left', 'down', 'up', 'up']) { if (await on(want)) return true; await tap(d); } return on(want); };
+  const go = async (want, name) => {
+    const n = await g.run((w, name) => typeof CUI !== 'undefined' && CUI.on() ? CUI.hits().findIndex(h => h.el && (h.el.matches ? h.el.matches(w) : h.el.t === name)) : null, want, name); // a screen drawn on the canvas: the highlight walks its buttons in order
+    if (n !== null) { if (n < 0) return false; for (let i = 0; i <= n; i++) await tap('down'); return true; }
+    for (const d of ['down', 'down', 'right', 'down', 'down', 'left', 'down', 'up', 'up']) { if (await on(want)) return true; await tap(d); } return on(want); };
   assert.ok(await go('#train, [data-go="train"]'), 'the highlight reaches practice'); await tap('a'); await wait(); assert.equal(await g.run(() => HOME.screen), 'train', 'A opens it');
   await tap('b'); await wait(); assert.equal(await g.run(() => HOME.screen), 'main', 'B goes back');
-  assert.ok(await go('#train, [data-go="train"]')); await tap('a'); await wait(); assert.ok(await go('[data-go="cpu"]')); await tap('a'); await wait(); assert.equal(await g.run(() => HOME.screen), 'cpu');
-  await tap('down'); await tap('down'); await tap('a'); await wait(); if (await g.run(() => !$('home').hidden)) { assert.ok(await go('.go')); await tap('a'); await wait(); }
+  assert.ok(await go('#train, [data-go="train"]')); await tap('a'); await wait(); assert.ok(await go('[data-go="cpu"]', '컴퓨터와 대전')); await tap('a'); await wait(); assert.equal(await g.run(() => HOME.screen), 'cpu');
+  assert.ok(await go('.lvcard'), 'the highlight reaches a difficulty'); await tap('a'); await wait();
   assert.deepEqual(await g.run(() => [$('home').hidden, G.mode]), [true, 'cpu'], 'a match started');
   await g.run(() => { __begin({ mode: 'cpu', lv: 1 }); });
   await tap('start'); assert.equal(await g.run(() => CARD), 'pause'); await tap('start'); assert.equal(await g.run(() => $('menu').hidden), true);
