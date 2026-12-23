@@ -45,7 +45,7 @@ const wcBack=1.02;   // how far behind the starting spot the flip lands
 // a point of the motion (x to the winner's left, z ahead) in the hall
 const wcPt=(at,yaw,x,y,z)=>V(at.x+Math.cos(yaw)*x+Math.sin(yaw)*z,y,at.z-Math.sin(yaw)*x+Math.cos(yaw)*z);
 function wcStart(id,w){ finPieces(); finAside(0); const K=WC[id], M=mocData(K.moc), pl=players[w]; pl.swing=pl.prep=pl.serve=pl.react=pl.jump=null; pl.ballInHand=null;
-  const S=wcPlace(w,K), {at,yaw}=S, side=Math.sign(wcEye(K,at,yaw,S.sd,K.probe[2],S.tall,pl.lefty?-1:1).p.x); finAside(side);   // boards and neighbouring tables on the camera's side step out, as they do for the replay
+  const S=wcPlace(w,K), {at,yaw}=S, side=Math.sign(wcEye(K,at,yaw,S.sd,K.probe[2],S.tall,pl.lefty?-1:1).p.x); finAside(side,at.z);   // boards and neighbouring tables on the camera's side step out, as they do for the replay
   const mc=pl.mc={m:M,t:0,yaw,at,fly:null,fist:K.fist,flat:K.flat};
   if(K.rel!=null) wcToss(pl,K,S.sd,finClk());
   const nm=trS((($('n'+w)||{}).textContent||'').trim()).split(' · ')[0], W={id,K,w,mc,pl,yaw,at,sd:S.sd,near:S.tall,mx:pl.lefty?-1:1,lx:pl.lefty?-.126:.126,ev:{},name:!nm||nm==='나'||nm===trS('나')?'WINNER':nm}; try{ wcStage(W); }catch(e){ console.warn('[wc]',e); } return W; }
