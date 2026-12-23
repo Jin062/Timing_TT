@@ -7717,6 +7717,15 @@ function trailShow(id,t,draw,asp,look){ const g=trailStage(), p=t*3.6; g.ball.vi
 function trailPic(id,S){ if(!pvInit()) return ''; const g=trailStage(), r=PV.r, s0=r.getSize(new T.Vector2()), p0=r.getPixelRatio(); g.F.clear(); g.ball.visible=true; g.ball.material.map=null; g.ball.material.needsUpdate=true; g.lk=0; g.cam.aspect=1; g.cam.position.set(0,0,1.62); g.cam.lookAt(0,0,0); g.cam.updateProjectionMatrix(); g.cam.updateMatrixWorld();
   for(let i=0;i<30;i++){ const k=i/29; g.ball.position.set(-.62+.92*k,-.40+.98*k-.36*k*k,-.10+.2*k); g.F.tick(id,g.ball.position,g.ball.position,1000+i/60,g.cam,null,.35,i===0,false,true); }
   r.setPixelRatio(1); r.setSize(S,S,false); r.render(g.sc,g.cam); const c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d'), q=x.createLinearGradient(0,0,0,S); q.addColorStop(0,'#e8636a'); q.addColorStop(.36,'#f0747a'); q.addColorStop(.361,'#ffffff'); q.addColorStop(.385,'#ffffff'); q.addColorStop(.386,'#3f9fe8'); q.addColorStop(1,'#2f86d2'); x.fillStyle=q; x.fillRect(0,0,S,S); x.drawImage(r.domElement,0,0); r.setPixelRatio(p0); r.setSize(s0.x,s0.y,false); g.F.clear(); g.F.last=-1; return c.toDataURL('image/webp',.9); }
+// hit effect packs in the shop: a card picture, and a loop of the burst with its word
+function hfxPic(id){ const c=document.createElement('canvas'); c.width=c.height=240; const x=c.getContext('2d'), g=x.createLinearGradient(0,0,0,240); g.addColorStop(0,'#2f86d2'); g.addColorStop(1,'#1b4f8f'); x.fillStyle=g; x.fillRect(0,0,240,240);
+  x.drawImage(hfxBurst(id,2).image,14,36,200,200); x.drawImage(wordTex(id,0).image,30,6,210,105); return c.toDataURL(); }
+let HST=null;
+function hfxStage(){ if(HST) return HST; const sc=new T.Scene(), cam=new T.PerspectiveCamera(30,1,.05,20), ball=new T.Mesh(new T.SphereGeometry(BALL_R*1.6,20,14),new T.MeshBasicMaterial({color:0xffa24a})), sp=()=>{ const m=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false,depthTest:false})); sc.add(m); return m; }; sc.add(ball); return HST={sc,cam,ball,burst:sp(),word:sp()}; }
+function hfxShow(id,t,draw,asp){ const g=hfxStage(), T0=1.5, n=Math.floor(t/T0), u=t-n*T0, lv=[1,2,2][n%3]; g.cam.aspect=asp; g.cam.position.set(0,0,1.7/Math.min(1,asp/1.1)); g.cam.lookAt(0,0,0); g.cam.updateProjectionMatrix();
+  const a=u/.45, b=u/.8; g.burst.visible=a<1; if(a<1){ g.burst.material.map=hfxBurst(id,lv); const sc=(.34+.14*lv)*comicPop(a); g.burst.scale.set(sc,sc,1); g.burst.position.set(-.05,-.06,0); }
+  g.word.visible=lv===2&&b<1; if(g.word.visible){ g.word.material.map=wordTex(id,n%3===1?0:1); const sc=.62*comicPop(b*1.6); g.word.scale.set(sc,sc*.5,1); g.word.position.set(.12,.2+.03*b,0); }
+  g.ball.position.set(-.05-(u<.45?0:(u-.45)*.4),-.06+(u<.45?0:(u-.45)*.25),0); draw(g); }
 const TPIC={}; function trailTag(t){ if(!TFX[t.id]) return `<span class="trailprev ${t.id}" style="--tc:${t.css}">${'<i></i>'.repeat(6)}</span>`; try{ return `<img class="trpic" src="${TPIC[t.id]||(TPIC[t.id]=trailPic(t.id,144))}" alt="" width="48" height="48">`; }catch(e){ return ''; } }
 function drawTrail(style,tc,t,on){
   if(trailFx(style,tc,t,on)){ style='basic'; on=false; }
@@ -7750,9 +7759,9 @@ function drawTrail(style,tc,t,on){
     ballMat.color.setHex(ball.position.z<-.1&&(g=>!g||!g.ball||g.ball==='orange')(GEAR[1-(G.receiver||0)])?0xffb860:0xffffff);
     const coreCol=isInk?0x262936:(ball.position.z<-.2)?0xffa330:(boost>.45||spdK>.65)?0xfff3c8:0xffffff;
     const colUse=isInk?0x1b1e29:tc;
-    RIBBON.outer.mat.uniforms.uCel.value=style==='basic'&&!isInk?1:0;
+    RIBBON.outer.mat.uniforms.uCel.value=style==='basic'&&!isInk&&hfxOf(1-(G.receiver||0))==='comic'?1:0;
     updateRibbonMesh(RIBBON.outer,RIBBON.pts,n,halfW,.82,colUse,coreCol,outerOp,isInk?.15:(.28+.38*spdK+.24*boost),headFade);
-    const farK=ball.position.z<-.2, coreOp=(style!=='basic'&&!isInk&&!isBead&&(farK||spdK>.18||boost>.1))?clamp((farK?.5:.14)+.38*spdK+.26*boost,0,.8):0;
+    const farK=ball.position.z<-.2, coreOp=(!RIBBON.outer.mat.uniforms.uCel.value&&!isInk&&!isBead&&(farK||spdK>.18||boost>.1))?clamp((farK?.5:.14)+.38*spdK+.26*boost,0,.8):0;
     updateRibbonMesh(RIBBON.core,RIBBON.pts,n,halfW*.44,1.15,tc,0xffffff,coreOp,.85,Math.max(.55,headFade));
   } else {
     RIBBON.outer.mesh.visible=false;
@@ -7803,24 +7812,26 @@ const landUnder=new T.Mesh(new T.RingGeometry(.029,.063,32),new T.MeshBasicMater
 // three shapes, white with a dark edge: topspin an arrow head that shoots forward, backspin a bar that stops dead,
 // sidespin a hook that swings off to the side the ball breaks to
 const KICK_TEX={};
-function kickTex(k,hex){ const key=k+hex; if(KICK_TEX[key]) return KICK_TEX[key]; const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'); x.lineCap=x.lineJoin='round';
+function kickTex(k,hex,inked){ const key=k+hex+(inked?'i':''); if(KICK_TEX[key]) return KICK_TEX[key]; const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'); x.lineCap=x.lineJoin='round';
   const path=()=>{ x.beginPath(); if(k===0){ x.moveTo(34,64); x.lineTo(64,32); x.lineTo(94,64); x.moveTo(34,98); x.lineTo(64,66); x.lineTo(94,98); }
     else if(k===1){ x.moveTo(34,48); x.lineTo(94,48); x.moveTo(34,82); x.lineTo(94,82); }
     else { x.moveTo(44,104); x.bezierCurveTo(42,56,58,34,94,38); x.moveTo(94,38); x.lineTo(76,22); x.moveTo(94,38); x.lineTo(80,58); } };
   const line=(col,w)=>{ x.strokeStyle=col; x.lineWidth=w; path(); x.stroke(); };
   const dashes=(col,w)=>{ x.strokeStyle=col; x.lineWidth=w; x.beginPath(); for(const [a,b,c2,d] of [[8,70,20,68],[120,70,108,68],[16,112,27,101],[112,112,101,101]]){ x.moveTo(a,b); x.lineTo(c2,d); } x.stroke(); };
-  dashes('#10131f',13); line('#10131f',k===1?34:30); dashes('#ffffff',5); line('#'+hex.toString(16).padStart(6,'0'),k===1?19:16); x.save(); x.translate(-2,-3); line('#ffffff',5); x.restore();
+  const col='#'+hex.toString(16).padStart(6,'0');
+  if(inked){ dashes('#10131f',13); line('#10131f',k===1?34:30); dashes('#ffffff',5); line(col,k===1?19:16); x.save(); x.translate(-2,-3); line('#ffffff',5); x.restore(); }
+  else { line('rgba(10,14,30,.85)',k===1?30:26); line(col,k===1?17:13); }
   return KICK_TEX[key]=new T.CanvasTexture(c); }
 const kickMark=new T.Mesh(new T.PlaneGeometry(.29,.29),new T.MeshBasicMaterial({map:kickTex(0,0xff6a3d),transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide})); kickMark.rotation.order='YXZ'; kickMark.rotation.x=-Math.PI/2; kickMark.visible=false; scene.add(kickMark);
 function kickShow(a,b,info,t){ if(Math.abs(b.x)>TW/2||Math.abs(b.z)>HALF) return; const dx=b.x-a.x, dz=b.z-a.z, L=Math.hypot(dx,dz)||1, top=(info&&info.top)||0, side=info&&info.kind==='side'?Math.sign(info.curl||0):0;
-  const k=side?2:top<-.3?1:0; kickMark.material.map=kickTex(k,(SET.cvd?SPIN_CVD:{drive:0xff6a3d,cut:0x49b6ff,side:0xb56bff})[['drive','cut','side'][k]]||0xffffff); kickMark.userData={t,x:b.x,z:b.z,fx:dx/L,fz:dz/L,k,side};
+  const k=side?2:top<-.3?1:0; kickMark.material.map=kickTex(k,(SET.cvd?SPIN_CVD:{drive:0xff6a3d,cut:0x49b6ff,side:0xb56bff})[['drive','cut','side'][k]]||0xffffff,hfxOf(1-(G.receiver||0))==='comic'); kickMark.userData={inked:hfxOf(1-(G.receiver||0))==='comic',t,x:b.x,z:b.z,fx:dx/L,fz:dz/L,k,side};
   kickMark.rotation.y=k===2?0:Math.atan2(-dx,-dz); kickMark.rotation.x=k===2?-1.2:k===1?-1.1:-1.25; kickMark.visible=true; }
 function kickTick(t){ if(!kickMark.visible) return; const u=kickMark.userData, k=(t-u.t)/.34; if(k>=1||k<0){ kickMark.visible=false; return; }
   const e=1-(1-k)*(1-k), run=u.k===0?.2*e:u.k===1?-.01:.08*e, sd=u.side*.14*e;
   // the hook is drawn curling to the walker's right; mirrored for the other side
   const flip=u.k===2&&u.side*Math.sign(camera.position.z||1)<0?-1:1;
   const far=1+.55*clamp((camera.position.z*u.z<0?Math.abs(camera.position.z-u.z)-3:0)/2,0,1);   // readable on the far half too
-  kickMark.position.set(u.x+u.fx*run+sd,TH+(u.k===2?.045:.03),u.z+u.fz*run); kickMark.scale.set((u.k===2?.75:1)*far*flip*(u.k===1?1.2-.3*e:1+.15*e),(u.k===2?.75:1)*far*(u.k===0?1+.5*e:1),1); kickMark.scale.multiplyScalar(comicPop(k)); kickMark.material.opacity=k<.76?1:.5; }
+  kickMark.position.set(u.x+u.fx*run+sd,TH+(u.k===2?.045:.03),u.z+u.fz*run); kickMark.scale.set((u.k===2?.75:1)*far*flip*(u.k===1?1.2-.3*e:1+.15*e),(u.k===2?.75:1)*far*(u.k===0?1+.5*e:1),1); kickMark.scale.multiplyScalar(kickMark.userData.inked?comicPop(k):1); kickMark.material.opacity=k<.76?1:.5; }
 // Tactical Open-Court Target Zone (2 lightweight flat Basic meshes on opponent table half)
 const tactRingG=new T.Group(); tactRingG.visible=false; tactRingG.renderOrder=6;
 const tactRingMat=new T.MeshBasicMaterial({color:0x4ce6ff,transparent:true,opacity:.78,side:T.DoubleSide,depthWrite:false});
@@ -13505,6 +13516,10 @@ Object.assign(I18N.en.t,{"공 꼬리": "Ball Trails", "장비 › 공 · 꼬리�
 Object.assign(I18N.ja.t,{"공 꼬리": "ボールの軌跡", "장비 › 공 · 꼬리에서 언제든 바꿀 수 있어요. 컴퓨터와 할 때는 꼬리 가운데 색이 회전을 알려 줘요.": "装備 › ボール・軌跡でいつでも変更できます。コンピューター戦では軌跡の中央の色が回転を示します。", "불꽃 꼬리": "炎", "타오르는 불길이 찢겨 나가며 불티를 날려요.": "燃える炎がちぎれ、火の粉を散らします。", "하얀 빛줄기 둘레로 얼음 별가루가 쏟아져요.": "白い光の筋から氷の星屑がこぼれます。", "두 줄기 빛이 앞뒤로 엇갈리며 꼬여요.": "二筋の光が前後に交差しながらねじれます。", "번개가 순간마다 다른 모양으로 갈라져 내리쳐요.": "稲妻が一瞬ごとに違う形に枝分かれします。", "바람 띠가 깔때기 모양으로 감기며 넓어져요.": "風の帯が漏斗状に巻きながら広がります。", "심전도 선이 뛸 때마다 고리와 하트가 퍼져요.": "心電図の線が打つたびに輪とハートが広がります。", "여러 갈래 별똥별이 나란히 날고 별이 떨어져요.": "いくつもの流れ星が並んで飛び、星が落ちます。", "붓으로 한 번에 그은 획이 갈라지고 먹이 튀어요.": "一筆で引いた線がかすれ、墨が飛び散ります。"});
 Object.assign(I18N.zh.t,{"공 꼬리": "球尾迹", "장비 › 공 · 꼬리에서 언제든 바꿀 수 있어요. 컴퓨터와 할 때는 꼬리 가운데 색이 회전을 알려 줘요.": "可随时在 装备 › 球 · 尾迹 中更换。与电脑对战时，尾迹中间的颜色表示旋转。", "불꽃 꼬리": "烈焰", "타오르는 불길이 찢겨 나가며 불티를 날려요.": "火焰撕裂飞散，抛出点点火星。", "하얀 빛줄기 둘레로 얼음 별가루가 쏟아져요.": "白色光束四周洒落冰晶星尘。", "두 줄기 빛이 앞뒤로 엇갈리며 꼬여요.": "两道光前后交错盘绕。", "번개가 순간마다 다른 모양으로 갈라져 내리쳐요.": "闪电每一瞬都分叉成新的形状。", "바람 띠가 깔때기 모양으로 감기며 넓어져요.": "风带盘旋成越来越宽的漏斗。", "심전도 선이 뛸 때마다 고리와 하트가 퍼져요.": "心电图线每跳一下，就散开光环和爱心。", "여러 갈래 별똥별이 나란히 날고 별이 떨어져요.": "多道流星并排飞过，星星纷纷落下。", "붓으로 한 번에 그은 획이 갈라지고 먹이 튀어요.": "一笔挥就，飞白开裂，墨点四溅。"});
 Object.assign(I18N.zht.t,{"공 꼬리": "球尾跡", "장비 › 공 · 꼬리에서 언제든 바꿀 수 있어요. 컴퓨터와 할 때는 꼬리 가운데 색이 회전을 알려 줘요.": "可隨時在 裝備 › 球 · 尾跡 中更換。與電腦對戰時，尾跡中間的顏色表示旋轉。", "불꽃 꼬리": "烈焰", "타오르는 불길이 찢겨 나가며 불티를 날려요.": "火焰撕裂飛散，拋出點點火星。", "하얀 빛줄기 둘레로 얼음 별가루가 쏟아져요.": "白色光束四周灑落冰晶星塵。", "두 줄기 빛이 앞뒤로 엇갈리며 꼬여요.": "兩道光前後交錯盤繞。", "번개가 순간마다 다른 모양으로 갈라져 내리쳐요.": "閃電每一瞬都分叉成新的形狀。", "바람 띠가 깔때기 모양으로 감기며 넓어져요.": "風帶盤旋成越來越寬的漏斗。", "심전도 선이 뛸 때마다 고리와 하트가 퍼져요.": "心電圖線每跳一下，就散開光環和愛心。", "여러 갈래 별똥별이 나란히 날고 별이 떨어져요.": "多道流星並排飛過，星星紛紛落下。", "붓으로 한 번에 그은 획이 갈라지고 먹이 튀어요.": "一筆揮就，飛白開裂，墨點四濺。"});
+Object.assign(I18N.en.t,{"타격 효과": "Hit Effects", "만화": "Comic", "픽셀 아케이드": "Pixel Arcade", "네온": "Neon", "수묵": "Ink Brush", "별사탕": "Star Candy", "동그란 고리예요.": "A simple ring.", "굵은 먹선의 별 모양 폭발과 \"쾅!\" 글자가 튀어나와요. 바운드 표시와 기본 꼬리도 만화처럼 바뀌어요.": "Thick inked star bursts with a \"BAM!\" word. Bounce marks and the basic trail turn comic too.", "네모난 픽셀 폭발과 오락실 점수 글자가 터져요.": "Blocky pixel bursts and arcade callouts.", "형광 육각 고리와 지직거리는 선이 번쩍여요.": "Glowing hexagon rings and crackling lines.", "붓으로 친 먹 자국이 번지고 붓글씨가 찍혀요.": "Brush splashes of ink with a calligraphy word.", "동글동글한 별과 알사탕이 톡톡 튀어요.": "Round little stars and candy drops that pop.", "장비 › 공 · 꼬리에서 언제든 바꿀 수 있어요. 센 타구에서 터져요.": "Change it any time under Gear › Ball · Trail. Bursts on hard strokes."});
+Object.assign(I18N.ja.t,{"타격 효과": "打撃エフェクト", "만화": "コミック", "픽셀 아케이드": "ピクセルアーケード", "네온": "ネオン", "수묵": "墨", "별사탕": "こんぺいとう", "동그란 고리예요.": "シンプルなリングです。", "굵은 먹선의 별 모양 폭발과 \"쾅!\" 글자가 튀어나와요. 바운드 표시와 기본 꼬리도 만화처럼 바뀌어요.": "太い線の星形の爆発と「ドン！」の文字が飛び出します。バウンドの印と基本の軌跡もコミック風になります。", "네모난 픽셀 폭발과 오락실 점수 글자가 터져요.": "四角いピクセルの爆発とゲーセン風の文字が出ます。", "형광 육각 고리와 지직거리는 선이 번쩍여요.": "光る六角形のリングと火花の線が走ります。", "붓으로 친 먹 자국이 번지고 붓글씨가 찍혀요.": "墨の飛沫が広がり、筆文字が押されます。", "동글동글한 별과 알사탕이 톡톡 튀어요.": "まるい星とあめ玉がはじけます。", "장비 › 공 · 꼬리에서 언제든 바꿀 수 있어요. 센 타구에서 터져요.": "装備 › ボール・軌跡でいつでも変更できます。強打で発動します。"});
+Object.assign(I18N.zh.t,{"타격 효과": "击球特效", "만화": "漫画", "픽셀 아케이드": "像素街机", "네온": "霓虹", "수묵": "水墨", "별사탕": "星星糖", "동그란 고리예요.": "简单的圆环。", "굵은 먹선의 별 모양 폭발과 \"쾅!\" 글자가 튀어나와요. 바운드 표시와 기본 꼬리도 만화처럼 바뀌어요.": "粗墨线星形爆炸，弹出“轰！”字样。弹跳标记和基础尾迹也变成漫画风。", "네모난 픽셀 폭발과 오락실 점수 글자가 터져요.": "方块像素爆炸和街机字样。", "형광 육각 고리와 지직거리는 선이 번쩍여요.": "发光的六角圆环与电流线条。", "붓으로 친 먹 자국이 번지고 붓글씨가 찍혀요.": "墨迹飞溅，盖上毛笔字。", "동글동글한 별과 알사탕이 톡톡 튀어요.": "圆圆的星星和糖果噼啪弹开。", "장비 › 공 · 꼬리에서 언제든 바꿀 수 있어요. 센 타구에서 터져요.": "可随时在 装备 › 球 · 尾迹 中更换。重击时触发。"});
+Object.assign(I18N.zht.t,{"타격 효과": "擊球特效", "만화": "漫畫", "픽셀 아케이드": "像素街機", "네온": "霓虹", "수묵": "水墨", "별사탕": "星星糖", "동그란 고리예요.": "簡單的圓環。", "굵은 먹선의 별 모양 폭발과 \"쾅!\" 글자가 튀어나와요. 바운드 표시와 기본 꼬리도 만화처럼 바뀌어요.": "粗墨線星形爆炸，彈出「轟！」字樣。彈跳標記和基本尾跡也變成漫畫風。", "네모난 픽셀 폭발과 오락실 점수 글자가 터져요.": "方塊像素爆炸和街機字樣。", "형광 육각 고리와 지직거리는 선이 번쩍여요.": "發光的六角圓環與電流線條。", "붓으로 친 먹 자국이 번지고 붓글씨가 찍혀요.": "墨跡飛濺，蓋上毛筆字。", "동글동글한 별과 알사탕이 톡톡 튀어요.": "圓圓的星星和糖果劈啪彈開。", "장비 › 공 · 꼬리에서 언제든 바꿀 수 있어요. 센 타구에서 터져요.": "可隨時在 裝備 › 球 · 尾跡 中更換。重擊時觸發。"});
 Object.assign(I18N.en.t,{"다섯 가지 함께 입어 보기":"Try all five on","냥이 저지":"Kitty Jersey","등에 커다란 고양이 얼굴, 어깨엔 하얀 물결 깃을 두른 분홍 상의":"A pink shirt with a big cat face on the back and white scallops on the shoulders","레트로 폴로":"Retro Polo","초록, 노랑, 벽돌색 세 줄이 몸을 휘감는 크림색 단추 셔츠":"A cream button shirt wrapped in green, yellow and brick stripes","무사 도복":"Ronin Gi","붉은 깃을 여미고 등에 붉은 해와 산을 새긴 검은 도복":"A black gi with a red collar and a red sun over mountains on the back","파일럿 가죽 재킷":"Pilot Leather Jacket","복슬한 깃과 지퍼, 등에 날개 단 프로펠러 휘장을 붙인 가죽 재킷":"A leather jacket with a fleece collar, a zip and a propeller badge on the back","노바 슈트":"Nova Suit","하얀 몸판을 검은 갑옷 판과 하늘빛 선이 감싸고 등에 날개가 펼쳐져요":"Black armour plates and sky-blue lines over white, with wings spread on the back","곰돌이 니트":"Teddy Knit","등에 곰돌이 얼굴을 짜 넣은 포근한 무늬 니트":"A cosy patterned knit with a bear's face on the back","코트 저지":"Court Jersey","등에 스매시한 공이 빛줄기를 끌고 솟구치는 하얀 상의":"A white shirt with a smashed ball streaking up the back","타이드 저지":"Tide Jersey","밑단에서 물결이 차오르고 등에는 큰 파도가 말려요":"Waves rise from the hem and a big one curls on the back","트레일 저지":"Trail Jersey","겹겹의 산등성이 위로 해가 뜨고 노란 오솔길이 이어지는 상의":"The sun rises over ridge after ridge, with a yellow trail winding up","윙 저지":"Wing Jersey","등을 가득 채운 하얀 날개, 깃 끝은 산호색이에요":"White wings fill the back, their feathers tipped in coral"});
 Object.assign(I18N.ja.t,{"다섯 가지 함께 입어 보기":"5点まとめて試着","냥이 저지":"にゃんこジャージ","등에 커다란 고양이 얼굴, 어깨엔 하얀 물결 깃을 두른 분홍 상의":"背中に大きなねこの顔、肩に白い波形えりのピンクのシャツ","레트로 폴로":"レトロポロ","초록, 노랑, 벽돌색 세 줄이 몸을 휘감는 크림색 단추 셔츠":"緑、黄、れんが色の3本線が巻きつくクリーム色のボタンシャツ","무사 도복":"浪人道着","붉은 깃을 여미고 등에 붉은 해와 산을 새긴 검은 도복":"赤いえりを合わせ、背中に赤い日と山を描いた黒い道着","파일럿 가죽 재킷":"パイロットレザージャケット","복슬한 깃과 지퍼, 등에 날개 단 프로펠러 휘장을 붙인 가죽 재킷":"もこもこのえりとジッパー、背中にプロペラ章のレザージャケット","노바 슈트":"ノヴァスーツ","하얀 몸판을 검은 갑옷 판과 하늘빛 선이 감싸고 등에 날개가 펼쳐져요":"白地を黒い装甲と水色の線が包み、背中に翼が広がります","곰돌이 니트":"くまさんニット","등에 곰돌이 얼굴을 짜 넣은 포근한 무늬 니트":"背中にくまの顔を編み込んだあったか柄ニット","코트 저지":"コートジャージ","등에 스매시한 공이 빛줄기를 끌고 솟구치는 하얀 상의":"背中をスマッシュの球が光の筋を引いて駆け上がる白いシャツ","타이드 저지":"タイドジャージ","밑단에서 물결이 차오르고 등에는 큰 파도가 말려요":"裾から波が満ち、背中で大波が巻きます","트레일 저지":"トレイルジャージ","겹겹의 산등성이 위로 해가 뜨고 노란 오솔길이 이어지는 상의":"重なる尾根に日が昇り、黄色い山道が続くシャツ","윙 저지":"ウイングジャージ","등을 가득 채운 하얀 날개, 깃 끝은 산호색이에요":"背中いっぱいの白い翼、羽先はコーラル色"});
 Object.assign(I18N.zh.t,{"다섯 가지 함께 입어 보기":"五件一起试穿","냥이 저지":"猫咪球衣","등에 커다란 고양이 얼굴, 어깨엔 하얀 물결 깃을 두른 분홍 상의":"背后大猫脸、肩部白色波浪边的粉色上衣","레트로 폴로":"复古Polo衫","초록, 노랑, 벽돌색 세 줄이 몸을 휘감는 크림색 단추 셔츠":"绿、黄、砖红三道条纹环绕的奶油色扣衫","무사 도복":"武士道服","붉은 깃을 여미고 등에 붉은 해와 산을 새긴 검은 도복":"红领交叠、背绣红日与山的黑色道服","파일럿 가죽 재킷":"飞行员皮夹克","복슬한 깃과 지퍼, 등에 날개 단 프로펠러 휘장을 붙인 가죽 재킷":"毛绒领、拉链、背后螺旋桨徽章的皮夹克","노바 슈트":"新星战衣","하얀 몸판을 검은 갑옷 판과 하늘빛 선이 감싸고 등에 날개가 펼쳐져요":"白底覆以黑色甲片与天蓝线条，背后展开双翼","곰돌이 니트":"小熊针织衫","등에 곰돌이 얼굴을 짜 넣은 포근한 무늬 니트":"背后织有小熊脸的温暖花纹针织衫","코트 저지":"球场球衣","등에 스매시한 공이 빛줄기를 끌고 솟구치는 하얀 상의":"背后一记扣杀，球拖着光带冲上去的白色上衣","타이드 저지":"潮汐球衣","밑단에서 물결이 차오르고 등에는 큰 파도가 말려요":"波浪自下摆涌起，背后卷起巨浪","트레일 저지":"山径球衣","겹겹의 산등성이 위로 해가 뜨고 노란 오솔길이 이어지는 상의":"层层山脊上太阳升起，黄色小径蜿蜒而上","윙 저지":"羽翼球衣","등을 가득 채운 하얀 날개, 깃 끝은 산호색이에요":"背后展开白色翅膀，羽尖是珊瑚色"});
@@ -15438,18 +15453,18 @@ function hitFx(side,perfect,power,smash,p,dir,kind,atkTier=0){
     const isPow=smash||power>=.45||atkTier>=2;
     G.shake={t0:performance.now()/1000,dur:smash?.085:isPow?.068:.052,amp:smash?.028:isPow?.016:.008,kx:kx*(smash?.022:isPow?.013:.007),ky:ky*(smash?.014:isPow?.009:.005)};
     if(G.mode!=='online'&&!HSTOP.to){ const r=rawT(); HSTOP.from=r; HSTOP.to=r+(smash?.07:power>=.5?.044:atkTier>=2?.026:hum?.014:0); }
-    juiceRing(p,smash?1.15:isPow?.92:.4); if(smash) comicWord(p,0);
+    juiceRing(p,smash?1.15:isPow?.92:.4,hfxOf(side)); if(smash) comicWord(p,0,hfxOf(side));
     sound('impact',{p,v:smash?.62:isPow?.38:.2});
     if(SET.quality!=='low') sparks(p,smash?16:isPow?10:5,smash?0xffe08a:0xfff0cc,smash?2.8:2.1,dir);
     return;
   }
   const big=smash||power>=.85, mid=!big&&(power>=.5||atkTier>=2);
   if(!big&&!mid){ if(!hum&&atkTier<1) return; G.shake={t0:performance.now()/1000,dur:.06,amp:atkTier>=1?.013:.01,kx:kx*.011,ky:ky*.007}; if(G.mode!=='online'&&!HSTOP.to){ const r=rawT(); HSTOP.from=r; HSTOP.to=r+(atkTier>=1?.038:.03); }
-    juiceRing(p,kind==='cut'?.4:atkTier>=1?.88:.74); sound('impact',{p,v:atkTier>=1?.36:.28}); return; }
+    juiceRing(p,kind==='cut'?.4:atkTier>=1?.88:.74,hfxOf(side)); sound('impact',{p,v:atkTier>=1?.36:.28}); return; }
   G.shake={t0:performance.now()/1000,dur:big?.12:.08,amp:smash?.05:big?.04:.024,kx:kx*(smash?.032:big?.026:.016),ky:ky*(smash?.02:big?.016:.01)};
   if(G.mode!=='online') { const r=rawT(); HSTOP.from=r; HSTOP.to=r+(smash?.09:big?.065:power>=.5?.05:.038); }
-  juiceRing(p,big?1.5:1.15); if(big) comicWord(p,smash?0:1); sound('impact',{p,v:smash?1:big?.8:.54});
-  if(smash&&SET.fx!==false){ const q=p.clone(); setTimeout(()=>juiceRing(q,2.4),50); sparks(q,26,0xffe08a,3.4,dir); }
+  juiceRing(p,big?1.5:1.15,hfxOf(side)); if(big) comicWord(p,smash?0:1,hfxOf(side)); sound('impact',{p,v:smash?1:big?.8:.54});
+  if(smash&&SET.fx!==false){ const q=p.clone(); setTimeout(()=>juiceRing(q,2.4,hfxOf(side)),50); sparks(q,26,0xffe08a,3.4,dir); }
 }
 function flashAt(p,perfect,dir,v=.4){flash.position.copy(p);flash.userData.t=now();flash.userData.v=v;flashMat.color.setHex(perfect?0xffd25c:0xffffff);
   if(SET.quality!=='low') sparks(p,perfect?18:7,perfect?0xffd25c:0xfff4e0,perfect?2.6:1.6,dir); else if(perfect&&SET.fx!==false) sparks(p,8,0xffd25c,2.2,dir);
@@ -17046,7 +17061,7 @@ function takeOppGear(g){
   if(!g||typeof g!=='object') return;
   const ok=BY_ID[g.blade]&&BY_ID[g.fh]&&BY_ID[g.bh]&&BY_ID[g.blade].ctrl!=null&&BY_ID[g.fh].spin!=null&&BY_ID[g.bh].spin!=null;
   if(!ok) return;
-  GEAR[1]=fixCos({blade:g.blade,fh:g.fh,bh:g.bh,fhCol:String(g.fhCol),bhCol:String(g.bhCol),ball:String(g.ball),trail:String(g.trail),kit:String(g.kit),edge:String(g.edge||'none'),grip:String(g.grip||'none'),hand:g.hand==='L'?'L':'R',body:g.body==='F'?'F':'M',hair:OUTFIT.hair.some(x=>x.id===g.hair)?g.hair:'std'},1); fixColors(GEAR[1]); applyPaddleLook(1);
+  GEAR[1]=fixCos({blade:g.blade,fh:g.fh,bh:g.bh,fhCol:String(g.fhCol),bhCol:String(g.bhCol),ball:String(g.ball),trail:String(g.trail),kit:String(g.kit),edge:String(g.edge||'none'),grip:String(g.grip||'none'),hand:g.hand==='L'?'L':'R',body:g.body==='F'?'F':'M',hair:OUTFIT.hair.some(x=>x.id===g.hair)?g.hair:'std',hfx:HFX[g.hfx]?g.hfx:'std'},1); fixColors(GEAR[1]); applyPaddleLook(1);
 }
 // friend-match options (the host picks; the guest gets them with the start message): games to win a match, points per game
 NET.opts={bo:1,tg:11};
@@ -18066,7 +18081,7 @@ const SHOP={pend:null,try:null,acc:null};
 // try-on in the preview and a little celebration when you buy. Accessories (shoes, headbands, wristbands, shorts) are new
 // things to buy; once bought they are worn from 유니폼 > 옷차림 like the free ones ----
 var ACC_LIST=[{key:'wrist',id:'one',name:'라켓 손',price:400},{key:'wrist',id:'both',name:'양손',price:600}];   // shoes, headbands, shorts and uniforms are added from the 1.4.103 catalogue (see SHOE_SHOP ...)
-const ACC_KEY_NAME={trail:'공 꼬리',shoes:'신발',band:'머리 장식',wrist:'손목밴드',shorts:'반바지'};
+const ACC_KEY_NAME={hfx:'타격 효과',trail:'공 꼬리',shoes:'신발',band:'머리 장식',wrist:'손목밴드',shorts:'반바지'};
 ACC_LIST.forEach(a=>{ const L=OUTFIT[a.key]; if(!L) return; const ex=L.find(x=>x.id===a.id); if(ex) Object.assign(ex,a); else L.push(a); });
 // the shop's own list (1.4.103): every priced outfit item and uniform
 OUTFIT.shoes.filter(x=>x.price).forEach(o=>{ if(!ACC_LIST.some(a=>a.key==='shoes'&&a.id===o.id)) ACC_LIST.push(o); });
@@ -18086,6 +18101,40 @@ ACC_LIST.sort((a,b)=>{ const r=x=>!x.set?2:/^(cat|bucket|ronin|pilot|halo|bear)$
 if(CELE_ON) Object.keys(CELE).forEach(id=>ACC_LIST.push({key:'cele',id,name:CELE[id].name,desc:CELE[id].desc,price:CELE[id].price}));
 Object.keys(ARENA_SKINS).filter(id=>ARENA_SKINS[id].price>0).forEach(id=>ACC_LIST.push({key:'arena',id,name:ARENA_SKINS[id].name,desc:ARENA_SKINS[id].desc,price:ARENA_SKINS[id].price}));
 TRAILS.filter(t=>t.price).forEach(t=>ACC_LIST.push({key:'trail',id:t.id,name:t.name,desc:t.desc,price:t.price,rar:t.rar}));
+const COMIC_INK='#10131f';
+// hit effect packs, bought for 핑: a burst at three strengths and two sound words (smash, hardest perfect). 'std' is the plain ring everyone has.
+function comicStar(x,cx,cy,r0,r1,n,fill,line,ink){ x.beginPath(); for(let i=0;i<n*2;i++){ const a=i*Math.PI/n-Math.PI/2+.13, r=(i&1?r0:r1*(i%4?.82:1)); x[i?'lineTo':'moveTo'](cx+Math.cos(a)*r,cy+Math.sin(a)*r); } x.closePath();
+  if(line){ x.lineJoin='miter'; x.miterLimit=3; x.strokeStyle=ink||COMIC_INK; x.lineWidth=line; x.stroke(); } x.fillStyle=fill; x.fill(); }
+const hfxRnd=n=>()=>(n=(n*16807)%2147483647)/2147483647;
+const HFX={
+  comic:{name:'만화',price:4500,rar:'legend',desc:'굵은 먹선의 별 모양 폭발과 "쾅!" 글자가 튀어나와요. 바운드 표시와 기본 꼬리도 만화처럼 바뀌어요.',
+    words:{ko:['\uCF85!','\uBE61!'],en:['BAM!','POW!'],ja:['\u30C9\u30F3!','\u30D0\u30B7\u30C3!'],zh:['\u8F70!','\u556A!'],zht:['\u8F5F!','\u556A!']}, ink:COMIC_INK, edge:'#ffffff', fill:['#ff4632','#ff9a2e'], font:'900 {n}px GoRound,Jua,"Arial Black",sans-serif',
+    burst(x,l){ const [out,mid]=[['#ffffff','#bfe8ff'],['#ff9a2e','#fff3c4'],['#ff4632','#ffe25a']][l];
+      if(l>1) for(let i=0;i<12;i++){ const a=i*Math.PI/6+.34; x.beginPath(); x.moveTo(128+Math.cos(a)*126,128+Math.sin(a)*126); x.lineTo(128+Math.cos(a-.055)*84,128+Math.sin(a-.055)*84); x.lineTo(128+Math.cos(a+.055)*84,128+Math.sin(a+.055)*84); x.closePath(); x.fillStyle=COMIC_INK; x.fill(); }
+      comicStar(x,128,128,46,l>1?92:112,9,out,14); comicStar(x,128,128,30,l>1?58:70,9,mid,0); }},
+  arcade:{name:'픽셀 아케이드',price:3000,rar:'epic',desc:'네모난 픽셀 폭발과 오락실 점수 글자가 터져요.',
+    words:{ko:['K.O.!','HIT!'],en:['K.O.!','HIT!'],ja:['K.O.!','HIT!'],zh:['K.O.!','HIT!'],zht:['K.O.!','HIT!']}, ink:'#14083a', edge:'#14083a', fill:['#ffe14d','#4dfff0'], font:'900 {n}px "Courier New",monospace', square:true,
+    burst(x,l){ // drawn on a tiny grid and blown up square-edged, so every step is a real pixel step
+      const C=[['#ffffff','#4dfff0'],['#4dfff0','#ff4dd2'],['#ff4dd2','#ffe14d']][l], c=document.createElement('canvas'), q=21; c.width=c.height=q; const g=c.getContext('2d'), m=(q-1)/2, n=l<1?4:8;
+      for(let j=0;j<q;j++) for(let i=0;i<q;i++){ const dx=i-m, dy=j-m, r=Math.hypot(dx,dy), w=Math.abs(((Math.atan2(dy,dx)*n/6.2832)%1+1)%1-.5)*2, edge=5.6+l*.5+Math.pow(w,2.2)*(3.2+l*.8);
+        if(r>edge) continue; g.fillStyle=r>edge-1.25?'#14083a':r>5.4?C[0]:C[1]; g.fillRect(i,j,1,1); }
+      x.imageSmoothingEnabled=false; x.drawImage(c,0,0,256,256); x.imageSmoothingEnabled=true; }},
+  neon:{name:'네온',price:3000,rar:'epic',desc:'형광 육각 고리와 지직거리는 선이 번쩍여요.',
+    words:{ko:['ZAP!','CRIT!'],en:['ZAP!','CRIT!'],ja:['ZAP!','CRIT!'],zh:['ZAP!','CRIT!'],zht:['ZAP!','CRIT!']}, ink:'#0b1030', edge:'#e8ffff', fill:['#ff2fd0','#19e6ff'], font:'italic 900 {n}px "Arial Black",sans-serif',
+    burst(x,l){ const C=['#19e6ff','#ff2fd0'], hex=(r,rot,col,w)=>{ x.beginPath(); for(let i=0;i<6;i++){ const a=i*Math.PI/3+rot; x[i?'lineTo':'moveTo'](128+Math.cos(a)*r,128+Math.sin(a)*r); } x.closePath(); x.strokeStyle='#0b1030'; x.lineWidth=w+9; x.stroke(); x.strokeStyle=col; x.lineWidth=w; x.stroke(); x.strokeStyle='#ffffff'; x.lineWidth=w*.3; x.stroke(); };
+      hex(52+l*8,0,C[0],11); if(l) hex(86+l*8,.52,C[1],8);
+      const rnd=hfxRnd(11+l); x.lineCap='round'; for(let i=0;i<4+l*4;i++){ const a=rnd()*6.283, r0=78+rnd()*16, r1=r0+18+rnd()*20, col=C[i&1]; for(const [c,w] of [['#0b1030',13],[col,7]]){ x.strokeStyle=c; x.lineWidth=w; x.beginPath(); x.moveTo(128+Math.cos(a)*r0,128+Math.sin(a)*r0); x.lineTo(128+Math.cos(a+.09)*(r0+r1)/2,128+Math.sin(a+.09)*(r0+r1)/2); x.lineTo(128+Math.cos(a)*Math.min(124,r1),128+Math.sin(a)*Math.min(124,r1)); x.stroke(); } } }},
+  ink:{name:'수묵',price:1800,rar:'rare',desc:'붓으로 친 먹 자국이 번지고 붓글씨가 찍혀요.',
+    words:{ko:['\uCF71!','\uD0C1!'],en:['SLASH!','STRIKE!'],ja:['\u65AC!','\u6253!'],zh:['\u7834!','\u51FB!'],zht:['\u7834!','\u64CA!']}, ink:'#f4efe2', edge:'#f4efe2', fill:['#c8322b','#14161c'], font:'900 {n}px "Nanum Brush Script",Gungsuh,"Songti SC",serif',
+    burst(x,l){ const rnd=hfxRnd(5+l*3); x.lineCap='round'; const stroke=(a,r0,r1,w,col)=>{ x.beginPath(); x.moveTo(128+Math.cos(a-.05)*r0,128+Math.sin(a-.05)*r0); x.quadraticCurveTo(128+Math.cos(a+.16)*(r0+r1)/2,128+Math.sin(a+.16)*(r0+r1)/2,128+Math.cos(a)*r1,128+Math.sin(a)*r1); x.strokeStyle='#f4efe2'; x.lineWidth=w+8; x.stroke(); x.strokeStyle=col; x.lineWidth=w; x.stroke(); };
+      for(let i=0;i<7+l*3;i++){ const a=i*6.283/(7+l*3)+rnd()*.5; stroke(a,44+rnd()*10,82+rnd()*24+l*8,8+rnd()*(10+l*3),l>1&&i%4===0?'#c8322b':'#14161c'); }
+      for(let i=0;i<6+l*5;i++){ const a=rnd()*6.283, d=70+rnd()*52; x.beginPath(); x.arc(128+Math.cos(a)*d,128+Math.sin(a)*d,3+rnd()*7,0,7); x.fillStyle=i%5===0?'#c8322b':'#14161c'; x.fill(); } }},
+  candy:{name:'별사탕',price:1800,rar:'rare',desc:'동글동글한 별과 알사탕이 톡톡 튀어요.',
+    words:{ko:['\uBF45!','\uD1A1!'],en:['POP!','PING!'],ja:['\u30DD\u30F3!','\u30D4\u30F3!'],zh:['\u7830!','\u53EE!'],zht:['\u7830!','\u53EE!']}, ink:'#4a2350', edge:'#ffffff', fill:['#ff5fa8','#43c7ff'], font:'900 {n}px GoRound,Jua,"Comic Sans MS",sans-serif',
+    burst(x,l){ const C=['#ff7ab8','#ffd23f','#62d6ff','#9be564'], star=(cx,cy,r,col,rot)=>{ x.beginPath(); for(let i=0;i<10;i++){ const a=i*Math.PI/5+rot, q=i&1?r*.56:r; x[i?'lineTo':'moveTo'](cx+Math.cos(a)*q,cy+Math.sin(a)*q); } x.closePath(); x.lineJoin='round'; x.strokeStyle='#4a2350'; x.lineWidth=11; x.stroke(); x.fillStyle=col; x.fill(); x.beginPath(); x.arc(cx-r*.16,cy-r*.2,r*.14,0,7); x.fillStyle='#ffffff'; x.fill(); };
+      const n=5+l*2; for(let i=0;i<n;i++){ const a=i*6.283/n-.4, d=76+l*8+(i&1)*14; star(128+Math.cos(a)*d,128+Math.sin(a)*d,22+l*4-(i&1)*8,C[i%4],a); const a2=a+3.14/n; x.beginPath(); x.arc(128+Math.cos(a2)*58,128+Math.sin(a2)*58,8+l*2,0,7); x.strokeStyle='#4a2350'; x.lineWidth=8; x.stroke(); x.fillStyle=C[(i+2)%4]; x.fill(); } }}
+};
+Object.keys(HFX).forEach(id=>ACC_LIST.push({key:'hfx',id,name:HFX[id].name,desc:HFX[id].desc,price:HFX[id].price,rar:HFX[id].rar}));
 Object.keys(BANNERS).filter(id=>BANNERS[id].price>0).forEach(id=>ACC_LIST.push({key:'banner',id,name:BANNERS[id].name,desc:BANNERS[id].desc,price:BANNERS[id].price}));
 // celebrations are switched off (default only): anyone who bought one gets the 핑 back once
 try{ if(!CELE_ON&&!localStorage.getItem('tt3d-mig110c')){ walInit(); let back=0; W.own=W.own.filter(id=>{ const m=/^acc:cele:(.+)$/.exec(id); if(!m) return true; if(CELE[m[1]]) back+=CELE[m[1]].price; return false; }); W.bal+=back; GEAR.forEach(g=>{ delete g.cele; }); walSave(); saveGear(); localStorage.setItem('tt3d-mig110c','1'); } }catch(e){}
@@ -18137,8 +18186,8 @@ function gearSwitch(m){ tryOff(); SHOP.pend=null; $('gear').hidden=true; pvStop(
 // changes your gear: it all goes back when you close the shop, unless you choose 지금 장착 ----
 var SHOP_RCOL_PREV=null;
 const CS={open:false,cat:'rec',sort:'',sel:null,orig:null,timer:0,thumbs:{}};
-const CS_CATS=[['rec','추천'],['blade','블레이드'],['rubber','러버'],['rcol','컬러 러버'],['kit','유니폼'],['shoes','신발'],['socks','양말'],['band','머리 장식'],['shorts','반바지'],['wrist','손목밴드'],['tape','테이프'],['trail','공 꼬리'],['snd','타구음'],['arena','코트 스킨'],['banner','배너']];
-const CS_COL={trail:'#ff8a5c',tape:'#94a3b8',rcol:'#3b82f6',snd:'#f59e0b',cele:'#fb923c',arena:'#2dd4bf',banner:'#eab308',socks:'#38bdf8',blade:'#ffb347',rubber:'#ff5f8f',kit:'#f472b6',shoes:'#4fd1c5',band:'#a78bfa',wrist:'#60a5fa',shorts:'#34d399'};
+const CS_CATS=[['rec','추천'],['blade','블레이드'],['rubber','러버'],['rcol','컬러 러버'],['kit','유니폼'],['shoes','신발'],['socks','양말'],['band','머리 장식'],['shorts','반바지'],['wrist','손목밴드'],['tape','테이프'],['trail','공 꼬리'],['hfx','타격 효과'],['snd','타구음'],['arena','코트 스킨'],['banner','배너']];
+const CS_COL={hfx:'#ff4632',trail:'#ff8a5c',tape:'#94a3b8',rcol:'#3b82f6',snd:'#f59e0b',cele:'#fb923c',arena:'#2dd4bf',banner:'#eab308',socks:'#38bdf8',blade:'#ffb347',rubber:'#ff5f8f',kit:'#f472b6',shoes:'#4fd1c5',band:'#a78bfa',wrist:'#60a5fa',shorts:'#34d399'};
 function csItem(id){
   if(id.startsWith('acc:')){ const a=ACC_LIST.find(x=>accId(x)===id); if(!a) return null;
     const kk=a.kit, own=accOwn(a); return {id,type:'acc',cat:a.key,a,name:trS(a.name),sub:trS(ACC_KEY_NAME[a.key])+(kk&&kk.rar?' · '+trS(K2RAR[kk.rar][0]):''),price:accPrice(a),base:a.price,own,isNew:false,rar:a.rar||kk&&kk.rar,soon:kk&&kk.win&&!own&&!kitWin(kk)?kitNextSale(kk):null,until:kk&&kk.win&&!own&&kitWin(kk)?kitSaleEnd(kk):null}; }
@@ -18578,7 +18627,7 @@ function csDetail(){ const el=$('csDetail'), it=CS.sel&&csItem(CS.sel);
   if(!it){ el.innerHTML=`<p class="csempty">${trS('상품을 누르면 여기서 입혀 보거나 라켓에 붙여 볼 수 있어요.')}</p>`; return; }
   const bar=(l,v)=>v==null||isNaN(v)?'':`<div class="csstat"><span>${trS(l)}</span><i><b style="width:${v*10}%"></b></i><em>${(+v).toFixed(1)}</em></div>`;
   const cmt=it.type!=='acc'?gearCmt(it.x):'';
-  const accHint=it.cat==='kit'?'캐릭터 · 유니폼 › 유니폼에서 언제든 갈아입을 수 있어요.':it.cat==='trail'?'장비 › 공 · 꼬리에서 언제든 바꿀 수 있어요. 컴퓨터와 할 때는 꼬리 가운데 색이 회전을 알려 줘요.':it.cat==='rcol'?'장비 › 러버 색상에서 모든 러버에 자유롭게 고를 수 있어요.':it.cat==='snd'||it.cat==='cele'||it.cat==='arena'||it.cat==='banner'?'캐릭터 · 유니폼 › 포즈 · 연출에서 언제든 바꿀 수 있어요.':'유니폼 › 옷차림에서 언제든 바꿔 입을 수 있어요.';
+  const accHint=it.cat==='kit'?'캐릭터 · 유니폼 › 유니폼에서 언제든 갈아입을 수 있어요.':it.cat==='trail'?'장비 › 공 · 꼬리에서 언제든 바꿀 수 있어요. 컴퓨터와 할 때는 꼬리 가운데 색이 회전을 알려 줘요.':it.cat==='hfx'?'장비 › 공 · 꼬리에서 언제든 바꿀 수 있어요. 센 타구에서 터져요.':it.cat==='rcol'?'장비 › 러버 색상에서 모든 러버에 자유롭게 고를 수 있어요.':it.cat==='snd'||it.cat==='cele'||it.cat==='arena'||it.cat==='banner'?'캐릭터 · 유니폼 › 포즈 · 연출에서 언제든 바꿀 수 있어요.':'유니폼 › 옷차림에서 언제든 바꿔 입을 수 있어요.';
   const st=it.type==='acc'?`<p class="csdesc">${it.a.desc?trS(it.a.desc)+'<br>':''}${it.until?`<b class="cswin">⏳ ${kitDate(it.until)}${trS('까지 판매')}</b><br>`:''}${it.a.kit&&it.a.kit.glow?`<b class="cswin glow">✨ ${trS('은은하게 빛나는 효과')}</b><br>`:''}${it.a.kit?kfxList(it.a.kit):''}<small>${trS(accHint)}</small></p>${it.a.set?csSetRow(it.a):''}`:`<p class="csdesc">${trS(styleOf(it.x))}</p>${cmt?`<p class="cscmt">${trS(cmt)}</p>`:''}${bar('속도',rkTX(it).speed)}${it.type==='rubber'?bar('회전',rkTX(it).spin):''}${bar('안정성',rkTX(it).ctrl)}${itemTraitBox(it.x)}`;
   const ok=W.bal>=it.price;
   el.innerHTML=`<div class="csdh"><img src="${csThumb(it)}" alt=""><div><small>${it.brand&&it.x&&BRAND_LOGO[it.x.brand]?`<img class="bwm2 blk" src="${brandLockUrl(it.x.brand)}" style="--k:${brandLockK(it.x.brand)}" alt="${it.brand}">`:(it.brand||it.sub)}</small><b>${it.name}</b>${it.type!=='acc'?`<em>${it.sub}</em>`:''}</div></div>${st}`+(it.cat==='snd'?`<button class="csreset" data-sndprev="${it.a.id}">🔊 ${trS('타구음 미리 듣기')}</button>`:'')+(it.type==='rubber'?rubThkPick(it):'')+
@@ -18594,7 +18643,7 @@ $('csDetail').addEventListener('click',e=>{ const b=e.target.closest('[data-seti
 function csRestore(g,o){ for(const k of Object.keys(g)) if(!(k in o)) delete g[k]; Object.assign(g,o); }   // keys the try-on added (an outfit slot never set before) go too
 function csPreview(id){ const g=GEAR[0]; csRestore(g,CS.orig); SHOP_RCOL_PREV=null; const it=id&&csItem(id);
   if(it){ if(it.type==='blade') g.blade=id; else if(it.type==='rubber'){ g.fh=id; if(BY_ID[g.blade].grip!=='jp') g.bh=id; } else if(it.cat==='rcol'){ SHOP_RCOL_PREV=it.a.id; g.fhCol=it.a.id; if(g.bhCol!=='black') g.bhCol='black'; } else if(it.cat==='snd'){ g.snd=it.a.id; try{ sPackPreview(it.a.id); }catch(e){} } else g[it.a.key]=it.a.id; }
-  fixColors(g); PV.sw=it&&(it.cat==='arena'||it.cat==='banner'||it.cat==='trail')?{k:it.cat,id:it.a.id}:null; PV.bare=!!(it&&it.type==='blade'); PV.cele=it&&it.cat==='cele'?it.a.id:null; if(PV.ath){ if(PV.cele){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:performance.now()/1000}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } else PV.ath.react=null; } gearTab=it&&it.type==='acc'&&it.cat!=='rcol'&&it.cat!=='snd'?'acc':'blade'; PV.focus=it&&it.type==='acc'&&it.cat!=='kit'?({shoes:[-.08,.72],socks:[.2,.68],band:[1.4,.6],wrist:[.95,.8],shorts:[.78,.78]})[it.a.key]||null:null; if(it&&it.cat==='kit'&&it.a.set) PV.focus=[1.12,.95]; try{ pvRefresh(); }catch(e){} if(it&&it.cat==='kit'&&it.a.set){ PV.th=.42; PV.ph=1.38; PV.last=performance.now(); } { const k=it&&it.cat==='kit'&&KFX_KIT[it.a.id], h=$('csPv'); h.dataset.fx=k?k.mode:0; if(k){ PV.th=Math.PI-.42; PV.ph=1.38; PV.last=performance.now(); } if(k&&k.mode>1) setTimeout(()=>{ if(CS.open&&CS.sel===id) kfxPreview(); },700); } }
+  fixColors(g); PV.sw=it&&(it.cat==='arena'||it.cat==='banner'||it.cat==='trail'||it.cat==='hfx')?{k:it.cat,id:it.a.id}:null; PV.bare=!!(it&&it.type==='blade'); PV.cele=it&&it.cat==='cele'?it.a.id:null; if(PV.ath){ if(PV.cele){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:performance.now()/1000}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } else PV.ath.react=null; } gearTab=it&&it.type==='acc'&&it.cat!=='rcol'&&it.cat!=='snd'?'acc':'blade'; PV.focus=it&&it.type==='acc'&&it.cat!=='kit'?({shoes:[-.08,.72],socks:[.2,.68],band:[1.4,.6],wrist:[.95,.8],shorts:[.78,.78]})[it.a.key]||null:null; if(it&&it.cat==='kit'&&it.a.set) PV.focus=[1.12,.95]; try{ pvRefresh(); }catch(e){} if(it&&it.cat==='kit'&&it.a.set){ PV.th=.42; PV.ph=1.38; PV.last=performance.now(); } { const k=it&&it.cat==='kit'&&KFX_KIT[it.a.id], h=$('csPv'); h.dataset.fx=k?k.mode:0; if(k){ PV.th=Math.PI-.42; PV.ph=1.38; PV.last=performance.now(); } if(k&&k.mode>1) setTimeout(()=>{ if(CS.open&&CS.sel===id) kfxPreview(); },700); } }
 function csEquip(it){ const o=CS.orig; if(it.type==='blade'){ const bid=it.id; setTimeout(()=>{ closeShop(true); rkView='bl'; gearTab='blade'; renderGear(); rkDetail(bid); },0); return; } else if(it.type==='rubber'){ rkAsk(o,BY_ID[o.blade].grip==='jp'?['fh']:['fh','bh'],it.id,()=>{ try{ csPreview(CS.sel); csRender(); }catch(e){} },true); return; } else if(it.cat==='rcol'){ o.fhCol=it.a.id; if(o.bhCol!=='black') o.bhCol='black'; } else { o[it.a.key]=it.a.id; if(it.cat==='snd') try{ sPackPreview(it.a.id); }catch(e){} if(it.cat==='arena') try{ applyArenaSkin(); }catch(e){} if(it.cat==='banner') try{ applyBanner(); }catch(e){} } fixColors(o); try{ saveGear(); }catch(e){} try{ recEvent('gearCh'); }catch(e){} }
 function csModal(html){ const m=$('csModal'); m.innerHTML=html?`<div class="csmbox">${html}</div>`:''; m.hidden=!html; }
 function csConfirm(){ const it=csItem(CS.sel); if(!it||it.own) return; const after=W.bal-it.price;
@@ -20552,6 +20601,7 @@ function csThumb(it){ const k=it.id; if(CS.thumbs[k]) return CS.thumbs[k]; let u
       x.strokeStyle='rgba(255,255,255,.22)'; x.lineWidth=1.5; rr(x,-s/2,-s/2,s,s,6); x.stroke(); x.restore(); };
     sheet('#15171c',28,-14,.1); sheet(hex,-20,12,-.08); url=c.toDataURL(); }
   else if(it.cat==='trail') url=trailPic(it.a.id,S*1.5);
+  else if(it.cat==='hfx') url=hfxPic(it.a.id);
   else if(it.cat==='snd'){ const c=cv(), x=c.getContext('2d'), P=SND_PACKS[it.a.id]||SND_PACKS.std, col=P.col||'#f59e0b';
     const bg=x.createRadialGradient(S/2,S/2,12,S/2,S/2,150); bg.addColorStop(0,col+'55'); bg.addColorStop(1,'rgba(14,18,28,.95)');
     x.fillStyle=bg; rr(x,24,24,S-48,S-48,28); x.fill(); x.strokeStyle=col+'99'; x.lineWidth=3; rr(x,24,24,S-48,S-48,28); x.stroke();
@@ -20628,6 +20678,7 @@ function renderBallTab(g){
     <h4 class="itemhead">공</h4><div class="ballgrid">${BALLS.filter(b=>ballOpen(b)&&!b.reward).map(b=>`<button class="item ballitem" data-ball="${b.id}" aria-pressed="${g.ball===b.id}"><img src="${ballPreview(b.id)}" alt="" width="48" height="48"><b>${b.name}</b><small>${b.desc}</small></button>`).join('')}</div>
     <p class="typenote">스토리 모드에서는 단계마다 정해진 공을 쓰고, 그 단계에 도달하면 그 공을 여기서도 고를 수 있어요. 모든 공에는 회전을 읽을 수 있는 진한 띠가 하나씩 들어 있어요. 한 점을 치르는 동안은 <b>서브하는 사람의 공</b>을 써요.</p>
     <h4 class="itemhead">꼬리 효과</h4><div class="ballgrid">${buyT.map(t=>`<button class="item ballitem" data-trail="${t.id}" aria-pressed="${g.trail===t.id}">${tr(t)}<b>${t.name}</b><small>${t.desc}</small></button>`).join('')}</div>
+    ${Object.keys(HFX).some(id=>accOwn({key:'hfx',id,price:HFX[id].price}))?`<h4 class="itemhead">타격 효과</h4><div class="ballgrid">${[['std','기본','동그란 고리예요.']].concat(Object.keys(HFX).filter(id=>PREVIEW_UNLOCK_ALL||accOwn({key:'hfx',id,price:HFX[id].price})).map(id=>[id,HFX[id].name,HFX[id].desc])).map(([id,n,d])=>`<button class="item ballitem" data-hfx="${id}" aria-pressed="${(HFX[g.hfx]?g.hfx:'std')===id}">${id==='std'?'':`<img class="trpic" src="${hfxPic(id)}" alt="" width="48" height="48">`}<b>${n}</b><small>${d}</small></button>`).join('')}</div>`:''}
     <p class="typenote">꼬리는 <b>내가 친 공</b>에 붙어요. 컴퓨터 대전에서는 꼬리 색이 회전을 알려 줘서 모양만 바뀌고, 사람과 하는 대전에서는 색까지 바뀌어요. 노란색은 찬스볼 표시라 꼬리 색으로 쓰지 않아요.</p>`;
 }
 const kitPrevs={};
@@ -20819,6 +20870,7 @@ function pvFrame(){
   const el=PV.host||$('pv'), w=el.clientWidth, h=el.clientHeight; if(!w||!h) return;
   const sz=PV.r.getSize(new T.Vector2()); if(sz.x!==w||sz.y!==h){ PV.r.setSize(w,h,false); PV.cam.aspect=w/h; PV.cam.updateProjectionMatrix(); }
   const t=performance.now()/1000, dt=Math.min(.05,t-(PV.tPrev||t)); PV.tPrev=t;
+  if(PV.mode==='hfx'&&PV.sw){ hfxShow(PV.sw.id,t,g=>PV.r.render(g.sc,g.cam),w/h); return; }
   if(PV.mode==='trail'&&PV.sw){ trailShow(PV.sw.id,t,g=>PV.r.render(g.sc,g.cam),w/h,g=>{ g.ball.material.map=PV.ball.material.map; }); return; }
   if(PV.cele&&PV.mode==='kit'&&(PV.host||gearTab==='pose')&&(!PV.ath.react||t-PV.ath.react.t0>1.85)){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:t}; }   // celebration preview, on a loop
   if(PV.cele&&PV.mode==='kit'&&!PV.drag){ const tf=Math.PI-.32; PV.th+=(tf-PV.th)*Math.min(1,dt*3.5); }
@@ -20932,6 +20984,7 @@ $('gearItems').addEventListener('click',e=>{ const ks=e.target.closest('[data-sh
     const ar=e.target.closest('[data-arena]'); if(ar){ const g=editGear(); g.arena=ar.dataset.arena; PV.sw={k:'arena',id:g.arena}; saveGear(); try{ applyArenaSkin(); }catch(err){} renderGear(); return; }
     const bn=e.target.closest('[data-banner]'); if(bn){ const g=editGear(); g.banner=bn.dataset.banner; PV.sw={k:'banner',id:g.banner}; saveGear(); try{ applyBanner(); }catch(err){} renderGear(); return; }
     const pc=e.target.closest('[data-pose]'); if(pc&&!pc.disabled){ PV.sw=null; PV.cele=null; if(PV.ath) PV.ath.react=null; const g=editGear(); g.pose=pc.dataset.pose; renderGear(); return; } const oc=e.target.closest('[data-of]'); if(oc){ const g=editGear(); g[oc.dataset.of]=oc.dataset.v; try{ recEvent('outfitCh'); }catch(e){} if(oc.dataset.of==='band'){ PV.headUntil=performance.now()+3000; clearTimeout(PV.headT); PV.headT=setTimeout(()=>{ if(!$('gear').hidden) renderGear(); },3100); } renderGear(); return; } const it=e.target.closest('.item');if(!it)return;
+  if(it.dataset.hfx){ const g=editGear(); if(it.dataset.hfx==='std') delete g.hfx; else g.hfx=it.dataset.hfx; saveGear(); PV.sw=null; renderGear(); return; }
   if((it.dataset.ball||it.dataset.trail||it.dataset.kit)&&it.disabled) return;
   if(it.dataset.ball||it.dataset.trail||it.dataset.kit){ const g=editGear(); if(it.dataset.ball) g.ball=it.dataset.ball; else if(it.dataset.kit){ g.kit=it.dataset.kit; try{ recEvent('kitCh'); }catch(e){} } else g.trail=it.dataset.trail; PV.trSel=it.dataset.trail||null; renderGear(); return; }if(it.disabled) return; if(it.classList.contains('shop')||it.classList.contains('locked')){ tryOn(it.dataset.id); return; } tryOff(); SHOP.pend=null; if(editGear()[gearTab==='blade'?'blade':gearTab]!==it.dataset.id) recEvent('gearCh'); editGear()[gearTab==='blade'?'blade':gearTab]=it.dataset.id; rubBoth(it.dataset.id); renderGear()});
 function rubBoth(id){ if(gearTab==='blade'||rubSide!=='both') return; const g=editGear(), b=BY_ID[g.blade]; if(b&&b.grip==='jp') return; g.fh=id; g.bh=id; fixColors(g); }
@@ -24095,35 +24148,35 @@ function juiceWinner(side){ try{
   if(SET.fx===false||G.mode==='online'||G.mode==='demo'||G.tut||SLO.b) return; const w=1-side; if(isCPU(w)||isRemote(w)) return;
   const P=G.path, i=(P&&P.info)||{}; if(!(i.smash||(P&&P.power>=.4)||i.perf||G.rally>=6)) return;
   const r=rawT(); SLO.a=r; SLO.b=r+.45; }catch(e){} }
-const JU={rings:[],streak:null,prev:null,pt:0};
-const COMIC_INK='#10131f';
-function comicStar(x,cx,cy,r0,r1,n,fill,line){ x.beginPath(); for(let i=0;i<n*2;i++){ const a=i*Math.PI/n-Math.PI/2+.13, r=(i&1?r0:r1*(i%4?.82:1)); x[i?'lineTo':'moveTo'](cx+Math.cos(a)*r,cy+Math.sin(a)*r); } x.closePath();
-  if(line){ x.lineJoin='miter'; x.miterLimit=3; x.strokeStyle=COMIC_INK; x.lineWidth=line; x.stroke(); } x.fillStyle=fill; x.fill(); }
-// three strengths: a small white pop, an orange burst, a red burst with speed lines
-const BURST_TEX=[['#ffffff','#bfe8ff',0],['#ff9a2e','#fff3c4',0],['#ff4632','#ffe25a',1]].map(([out,mid,lines])=>{ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d');
-  if(lines) for(let i=0;i<12;i++){ const a=i*Math.PI/6+.34; x.beginPath(); x.moveTo(128+Math.cos(a)*126,128+Math.sin(a)*126); x.lineTo(128+Math.cos(a-.055)*84,128+Math.sin(a-.055)*84); x.lineTo(128+Math.cos(a+.055)*84,128+Math.sin(a+.055)*84); x.closePath(); x.fillStyle=COMIC_INK; x.fill(); }
-  comicStar(x,128,128,46,lines?92:112,9,out,14); comicStar(x,128,128,30,lines?58:70,9,mid,0);
+const JU={rings:[],bursts:[],streak:null,prev:null,pt:0};
+{ for(let k=0;k<3;k++){ const m=new T.Mesh(new T.RingGeometry(.87,1,40),new T.MeshBasicMaterial({color:0xfff1c4,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}));
+    m.visible=false; m.renderOrder=9; scene.add(m); JU.rings.push({m,t0:0,s:1}); } }
+const HFX_TEX={};
+function hfxBurst(id,l){ const key=id+l; if(HFX_TEX[key]) return HFX_TEX[key]; const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); HFX[id].burst(x,l);
   // the middle stays open so the ball shows through
   x.globalCompositeOperation='destination-out'; x.beginPath(); x.arc(128,128,24,0,7); x.fill(); x.globalCompositeOperation='source-over';
-  return new T.CanvasTexture(c); });
-// the sound word of a really hard hit, lettered like a comic
-const COMIC_WORDS={ko:['\uCF85!','\uBE61!'],en:['BAM!','POW!'],ja:['\u30C9\u30F3!','\u30D0\u30B7\u30C3!'],zh:['\u8F70!','\u556A!'],zht:['\u8F5F!','\u556A!']};
-const WORD_TEX=[], WORD=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false,depthTest:false})); WORD.visible=false; WORD.renderOrder=12; scene.add(WORD);
-function wordTex(i){ if(WORD_TEX[i]) return WORD_TEX[i]; const t=(COMIC_WORDS[LANG]||COMIC_WORDS.en)[i], c=document.createElement('canvas'); c.width=384; c.height=192; const x=c.getContext('2d');
-  x.translate(192,96); x.rotate(-.13); x.transform(1,0,-.18,1,0,0); x.textAlign='center'; x.textBaseline='middle'; x.font='900 104px GoRound,Jua,"Arial Black",sans-serif'; if(x.measureText(t).width>330) x.font='900 76px GoRound,Jua,"Arial Black",sans-serif'; x.lineJoin='round';
-  x.strokeStyle=COMIC_INK; x.lineWidth=30; x.strokeText(t,6,8); x.strokeText(t,0,0); x.strokeStyle='#ffffff'; x.lineWidth=12; x.strokeText(t,0,0); x.fillStyle=i?'#ff9a2e':'#ff4632'; x.fillText(t,0,0);
-  return WORD_TEX[i]=new T.CanvasTexture(c); }
-function comicWord(p,i){ if(SET.fx===false||!p) return; WORD.material.map=wordTex(i); WORD.material.needsUpdate=true; const sx=p.x>0?-1:1;
+  return HFX_TEX[key]=new T.CanvasTexture(c); }
+{ for(let k=0;k<3;k++){ const m=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false}));
+    m.visible=false; m.renderOrder=9; scene.add(m); JU.bursts.push({m,t0:0,s:1}); } }
+const WORD=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false,depthTest:false})); WORD.visible=false; WORD.renderOrder=12; scene.add(WORD);
+function wordTex(id,i){ const key=id+'w'+i; if(HFX_TEX[key]) return HFX_TEX[key]; const P=HFX[id], t=(P.words[LANG]||P.words.en)[i], c=document.createElement('canvas'); c.width=384; c.height=192; const x=c.getContext('2d');
+  x.translate(192,96); x.rotate(-.13); x.transform(1,0,-.18,1,0,0); x.textAlign='center'; x.textBaseline='middle'; let n=110; do{ x.font=P.font.replace('{n}',n); n-=8; }while(x.measureText(t).width>320&&n>44); x.lineJoin=P.square?'miter':'round'; x.miterLimit=2;
+  x.strokeStyle=COMIC_INK; x.lineWidth=30; x.strokeText(t,6,8); x.strokeText(t,0,0); x.strokeStyle=P.edge; x.lineWidth=13; x.strokeText(t,0,0); x.fillStyle=P.fill[i]; x.fillText(t,0,0);
+  return HFX_TEX[key]=new T.CanvasTexture(c); }
+const hfxOf=side=>{ const g=GEAR[side]; return g&&HFX[g.hfx]?g.hfx:null; };
+function comicWord(p,i,id){ if(SET.fx===false||!p||!HFX[id]) return; WORD.material.map=wordTex(id,i); WORD.material.needsUpdate=true; const sx=p.x>0?-1:1;
   WORD.userData={t:performance.now()/1000,x:p.x+sx*.34,y:p.y+.3,z:p.z}; WORD.position.set(WORD.userData.x,WORD.userData.y,p.z); WORD.scale.set(p.z>0?.18:.28,p.z>0?.09:.14,1); WORD.material.opacity=1; WORD.visible=true; }
 // drawn-animation feel: it snaps in a little too big, settles, holds, and is gone
 const comicPop=k=>k<.18?.5+k/.18*.72:k<.34?1.22-(k-.18)/.16*.22:1;
-{ for(let k=0;k<3;k++){ const m=new T.Sprite(new T.SpriteMaterial({map:BURST_TEX[0],transparent:true,depthWrite:false}));
-    m.visible=false; m.renderOrder=9; scene.add(m); JU.rings.push({m,t0:0,s:1}); }
+{
   const g=new T.CylinderGeometry(1,0,1,12,1,true); g.translate(0,-.5,0); g.rotateX(-Math.PI/2);   // apex at the back, open end at the ball
   JU.streak=new T.Mesh(g,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending})); JU.streak.visible=false; JU.streak.renderOrder=7; scene.add(JU.streak); }
-function juiceRing(p,s){ if(SET.fx===false||!p) return; const R=JU.rings.reduce((a,b)=>a.t0<=b.t0?a:b); R.t0=performance.now()/1000; R.s=s; R.m.position.copy(p); R.m.material.map=BURST_TEX[s>1.3?2:s>.7?1:0]; R.m.material.rotation=Math.random()*.8-.4; R.m.material.depthTest=!(p.z>0); R.big=s>2; const c0=Math.min(.6,.1+.24*s)*(p.z>0?.72:1)*.5; R.m.scale.set(c0,c0,1); R.m.material.opacity=1; R.m.visible=true; }
-function juiceTick(){ let any=WORD.visible; for(const R of JU.rings) if(R.m.visible){ any=true; break; } if(!any&&!(JU.streak&&JU.streak.visible)) return; const t=performance.now()/1000;
-  for(const R of JU.rings){ if(!R.m.visible) continue; const a=(t-R.t0)/(R.big?.16:R.s>1?.2:R.s<.6?.14:.18); if(a>=1){ R.m.visible=false; continue; }
+function juiceRing(p,s,id){ if(SET.fx===false||!p) return; const L=HFX[id]?JU.bursts:JU.rings, R=L.reduce((a,b)=>a.t0<=b.t0?a:b); R.t0=performance.now()/1000; R.s=s; R.m.position.copy(p); R.m.material.depthTest=!(p.z>0); R.big=s>2;
+  if(HFX[id]){ R.m.material.map=hfxBurst(id,s>1.3?2:s>.7?1:0); R.m.material.rotation=HFX[id].square?0:Math.random()*.8-.4; const c0=Math.min(.6,.1+.24*s)*(p.z>0?.72:1)*.5; R.m.scale.set(c0,c0,1); R.m.material.opacity=1; } R.m.visible=true; }
+function juiceTick(){ let any=WORD.visible; for(const R of JU.rings) if(R.m.visible){ any=true; break; } for(const R of JU.bursts) if(R.m.visible){ any=true; break; } if(!any&&!(JU.streak&&JU.streak.visible)) return; const t=performance.now()/1000;
+  for(const R of JU.rings){ if(!R.m.visible) continue; const a=(t-R.t0)/(R.big?.14:R.s>1?.17:R.s<.6?.16:.24); if(a>=1){ R.m.visible=false; continue; }
+    const sc=(.03+.17*easeOut(a))*R.s; R.m.scale.set(sc,sc,sc); R.m.quaternion.copy(camera.quaternion); R.m.material.opacity=(R.big?.4:R.s<.6?.45:.85)*(1-a)*(1-a); }
+  for(const R of JU.bursts){ if(!R.m.visible) continue; const a=(t-R.t0)/(R.big?.16:R.s>1?.2:R.s<.6?.14:.18); if(a>=1){ R.m.visible=false; continue; }
     const sc=Math.min(.6,.1+.24*R.s)*(R.m.position.z>0?.72:1)*comicPop(a); R.m.scale.set(sc,sc,1); R.m.material.opacity=a<.7?1:.55; }
   if(WORD.visible){ const u=WORD.userData, a=(t-u.t)/.42; if(a>=1) WORD.visible=false; else { const sc=(u.z>0?.36:.56)*comicPop(a*1.4); WORD.scale.set(sc,sc*.5,1); WORD.position.y=u.y+.05*a; WORD.material.opacity=a<.78?1:.5; } }
   if(JU.streak&&JU.streak.visible) JU.streak.visible=false; }
@@ -24139,7 +24192,7 @@ function svImpact(tt,b,q,pw){
   flashAt(b,perfect,FWD[side]);
   if(SET.fx===false||G.mode==='demo'||q==='poor') return;
   const big=perfect?1:hum?.62:.45;
-  juiceRing(b,perfect?1.15:.62);
+  juiceRing(b,perfect?1.15:.62,hfxOf(side));
   if(G.mode!=='online'&&!HSTOP.to){ const r=rawT(); HSTOP.from=r; HSTOP.to=r+(perfect?(hum?.038:.03):hum?.024:.014); }
   if(hum){ const kx=(tt.curl||0)*(side?-1:1); G.shake={t0:performance.now()/1000,dur:perfect?.11:.06,amp:perfect?.024:.01,kx:kx*(perfect?.012:.005),ky:-(perfect?.01:.004)}; }
   // spin swirl: a bright arc spinning round the ball the way the ball spins
@@ -24277,7 +24330,7 @@ function finStep(t){
   if(FIN.ph==='replay'){ const r=FIN.rp, R=FIN.rec, dt=clamp(c-FIN.lc,0,.05); FIN.lc=c; const t1=r.t; r.t=Math.min(r.b,r.t+dt*finRate(r,r.t));
     while(r.i<R.length-2&&R[r.i+1].t<=r.t) r.i++; const A=R[r.i], B=R[r.i+1], k=clamp((r.t-A.t)/Math.max(1e-4,B.t-A.t),0,1); finPut(A,B,k);
     ball.visible=A.on; ball.position.copy(A.b).lerp(B.b,k); ball.scale.setScalar(1.35); finRim(true); if(A.on){ G.trailPts.push(ball.position.clone()); if(G.trailPts.length>TRAIL_N) G.trailPts.shift(); }
-    for(const e of r.ev) if(e.t>t1&&e.t<=r.t) try{ sound(e.type,e.o); if(e.type==='racket') juiceRing(e.o.p,.6); }catch(x){}
+    for(const e of r.ev) if(e.t>t1&&e.t<=r.t) try{ sound(e.type,e.o); if(e.type==='racket') juiceRing(e.o.p,.6,hfxOf(e.o.side)); }catch(x){}
     const left=(r.b-r.t)/finRate(r,r.t); if(!r.out&&left<FIN_T.wipe/2){ r.out=true; FIN.wipe=c; }
     if(r.t>=r.b-1e-4){ finEnd(); return; } }
 }
