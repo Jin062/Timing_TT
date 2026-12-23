@@ -12699,10 +12699,10 @@ function kfxTile(){ if(KFX_TILE) return KFX_TILE; const t=KFX_TILE=new T.Texture
 // the moving print: runs inside the players' own cel shader (see celHook). mk: how far a pixel is from the shirt's ground colour
 const KFX_DECL='uniform float kT; uniform vec3 kA; uniform vec3 kB; uniform vec3 kG; uniform sampler2D kX;\n';
 const KFX_GLSL=[,
-  `float mk=smoothstep(.02,.12,distance(cb,kG)); float fr=dot(normal,normalize(vViewPosition));
-   float ip=6.2832*(fr*1.3+vUv.x*2.+vUv.y*.9+kT*.05); vec3 ir=mix(mix(kA,vec3(.10,.55,1.),.5+.5*sin(ip)),vec3(1.,.36,.80),pow(.5+.5*cos(ip*.5+1.),6.)); float sw=fract(vUv.y*.8+vUv.x*2.-kT*.17), bn=pow(max(0.,1.-abs(sw-.5)*7.),2.);
+  `float mk=.35+.65*smoothstep(.0,.35,distance(cb,kG)); float fr=dot(normal,normalize(vViewPosition));
+   float ip=6.2832*(fr*1.3+vUv.x*2.+vUv.y*.9+kT*.05); vec3 ir=mix(mix(kA,vec3(.10,.55,1.),.5+.5*sin(ip)),vec3(1.,.36,.80),pow(.5+.5*cos(ip*.5+1.),2.5)); ir=mix(ir,vec3(1.,.74,.34),.75*pow(.5+.5*sin(ip*.5+2.6),8.)); float sw=fract(vUv.y*.8+vUv.x*2.-kT*.17), bn=pow(max(0.,1.-abs(sw-.5)*7.),2.);
    float nk=1.-smoothstep(.55,.8,min(cb.r,min(cb.g,cb.b))), b2=pow(max(0.,1.-abs(fract(sw+.38)-.5)*13.),2.);
-   cb=mix(cb,cb*.7+ir*.52,mk*.85*nk); kE=nk*((mk*.42+.12)*bn*mix(ir,vec3(.9,.85,1.),.45)+(mk*.4+.08)*b2*ir+mk*ir*.05);`,
+   cb=mix(cb,mix(kG*.6,cb,.7)+ir*.62,mk*.95*nk); kE=nk*((mk*.62+.10)*bn*mix(ir,vec3(.9,.85,1.),.45)+(mk*.4+.08)*b2*ir+mk*ir*.05);`,
   `float mk=smoothstep(.10,.34,distance(cb,kG)); float ph=vUv.y*1.9-kT*.42+sin(vUv.x*25.13)*.10, w=pow(.5+.5*sin(6.2832*ph),5.);
    kE=mk*(w*kA*.85+(.10+.05*sin(kT*2.1))*kB); cb=mix(cb,cb*1.12,mk);`,
   `vec2 p=vUv*vec2(4.,2.)+normal.xy*.16; vec3 n1=texture2D(kX,p*.5+vec2(kT*.012,-kT*.008),-2.5).rgb, n2=texture2D(kX,p*.75-vec2(kT*.017,kT*.005)+.37,-2.5).rgb, st=texture2D(kX,p*1.5+vec2(0.,kT*.006)).rgb;
@@ -12712,7 +12712,7 @@ const KFX_GLSL=[,
    float gl=fract(vUv.x*2.+vUv.y*.6-kT*.11); kE+=sil*pow(max(0.,1.-abs(gl-.5)*9.),2.)*.8*mix(kA,vec3(1.),.6);`];
 function kfxCloth(pl,k){ const F=kfxOf(k), c=h=>new T.Color(h).convertSRGBToLinear();
   const u=F?{mode:F.mode,kT:KFX_T,kA:{value:c(F.a)},kB:{value:c(F.b)},kG:{value:new T.Color(k.base)},kX:{value:F.mode===3?kfxTile():null}}:null;
-  const M=[pl.m.torso.material,pl.m.sleeveR.material,pl.m.sleeveL.material]; if(F&&F.mode===3) M.push(pl.m.shorts.material,pl.m.shortL.material);
+  const M=[pl.m.torso.material,pl.m.sleeveR.material,pl.m.sleeveL.material]; if(F&&F.mode!==2) M.push(pl.m.shorts.material,pl.m.shortL.material);
   for(const m of [pl.m.torso.material,pl.m.sleeveR.material,pl.m.sleeveL.material,pl.m.shorts.material,pl.m.shortL.material]){ const v=u&&M.includes(m)&&m.map?u:null, w=m.__kfx; if(v&&w&&w.mode===v.mode){ for(const q of ['kA','kB','kG','kX']) w[q].value=v[q].value; continue; }   // same shader: its uniforms stay bound, so change what they hold
     if((w||null)!==v){ m.__kfx=v; m.needsUpdate=true; } }
   pl.kfx=kfxAura(k); const mode=pl.kfx&&pl.kfx.aura||''; if(pl.fxA&&pl.fxA.id!==mode){ kfxFree(pl.fxA); pl.fxA=null; } }
@@ -12736,14 +12736,18 @@ function kfxMake(pl,F){
         vec3 hv=normalize(d*1.2+vec3(cos(th),sd.y*2.-1.,sin(th))*.9)*(.10+.26*sd.z);
         float sp=.30+.62*sd.z, tw=th+age*(1.6+sd.y*1.8); vec3 bv=vec3(cos(tw)*sp*(.35+ease*.65),(.15+sd.y*1.9)*ease,sin(tw)*sp*(.35+ease*.65));
         vec3 p=o+mix(hv*ease,bv,big); vA=e>=1.?0.:(1.-e)*smoothstep(0.,.08,e+.04)*step(sd.w,mix(.42,1.,big)); vS=sd.y; vR=${F.shape?'(sd.z-.5)*.9':'th+age*mix(6.,2.2,big)*(sd.z-.5)'};
-        vec4 q=projectionMatrix*modelViewMatrix*vec4(p,1.); gl_Position=vA>0.?q:vec4(2.,2.,2.,1.); gl_PointSize=min(64.,px*projectionMatrix[1][1]*mix(${F.shape?'.115,.150':'.052,.066'},big)*(.5+sd.w)/q.w); }`,u);
+        vec4 q=projectionMatrix*modelViewMatrix*vec4(p,1.); gl_Position=vA>0.?q:vec4(2.,2.,2.,1.); gl_PointSize=min(64.,px*projectionMatrix[1][1]*mix(${F.shape?'.115,.150':'.085,.066'},big)*(.5+sd.w)/q.w); }`,u);
     const p=new T.Points(bg,m); p.frustumCulled=false; p.renderOrder=7; p.visible=false; p.raycast=()=>{}; g.add(p); return {p,u,t0:-9}; };
   A.hit=burst(); A.big=burst();
   // the floor under a won point: one ring opening out
   A.wave=add(new T.PlaneGeometry(2.6,2.6).rotateX(-Math.PI/2),kfxMat(`void main(){ vec2 q=vU*2.-1.; float r=length(q), e=w, R=.12+.8*(1.-exp(-e*3.)), d=abs(r-R), l=smoothstep(.10,0.,d)*step(r,R)+smoothstep(.016,0.,d)*1.2, f=(1.-smoothstep(.5,1.,e))*smoothstep(1.,.8,r); vec3 c=mix(b,a,smoothstep(.3,.9,r)); gl_FragColor=vec4(c*l*f,l*f*.4); }`,null,{t:KFX_T,k:{value:1},w:{value:1},a:U.a,b:U.b}),3); A.wave.visible=false;
-  if(F.shape) A.fire=add(new T.CylinderGeometry(.66,.50,.95,40,1,true).translate(0,.475,0),kfxMat(`float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); float m=24.; vec2 j=vec2(mod(i.x+1.,m),i.y+1.); i.x=mod(i.x,m); return mix(mix(h1(i.x+i.y*31.),h1(j.x+i.y*31.),f.x),mix(h1(i.x+j.y*31.),h1(j.x+j.y*31.),f.x),f.y); }
-      void main(){ vec2 p=vec2(vU.x*12.,vU.y*2.4-t*2.6); float n=n2(p)*.62+n2(vec2(vU.x*24.,vU.y*5.-t*4.4))*.38, H=smoothstep(0.,.16,w)*(1.-smoothstep(.45,1.25,w)), e=n*1.35-vU.y/max(.02,H)*.95-.02-.35*(1.-smoothstep(0.,.10,vU.y)), v=smoothstep(0.,.34,e)*step(.02,H)*smoothstep(.12,.55,vF);
-        vec3 c=mix(b*.85,mix(a,vec3(1.,.92,.58),smoothstep(.55,1.15,e)),smoothstep(.06,.55,e)); v*=.9; gl_FragColor=vec4(c*v,v*.88); }`.replace('float n2','varying float vF; float n2'),'varying vec2 vU; varying float vF; void main(){ vU=uv; vec4 q=modelViewMatrix*vec4(position,1.); vF=abs(dot(normalize(normalMatrix*normal),normalize(q.xyz))); gl_Position=projectionMatrix*q; }',{t:KFX_T,k:{value:1},w:{value:0},a:U.a,b:U.b}),5), A.fire.visible=false;
+  if(F.shape) A.fire=add(new T.CylinderGeometry(.92,.60,1.9,48,1,true).translate(0,.95,0),kfxMat(`float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); float m=24.; vec2 j=vec2(mod(i.x+1.,m),i.y+1.); i.x=mod(i.x,m); return mix(mix(h1(i.x+i.y*31.),h1(j.x+i.y*31.),f.x),mix(h1(i.x+j.y*31.),h1(j.x+j.y*31.),f.x),f.y); }
+      void main(){ vec2 p=vec2(vU.x*12.,vU.y*3.4-t*2.6); float n=n2(p)*.62+n2(vec2(vU.x*24.,vU.y*8.-t*4.6))*.38, H=smoothstep(0.,.16,w)*(1.-smoothstep(.6,1.4,w))*mix(.22,1.,smoothstep(.62,-.15,vB)), e=n*1.35-vU.y/max(.02,H)*.95-.02-.35*(1.-smoothstep(0.,.10,vU.y)), v=smoothstep(0.,.34,e)*step(.02,H)*smoothstep(.12,.55,vF);
+        vec3 c=mix(b*.85,mix(a,vec3(1.,.92,.58),smoothstep(.55,1.15,e)),smoothstep(.06,.55,e)); v*=.9; gl_FragColor=vec4(c*v,v*.88); }`.replace('float n2','varying float vF; varying float vB; float n2'),'varying vec2 vU; varying float vF; varying float vB; void main(){ vU=uv; vec3 nw=normalize(mat3(modelMatrix)*vec3(position.x,0.,position.z)); vec3 cw=cameraPosition-modelMatrix[3].xyz; cw.y=0.; vB=dot(nw,normalize(cw)); vec4 q=modelViewMatrix*vec4(position,1.); vF=abs(dot(normalize(normalMatrix*normal),normalize(q.xyz))); gl_Position=projectionMatrix*q; }',{t:KFX_T,k:{value:1},w:{value:0},a:U.a,b:U.b}),5), A.fire.visible=false;
+  if(F.shape){ const n=22, q=new Float32Array(n*4), z=new Float32Array(n*3), e=new T.BufferGeometry(); for(let i=0;i<q.length;i++) q[i]=Math.random(); e.setAttribute('position',new T.BufferAttribute(z,3)); e.setAttribute('sd',new T.BufferAttribute(q,4));   // embers that keep rising off the shirt
+    A.emb=new T.Points(e,kfxMat(`varying float vA; varying float vS; void main(){ vec2 q=gl_PointCoord*2.-1.; float y=.5-q.y*.5, wv=sin(y*6.-t*11.+vS*30.)*.24*y, x=abs(q.x+wv)/(.55*sqrt(max(0.,1.-y))*smoothstep(-.02,.3,y)+.001), v=smoothstep(1.,.1,x)*smoothstep(1.,.7,y); vec3 c=mix(b,mix(a,vec3(1.,.9,.55),smoothstep(.75,1.,v)),smoothstep(.1,.8,v)); gl_FragColor=vec4(c*v,v*.85)*vA; }`,
+      `attribute vec4 sd; uniform float t; uniform float k; uniform float px; varying float vA; varying float vS; void main(){ float f=fract(sd.x+t*(.32+.30*sd.z)), th=sd.y*6.2832+sin(t*.8+sd.w*6.)*.4, R=.22+.12*sd.w+.10*f; vec3 p=vec3(cos(th)*R,.62+sd.w*.5+f*.62,sin(th)*R*.8); vS=sd.y; vA=k*smoothstep(0.,.15,f)*smoothstep(1.,.45,f);
+        vec4 q=projectionMatrix*modelViewMatrix*vec4(p,1.); gl_Position=q; gl_PointSize=min(48.,px*projectionMatrix[1][1]*(.045+.055*sd.z)*(1.-.45*f)/q.w); }`,U)); A.emb.frustumCulled=false; A.emb.renderOrder=6; A.emb.raycast=()=>{}; g.add(A.emb); }
   if(F.aura==='cosmos') kfxCosmos(A,add,U);
   (pl.root&&pl.root.parent||scene).add(g); return A; }
 function kfxCosmos(A,add,U){
@@ -12781,7 +12785,7 @@ function kfxCosmos(A,add,U){
   const quad=(p,uv,kd,at)=>{ const b0=P.length/3; for(let i=0;i<4;i++){ P.push(p[i][0],p[i][1],0); UV.push(uv[i][0],uv[i][1]); K.push(kd,Array.isArray(at)?at[i]:at); } I.push(b0,b0+1,b0+2,b0,b0+2,b0+3); }, SQ=[[0,0],[1,0],[1,1],[0,1]];
   const seg=(p,q,at0,at1,wd)=>{ const dx=q[0]-p[0], dy=q[1]-p[1], l=Math.hypot(dx,dy)||1, nx=-dy/l*wd, ny=dx/l*wd; quad([[p[0]-nx,p[1]-ny],[p[0]+nx,p[1]+ny],[q[0]+nx,q[1]+ny],[q[0]-nx,q[1]-ny]],SQ,0,[at0,at0,at1,at1]); };
   const star=(p,r,at)=>quad([[p[0]-r,p[1]-r],[p[0]+r,p[1]-r],[p[0]+r,p[1]+r],[p[0]-r,p[1]+r]],SQ,1,at);
-  const arm=[[.05,-.02],[.17,.20],[.34,.36],[.54,.43]], tip=[[1.06,.74],[1.13,.52],[1.10,.31],[1.01,.13],[.87,-.01],[.70,-.10],[.52,-.14],[.34,-.13]];
+  const arm=[[.13,-.10],[.21,.15],[.34,.36],[.54,.43]], tip=[[1.06,.74],[1.13,.52],[1.10,.31],[1.01,.13],[.87,-.01],[.70,-.10],[.52,-.14],[.34,-.13]];
   const on=u=>{ const x=Math.min(2.999,u*3), i=Math.floor(x), f=x-i; return [arm[i][0]+(arm[i+1][0]-arm[i][0])*f,arm[i][1]+(arm[i+1][1]-arm[i][1])*f]; };
   for(const s of [-1,1]){ const f=([x,y])=>[x*s,y]; arm.forEach((p,i)=>{ if(i) seg(f(arm[i-1]),f(p),(i-1)*.12,i*.12,.0065); star(f(p),.04+.012*i,i*.12); });
     tip.forEach((p,i)=>{ const u=1-i*.125, r=on(u), at=u*.36, dx=p[0]-r[0], dy=p[1]-r[1], wd=.075, m=[r[0]+dx*.62,r[1]+dy*.62];   // one feather: a leaf from the arm to its star
@@ -12791,15 +12795,16 @@ function kfxCosmos(A,add,U){
   const wu={t:KFX_T,k:{value:0},w:{value:0},a:U.a,b:U.b};
   A.wing=add(wg,kfxMat(`varying vec2 vK; varying vec2 vP; void main(){ float on=smoothstep(vK.y,vK.y+.12,w*1.0); vec3 c=mix(a,b,clamp(length(vP)*.9,0.,1.)); float v,al;
       if(vK.x<.5){ v=smoothstep(.0,.5,min(vU.x,1.-vU.x)*2.); c=mix(c,vec3(1.),.45); al=.55; } else if(vK.x<1.5){ vec2 q=vU*2.-1.; float r=length(q); v=max(smoothstep(.34,.1,r),pow(max(0.,1.-abs(q.x*q.y)*30.),3.)*smoothstep(1.,.05,r)); v*=.8+.2*sin(t*5.+vP.x*20.); c=mix(c,vec3(1.),.7*v); al=.6; }
-      else { float ed=pow(abs(vU.y-.5)*2.,2.), sh=.75+.25*sin(t*1.7+vP.x*9.+vP.y*7.); vec3 f=mix(mix(vec3(.13,.05,.40),vec3(.42,.14,.78),vU.x),vec3(.10,.46,.92),smoothstep(.55,1.,vU.x)*.7)*(.75+.35*sh)+c*ed*.35+a*.25*pow(sh,4.); gl_FragColor=vec4(f,1.)*.84*on*k; return; } gl_FragColor=vec4(c*v,v*al)*on*k; }`,
-    `attribute vec2 kd; uniform float w; varying vec2 vU; varying vec2 vK; varying vec2 vP; void main(){ vU=uv; vK=kd; vP=position.xy; float op=.35+.65*(1.-exp(-w*4.)); vec3 p=position*.86; float x=abs(p.x), an=(1.-op)*1.1; p.x*=mix(.55,1.,op); p.y+=x*(op-1.)*.8; p.z=-x*x*.22; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,wu),6); A.wu=wu; A.wing.visible=false; }
+      else { float ed=pow(abs(vU.y-.5)*2.,2.), sh=.75+.25*sin(t*1.7+vP.x*9.+vP.y*7.); vec3 f=mix(mix(vec3(.13,.05,.40),vec3(.42,.14,.78),vU.x),vec3(.10,.46,.92),smoothstep(.55,1.,vU.x)*.7)*(.75+.35*sh)*(.82+.30*smoothstep(.2,.9,abs(fract(vU.x*11.-abs(vU.y-.5)*5.)-.5)*2.))+c*ed*.45+a*.25*pow(sh,4.); gl_FragColor=vec4(f,1.)*.84*on*k; return; } gl_FragColor=vec4(c*v,v*al)*on*k; }`,
+    `attribute vec2 kd; uniform float w; varying vec2 vU; varying vec2 vK; varying vec2 vP; void main(){ vU=uv; vK=kd; vP=position.xy; float op=.35+.65*(1.-exp(-w*4.)); vec3 p=position*.80; float x=abs(p.x), an=(1.-op)*1.1; p.x*=mix(.55,1.,op); p.y+=x*(op-1.)*.8; p.z=-x*x*.22; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,wu),6); A.wu=wu; A.wing.visible=false; }
 // one step for one player. calm: 1 while the ball is in play, 0 between points
 function kfxStep(pl,t,dt,calm,px,hide){
   const F=pl.kfx; if(!F||F.mode<2){ if(pl.fxA) pl.fxA.g.visible=false; return; }
   const A=pl.fxA||(pl.fxA=kfxMake(pl,F)), U=A.U; A.g.visible=!hide&&(!pl.root||pl.root.visible!==false); if(!A.g.visible) return; U.px.value=px;
   for(const B of [A.hit,A.big]){ const a=t-B.t0; B.p.visible=a>=0&&a<2; B.u.age.value=a; }
   const wa=t-A.big.t0; A.wave.visible=wa>=0&&wa<1; if(A.wave.visible) A.wave.material.uniforms.w.value=wa;
-  if(A.fire){ A.fire.visible=wa>=0&&wa<1.25; if(A.fire.visible){ A.fire.material.uniforms.w.value=wa; A.fire.position.set(pl.pos.x,0,pl.pos.z); } }
+  if(A.fire){ A.fire.visible=wa>=0&&wa<1.4; if(A.fire.visible){ A.fire.material.uniforms.w.value=wa; A.fire.position.set(pl.pos.x,0,pl.pos.z); } }
+  if(A.emb){ const q=pl.m.torso.position; A.s+=((calm>.5?.25:1)-A.s)*Math.min(1,dt*4); U.k.value=A.s*(SET.fx===false?.4:1); A.emb.position.set(q.x,q.y-1.02,q.z); }
   if(!A.ring) return;
   const to=pl.m.torso, foot=pl.pos, e=(x,v,s)=>x+(v-x)*Math.min(1,dt*s), won=wa>=0&&wa<2.6;
   A.s=e(A.s,1-calm,calm>.5?7:2.6); const s=smooth(clamp(A.s,0,1)); A.x=A.x==null?foot.x:e(A.x,foot.x,14); A.z=A.z==null?foot.z:e(A.z,foot.z,14);
