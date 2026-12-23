@@ -9293,7 +9293,7 @@ class Athlete{
     const tg=L.r0.clone().lerp(want,k), dtl=clamp(t-(this._frT==null?t-1/60:this._frT),1/240,.05); this._frT=t; const dl=tg.sub(this.reach).multiplyScalar(1-Math.exp(-34*dtl)); if(dl.length()>5*dtl) dl.setLength(5*dtl); this.reach.add(dl); this.reachV.set(0,0,0); return true;
   }
   pose(t,dt,speed){
-    if(CEL.on&&((this._cel=(this._cel||0)+1)%30===1)) celSync(this);
+    if(CEL.on&&((this._cel=(this._cel||0)+1)%30===1||this._cel===2)) celSync(this);   // (the 2nd step too: sleeves and shorts get their own surface at the end of the 1st, and their outlines must follow)
     const tw=this.bodyTurn(t,dt), yaw=this.yaw+tw, hy=this.hip+tw*.45;
     const rH=this.ry(this.r,hy), fH=this.ry(this.f,hy), rT=this.ry(this.r,yaw), fT=this.ry(this.f,yaw);
     // lean into acceleration (horizontal), like a body bracing against its own momentum
