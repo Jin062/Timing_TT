@@ -149,7 +149,7 @@ def moon():
     contin(K); move(K,g); print('moon at',g,'hit',n/FPS+.98+.12)
     J=cat([{q:d[q] for q in K} for d in(A,K)]); return [contin(J)],s,dict(cut=n/FPS)
 def wall():
-    s,n=rate_map(15.40,17.88,[(15.72,16.58,1.22,.1),(16.78,16.83,.25,.09),(17.02,17.98,1.18,.12)]); A=mclip('89_04-spins-flips-stand-on-one-hand.glb',s,15.2,0,True); contin(A)
+    s,n=rate_map(15.40,17.88,[(15.72,16.58,1.30,.1),(16.78,16.83,.36,.08),(17.00,17.98,1.24,.12)]); A=mclip('89_04-spins-flips-stand-on-one-hand.glb',s,15.2,0,True); contin(A)
     ro=sm((s-16.80)/.25)[:,None]; A['uR']=nrm(A['uR']*(1-ro)+ro*tgtv([-.88,.05,.35])); A['fR']=nrm(A['fR']*(1-ro)+ro*tgtv([-.62,.62,.35])); A['hand']=slerp(A['hand'],np.repeat(m2q(rot(.2,.2,.75)[None]),n,0),ro)   # the racket arm stays out: this is a stand on one hand
     B=q2m(A['body']); hand=A['P']+B[:,:,1]*.405+A['sl']*.188+A['uL']*.29+A['fL']*.28; w=sm((s-15.66)/.16)*(1-sm((s-17.30)/.14)); i,j=np.searchsorted(s,[15.80,17.32]); to=hand[i:j].mean(0)*[1,0,1]+[0,.052,0]
     v=(to-hand)*w[:,None]; j1=np.searchsorted(s,17.44); v[j:]=v[j][None]*(w[j:]/max(w[j],1e-6))[:,None]; v[:,1]+=np.where(w<1,0,0); 
@@ -163,13 +163,14 @@ def wall():
     # cut while rising and turning; the racket arm sweeps over the head as the name goes on, then the arms fold
     wR=(-.30,.02,-.52); wL=(.31,.05,.5)
     lo=spec((-.10,.80,-.05),body=(.18,.42,.05),sl=.20,R=((-.52,.30,.20),(-.5,-1,-.3)),L=((.62,.42,.20),(.5,-1,-.2)),hand=((-.6,.7,.3),(.3,0,1)),head=(-.12,-.25,0),fR=wR,fL=wL)
-    s1=spec((-.16,.86,.0),body=(-.04,.30,.16),sl=.20,R=((-.62,.66,.12),(-.5,-1,-.2)),L=((.40,.10,.24),(1,-.5,-.3)),hand=((-.62,.78,.0),(.2,.1,1)),head=(-.08,.10,-.05),fR=wR,fL=wL)
-    s2=spec((.20,.86,.0),body=(-.05,-.36,-.21),sl=-.26,R=((.24,.87,.24),(-1,-.1,.5)),L=((.42,.04,.10),(1,-.3,-.4)),hand=((.70,.71,.0),(.1,.1,1)),head=(-.10,-.12,.05),fR=wR,fL=wL)
-    # the finish: both arms flung up under the name, chest out, pumped once
-    eR=(-.36,.04,-.60); eL=(.37,.06,.60)
-    V_=lambda y,p,a,hd:spec((-.02,y,-.03),body=(p,.05,.02),sl=.04,R=((-.60*a,.50+.22*a,.08),(-.5,-1,-.25)),L=((.60*a,.50+.22*a,.10),(.5,-1,-.25)),hand=((-.50,.86,.02),(.25,.1,1)),head=hd,fR=eR,fL=eL)
-    cr=V_(.893,-.16,1.,(-.16,.02,.0)); dn=V_(.845,.03,.72,(.06,.02,.0)); nod=V_(.900,-.18,1.03,(-.14,-.06,.0))
-    g=np.array([-.10,0,-.60]); k=act(start(A,g),int(1.95*FPS),[(0,lo,17,.9,.26,.09,dict(L=0,R=.20)),(.30,s1,14,.85,.2,0),(.56,s2,11,.95,.2,0),(1.02,cr,17,.62,.16,.05),(1.38,dn,24,.8,.1,0),(1.50,nod,22,.55,.1,0)],vel(A))
+    s1=spec((-.24,.87,.0),body=(-.04,.22,.20),sl=.20,R=((-.70,.62,.10),(-.5,-1,-.2)),L=((.44,.16,.20),(1,-.5,-.3)),hand=((-.70,.70,.0),(.2,.1,1)),head=(-.10,.40,.0),fR=wR,fL=wL)
+    # a long side step under the name, the racket held high the whole way: the body carries it along the wall
+    fR2=(-.30,.0,-.55); fL2=(.66,.07,.70)
+    s2=spec((.36,.84,.0),body=(-.06,-.20,-.20),sl=-.18,R=((.02,.955,.10),(-1,-.1,.25)),L=((.50,.10,-.02),(.6,-.8,-.5)),hand=((.30,.95,.0),(.1,.1,1)),head=(-.16,-.40,.0),fR=fR2,fL=fL2)
+    # the finish: an archer's pose. The racket is drawn back to the chest, the free arm shoots up at the name, weight back on one bent leg
+    def bow(x,y,ro,a,hd): return spec((x,y,-.02),body=(-.04,-.22,ro),sl=-.16,R=((-.20,.40,.27),(-1,.12,-.35)),L=((.188+.44*a,.405+.36*a,.06),(.3,-1,-.2)),hand=((.62,.76,.18),(-.2,-.1,1)),head=hd,fR=fR2,fL=fL2)
+    cr=bow(-.13,.78,.24,1.,(-.12,-.46,.0)); dn=bow(-.06,.765,.14,.97,(-.02,-.38,.0)); nod=bow(-.15,.79,.27,1.,(-.14,-.50,.0))
+    g=np.array([-.10,0,-.60]); k=act(start(A,g),int(2.08*FPS),[(0,lo,17,.9,.26,.09,dict(L=0,R=.20)),(.30,s1,15,.85,.2,0),(.56,s2,11,.95,.26,.05,dict(L=.04,R=.10)),(1.12,cr,18,.60,.12,0),(1.46,dn,24,.8,.1,0),(1.58,nod,22,.55,.1,0)],vel(A))
     move(k,g); J=cat([{q:d[q] for q in k} for d in(A,k)]); return [contin(J)],s,dict(cut=n/FPS)
 def flip():
     """the back flip as before; from the landing on one single movement: the knees give, he comes up out of the crouch looking for the racket, reaches, and the catch itself swings into the last pose"""

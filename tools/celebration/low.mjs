@@ -1,0 +1,6 @@
+// low quality frame time of every win celebration against the usual scene, and that a key ends it
+import { start, open } from '/home/user/Timing_TT/tests/game/harness.mjs';
+const app=await start(), g=await open(app,{width:960,height:540});
+console.log(JSON.stringify(await g.run(()=>{ __begin({mode:'cpu',lv:1}); __play(.3); SET.quality='low'; applySettings(); const ids=['none',...Object.keys(FIN_SHOP)], T_={}, gl=renderer.getContext(), px=new Uint8Array(4); ids.forEach(i=>T_[i]=[]);
+ for(let k=0;k<2;k++) for(const id of ids){ if(FIN.on) finEnd(); window.__WC=id; G.score=[11,7]; G.phase='over'; G.winner=0; finStart('match',0); FIN.clip=null; const T0=CLOCK; for(const t of id==='none'?[.3,.8,1.3,1.9]:[.3,1,1.6,2.3,3,3.7]){ const r0=renderer.render; renderer.render=()=>{}; while(CLOCK<T0+t){ CLOCK+=1/60; tick(); } renderer.render=r0; tick(); for(let i=0;i<3;i++){ const a=performance.now(); tick(); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px); T_[id].push(performance.now()-a); } } }
+ const med=a=>a.sort((x,y)=>x-y)[a.length>>1], b=med(T_.none), R={none:b.toFixed(0)+'ms'}; ids.slice(1).forEach(i=>{ R[i]=Math.round(med(T_[i])/b*100)+'% worst '+Math.round(Math.max(...T_[i])/b*100)+'%'; }); return R; }))); console.log(g.errors); await app.close();
