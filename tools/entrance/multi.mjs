@@ -1,7 +1,7 @@
 // many looks in one page each: node multi.mjs <out> <w> <h> '<json list of {kit,q,left,body,name,venue}>'
 import { start, open } from '/home/user/Timing_TT/tests/game/harness.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs'; import { execSync } from 'node:child_process';
-const [out,w,h,L]=[process.argv[2],+process.argv[3],+process.argv[4],JSON.parse(process.argv[5])], TS=[.5,1.6,3.3,4.2];
+const [out,w,h,L]=[process.argv[2],+process.argv[3],+process.argv[4],JSON.parse(process.argv[5])], TS=[.5,1.4,2.33,3.6];
 const app=await start(), ctx=await app.browser.newContext({viewport:{width:w,height:h},locale:'ko-KR'}), g=await open(app,{context:ctx,width:w,height:h}); execSync(`rm -rf ${out}.d`); mkdirSync(out+'.d',{recursive:true}); let i=0;
 await g.run(()=>{ window.__begin({mode:'cpu',lv:1}); walInit(); W.own.push('acc:ent:walk'); __play(.2); window.__r0=renderer.render; renderer.render=()=>{}; });
 for(const o of L){ await g.run(o=>{ SET.quality=o.q||'high'; applySettings(); if(o.venue){ SET.venue=o.venue; applyVenue(o.venue); } GEAR[0].kit=o.kit||'basic-red'; GEAR[0].body=o.body||'M'; GEAR[0].hand=o.left?'L':'R'; GEAR[0].ent='walk'; applyKits(); try{ applyPaddleLook(0); }catch(e){} players[0].setGearHand(!!o.left); $('n0').textContent=o.name||'탁구왕민트'; },o); await g.page.waitForTimeout(500);
