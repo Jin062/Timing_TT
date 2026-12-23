@@ -3,7 +3,7 @@ import { start, open } from '/home/user/Timing_TT/tests/game/harness.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs'; import { execSync } from 'node:child_process';
 const O=JSON.parse(process.argv[2]); const {out,w=640,h=360,venue='champ',q='high',t0=0,t1=3.8,step=.1,cols=6,kit=null,js='',wc='flip',dpr=1,frames=false,strip=true}=O;
 const app=await start(); const ctx=await app.browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:dpr,locale:'ko-KR'}); const g=await open(app,{context:ctx,width:w,height:h});
-await g.run((venue,q,kit,js,wc)=>{ window.__WC=wc; window.__begin({mode:'cpu',lv:1}); SET.quality=q; SET.venue=venue; applySettings(); applyVenue(venue); if(kit){ GEAR[0].kit=kit; } if(js) eval(js); __play(.4); },venue,q,kit,js,wc);
+await g.run((venue,q,kit,js,wc)=>{ window.__WC=wc; window.__begin({mode:'cpu',lv:1}); SET.quality=q; SET.venue=venue; applySettings(); applyVenue(venue); if(kit){ GEAR[0].kit=kit; applyKits(); } if(js) eval(js); __play(.4); },venue,q,kit,js,wc);
 await g.page.waitForTimeout(1500);
 await g.run(()=>{ const r0=renderer.render; renderer.render=()=>{}; window.__r0=r0; __play(1.2,()=>G.phase==='flight'); G.score=[11,7]; G.phase='over'; G.winner=0; updateBoard(); finStart('match',0); FIN.clip=null; window.__T0=CLOCK; });
 const n=Math.round((t1-t0)/step)+1; const dir=out+'.d'; execSync(`rm -rf ${dir}`); mkdirSync(dir,{recursive:true}); const info=[];
