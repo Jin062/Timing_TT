@@ -7511,7 +7511,8 @@ const RIBBON=(()=>{
         uCore:{value:new T.Color(0xfff6e5)},
         uOpacity:{value:0},
         uCoreMix:{value:0.35},
-        uHeadFade:{value:1.0}
+        uHeadFade:{value:1.0},
+        uCel:{value:0}
       },
       vertexShader:`
         varying vec2 vUv;
@@ -7525,6 +7526,7 @@ const RIBBON=(()=>{
         uniform float uOpacity;
         uniform float uCoreMix;
         uniform float uHeadFade;
+        uniform float uCel;
         varying vec2 vUv;
         void main(){
           float across = abs(vUv.y - 0.5) * 2.0;
@@ -7534,6 +7536,12 @@ const RIBBON=(()=>{
           float core = pow(max(0.0, 1.0 - across), 2.8) * smoothstep(0.22, 0.96, vUv.x) * uCoreMix;
           vec3 col = mix(uColor, uCore, clamp(core, 0.0, 0.92));
           float alpha = edge * tail * headSoft * uOpacity;
+          if (uCel > 0.5) {
+            float body = step(across, 0.58), ink = step(across, 0.86) - body;
+            float fade = floor(clamp(tail * 1.25, 0.0, 1.0) * 3.0 + 0.7) / 3.0 * step(0.06, vUv.x);
+            col = mix(mix(uColor, uCore, step(across, 0.22) * step(0.5, vUv.x) * step(0.05, uCoreMix)), vec3(0.04, 0.05, 0.1), ink);
+            alpha = (body + ink * 0.85) * fade * headSoft * clamp(uOpacity * 1.3, 0.0, 0.95);
+          }
           if (alpha < 0.004) discard;
           gl_FragColor = vec4(col, alpha);
         }`,
@@ -7620,8 +7628,9 @@ function drawTrail(style,tc,t,on){
     ballMat.color.setHex(ball.position.z<-.1&&(g=>!g||!g.ball||g.ball==='orange')(GEAR[1-(G.receiver||0)])?0xffb860:0xffffff);
     const coreCol=isInk?0x262936:(ball.position.z<-.2)?0xffa330:(boost>.45||spdK>.65)?0xfff3c8:0xffffff;
     const colUse=isInk?0x1b1e29:tc;
+    RIBBON.outer.mat.uniforms.uCel.value=style==='basic'&&!isInk?1:0;
     updateRibbonMesh(RIBBON.outer,RIBBON.pts,n,halfW,.82,colUse,coreCol,outerOp,isInk?.15:(.28+.38*spdK+.24*boost),headFade);
-    const farK=ball.position.z<-.2, coreOp=(!isInk&&!isBead&&(farK||spdK>.18||boost>.1))?clamp((farK?.5:.14)+.38*spdK+.26*boost,0,.8):0;
+    const farK=ball.position.z<-.2, coreOp=(style!=='basic'&&!isInk&&!isBead&&(farK||spdK>.18||boost>.1))?clamp((farK?.5:.14)+.38*spdK+.26*boost,0,.8):0;
     updateRibbonMesh(RIBBON.core,RIBBON.pts,n,halfW*.44,1.15,tc,0xffffff,coreOp,.85,Math.max(.55,headFade));
   } else {
     RIBBON.outer.mesh.visible=false;
@@ -7671,21 +7680,25 @@ const land=new T.Mesh(new T.RingGeometry(.035,.055,32),landMat); land.rotation.x
 const landUnder=new T.Mesh(new T.RingGeometry(.029,.063,32),new T.MeshBasicMaterial({color:0x0a0e1e,transparent:true,opacity:0,depthWrite:false})); landUnder.position.z=-.0005; landUnder.renderOrder=-1; land.add(landUnder);
 // three shapes, white with a dark edge: topspin an arrow head that shoots forward, backspin a bar that stops dead,
 // sidespin a hook that swings off to the side the ball breaks to
-const KICK_TEX=['top','cut','side'].map(k=>{ const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'); x.lineCap=x.lineJoin='round';
-  const path=()=>{ x.beginPath(); if(k==='top'){ x.moveTo(30,62); x.lineTo(64,24); x.lineTo(98,62); x.moveTo(30,102); x.lineTo(64,64); x.lineTo(98,102); }
-    else if(k==='cut'){ x.moveTo(30,46); x.lineTo(98,46); x.moveTo(30,86); x.lineTo(98,86); }
-    else { x.moveTo(42,108); x.bezierCurveTo(40,54,58,28,98,34); x.moveTo(98,34); x.lineTo(78,18); x.moveTo(98,34); x.lineTo(82,56); } };
-  x.strokeStyle='rgba(10,14,30,.85)'; x.lineWidth=k==='cut'?32:26; path(); x.stroke(); x.strokeStyle='#ffffff'; x.lineWidth=k==='cut'?18:13; path(); x.stroke(); return new T.CanvasTexture(c); });
-const kickMark=new T.Mesh(new T.PlaneGeometry(.29,.29),new T.MeshBasicMaterial({map:KICK_TEX[0],transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide})); kickMark.rotation.order='YXZ'; kickMark.rotation.x=-Math.PI/2; kickMark.visible=false; scene.add(kickMark);
+const KICK_TEX={};
+function kickTex(k,hex){ const key=k+hex; if(KICK_TEX[key]) return KICK_TEX[key]; const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'); x.lineCap=x.lineJoin='round';
+  const path=()=>{ x.beginPath(); if(k===0){ x.moveTo(34,64); x.lineTo(64,32); x.lineTo(94,64); x.moveTo(34,98); x.lineTo(64,66); x.lineTo(94,98); }
+    else if(k===1){ x.moveTo(34,48); x.lineTo(94,48); x.moveTo(34,82); x.lineTo(94,82); }
+    else { x.moveTo(44,104); x.bezierCurveTo(42,56,58,34,94,38); x.moveTo(94,38); x.lineTo(76,22); x.moveTo(94,38); x.lineTo(80,58); } };
+  const line=(col,w)=>{ x.strokeStyle=col; x.lineWidth=w; path(); x.stroke(); };
+  const dashes=(col,w)=>{ x.strokeStyle=col; x.lineWidth=w; x.beginPath(); for(const [a,b,c2,d] of [[8,70,20,68],[120,70,108,68],[16,112,27,101],[112,112,101,101]]){ x.moveTo(a,b); x.lineTo(c2,d); } x.stroke(); };
+  dashes('#10131f',13); line('#10131f',k===1?34:30); dashes('#ffffff',5); line('#'+hex.toString(16).padStart(6,'0'),k===1?19:16); x.save(); x.translate(-2,-3); line('#ffffff',5); x.restore();
+  return KICK_TEX[key]=new T.CanvasTexture(c); }
+const kickMark=new T.Mesh(new T.PlaneGeometry(.29,.29),new T.MeshBasicMaterial({map:kickTex(0,0xff6a3d),transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide})); kickMark.rotation.order='YXZ'; kickMark.rotation.x=-Math.PI/2; kickMark.visible=false; scene.add(kickMark);
 function kickShow(a,b,info,t){ if(Math.abs(b.x)>TW/2||Math.abs(b.z)>HALF) return; const dx=b.x-a.x, dz=b.z-a.z, L=Math.hypot(dx,dz)||1, top=(info&&info.top)||0, side=info&&info.kind==='side'?Math.sign(info.curl||0):0;
-  const k=side?2:top<-.3?1:0; kickMark.material.map=KICK_TEX[k]; kickMark.material.color.setHex((SET.cvd?SPIN_CVD:{drive:0xff6a3d,cut:0x9fe4ff,side:0xc58bff})[['drive','cut','side'][k]]||0xffffff); kickMark.userData={t,x:b.x,z:b.z,fx:dx/L,fz:dz/L,k,side};
+  const k=side?2:top<-.3?1:0; kickMark.material.map=kickTex(k,(SET.cvd?SPIN_CVD:{drive:0xff6a3d,cut:0x49b6ff,side:0xb56bff})[['drive','cut','side'][k]]||0xffffff); kickMark.userData={t,x:b.x,z:b.z,fx:dx/L,fz:dz/L,k,side};
   kickMark.rotation.y=k===2?0:Math.atan2(-dx,-dz); kickMark.rotation.x=k===2?-1.2:k===1?-1.1:-1.25; kickMark.visible=true; }
 function kickTick(t){ if(!kickMark.visible) return; const u=kickMark.userData, k=(t-u.t)/.34; if(k>=1||k<0){ kickMark.visible=false; return; }
   const e=1-(1-k)*(1-k), run=u.k===0?.2*e:u.k===1?-.01:.08*e, sd=u.side*.14*e;
   // the hook is drawn curling to the walker's right; mirrored for the other side
   const flip=u.k===2&&u.side*Math.sign(camera.position.z||1)<0?-1:1;
   const far=1+.55*clamp((camera.position.z*u.z<0?Math.abs(camera.position.z-u.z)-3:0)/2,0,1);   // readable on the far half too
-  kickMark.position.set(u.x+u.fx*run+sd,TH+(u.k===2?.045:.03),u.z+u.fz*run); kickMark.scale.set((u.k===2?.75:1)*far*flip*(u.k===1?1.2-.3*e:1+.15*e),(u.k===2?.75:1)*far*(u.k===0?1+.5*e:1),1); kickMark.material.opacity=Math.min(1,1.6*(1-k)); }
+  kickMark.position.set(u.x+u.fx*run+sd,TH+(u.k===2?.045:.03),u.z+u.fz*run); kickMark.scale.set((u.k===2?.75:1)*far*flip*(u.k===1?1.2-.3*e:1+.15*e),(u.k===2?.75:1)*far*(u.k===0?1+.5*e:1),1); kickMark.scale.multiplyScalar(comicPop(k)); kickMark.material.opacity=k<.76?1:.5; }
 // Tactical Open-Court Target Zone (2 lightweight flat Basic meshes on opponent table half)
 const tactRingG=new T.Group(); tactRingG.visible=false; tactRingG.renderOrder=6;
 const tactRingMat=new T.MeshBasicMaterial({color:0x4ce6ff,transparent:true,opacity:.78,side:T.DoubleSide,depthWrite:false});
@@ -15299,7 +15312,7 @@ function hitFx(side,perfect,power,smash,p,dir,kind,atkTier=0){
     const isPow=smash||power>=.45||atkTier>=2;
     G.shake={t0:performance.now()/1000,dur:smash?.085:isPow?.068:.052,amp:smash?.028:isPow?.016:.008,kx:kx*(smash?.022:isPow?.013:.007),ky:ky*(smash?.014:isPow?.009:.005)};
     if(G.mode!=='online'&&!HSTOP.to){ const r=rawT(); HSTOP.from=r; HSTOP.to=r+(smash?.07:power>=.5?.044:atkTier>=2?.026:hum?.014:0); }
-    juiceRing(p,smash?1.15:isPow?.92:.4);
+    juiceRing(p,smash?1.15:isPow?.92:.4); if(smash) comicWord(p,0);
     sound('impact',{p,v:smash?.62:isPow?.38:.2});
     if(SET.quality!=='low') sparks(p,smash?16:isPow?10:5,smash?0xffe08a:0xfff0cc,smash?2.8:2.1,dir);
     return;
@@ -15309,7 +15322,7 @@ function hitFx(side,perfect,power,smash,p,dir,kind,atkTier=0){
     juiceRing(p,kind==='cut'?.4:atkTier>=1?.88:.74); sound('impact',{p,v:atkTier>=1?.36:.28}); return; }
   G.shake={t0:performance.now()/1000,dur:big?.12:.08,amp:smash?.05:big?.04:.024,kx:kx*(smash?.032:big?.026:.016),ky:ky*(smash?.02:big?.016:.01)};
   if(G.mode!=='online') { const r=rawT(); HSTOP.from=r; HSTOP.to=r+(smash?.09:big?.065:power>=.5?.05:.038); }
-  juiceRing(p,big?1.5:1.15); sound('impact',{p,v:smash?1:big?.8:.54});
+  juiceRing(p,big?1.5:1.15); if(big) comicWord(p,smash?0:1); sound('impact',{p,v:smash?1:big?.8:.54});
   if(smash&&SET.fx!==false){ const q=p.clone(); setTimeout(()=>juiceRing(q,2.4),50); sparks(q,26,0xffe08a,3.4,dir); }
 }
 function flashAt(p,perfect,dir,v=.4){flash.position.copy(p);flash.userData.t=now();flash.userData.v=v;flashMat.color.setHex(perfect?0xffd25c:0xffffff);
@@ -23953,14 +23966,36 @@ function juiceWinner(side){ try{
   const P=G.path, i=(P&&P.info)||{}; if(!(i.smash||(P&&P.power>=.4)||i.perf||G.rally>=6)) return;
   const r=rawT(); SLO.a=r; SLO.b=r+.45; }catch(e){} }
 const JU={rings:[],streak:null,prev:null,pt:0};
-{ for(let k=0;k<3;k++){ const m=new T.Mesh(new T.RingGeometry(.87,1,40),new T.MeshBasicMaterial({color:0xfff1c4,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}));
+const COMIC_INK='#10131f';
+function comicStar(x,cx,cy,r0,r1,n,fill,line){ x.beginPath(); for(let i=0;i<n*2;i++){ const a=i*Math.PI/n-Math.PI/2+.13, r=(i&1?r0:r1*(i%4?.82:1)); x[i?'lineTo':'moveTo'](cx+Math.cos(a)*r,cy+Math.sin(a)*r); } x.closePath();
+  if(line){ x.lineJoin='miter'; x.miterLimit=3; x.strokeStyle=COMIC_INK; x.lineWidth=line; x.stroke(); } x.fillStyle=fill; x.fill(); }
+// three strengths: a small white pop, an orange burst, a red burst with speed lines
+const BURST_TEX=[['#ffffff','#bfe8ff',0],['#ff9a2e','#fff3c4',0],['#ff4632','#ffe25a',1]].map(([out,mid,lines])=>{ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d');
+  if(lines) for(let i=0;i<12;i++){ const a=i*Math.PI/6+.34; x.beginPath(); x.moveTo(128+Math.cos(a)*126,128+Math.sin(a)*126); x.lineTo(128+Math.cos(a-.055)*84,128+Math.sin(a-.055)*84); x.lineTo(128+Math.cos(a+.055)*84,128+Math.sin(a+.055)*84); x.closePath(); x.fillStyle=COMIC_INK; x.fill(); }
+  comicStar(x,128,128,46,lines?92:112,9,out,14); comicStar(x,128,128,30,lines?58:70,9,mid,0);
+  // the middle stays open so the ball shows through
+  x.globalCompositeOperation='destination-out'; x.beginPath(); x.arc(128,128,24,0,7); x.fill(); x.globalCompositeOperation='source-over';
+  return new T.CanvasTexture(c); });
+// the sound word of a really hard hit, lettered like a comic
+const COMIC_WORDS={ko:['\uCF85!','\uBE61!'],en:['BAM!','POW!'],ja:['\u30C9\u30F3!','\u30D0\u30B7\u30C3!'],zh:['\u8F70!','\u556A!'],zht:['\u8F5F!','\u556A!']};
+const WORD_TEX=[], WORD=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false,depthTest:false})); WORD.visible=false; WORD.renderOrder=12; scene.add(WORD);
+function wordTex(i){ if(WORD_TEX[i]) return WORD_TEX[i]; const t=(COMIC_WORDS[LANG]||COMIC_WORDS.en)[i], c=document.createElement('canvas'); c.width=384; c.height=192; const x=c.getContext('2d');
+  x.translate(192,96); x.rotate(-.13); x.transform(1,0,-.18,1,0,0); x.textAlign='center'; x.textBaseline='middle'; x.font='900 104px GoRound,Jua,"Arial Black",sans-serif'; if(x.measureText(t).width>330) x.font='900 76px GoRound,Jua,"Arial Black",sans-serif'; x.lineJoin='round';
+  x.strokeStyle=COMIC_INK; x.lineWidth=30; x.strokeText(t,6,8); x.strokeText(t,0,0); x.strokeStyle='#ffffff'; x.lineWidth=12; x.strokeText(t,0,0); x.fillStyle=i?'#ff9a2e':'#ff4632'; x.fillText(t,0,0);
+  return WORD_TEX[i]=new T.CanvasTexture(c); }
+function comicWord(p,i){ if(SET.fx===false||!p) return; WORD.material.map=wordTex(i); WORD.material.needsUpdate=true; const sx=p.x>0?-1:1;
+  WORD.userData={t:performance.now()/1000,x:p.x+sx*.34,y:p.y+.3,z:p.z}; WORD.position.set(WORD.userData.x,WORD.userData.y,p.z); WORD.scale.set(p.z>0?.18:.28,p.z>0?.09:.14,1); WORD.material.opacity=1; WORD.visible=true; }
+// drawn-animation feel: it snaps in a little too big, settles, holds, and is gone
+const comicPop=k=>k<.18?.5+k/.18*.72:k<.34?1.22-(k-.18)/.16*.22:1;
+{ for(let k=0;k<3;k++){ const m=new T.Sprite(new T.SpriteMaterial({map:BURST_TEX[0],transparent:true,depthWrite:false}));
     m.visible=false; m.renderOrder=9; scene.add(m); JU.rings.push({m,t0:0,s:1}); }
   const g=new T.CylinderGeometry(1,0,1,12,1,true); g.translate(0,-.5,0); g.rotateX(-Math.PI/2);   // apex at the back, open end at the ball
   JU.streak=new T.Mesh(g,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending})); JU.streak.visible=false; JU.streak.renderOrder=7; scene.add(JU.streak); }
-function juiceRing(p,s){ if(SET.fx===false||!p) return; const R=JU.rings.reduce((a,b)=>a.t0<=b.t0?a:b); R.t0=performance.now()/1000; R.s=s; R.m.position.copy(p); R.m.material.depthTest=!(p.z>0); R.big=s>2; R.m.visible=true; }
-function juiceTick(){ let any=false; for(const R of JU.rings) if(R.m.visible){ any=true; break; } if(!any&&!(JU.streak&&JU.streak.visible)) return; const t=performance.now()/1000;
-  for(const R of JU.rings){ if(!R.m.visible) continue; const a=(t-R.t0)/(R.big?.14:R.s>1?.17:R.s<.6?.16:.24); if(a>=1){ R.m.visible=false; continue; }
-    const sc=(.03+.17*easeOut(a))*R.s; R.m.scale.set(sc,sc,sc); R.m.quaternion.copy(camera.quaternion); R.m.material.opacity=(R.big?.4:R.s<.6?.45:.85)*(1-a)*(1-a); }
+function juiceRing(p,s){ if(SET.fx===false||!p) return; const R=JU.rings.reduce((a,b)=>a.t0<=b.t0?a:b); R.t0=performance.now()/1000; R.s=s; R.m.position.copy(p); R.m.material.map=BURST_TEX[s>1.3?2:s>.7?1:0]; R.m.material.rotation=Math.random()*.8-.4; R.m.material.depthTest=!(p.z>0); R.big=s>2; const c0=Math.min(.6,.1+.24*s)*(p.z>0?.72:1)*.5; R.m.scale.set(c0,c0,1); R.m.material.opacity=1; R.m.visible=true; }
+function juiceTick(){ let any=WORD.visible; for(const R of JU.rings) if(R.m.visible){ any=true; break; } if(!any&&!(JU.streak&&JU.streak.visible)) return; const t=performance.now()/1000;
+  for(const R of JU.rings){ if(!R.m.visible) continue; const a=(t-R.t0)/(R.big?.16:R.s>1?.2:R.s<.6?.14:.18); if(a>=1){ R.m.visible=false; continue; }
+    const sc=Math.min(.6,.1+.24*R.s)*(R.m.position.z>0?.72:1)*comicPop(a); R.m.scale.set(sc,sc,1); R.m.material.opacity=a<.7?1:.55; }
+  if(WORD.visible){ const u=WORD.userData, a=(t-u.t)/.42; if(a>=1) WORD.visible=false; else { const sc=(u.z>0?.36:.56)*comicPop(a*1.4); WORD.scale.set(sc,sc*.5,1); WORD.position.y=u.y+.05*a; WORD.material.opacity=a<.78?1:.5; } }
   if(JU.streak&&JU.streak.visible) JU.streak.visible=false; }
 
 // ---- serve impact (1.4.265, patch_svimpact) ----
