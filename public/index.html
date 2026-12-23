@@ -1966,6 +1966,7 @@ html[lang="ja"],html[lang="zh"],html[lang="zh-Hant"],html[lang="zht"]{--ttD:"GoR
 .csdh{display:flex;gap:10px;align-items:center}.csdh img{width:58px;height:58px;border-radius:12px;background:#fff}.csdh div{display:flex;flex-direction:column;min-width:0}
 .csdh small{color:#ffb36b;font-size:11px;font-weight:800}.csdh b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.csdh em{font-style:normal;color:rgba(255,255,255,.6);font-size:12px}
 .csdesc{margin:0;color:rgba(255,255,255,.75);font-size:12px;line-height:1.5}
+.csfin{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin:8px 0}
 .csstat{display:grid;grid-template-columns:44px 1fr 30px;align-items:center;gap:6px;font-size:12px}.csstat span{color:rgba(255,255,255,.7)}.csstat i{height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.csstat i b{display:block;height:100%;background:linear-gradient(90deg,#ffd25c,#ff8a4c)}.csstat em{font-style:normal;font-weight:800;text-align:right}
 .csbuy{margin-top:4px;padding:12px;border:0;border-radius:14px;background:linear-gradient(180deg,#ffe066,#ffb31a);color:#4a2600;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 4px 0 #c47a00}.csbuy:hover{filter:brightness(1.06)}.csbuy:active{transform:translateY(2px);box-shadow:0 2px 0 #c47a00}
 .csbuy:disabled{filter:grayscale(.8) brightness(.8);cursor:not-allowed}.csbuy.own{background:linear-gradient(180deg,#7ee0a8,#2fa866);color:#063a1c;box-shadow:0 4px 0 #1d7a45}
@@ -17920,6 +17921,9 @@ OUTFIT.socks.filter(x=>x.price).forEach(o=>{ if(!ACC_LIST.some(a=>a.key==='socks
   .forEach(c=>ACC_LIST.push({key:'rcol',...c}));
 Object.keys(SND_PACKS).filter(id=>SND_PACKS[id].price>0).forEach(id=>ACC_LIST.push({key:'snd',id,name:SND_PACKS[id].name,desc:SND_PACKS[id].desc,price:SND_PACKS[id].price}));
 ACC_LIST.sort((a,b)=>{ const r=x=>!x.set?2:/^(cat|bucket|ronin|pilot|halo|bear)$/.test(x.set)?0:1; return r(a)-r(b); });   // the sets first
+// win celebrations: played for the winner at the end of a match (staged by WC, further down)
+const FIN_SHOP={flip:{name:'라켓 던지고 공중제비',desc:'라켓을 던져 올리고 뒤로 한 바퀴 돌아 받아 내요. 유니폼 색 깃발에 내 이름이 걸려요.',price:6000,col:'#e5484d'}};
+ACC_KEY_NAME.fin='승리 세리머니'; Object.keys(FIN_SHOP).forEach(id=>ACC_LIST.push({key:'fin',id,name:FIN_SHOP[id].name,desc:FIN_SHOP[id].desc,price:FIN_SHOP[id].price}));
 if(CELE_ON) Object.keys(CELE).forEach(id=>ACC_LIST.push({key:'cele',id,name:CELE[id].name,desc:CELE[id].desc,price:CELE[id].price}));
 Object.keys(ARENA_SKINS).filter(id=>ARENA_SKINS[id].price>0).forEach(id=>ACC_LIST.push({key:'arena',id,name:ARENA_SKINS[id].name,desc:ARENA_SKINS[id].desc,price:ARENA_SKINS[id].price}));
 Object.keys(BANNERS).filter(id=>BANNERS[id].price>0).forEach(id=>ACC_LIST.push({key:'banner',id,name:BANNERS[id].name,desc:BANNERS[id].desc,price:BANNERS[id].price}));
@@ -17953,7 +17957,7 @@ function accBar(){ const b=$('shopBar'), a=SHOP.acc&&ACC_LIST.find(x=>accId(x)==
   $('accBuy').onclick=()=>{ if(!accBuy(a)) return; SHOP.try=null; editGear()[a.key]=a.id; SHOP.acc=null; recEvent('gearCh'); renderGear(); }; }
 function renderAccTab(g){
   try{ if(PV.ath) PV.ath.vpose=null; }catch(e){}
-  const sw=a=>a.key==='rcol'?`<i class="accsw" style="background:${RCOL[a.id]||'#3b82f6'}"></i>`:a.key==='snd'?`<i class="accsw" style="background:${(SND_PACKS[a.id]||{}).col||'#f59e0b'}"></i>`:a.key==='arena'?`<i class="accsw" style="background:${((ARENA_SKINS[a.id]||{}).sw||['#1c2028'])[0]}"></i>`:a.key==='banner'?`<i class="accsw" style="background:${((BANNERS[a.id]||{}).sw||['#c9a85c'])[0]}"></i>`:a.key==='cele'?`<i class="accsw" style="background:#fb923c"></i>`:a.key==='socks'?`<i class="accsw" style="background:${a.c}"></i>`:a.key==='shoes'?`<i class="accsw shoe" style="--c:${a.up};--c2:${a.flash}"></i>`:a.key==='band'?`<i class="accsw band" style="--c:${a.c}"></i>`:a.key==='wrist'?`<i class="accsw wrist ${a.id}"></i>`:`<i class="accsw shorts" style="--c:${a.id}"></i>`;
+  const sw=a=>a.key==='rcol'?`<i class="accsw" style="background:${RCOL[a.id]||'#3b82f6'}"></i>`:a.key==='snd'?`<i class="accsw" style="background:${(SND_PACKS[a.id]||{}).col||'#f59e0b'}"></i>`:a.key==='arena'?`<i class="accsw" style="background:${((ARENA_SKINS[a.id]||{}).sw||['#1c2028'])[0]}"></i>`:a.key==='banner'?`<i class="accsw" style="background:${((BANNERS[a.id]||{}).sw||['#c9a85c'])[0]}"></i>`:a.key==='cele'||a.key==='fin'?`<i class="accsw" style="background:${a.key==='fin'?FIN_SHOP[a.id].col:'#fb923c'}"></i>`:a.key==='socks'?`<i class="accsw" style="background:${a.c}"></i>`:a.key==='shoes'?`<i class="accsw shoe" style="--c:${a.up};--c2:${a.flash}"></i>`:a.key==='band'?`<i class="accsw band" style="--c:${a.c}"></i>`:a.key==='wrist'?`<i class="accsw wrist ${a.id}"></i>`:`<i class="accsw shorts" style="--c:${a.id}"></i>`;
   const card=a=>{ const own=accOwn(a), pr=accPrice(a), deal=pr<a.price;
     return `<button class="item ballitem accitem${own?' own':''}${SHOP.acc===accId(a)?' pend':''}" data-acc="${accId(a)}" aria-pressed="${g[a.key]===a.id}">${sw(a)}<b>${trS(a.name)}</b><small>${own?trS('보유 중'):(deal?`<s>${fmtP(a.price)}</s> `:'')+fmtP(pr)}</small></button>`; };
   $('gearItems').innerHTML=Object.keys(ACC_KEY_NAME).map(k=>`<h4 class="itemhead">${trS(ACC_KEY_NAME[k])}</h4><div class="ballgrid accgrid">${ACC_LIST.filter(a=>a.key===k&&!accOff(a)).map(card).join('')}</div>`).join('')+
@@ -17973,8 +17977,8 @@ function gearSwitch(m){ tryOff(); SHOP.pend=null; $('gear').hidden=true; pvStop(
 // changes your gear: it all goes back when you close the shop, unless you choose 지금 장착 ----
 var SHOP_RCOL_PREV=null;
 const CS={open:false,cat:'rec',sort:'',sel:null,orig:null,timer:0,thumbs:{}};
-const CS_CATS=[['rec','추천'],['blade','블레이드'],['rubber','러버'],['rcol','컬러 러버'],['kit','유니폼'],['shoes','신발'],['socks','양말'],['band','머리 장식'],['shorts','반바지'],['wrist','손목밴드'],['tape','테이프'],['snd','타구음'],['arena','코트 스킨'],['banner','배너']];
-const CS_COL={tape:'#94a3b8',rcol:'#3b82f6',snd:'#f59e0b',cele:'#fb923c',arena:'#2dd4bf',banner:'#eab308',socks:'#38bdf8',blade:'#ffb347',rubber:'#ff5f8f',kit:'#f472b6',shoes:'#4fd1c5',band:'#a78bfa',wrist:'#60a5fa',shorts:'#34d399'};
+const CS_CATS=[['rec','추천'],['blade','블레이드'],['rubber','러버'],['rcol','컬러 러버'],['kit','유니폼'],['shoes','신발'],['socks','양말'],['band','머리 장식'],['shorts','반바지'],['wrist','손목밴드'],['tape','테이프'],['fin','승리 세리머니'],['snd','타구음'],['arena','코트 스킨'],['banner','배너']];
+const CS_COL={tape:'#94a3b8',rcol:'#3b82f6',snd:'#f59e0b',fin:'#e5484d',cele:'#fb923c',arena:'#2dd4bf',banner:'#eab308',socks:'#38bdf8',blade:'#ffb347',rubber:'#ff5f8f',kit:'#f472b6',shoes:'#4fd1c5',band:'#a78bfa',wrist:'#60a5fa',shorts:'#34d399'};
 function csItem(id){
   if(id.startsWith('acc:')){ const a=ACC_LIST.find(x=>accId(x)===id); if(!a) return null;
     const kk=a.kit, own=accOwn(a); return {id,type:'acc',cat:a.key,a,name:trS(a.name),sub:trS(ACC_KEY_NAME[a.key])+(kk&&kk.rar?' · '+trS(K2RAR[kk.rar][0]):''),price:accPrice(a),base:a.price,own,isNew:false,rar:kk&&kk.rar,soon:kk&&kk.win&&!own&&!kitWin(kk)?kitNextSale(kk):null,until:kk&&kk.win&&!own&&kitWin(kk)?kitSaleEnd(kk):null}; }
@@ -18402,7 +18406,7 @@ function csRender(){ if(!CS.open) return; walInit();
   const all=csAll(); let h='';
   if(CS.cat==='rec'){ const deals=dealsToday().map(csItem).filter(Boolean);
     h+=`<div class="csbanner"><div class="csbtxt"><span class="csbtag">WEEKLY DEAL</span><b>${trS('이번 주 특가')} <em>-30%</em></b><span class="cstime">⏰ <i id="csTime">${csUntilMidnight()}</i> ${trS('남음')}</span></div><div class="csbcards">${deals.map(it=>csCard(it,true)).join('')}</div></div>`;
-    const ord={kit:0,rcol:.4,snd:.45,cele:.5,arena:.55,banner:.6,shoes:1,socks:1.5,band:2,shorts:3,wrist:4}, fresh=all.filter(i=>i.type==='acc'&&!i.own).sort((a,b)=>(ord[a.cat]??9)-(ord[b.cat]??9)||b.price-a.price).filter((it,i,A)=>A.findIndex(z=>z.cat===it.cat)===i||i%3===0).slice(0,10), can=all.filter(i=>i.type!=='acc'&&!i.own&&i.price<=W.bal).sort((a,b)=>b.price-a.price).slice(0,8), soon=all.filter(i=>!i.own&&i.price>W.bal).sort((a,b)=>a.price-b.price).slice(0,4);
+    const ord={kit:0,fin:.2,rcol:.4,snd:.45,cele:.5,arena:.55,banner:.6,shoes:1,socks:1.5,band:2,shorts:3,wrist:4}, fresh=all.filter(i=>i.type==='acc'&&!i.own).sort((a,b)=>(ord[a.cat]??9)-(ord[b.cat]??9)||b.price-a.price).filter((it,i,A)=>A.findIndex(z=>z.cat===it.cat)===i||i%3===0).slice(0,10), can=all.filter(i=>i.type!=='acc'&&!i.own&&i.price<=W.bal).sort((a,b)=>b.price-a.price).slice(0,8), soon=all.filter(i=>!i.own&&i.price>W.bal).sort((a,b)=>a.price-b.price).slice(0,4);
     if(fresh.length) h+=`<h3 class="cssec">✨ ${trS('새로 나온 액세서리')}</h3><div class="csgrid">${fresh.map(i=>csCard(i)).join('')}</div>`;
     if(can.length) h+=`<h3 class="cssec">🎯 ${trS('지금 살 수 있는 장비')}</h3><div class="csgrid">${can.map(i=>csCard(i)).join('')}</div>`;
     if(soon.length) h+=`<h3 class="cssec">🔜 ${trS('조금만 더 모으면')}</h3><div class="csgrid">${soon.map(i=>csCard(i)).join('')}</div>`; }
@@ -18414,10 +18418,10 @@ function csDetail(){ const el=$('csDetail'), it=CS.sel&&csItem(CS.sel);
   if(!it){ el.innerHTML=`<p class="csempty">${trS('상품을 누르면 여기서 입혀 보거나 라켓에 붙여 볼 수 있어요.')}</p>`; return; }
   const bar=(l,v)=>v==null||isNaN(v)?'':`<div class="csstat"><span>${trS(l)}</span><i><b style="width:${v*10}%"></b></i><em>${(+v).toFixed(1)}</em></div>`;
   const cmt=it.type!=='acc'?gearCmt(it.x):'';
-  const accHint=it.cat==='kit'?'캐릭터 · 유니폼 › 유니폼에서 언제든 갈아입을 수 있어요.':it.cat==='rcol'?'장비 › 러버 색상에서 모든 러버에 자유롭게 고를 수 있어요.':it.cat==='snd'||it.cat==='cele'||it.cat==='arena'||it.cat==='banner'?'캐릭터 · 유니폼 › 포즈 · 연출에서 언제든 바꿀 수 있어요.':'유니폼 › 옷차림에서 언제든 바꿔 입을 수 있어요.';
-  const st=it.type==='acc'?`<p class="csdesc">${it.a.desc?trS(it.a.desc)+'<br>':''}${it.until?`<b class="cswin">⏳ ${kitDate(it.until)}${trS('까지 판매')}</b><br>`:''}${it.a.kit&&it.a.kit.glow?`<b class="cswin glow">✨ ${trS('은은하게 빛나는 효과')}</b><br>`:''}${it.a.kit?kfxList(it.a.kit):''}<small>${trS(accHint)}</small></p>${it.a.set?csSetRow(it.a):''}`:`<p class="csdesc">${trS(styleOf(it.x))}</p>${cmt?`<p class="cscmt">${trS(cmt)}</p>`:''}${bar('속도',rkTX(it).speed)}${it.type==='rubber'?bar('회전',rkTX(it).spin):''}${bar('안정성',rkTX(it).ctrl)}${itemTraitBox(it.x)}`;
+  const accHint=it.cat==='kit'?'캐릭터 · 유니폼 › 유니폼에서 언제든 갈아입을 수 있어요.':it.cat==='rcol'?'장비 › 러버 색상에서 모든 러버에 자유롭게 고를 수 있어요.':it.cat==='snd'||it.cat==='cele'||it.cat==='fin'||it.cat==='arena'||it.cat==='banner'?'캐릭터 · 유니폼 › 포즈 · 연출에서 언제든 바꿀 수 있어요.':'유니폼 › 옷차림에서 언제든 바꿔 입을 수 있어요.';
+  const st=it.type==='acc'?`<p class="csdesc">${it.a.desc?trS(it.a.desc)+'<br>':''}${it.until?`<b class="cswin">⏳ ${kitDate(it.until)}${trS('까지 판매')}</b><br>`:''}${it.a.kit&&it.a.kit.glow?`<b class="cswin glow">✨ ${trS('은은하게 빛나는 효과')}</b><br>`:''}${it.a.kit?kfxList(it.a.kit):''}<small>${trS(accHint)}</small></p>${it.a.set?csSetRow(it.a):''}${it.cat==='fin'?`<img class="csfin" src="kits/fin-${it.a.id}.webp?v=1" alt="">`:''}`:`<p class="csdesc">${trS(styleOf(it.x))}</p>${cmt?`<p class="cscmt">${trS(cmt)}</p>`:''}${bar('속도',rkTX(it).speed)}${it.type==='rubber'?bar('회전',rkTX(it).spin):''}${bar('안정성',rkTX(it).ctrl)}${itemTraitBox(it.x)}`;
   const ok=W.bal>=it.price;
-  el.innerHTML=`<div class="csdh"><img src="${csThumb(it)}" alt=""><div><small>${it.brand&&it.x&&BRAND_LOGO[it.x.brand]?`<img class="bwm2 blk" src="${brandLockUrl(it.x.brand)}" style="--k:${brandLockK(it.x.brand)}" alt="${it.brand}">`:(it.brand||it.sub)}</small><b>${it.name}</b>${it.type!=='acc'?`<em>${it.sub}</em>`:''}</div></div>${st}`+(it.cat==='snd'?`<button class="csreset" data-sndprev="${it.a.id}">🔊 ${trS('타구음 미리 듣기')}</button>`:'')+(it.type==='rubber'?rubThkPick(it):'')+
+  el.innerHTML=`<div class="csdh">${it.cat==='fin'?'':`<img src="${csThumb(it)}" alt="">`}<div><small>${it.brand&&it.x&&BRAND_LOGO[it.x.brand]?`<img class="bwm2 blk" src="${brandLockUrl(it.x.brand)}" style="--k:${brandLockK(it.x.brand)}" alt="${it.brand}">`:(it.brand||it.sub)}</small><b>${it.name}</b>${it.type!=='acc'?`<em>${it.sub}</em>`:''}</div></div>${st}`+(it.cat==='snd'?`<button class="csreset" data-sndprev="${it.a.id}">🔊 ${trS('타구음 미리 듣기')}</button>`:'')+(it.type==='rubber'?rubThkPick(it):'')+
     (it.soon?`<button class="csbuy" disabled>📅 ${kitDate(it.soon)} ${trS('판매 시작')}</button>`:it.own?`<button class="csbuy own" data-equip="1">${trS('장착하기')}</button>`:`<button class="csbuy" data-buy="1" ${ok?'':'disabled'}>${fmtP(it.price)} ${trS('구매하기')}</button>${ok?'':`<small class="cslack">${fmtP(it.price-W.bal)} ${trS('부족')}</small>`}`)+(it.type==='rubber'?rubShopNote(it):'')+
     `<button class="csreset" data-reset="1">↺ ${trS('원래대로')}</button>`; }
 // a set: its four pieces as small pictures, and one button that puts all of them on
@@ -18430,7 +18434,7 @@ $('csDetail').addEventListener('click',e=>{ const b=e.target.closest('[data-seti
 function csRestore(g,o){ for(const k of Object.keys(g)) if(!(k in o)) delete g[k]; Object.assign(g,o); }   // keys the try-on added (an outfit slot never set before) go too
 function csPreview(id){ const g=GEAR[0]; csRestore(g,CS.orig); SHOP_RCOL_PREV=null; const it=id&&csItem(id);
   if(it){ if(it.type==='blade') g.blade=id; else if(it.type==='rubber'){ g.fh=id; if(BY_ID[g.blade].grip!=='jp') g.bh=id; } else if(it.cat==='rcol'){ SHOP_RCOL_PREV=it.a.id; g.fhCol=it.a.id; if(g.bhCol!=='black') g.bhCol='black'; } else if(it.cat==='snd'){ g.snd=it.a.id; try{ sPackPreview(it.a.id); }catch(e){} } else g[it.a.key]=it.a.id; }
-  fixColors(g); PV.sw=it&&(it.cat==='arena'||it.cat==='banner')?{k:it.cat,id:it.a.id}:null; PV.bare=!!(it&&it.type==='blade'); PV.cele=it&&it.cat==='cele'?it.a.id:null; if(PV.ath){ if(PV.cele){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:performance.now()/1000}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } else PV.ath.react=null; } gearTab=it&&it.type==='acc'&&it.cat!=='rcol'&&it.cat!=='snd'?'acc':'blade'; PV.focus=it&&it.type==='acc'&&it.cat!=='kit'?({shoes:[-.08,.72],socks:[.2,.68],band:[1.4,.6],wrist:[.95,.8],shorts:[.78,.78]})[it.a.key]||null:null; if(it&&it.cat==='kit'&&it.a.set) PV.focus=[1.12,.95]; try{ pvRefresh(); }catch(e){} if(it&&it.cat==='kit'&&it.a.set){ PV.th=.42; PV.ph=1.38; PV.last=performance.now(); } { const k=it&&it.cat==='kit'&&KFX_KIT[it.a.id], h=$('csPv'); h.dataset.fx=k?k.mode:0; if(k){ PV.th=Math.PI-.42; PV.ph=1.38; PV.last=performance.now(); } if(k&&k.mode>1) setTimeout(()=>{ if(CS.open&&CS.sel===id) kfxPreview(); },700); } }
+  fixColors(g); PV.sw=it&&(it.cat==='arena'||it.cat==='banner')?{k:it.cat,id:it.a.id}:null; PV.bare=!!(it&&it.type==='blade'); PV.cele=it&&it.cat==='cele'?it.a.id:null; pvFin(it&&it.cat==='fin'?it.a.id:null); if(PV.ath){ if(PV.cele){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:performance.now()/1000}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } else PV.ath.react=null; } gearTab=it&&it.type==='acc'&&it.cat!=='rcol'&&it.cat!=='snd'?'acc':'blade'; PV.focus=it&&it.type==='acc'&&it.cat!=='kit'?({shoes:[-.08,.72],socks:[.2,.68],band:[1.4,.6],wrist:[.95,.8],shorts:[.78,.78]})[it.a.key]||null:null; if(it&&it.cat==='kit'&&it.a.set) PV.focus=[1.12,.95]; try{ pvRefresh(); }catch(e){} if(it&&it.cat==='kit'&&it.a.set){ PV.th=.42; PV.ph=1.38; PV.last=performance.now(); } { const k=it&&it.cat==='kit'&&KFX_KIT[it.a.id], h=$('csPv'); h.dataset.fx=k?k.mode:0; if(k){ PV.th=Math.PI-.42; PV.ph=1.38; PV.last=performance.now(); } if(k&&k.mode>1) setTimeout(()=>{ if(CS.open&&CS.sel===id) kfxPreview(); },700); } }
 function csEquip(it){ const o=CS.orig; if(it.type==='blade'){ const bid=it.id; setTimeout(()=>{ closeShop(true); rkView='bl'; gearTab='blade'; renderGear(); rkDetail(bid); },0); return; } else if(it.type==='rubber'){ rkAsk(o,BY_ID[o.blade].grip==='jp'?['fh']:['fh','bh'],it.id,()=>{ try{ csPreview(CS.sel); csRender(); }catch(e){} },true); return; } else if(it.cat==='rcol'){ o.fhCol=it.a.id; if(o.bhCol!=='black') o.bhCol='black'; } else { o[it.a.key]=it.a.id; if(it.cat==='snd') try{ sPackPreview(it.a.id); }catch(e){} if(it.cat==='arena') try{ applyArenaSkin(); }catch(e){} if(it.cat==='banner') try{ applyBanner(); }catch(e){} } fixColors(o); try{ saveGear(); }catch(e){} try{ recEvent('gearCh'); }catch(e){} }
 function csModal(html){ const m=$('csModal'); m.innerHTML=html?`<div class="csmbox">${html}</div>`:''; m.hidden=!html; }
 function csConfirm(){ const it=csItem(CS.sel); if(!it||it.own) return; const after=W.bal-it.price;
@@ -18447,7 +18451,7 @@ function openShop(){ if(CS.open) return; walInit(); CS.open=true; CS.orig={...GE
   csRender(); clearInterval(CS.timer); CS.timer=setInterval(()=>{ const t=$('csTime'); if(t) t.textContent=csUntilMidnight(); if(t&&csUntilMidnight()==='00:00:00') setTimeout(csRender,1200); },1000);
   $('csX').focus(); }
 function closeShop(toGear){ if(!CS.open) return; CS.open=false; clearInterval(CS.timer); csModal(''); SHOP_RCOL_PREV=null; csRestore(GEAR[0],CS.orig); fixColors(GEAR[0]); try{ applyArenaSkin(); applyBanner(); }catch(e){}
-  if(PV.r){ PV.host=null; PV.sw=null; PV.focus=null; PV.bare=false; PV.cele=null; if(PV.ath) PV.ath.react=null; $('pv').prepend(PV.r.domElement); } $('cshop').hidden=true; gearMode='main'; gearTab='blade'; closeGear(); if(toGear) openGear(false); }
+  if(PV.r){ PV.host=null; PV.sw=null; PV.focus=null; PV.bare=false; PV.cele=null; pvFin(null); if(PV.ath) PV.ath.react=null; $('pv').prepend(PV.r.domElement); } $('cshop').hidden=true; gearMode='main'; gearTab='blade'; closeGear(); if(toGear) openGear(false); }
 // drag to turn the fitting-room view (the gear screen's own handlers sit on its preview box)
 (()=>{ const el=$('csPv'); let d=null; el.addEventListener('pointerdown',e=>{ d={x:e.clientX,y:e.clientY}; PV.last=performance.now(); el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove',e=>{ if(!d) return; const dx=e.clientX-d.x, dy=e.clientY-d.y; d={x:e.clientX,y:e.clientY}; PV.th-=dx*.012; PV.ph=clamp(PV.ph-dy*.012,.06,Math.PI-.06); PV.last=performance.now(); });
@@ -20379,6 +20383,7 @@ function csThumb(it){ const k=it.id; if(CS.thumbs[k]) return CS.thumbs[k]; let u
   else if(it.cat==='kit'&&it.a.kit.v2){ url=kitThumb2(it.a.kit,S*2,S*2,!!it.a.set); }
   else if(it.cat==='socks'){ url=sockShot(it.a,S); }
   else if(it.cat==='cele'){ url=celeShot(it.a.id,S); }
+  else if(it.cat==='fin'){ url=`kits/fin-${it.a.id}-s.webp?v=1`; }
   else if(it.cat==='rcol'){ const c=cv(), x=c.getContext('2d'), hex=RCOL[it.a.id]||'#1f5fd6';
     const sheet=(col,ox2,oy,rot)=>{ x.save(); x.translate(S/2+ox2,S/2+oy); x.rotate(rot); const s=168;
       x.fillStyle='rgba(0,0,0,.28)'; x.filter='blur(7px)'; rr(x,-s/2+6,-s/2+10,s,s+10,8); x.fill(); x.filter='none';
@@ -20441,7 +20446,7 @@ function shopBar(){ const b=document.getElementById('shopBar'); if(!b) return; c
   b.hidden=false; b.innerHTML=`<span><b>${fullName(x.id)}</b> <small>${trS(styleOf(x))}</small><br><small>${trS('미리 보기')} · ${trS('가진 핑')} ${fmtP(W.bal)}${ok?'':' · '+fmtP(pr-W.bal)+' '+trS('부족')}</small></span>`+
     `<button class="go" id="shopBuy" ${ok?'':'disabled'}>${fmtP(pr)} ${trS('구매하고 장착')}</button>`;
   document.getElementById('shopBuy').onclick=()=>{ const id=x.id; if(!pingBuy(id)) return; SHOP.try=null; const g=editGear(); g[gearTab==='blade'?'blade':gearTab]=id; rubBoth(id); fixColors(g); SHOP.pend=null; recEvent('gearCh'); renderGear(); }; }
-function closeGear(){ PV.sw=null; tryOff(); SHOP.pend=null; try{ tpPrevClear(); }catch(e){} if(gearMode==='main') try{ rkDetClose(); rkLeave(); rkStore(GEAR[0]); walSave(); }catch(e){} $('gear').hidden=true; pvStop(); if(gearMode==='story'){ saveSG(); saveGear(); applyPaddleLook(0); gearMode='main'; renderStoryGear(); restoreFocus(); return; } ballSkin=null; applyBallLook(G.phase==='menu'?0:(G.server||0)); saveGear(); if(NET.sub) NET.sub.presence({gear:GEAR[0]}).catch(()=>{}); players.forEach((_,i)=>applyPaddleLook(i)); renderGearSummary(); restoreFocus(); }
+function closeGear(){ PV.sw=null; pvFin(null); tryOff(); SHOP.pend=null; try{ tpPrevClear(); }catch(e){} if(gearMode==='main') try{ rkDetClose(); rkLeave(); rkStore(GEAR[0]); walSave(); }catch(e){} $('gear').hidden=true; pvStop(); if(gearMode==='story'){ saveSG(); saveGear(); applyPaddleLook(0); gearMode='main'; renderStoryGear(); restoreFocus(); return; } ballSkin=null; applyBallLook(G.phase==='menu'?0:(G.server||0)); saveGear(); if(NET.sub) NET.sub.presence({gear:GEAR[0]}).catch(()=>{}); players.forEach((_,i)=>applyPaddleLook(i)); renderGearSummary(); restoreFocus(); }
 function statRow(label,v){return `<div class="stat"><span>${label}</span><div class="bar"><b style="width:${(v*10).toFixed(0)}%"></b></div><em>${v.toFixed(1)}</em></div>`}
 const ballPrevs={};
 function ballPreview(id){
@@ -20488,10 +20493,11 @@ function renderPoseTab(g){
   $('gearItems').innerHTML=(poses.length?`<h4 class="itemhead">등장 포즈 <small class="posenote">VS 화면</small></h4><div class="ofbox"><div class="ofopts poseopts">${poses.map(x=>{ const ok=poseOpen(x.id), on=(g.pose&&poseOpen(g.pose)?g.pose:'ready')===x.id;
       return `<button class="chip ofchip posechip${ok?'':' locked'}" data-pose="${x.id}" aria-pressed="${on}" ${ok?'':`disabled title="${trS(x.how)}"`}>${ok?'':'🔒 '}${trS(x.name)}</button>`; }).join('')}</div></div>`+`<p class="typenote">${trS('VS 화면에 이 포즈로 등장해요. 미리 보기에서 확인할 수 있어요.')}</p>`:'')+
     (CELE_ON?`<h4 class="itemhead">${trS('득점 세리머니')} <small class="posenote">${trS('점수를 땄을 때')}</small></h4><div class="ofbox"><div class="ofopts poseopts">${[['',trS('기본 (주먹 펌프)')],...Object.keys(CELE).filter(id=>accOwn({key:'cele',id,price:CELE[id].price})).map(id=>[id,trS(CELE[id].name)])].map(([id,n])=>`<button class="chip ofchip" data-cele="${id}" aria-pressed="${(g.cele||'')===id}">${n}</button>`).join('')}</div></div>`:'')+
+    `<h4 class="itemhead">${trS('승리 세리머니')} <small class="posenote">${trS('경기를 이겼을 때')}</small></h4><div class="ofbox"><div class="ofopts poseopts">${[['',trS('기본')],...Object.keys(FIN_SHOP).filter(id=>accOwn({key:'fin',id,price:FIN_SHOP[id].price})).map(id=>[id,trS(FIN_SHOP[id].name)])].map(([id,n])=>`<button class="chip ofchip" data-fin="${id}" aria-pressed="${(g.fin||'')===id}">${n}</button>`).join('')}</div></div>`+
     `<h4 class="itemhead">${trS('타구음')} <small class="posenote">${trS('내 라켓 소리')}</small></h4><div class="ofbox"><div class="ofopts poseopts">${ownSnd.map(id=>`<button class="chip ofchip" data-snd="${id}" aria-pressed="${(g.snd||'std')===id}"><i class="ofsw" style="--c:${SND_PACKS[id].col}"></i>${trS(SND_PACKS[id].name)}</button>`).join('')}</div></div>`+
     `<h4 class="itemhead">${trS('코트 스킨')} <small class="posenote">${trS('테이블 · 프레임')}</small></h4><div class="ofbox"><div class="ofopts poseopts">${ownArn.map(id=>`<button class="chip ofchip" data-arena="${id}" aria-pressed="${(g.arena||'std')===id}"><i class="ofsw" style="--c:${ARENA_SKINS[id].sw[0]}"></i>${trS(ARENA_SKINS[id].name)}</button>`).join('')}</div></div>`+
     `<h4 class="itemhead">${trS('매치 배너')} <small class="posenote">${trS('스코어보드 · 프로필')}</small></h4><div class="ofbox"><div class="ofopts poseopts">${ownBan.map(id=>`<button class="chip ofchip" data-banner="${id}" aria-pressed="${(g.banner||'std')===id}"><i class="ofsw" style="--c:${BANNERS[id].sw[0]}"></i>${trS(BANNERS[id].name)}</button>`).join('')}</div></div>`+
-    `<p class="typenote">${trS('타구음·코트 스킨·배너는 상점에서 더 살 수 있어요.')}</p>`;
+    `<p class="typenote">${trS('승리 세리머니·타구음·코트 스킨·배너는 상점에서 더 살 수 있어요.')}</p>`;
 }
 
 // ---------- outfit tab (1.4.164): collar / shorts / socks / shoes / headband / wristbands as picture cards ----------
@@ -20647,6 +20653,10 @@ function pvRefresh(){
   if(PV.ath.gr) PV.ath.gr.grp.visible=PV.mode==='kit';   // and the fingers, which are a group of their own
   if(PV.mode!=='kit'&&PV.ath.fxA) PV.ath.fxA.g.visible=false;
 }
+// a win celebration on the fitting-room figure: the motion and the thrown racket, over and over (the stage itself is for the match)
+function pvFin(id){ const a=PV.ath; PV.fin=id&&WC[id]?id:null; if(!a) return; if(a.mc){ a.mc=null; a.react=null; } if(PV.fin){ a.vpose=null; a.react=null; PV.finT=null; PV.th=Math.PI-.42; PV.ph=1.44; PV.zoom=1; PV.last=performance.now(); } }
+function pvFinStep(t){ const a=PV.ath, K=WC[PV.fin]; if(!a.mc||PV.finT==null){ PV.finT=t; const sd=a.lefty?-1:1; a.mc={m:mocData(K.moc),t:0,yaw:PV.th-.55*sd,at:V(),fly:null,fist:K.cat}; a.mc.at.set(Math.sin(a.mc.yaw),0,Math.cos(a.mc.yaw)).multiplyScalar(wcBack*.7); wcToss(a,K,sd,t); }
+  const u=(t-PV.finT)%(K.dur+.5); a.mc.t=Math.min(u,K.dur-.02); }
 function pvFrame(){
   PV.raf=requestAnimationFrame(pvFrame);
   if(window.__glueActive) return;
@@ -20654,15 +20664,17 @@ function pvFrame(){
   const sz=PV.r.getSize(new T.Vector2()); if(sz.x!==w||sz.y!==h){ PV.r.setSize(w,h,false); PV.cam.aspect=w/h; PV.cam.updateProjectionMatrix(); }
   const t=performance.now()/1000, dt=Math.min(.05,t-(PV.tPrev||t)); PV.tPrev=t;
   if(PV.cele&&PV.mode==='kit'&&(PV.host||gearTab==='pose')&&(!PV.ath.react||t-PV.ath.react.t0>1.85)){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:t}; }   // celebration preview, on a loop
-  if(PV.cele&&PV.mode==='kit'&&!PV.drag){ const tf=Math.PI-.32; PV.th+=(tf-PV.th)*Math.min(1,dt*3.5); }
+  const fin=PV.fin&&PV.mode==='kit'&&(PV.host||gearTab==='pose'); if(fin) pvFinStep(t); else if(PV.ath.mc) pvFin(null);
+  if(fin){} else if(PV.cele&&PV.mode==='kit'&&!PV.drag){ const tf=Math.PI-.32; PV.th+=(tf-PV.th)*Math.min(1,dt*3.5); }
   else if(PV.mode!=='banner'&&!PV.drag&&performance.now()-PV.last>3500) PV.th+=dt*.22;            // turns slowly on its own when left alone
   // just picked a hair style: close in on the head for a few seconds, then ease back out to the whole player
   PV.fk=(PV.fk||0)+((PV.mode==='kit'&&performance.now()<(PV.headUntil||0)?1:0)-(PV.fk||0))*Math.min(1,dt*5);
   const hw=PV.fk>.001?PV.ath.m.head.getWorldPosition(V()):null;
   const tgt=PV.mode==="kit"?V(hw?hw.x*PV.fk:0,.92+(hw?(hw.y-.92)*PV.fk:0),hw?hw.z*PV.fk:0):V(0,0,0), base=PV.mode==="kit"?2.65*(1-.66*PV.fk)*(1+.48*(PV.fitK==null?1:PV.fitK)*(1-PV.fk)):PV.mode==='ball'?.13:.48;
   { const F=PV.mode==='kit'&&!hw&&PV.focus, k=Math.min(1,dt*4); PV.fitK=(PV.fitK==null?1:PV.fitK)+((F?0:1)-(PV.fitK==null?1:PV.fitK))*k; PV.fy=(PV.fy==null?.92:PV.fy)+((F?F[0]:.92)-(PV.fy==null?.92:PV.fy))*k; PV.fr=(PV.fr==null?1:PV.fr)+((F?F[1]:1)-(PV.fr==null?1:PV.fr))*k; if(PV.mode==='kit'&&!hw) tgt.y=PV.fy; }   // shop: the fitting room closes in on the item (1.4.102)
+  PV.finK=(PV.finK||0)+((fin?1:0)-(PV.finK||0))*Math.min(1,dt*5); if(PV.mode==='kit'&&PV.finK>.001) tgt.y+=.42*PV.finK;   // room for the jump and the racket
   if(PV.mode==='arena'){ tgt.set(0,-.2,0); } const fitW=PV.mode==='arena'?1.8:PV.mode==='banner'?.56:0;
-  const r=(fitW?fitW/(Math.tan(PV.cam.fov*Math.PI/360)*Math.min(PV.cam.aspect,1.5)):base)*(PV.zoom||1)*(PV.mode==='kit'?(PV.fr==null?1:PV.fr):1);
+  const r=(fitW?fitW/(Math.tan(PV.cam.fov*Math.PI/360)*Math.min(PV.cam.aspect,1.5)):base)*(PV.zoom||1)*(PV.mode==='kit'?(PV.fr==null?1:PV.fr)*(1+.30*PV.finK):1);
   PV.cam.position.set(tgt.x+r*Math.sin(PV.ph)*Math.sin(PV.th),tgt.y+r*Math.cos(PV.ph),tgt.z+r*Math.sin(PV.ph)*Math.cos(PV.th)); PV.cam.lookAt(tgt);
   if(PV.mode==='kit') PV.ath.paddle.visible=!(PV.ath.attn&&!PV.ath.vpose&&!PV.ath.react);
   if(PV.mode==='kit'){ PV.ath.pos.set(0,0,0); PV.ath.vel.set(0,0,0); if(PV.ath.reach) PV.ath.reach.set(0,0,0); PV.ath.update(t,dt); KFX_T.now=t; KFX_T.value=t%1000; kfxStep(PV.ath,t,dt,0,PV.r.domElement.height*.5,false); }
@@ -20761,10 +20773,11 @@ document.querySelectorAll('#gearWho .opt').forEach(o=>o.addEventListener('click'
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{PV.sw=null;tryOff();SHOP.pend=null;gearTab=t.dataset.tab==='fh'?(rubSide==='bh'?'bh':'fh'):t.dataset.tab;gearBrand='전체';renderGear()}));
 $('gearBrands').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){gearBrand=c.dataset.brand;renderGear()}});
 $('gearItems').addEventListener('click',e=>{ const ks=e.target.closest('[data-shop]'); if(ks){ closeGear(); CS.cat='kit'; CS.sort=''; openShop(); return; } const ac=e.target.closest('[data-acc]'); if(ac){ accTry(ac.dataset.acc); return; } const ce=e.target.closest('[data-cele]'); if(ce){ PV.sw=null; const g=editGear(); if(ce.dataset.cele){ g.cele=ce.dataset.cele; PV.cele=ce.dataset.cele; if(PV.ath){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:performance.now()/1000}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } } else { delete g.cele; PV.cele=null; if(PV.ath){ PV.ath.vpose=null; PV.ath.react={kind:'win',style:'cho',t0:performance.now()/1000,dir:1}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } } saveGear(); renderGear(); return; }
+    const fi=e.target.closest('[data-fin]'); if(fi){ PV.sw=null; PV.cele=null; const g=editGear(); if(fi.dataset.fin) g.fin=fi.dataset.fin; else delete g.fin; saveGear(); renderGear(); pvFin(fi.dataset.fin||null); return; }
     const sn=e.target.closest('[data-snd]'); if(sn){ const g=editGear(); g.snd=sn.dataset.snd; saveGear(); try{ sPackPreview(g.snd); }catch(err){} renderGear(); return; }
     const ar=e.target.closest('[data-arena]'); if(ar){ const g=editGear(); g.arena=ar.dataset.arena; PV.sw={k:'arena',id:g.arena}; saveGear(); try{ applyArenaSkin(); }catch(err){} renderGear(); return; }
     const bn=e.target.closest('[data-banner]'); if(bn){ const g=editGear(); g.banner=bn.dataset.banner; PV.sw={k:'banner',id:g.banner}; saveGear(); try{ applyBanner(); }catch(err){} renderGear(); return; }
-    const pc=e.target.closest('[data-pose]'); if(pc&&!pc.disabled){ PV.sw=null; PV.cele=null; if(PV.ath) PV.ath.react=null; const g=editGear(); g.pose=pc.dataset.pose; renderGear(); return; } const oc=e.target.closest('[data-of]'); if(oc){ const g=editGear(); g[oc.dataset.of]=oc.dataset.v; try{ recEvent('outfitCh'); }catch(e){} if(oc.dataset.of==='band'){ PV.headUntil=performance.now()+3000; clearTimeout(PV.headT); PV.headT=setTimeout(()=>{ if(!$('gear').hidden) renderGear(); },3100); } renderGear(); return; } const it=e.target.closest('.item');if(!it)return;
+    const pc=e.target.closest('[data-pose]'); if(pc&&!pc.disabled){ PV.sw=null; PV.cele=null; pvFin(null); if(PV.ath) PV.ath.react=null; const g=editGear(); g.pose=pc.dataset.pose; renderGear(); return; } const oc=e.target.closest('[data-of]'); if(oc){ const g=editGear(); g[oc.dataset.of]=oc.dataset.v; try{ recEvent('outfitCh'); }catch(e){} if(oc.dataset.of==='band'){ PV.headUntil=performance.now()+3000; clearTimeout(PV.headT); PV.headT=setTimeout(()=>{ if(!$('gear').hidden) renderGear(); },3100); } renderGear(); return; } const it=e.target.closest('.item');if(!it)return;
   if((it.dataset.ball||it.dataset.trail||it.dataset.kit)&&it.disabled) return;
   if(it.dataset.ball||it.dataset.trail||it.dataset.kit){ const g=editGear(); if(it.dataset.ball) g.ball=it.dataset.ball; else if(it.dataset.kit){ g.kit=it.dataset.kit; try{ recEvent('kitCh'); }catch(e){} } else g.trail=it.dataset.trail; renderGear(); return; }if(it.disabled) return; if(it.classList.contains('shop')||it.classList.contains('locked')){ tryOn(it.dataset.id); return; } tryOff(); SHOP.pend=null; if(editGear()[gearTab==='blade'?'blade':gearTab]!==it.dataset.id) recEvent('gearCh'); editGear()[gearTab==='blade'?'blade':gearTab]=it.dataset.id; rubBoth(it.dataset.id); renderGear()});
 function rubBoth(id){ if(gearTab==='blade'||rubSide!=='both') return; const g=editGear(), b=BY_ID[g.blade]; if(b&&b.grip==='jp') return; g.fh=id; g.bh=id; fixColors(g); }
@@ -23580,6 +23593,10 @@ Object.assign(I18N.en.t,{"오늘 우승 보너스 받음":"Bonus paid today","�
 Object.assign(I18N.ja.t,{"오늘 우승 보너스 받음":"本日のボーナス受取済み","오늘 우승 보너스는 이미 받았어요":"本日の優勝ボーナスは受取済みです"});
 Object.assign(I18N.zh.t,{"오늘 우승 보너스 받음":"今日奖金已领取","오늘 우승 보너스는 이미 받았어요":"今天的夺冠奖金已经领取"});
 Object.assign(I18N.zht.t,{"오늘 우승 보너스 받음":"今日獎金已領取","오늘 우승 보너스는 이미 받았어요":"今天的奪冠獎金已經領取"});
+Object.assign(I18N.en.t,{"승리 세리머니": "Win Celebrations", "라켓 던지고 공중제비": "Racket Toss Backflip", "라켓을 던져 올리고 뒤로 한 바퀴 돌아 받아 내요. 유니폼 색 깃발에 내 이름이 걸려요.": "Toss your racket up, land a backflip and catch it. A flag in your kit's color drops with your name on it.", "경기를 이겼을 때": "When you win a match", "승리 세리머니·타구음·코트 스킨·배너는 상점에서 더 살 수 있어요.": "Buy more win celebrations, hit sounds, court skins and banners in the Shop."});
+Object.assign(I18N.ja.t,{"승리 세리머니": "勝利セレモニー", "라켓 던지고 공중제비": "ラケットトスからのバク宙", "라켓을 던져 올리고 뒤로 한 바퀴 돌아 받아 내요. 유니폼 색 깃발에 내 이름이 걸려요.": "ラケットを放り上げ、バク宙してキャッチ。ユニフォームの色の旗に自分の名前が掲げられます。", "경기를 이겼을 때": "試合に勝ったとき", "승리 세리머니·타구음·코트 스킨·배너는 상점에서 더 살 수 있어요.": "勝利セレモニー・打球音・コートスキン・バナーはショップで購入できます。"});
+Object.assign(I18N.zh.t,{"승리 세리머니": "胜利庆祝", "라켓 던지고 공중제비": "抛拍后空翻", "라켓을 던져 올리고 뒤로 한 바퀴 돌아 받아 내요. 유니폼 색 깃발에 내 이름이 걸려요.": "把球拍抛向空中，后空翻落地再接住。球衣颜色的旗帜上会挂出你的名字。", "경기를 이겼을 때": "赢得比赛时", "승리 세리머니·타구음·코트 스킨·배너는 상점에서 더 살 수 있어요.": "更多胜利庆祝、击球音、球场皮肤和横幅可在商店购买。"});
+Object.assign(I18N.zht.t,{"승리 세리머니": "勝利慶祝", "라켓 던지고 공중제비": "拋拍後空翻", "라켓을 던져 올리고 뒤로 한 바퀴 돌아 받아 내요. 유니폼 색 깃발에 내 이름이 걸려요.": "把球拍拋向空中，後空翻落地再接住。球衣顏色的旗幟上會掛出你的名字。", "경기를 이겼을 때": "贏得比賽時", "승리 세리머니·타구음·코트 스킨·배너는 상점에서 더 살 수 있어요.": "更多勝利慶祝、擊球音、球場外觀和橫幅可在商店購買。"});
 const TOUR=(()=>{ let v={}; try{ v=JSON.parse(localStorage.getItem('tt3d-tour')||'{}')||{}; }catch(e){} return {won:v.won||{},cur:v.cur||null,day:v.day||{}}; })();
 const tourPaid=T=>TOUR.day[T.id]===dayKey();   // the champion bonus is paid once a day per cup; the round pay is not limited
 function tourSave(){ try{ localStorage.setItem('tt3d-tour',JSON.stringify(TOUR)); }catch(e){} }
@@ -24086,14 +24103,16 @@ function mocPlace(a,M){ a._mcOn=true; const Y=new T.Quaternion().setFromAxisAngl
 function wcFly(f,t){ const u=(t-f.t0)/(f.t1-f.t0), w=f.warp?f.warp(u):u, T_=f.T, h=w*T_, p=f.a.clone().lerp(f.b,w); p.y=f.a.y+(f.b.y-f.a.y)*w+4.905*h*(T_-h); const q=w<.2?f.qa.clone().slerp(f.qm,smooth(w/.2)):f.qm.clone().slerp(f.qb,smooth(clamp((w-.80)/.2,0,1))); q.premultiply(new T.Quaternion().setFromAxisAngle(f.ax,f.turns*Math.PI*2*w)); return {p,q}; }
 
 
-const WC={flip:{name:'라켓 던지고 공중제비',moc:'flip',dur:3.98,rel:.52,cut:1.55,cut2:2.70,cat:2.03,land:1.42}};
-const wcOf=w=>{ const id=window.__WC||(paddleGear(w)||{}).fin; return id&&WC[id]?id:null; };
+const WC={flip:{moc:'flip',dur:3.98,rel:.52,cut:1.55,cut2:2.70,cat:2.03,land:1.42}};
+const wcOf=w=>{ const id=window.__WC||(paddleGear(w)||{}).fin; return id&&WC[id]&&(window.__WC||w!==0||accOwn({key:'fin',id,price:FIN_SHOP[id].price}))?id:null; };
+// the thrown racket's way, from where the hand lets go to where it catches
+function wcToss(pl,K,sd,now){ const mc=pl.mc, yaw=mc.yaw, snap=t=>{ mc.t=t; pl.pose(now,0,0); pl.root.updateMatrixWorld(true); return [pl.paddle.getWorldPosition(V()),pl.paddle.getWorldQuaternion(new T.Quaternion())]; };
+  const A=snap(K.rel), B=snap(K.cat); mc.fly={t0:K.rel,t1:K.cat,T:1.13,a:A[0],b:B[0],qa:A[1],qb:B[1],ax:V(Math.sin(yaw+sd*.62),.0,Math.cos(yaw+sd*.62)),qm:new T.Quaternion().setFromAxisAngle(UP,yaw+sd*.62),turns:3}; mc.t=0; }
 const wcBack=1.02;   // how far behind the starting spot the flip lands
 function wcStart(id,w){ finPieces(); finAside(0); const K=WC[id], M=mocData(K.moc), pl=players[w]; pl.swing=pl.prep=pl.serve=pl.react=pl.jump=null; pl.ballInHand=null;
   const S=wcPlace(w), {at,yaw}=S, side=Math.sign(wcEye(at,yaw,S.sd,2,S.tall).p.x); finAside(side);   // boards and neighbouring tables on the camera's side step out, as they do for the replay
   const mc=pl.mc={m:M,t:0,yaw,at,fly:null,fist:K.cat};
-  const snap=t=>{ mc.t=t; pl.pose(finClk(),0,0); pl.root.updateMatrixWorld(true); return [pl.paddle.getWorldPosition(V()),pl.paddle.getWorldQuaternion(new T.Quaternion())]; };
-  const A=snap(K.rel), B=snap(K.cat); mc.fly={t0:K.rel,t1:K.cat,T:1.13,a:A[0],b:B[0],qa:A[1],qb:B[1],ax:V(Math.sin(yaw+S.sd*.62),.0,Math.cos(yaw+S.sd*.62)),qm:new T.Quaternion().setFromAxisAngle(UP,yaw+S.sd*.62),turns:3}; mc.t=0;
+  wcToss(pl,K,S.sd,finClk());
   const nm=trS((($('n'+w)||{}).textContent||'').trim()).split(' · ')[0], W={id,K,w,mc,pl,yaw,at,sd:S.sd,near:S.tall,lx:pl.lefty?-.126:.126,ev:{},name:!nm||nm==='나'||nm===trS('나')?'WINNER':nm}; try{ wcStage(W); }catch(e){ console.warn('[wc]',e); } return W; }
 // where to stand and which way to face: the side with the clearest view for both cameras
 function wcPlace(w){ const f=FWD[w], base=Math.atan2(f.x,f.z), up=stW()<stH(); let best=null;

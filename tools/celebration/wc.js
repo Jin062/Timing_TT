@@ -25,14 +25,16 @@ function mocPlace(a,M){ a._mcOn=true; const Y=new T.Quaternion().setFromAxisAngl
 function wcFly(f,t){ const u=(t-f.t0)/(f.t1-f.t0), w=f.warp?f.warp(u):u, T_=f.T, h=w*T_, p=f.a.clone().lerp(f.b,w); p.y=f.a.y+(f.b.y-f.a.y)*w+4.905*h*(T_-h); const q=w<.2?f.qa.clone().slerp(f.qm,smooth(w/.2)):f.qm.clone().slerp(f.qb,smooth(clamp((w-.80)/.2,0,1))); q.premultiply(new T.Quaternion().setFromAxisAngle(f.ax,f.turns*Math.PI*2*w)); return {p,q}; }
 
 
-const WC={flip:{name:'라켓 던지고 공중제비',moc:'flip',dur:3.98,rel:.52,cut:1.55,cut2:2.70,cat:2.03,land:1.42}};
-const wcOf=w=>{ const id=window.__WC||(paddleGear(w)||{}).fin; return id&&WC[id]?id:null; };
+const WC={flip:{moc:'flip',dur:3.98,rel:.52,cut:1.55,cut2:2.70,cat:2.03,land:1.42}};
+const wcOf=w=>{ const id=window.__WC||(paddleGear(w)||{}).fin; return id&&WC[id]&&(window.__WC||w!==0||accOwn({key:'fin',id,price:FIN_SHOP[id].price}))?id:null; };
+// the thrown racket's way, from where the hand lets go to where it catches
+function wcToss(pl,K,sd,now){ const mc=pl.mc, yaw=mc.yaw, snap=t=>{ mc.t=t; pl.pose(now,0,0); pl.root.updateMatrixWorld(true); return [pl.paddle.getWorldPosition(V()),pl.paddle.getWorldQuaternion(new T.Quaternion())]; };
+  const A=snap(K.rel), B=snap(K.cat); mc.fly={t0:K.rel,t1:K.cat,T:1.13,a:A[0],b:B[0],qa:A[1],qb:B[1],ax:V(Math.sin(yaw+sd*.62),.0,Math.cos(yaw+sd*.62)),qm:new T.Quaternion().setFromAxisAngle(UP,yaw+sd*.62),turns:3}; mc.t=0; }
 const wcBack=1.02;   // how far behind the starting spot the flip lands
 function wcStart(id,w){ finPieces(); finAside(0); const K=WC[id], M=mocData(K.moc), pl=players[w]; pl.swing=pl.prep=pl.serve=pl.react=pl.jump=null; pl.ballInHand=null;
   const S=wcPlace(w), {at,yaw}=S, side=Math.sign(wcEye(at,yaw,S.sd,2,S.tall).p.x); finAside(side);   // boards and neighbouring tables on the camera's side step out, as they do for the replay
   const mc=pl.mc={m:M,t:0,yaw,at,fly:null,fist:K.cat};
-  const snap=t=>{ mc.t=t; pl.pose(finClk(),0,0); pl.root.updateMatrixWorld(true); return [pl.paddle.getWorldPosition(V()),pl.paddle.getWorldQuaternion(new T.Quaternion())]; };
-  const A=snap(K.rel), B=snap(K.cat); mc.fly={t0:K.rel,t1:K.cat,T:1.13,a:A[0],b:B[0],qa:A[1],qb:B[1],ax:V(Math.sin(yaw+S.sd*.62),.0,Math.cos(yaw+S.sd*.62)),qm:new T.Quaternion().setFromAxisAngle(UP,yaw+S.sd*.62),turns:3}; mc.t=0;
+  wcToss(pl,K,S.sd,finClk());
   const nm=trS((($('n'+w)||{}).textContent||'').trim()).split(' · ')[0], W={id,K,w,mc,pl,yaw,at,sd:S.sd,near:S.tall,lx:pl.lefty?-.126:.126,ev:{},name:!nm||nm==='나'||nm===trS('나')?'WINNER':nm}; try{ wcStage(W); }catch(e){ console.warn('[wc]',e); } return W; }
 // where to stand and which way to face: the side with the clearest view for both cameras
 function wcPlace(w){ const f=FWD[w], base=Math.atan2(f.x,f.z), up=stW()<stH(); let best=null;
