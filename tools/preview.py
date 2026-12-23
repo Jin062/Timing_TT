@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A copy of the site in a dozen files, for trying a version before it goes live (a private claude.ai page takes few files).
 
-The small pictures and models go into one pack.bin; a short script in the page hands them out under their usual addresses.
+The small pictures go into one pack.bin; a short script in the page hands them out under their usual addresses.
 The fonts are inlined into their stylesheet. Signing in and online play need the real site.
 usage: python3 tools/preview.py <out folder>
 """
@@ -9,7 +9,7 @@ import base64, json, pathlib, re, shutil, struct, subprocess, sys
 ROOT, out = pathlib.Path(__file__).resolve().parent.parent, pathlib.Path(sys.argv[1])
 assert not out.exists(), f'{out} is there already'
 subprocess.run([sys.executable, str(ROOT / 'tools/split.py'), str(ROOT / 'public'), str(out)], check=True)
-PACKED = ('icons', 'kits', 'story', 'models')
+PACKED = ('icons', 'kits', 'story')
 head, blob = {}, b''
 for d in PACKED:
     for p in sorted((out / d).rglob('*')):
@@ -27,7 +27,7 @@ for p in (out / 'fonts').glob('*.woff2'):
 for n in ('sw.js', 'manifest.webmanifest', '_headers', 'robots.txt', 'sitemap.xml', 'privacy.html', 'og.jpg', 'pwa', 'licenses'):
     p = out / n
     shutil.rmtree(p) if p.is_dir() else p.unlink(missing_ok=True)
-SHIM = r"""<meta name="claude:search" content="A 3D table tennis game to play in the browser: story mode, world tour, practice and matches against the computer, with keyboard or touch controls. A preview copy; signing in and online play are not available here."><script>(()=>{ const MIME={webp:'image/webp',jpg:'image/jpeg',png:'image/png'}, re=/^(?:\.?\/)?((?:icons|kits|story|models)\/[^?#]+)/, urls={};
+SHIM = r"""<meta name="claude:search" content="A 3D table tennis game to play in the browser: story mode, world tour, practice and matches against the computer, with keyboard or touch controls. A preview copy; signing in and online play are not available here."><script>(()=>{ const MIME={webp:'image/webp',jpg:'image/jpeg',png:'image/png'}, re=/^(?:\.?\/)?((?:icons|kits|story)\/[^?#]+)/, urls={};
 const pack=fetch('pack.bin').then(r=>r.arrayBuffer()).then(b=>{ const n=new DataView(b).getUint32(0,true); return {b,o:4+n,h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)))}; });
 const part=(P,k)=>{ const e=P.h[k]; return e&&P.b.slice(P.o+e[0],P.o+e[0]+e[1]); };
 const url=k=>pack.then(P=>{ if(!urls[k]){ const d=part(P,k); if(!d) return ''; urls[k]=URL.createObjectURL(new Blob([d],{type:MIME[k.split('.').pop()]})); } return urls[k]; });
