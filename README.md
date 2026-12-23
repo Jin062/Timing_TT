@@ -13,3 +13,7 @@ The source and build scripts live elsewhere (ttrepo, `bash rk/build.sh <ver>`).
   `public/index.html`; never commit the split form.
 
 Release: replace `public/` with the contents of `timing-tabletennis-<ver>.zip`, commit "<ver>", push.
+
+## Tests
+
+`npm test` plays the real `public/index.html` in a headless browser (about a minute): match rules, self-played points, every mode and venue, the weight of low quality, crowd sound, gamepad, vibration and colour-blind colours, and an online match that is cut, reloaded and left. It needs Playwright with Chromium (`npm i --no-save playwright`, or a global install). `tests/tactics.test.mjs` is older and checks a copy of formulas that are no longer in the game.
