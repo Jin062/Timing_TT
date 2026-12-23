@@ -52,19 +52,21 @@ def rot(x,y,z):
     cx,sx,cy,sy,cz,sz=np.cos(x),np.sin(x),np.cos(y),np.sin(y),np.cos(z),np.sin(z)
     return np.array([[cz,-sz,0],[sz,cz,0],[0,0,1]])@np.array([[cy,0,sy],[0,1,0],[-sy,0,cy]])@np.array([[1,0,0],[0,cx,-sx],[0,sx,cx]])
 tgtv=lambda v:nrm(np.array([v],float))
-CFG=dict(A0=.12,A1=1.50,B0=1.90,B1=2.58,H0=2.32,hold=.60,C0=10.36,Cd=1.25,Cy=10.0)
+CFG=dict(A0=.22,A1=1.50,B0=1.90,B1=2.58,H0=2.32,hold=.48,C0=10.36,Cd=1.32,Cy=10.0)
 def build(c=CFG,log=False):
     # ---- shot A: the back flip
-    sA,nA=rate_map(c['A0'],c['A1'],[(.90,1.16,.50,.10)])
+    sA,nA=rate_map(c['A0'],c['A1'],[(.88,1.28,.62,.08)])
     A=clip('88_01-backflip.glb',sA,.3); 
     pl={s:sm((.74-sA)/.04)+sm((sA-(1.31 if s=='R' else 1.31))/.03) for s in 'RL'}
     # the landing: the performer folds deep; the turn is finished a little further so the chest stays up, and the knees give less
-    la=sm((sA-1.12)/.20); th=-np.radians(46)*la; c0,s0=np.cos(th),np.sin(th); Rx=np.zeros((nA,3,3)); Rx[:,0,0]=1; Rx[:,1,1]=c0; Rx[:,1,2]=-s0; Rx[:,2,1]=s0; Rx[:,2,2]=c0
+    la=sm((sA-1.0)/.33); th=-np.radians(46)*la; c0,s0=np.cos(th),np.sin(th); Rx=np.zeros((nA,3,3)); Rx[:,0,0]=1; Rx[:,1,1]=c0; Rx[:,1,2]=-s0; Rx[:,2,1]=s0; Rx[:,2,2]=c0
     for n_ in('sl','hl','uR','fR','uL','fL'): A[n_]=np.einsum('nij,nj->ni',Rx,A[n_])
     for n_ in('body','head','hand'): A[n_]=m2q(np.einsum('nij,njk->nik',Rx,q2m(A[n_])))
     fl=sm((sA-1.17)/.14)[:,None]; q0=np.array([np.sin(np.radians(4)),0,0,np.cos(np.radians(4))])      # the soles turn to the floor in time
     for n_,yw in(('fRq',-.12),('fLq',.12)): t_=m2q(yawM(yw)[None]@q2m(q0[None])); A[n_]=slerp(A[n_],np.repeat(t_,nA,0),fl)
     A['P'][:,1]+=.10*sm((sA-1.24)/.10)
+    ex=sm((sA-.60)/.09)*(1-sm((sA-.755)/.08)); A['P'][:,1]+=.075*ex
+    for n_ in('fRq','fLq'): q_=np.stack([np.sin(np.radians(17)*ex),0*ex,0*ex,np.cos(np.radians(17)*ex)],1); A[n_]=m2q(np.einsum('nij,njk->nik',q2m(A[n_]),q2m(q_)))
     A=footfix(A,{'R':8,'L':8},pl,np.where(sA>1.1,14,40))
     j=int(np.searchsorted(sA,.72)); k=int(np.searchsorted(sA,1.33))
     for s in 'RL': lock(A,s,0,j,eout=3); lock(A,s,k,nA,ein=4)
@@ -77,7 +79,7 @@ def build(c=CFG,log=False):
     m=(B['anR'][0]+B['anL'][0])/2; shift(B,-m*[1,0,1]); shift(B,np.array([0,-.09,0])); LAND=(A['anR'][-1]+A['anL'][-1])/2*[1,0,1]
     sH=c['H0']+np.maximum(0,np.arange(nB)-n1+8)/FPS*c.get('Hr',.42); H=clip('79_69-very-happy.glb',sH,c.get('Hy',6.9)); shift(H,-((H['anR'][n1]+H['anL'][n1])/2)*[1,0,1]+[0,-.045,0])
     footfix(H,{'R':-4,'L':-6},{s:np.ones(nB) for s in 'RL'})
-    tgt={s:H['ball'+s][n1:].mean(0) for s in 'RL'}
+    tgt={s:H['ball'+s][n1:].mean(0)+np.array([-.13 if s=='R' else .13,0,-.05 if s=='R' else .06]) for s in 'RL'}
     plb={s:sm(((2.20 if s=='R' else 2.27)-sB)/.05)+sm((sB-(2.555 if s=='R' else 2.545))/.03) for s in 'RL'}
     footfix(B,{'R':15,'L':15},plb)
     k=sm((np.arange(nB)-(n1-5))/11); M=mix(B,{n:H[n] for n in B},k)
@@ -85,26 +87,34 @@ def build(c=CFG,log=False):
     j=int(np.searchsorted(sB,2.2)); l=int(np.searchsorted(sB,2.555))
     for s in 'RL': lock(M,s,0,j,eout=4); lock(M,s,l,nB,to=tgt[s],ein=8)
     footfix(M,{'R':0,'L':0},{s:plb[s] for s in 'RL'}); reach(M)
-    # the held pose: the racket hand goes up high, the other arm keeps the performer's own shape
-    # (up and out, nearly straight, the blade's face to the camera), the chin comes down so the face and hair read
-    w=sm((sB-2.36)/.16)[:,None];
-    sway=np.sin((np.arange(nB)-n1)/FPS*3.1)[:,None]*np.array([.05,.02,0])*sm((np.arange(nB)-n1)/14.)[:,None]
-    tf=(nA+np.arange(nB))/FPS; pm=lambda c,a,b:(sm((tf-(c-a))/a)*(1-sm((tf-c)/b)))[:,None]      # two shakes of the raised racket, as winners do
-    pk=0*pm(2.98,.17,.15); M['P'][:,1]-=.035*pk[:,0]
-    M['uR']=nrm(M['uR']*(1-w)+w*(tgtv([-.50,.84,.10])+sway+pk*np.array([-.28,-.62,.10]))); M['fR']=nrm(M['fR']*(1-w)+w*(tgtv([-.26,.95,.14])+sway*1.6+pk*np.array([.22,-.05,.12])))
+    # the held pose: the racket hand goes up and out, straight; the knees take the landing and spring back; the other fist pulls in
+    th=(sB-2.545); rec=sm(th/.07)*np.exp(-np.maximum(0,th-.07)*7)*np.cos(np.maximum(0,th-.07)*13); st=sm((sB-2.45)/.12)
+    M['P'][:,1]-=.055*st+.10*rec; w=sm((sB-2.36)/.16)[:,None]; r=rec[:,None]
+    M['uR']=nrm(M['uR']*(1-w)+w*(tgtv([-.60,.78,.12])+r*np.array([-.05,-.30,.05]))); M['fR']=nrm(M['fR']*(1-w)+w*(tgtv([-.44,.89,.10])+r*np.array([.05,-.16,.10])))
+    wl=sm((sB-2.50)/.16)[:,None]; M['uL']=nrm(M['uL']*(1-wl)+wl*(tgtv([.72,-.42,.30])+r*np.array([0,-.3,0]))); M['fL']=nrm(M['fL']*(1-wl)+wl*(tgtv([.10,.86,.50])+r*np.array([-.1,-.2,.1])))
     M['hand']=toward(M['hand'],rot(.05,.10,.20),sm((sB-2.20)/.14)[:,None]); M['head']=toward(M['head'],rot(.40,.14,.08),w*.96)
     M['P']=M['P']+LAND
     for n in('anR','anL','knR','knL','ballR','ballL'): M[n]=M[n]+LAND
     print('land',LAND)
-    # ---- shot C: the racket thrust up and out over a long stance
-    nC=int(c['Cd']*FPS); u=np.arange(nC)/FPS; sC=c['C0']+np.interp(u,[0,.62,c['Cd']],[0,.86,1.22]); K=clip('55_22-superhero.glb',sC,c['Cy'])
-    hC={s:K['ba'+s][:,1]-K['ba'+s][:,1].min() for s in 'RL'}; pc={s:sm((.05-hC[s])/.03) for s in 'RL'}; j=int(np.searchsorted(sC,10.86))
-    for s in 'RL': pc[s][j:]=1
-    footfix(K,{'R':10,'L':10},pc,28)
-    for s in 'RL': lock(K,s,j,nC,ein=7)
-    e=sm((sC-10.72)/.30)[:,None]*.86; K['uR']=nrm(K['uR']*(1-e)+e*tgtv([-.56,.16,.80])); K['fR']=nrm(K['fR']*(1-e)+e*tgtv([-.20,.20,.95]))      # the racket is held out to whoever is watching
-    K['hand']=toward(K['hand'],rot(.10,.05,.24),e/.86); K['head']=toward(K['head'],rot(.34,.06,.03),.85)
-    shift(K,-((K['anR'][-1]+K['anL'][-1])/2)*[1,0,1]+LAND); reach(K)
+    # ---- shot C: straight out of the catch: the racket sweeps down across the chest and is drawn out long, the weight sits back over the other leg;
+    # then a breath, and the head turns from the racket to whoever is watching
+    nC=int(c['Cd']*FPS); u=np.arange(nC)/FPS; K={n:np.repeat(M[n][-1:],nC,0) for n in M}; k0={n:M[n][-1] for n in M}
+    wd=sm(u/.17); v=np.maximum(0,u-.15); e=1-np.exp(-11*v)*np.cos(12*v); g=np.clip(e,0,1); W_=(wd*(1-g))[:,None]; E=e[:,None]; Z=np.clip(1-wd-0*g,0,1)[:,None]*(1-g)[:,None]
+    turn=sm((u-.62)/.26); br=np.sin(np.maximum(0,u-.55)*5.0)*sm((u-.55)/.3)
+    def key(n,wind,end): a_=k0[n][None]; return nrm(a_*Z+tgtv(wind)*W_+tgtv(end)*E)
+    def keyq(n,wind,end):
+        a_=np.repeat(k0[n][None],nC,0); q1=toward(a_,wind,wd[:,None]); return slerp(q1,np.repeat(m2q(end[None]),nC,0)*np.sign((q1[0]*m2q(end[None])[0]).sum()),E)
+    Rw=rot(.10,.42,-.10); R_=rot(-.07,-.30,-.25); ex_=np.array([1.,0,0])
+    K['body']=keyq('body',Rw,R_); K['sl']=key('sl',Rw@rot(0,.12,0)@ex_,R_@rot(0,-.10,0)@ex_); K['hl']=key('hl',rot(0,.15,0)@ex_,rot(0,-.12,-.04)@ex_)
+    K['uR']=key('uR',[.30,-.42,.86],[-.86,.47,.20]); K['fR']=key('fR',[.90,.25,.35],[-.80,.58,.16]); K['uL']=key('uL',[.80,-.55,-.10],[.70,-.34,.62]); K['fL']=key('fL',[-.15,.25,.95],[-.80,.30,.52])
+    K['hand']=keyq('hand',rot(.2,.5,-1.0),rot(.05,-.05,.62)); K['head']=keyq('head',rot(.30,.15,0),rot(.24,-.62,.06)); K['head']=slerp(K['head'],np.repeat(m2q(rot(.24,.02,-.05)[None]),nC,0),turn[:,None])
+    bL,bR=k0['ballL']*[1,0,1],k0['ballR']*[1,0,1]; stp=sm((u-.13)/.17); lift=np.sin(np.pi*np.clip((u-.13)/.17,0,1))*.08; toR=bL+np.array([-.74,0,.10])
+    f0=lambda y:np.repeat(m2q((yawM(y)@q2m(q0[None])[0])[None]),nC,0); K['fRq']=slerp(K['fRq'],f0(-.62),stp[:,None]); K['fLq']=slerp(K['fLq'],f0(.38),sm((u-.05)/.25)[:,None])
+    P0=k0['P']; Pw=bL*[1,0,1]+np.array([-.10,.80,-.02]); Pe=bL+np.array([-.24,.80,-.03]); K['P']=P0*Z+Pw*W_+Pe*np.minimum(1,1-Z-W_); K['P'][:,1]+=.012*br
+    K['uR'][:,1]+=.02*br; K['uL'][:,1]+=.03*br
+    for s_,b in(('R',bR+(toR-bR)*stp[:,None]),('L',np.repeat(bL[None],nC,0))):
+        a_=b-np.einsum('nij,j->ni',q2m(K['f'+s_+'q']),[0,-.07,.12]); a_[:,1]=.072+(lift if s_=='R' else 0); K['an'+s_]=a_; hip=K['P']+K['hl']*(-.12 if s_=='R' else .12); K['kn'+s_]=(hip+a_)/2+np.array([-.16 if s_=='R' else .14,0,.30]); K['ball'+s_]=b
+    reach(K)
     return A,M,K,nA,nB,nC,sA,sB
 def export(parts,path):
     F=[]
@@ -116,6 +126,6 @@ def export(parts,path):
     X=np.concatenate(F); Q=np.round(X*8000).astype('<i2'); s=base64.b64encode(Q.tobytes()).decode()
     json.dump({'fps':FPS,'cut':[int(v) for v in np.cumsum([len(f) for f in F])[:-1]],'n':len(X),'w':X.shape[1],'d':s},open(path,'w')); return X
 if __name__=='__main__':
-    A,M,K,nA,nB,nC,sA,sB=build(); X=export((A,M,K),'/tmp/w/mc.json'); print(nA,nB,nC,(nA+nB+nC)/FPS,X.shape,len(open('/tmp/w/mc.json').read()),abs(X).max())
+    A,M,K,nA,nB,nC,sA,sB=build(); X=export((A,M,K),'/tmp/w/mc.json'); iC=(nA+nB)/FPS; ir=float(np.interp(.74,sA,np.arange(nA)))/FPS; il=float(np.interp(1.33,sA,np.arange(nA)))/FPS; tm=dict(rel=ir,cut=nA/FPS,cat=nA/FPS+.48,cut2=iC,land=il); json.dump(tm,open('/tmp/w/tm.json','w')); print(tm); print(nA,nB,nC,(nA+nB+nC)/FPS,X.shape,len(open('/tmp/w/mc.json').read()),abs(X).max())
     for n in(A,M,K):
         for i in range(0,len(n['P']),4): print(i,n['P'][i].round(2),n['ballR'][i].round(2),n['ballL'][i].round(2),n['anR'][i].round(2))
