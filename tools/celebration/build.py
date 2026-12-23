@@ -58,6 +58,8 @@ def build(c=CFG,log=False):
     sA,nA=rate_map(c['A0'],c['A1'],[(.88,1.28,.62,.08)])
     A=clip('88_01-backflip.glb',sA,.3); 
     pl={s:sm((.74-sA)/.04)+sm((sA-(1.31 if s=='R' else 1.31))/.03) for s in 'RL'}
+    # the back swing stays below the shoulder until the trunk has folded
+    bs=((1-sm((sA-.36)/.16))*.72)[:,None]; A['uL']=nrm(A['uL']*(1-bs)+bs*tgtv([.30,-.72,-.62])); A['fL']=nrm(A['fL']*(1-bs)+bs*tgtv([.12,-.60,-.79])); A['uR']=nrm(A['uR']*(1-bs)+bs*tgtv([-.30,-.76,-.56])); A['fR']=nrm(A['fR']*(1-bs)+bs*tgtv([-.10,-.66,-.74]))
     # the landing: the performer folds deep; the turn is finished a little further so the chest stays up, and the knees give less
     la=sm((sA-1.0)/.33); th=-np.radians(46)*la; c0,s0=np.cos(th),np.sin(th); Rx=np.zeros((nA,3,3)); Rx[:,0,0]=1; Rx[:,1,1]=c0; Rx[:,1,2]=-s0; Rx[:,2,1]=s0; Rx[:,2,2]=c0
     for n_ in('sl','hl','uR','fR','uL','fL'): A[n_]=np.einsum('nij,nj->ni',Rx,A[n_])
@@ -90,9 +92,11 @@ def build(c=CFG,log=False):
     # the held pose: the racket hand goes up and out, straight; the knees take the landing and spring back; the other fist pulls in
     th=(sB-2.545); rec=sm(th/.07)*np.exp(-np.maximum(0,th-.07)*7)*np.cos(np.maximum(0,th-.07)*13); st=sm((sB-2.45)/.12)
     M['P'][:,1]-=.055*st+.10*rec; w=sm((sB-2.36)/.16)[:,None]; r=rec[:,None]
-    M['uR']=nrm(M['uR']*(1-w)+w*(tgtv([-.60,.78,.12])+r*np.array([-.05,-.30,.05]))); M['fR']=nrm(M['fR']*(1-w)+w*(tgtv([-.44,.89,.10])+r*np.array([.05,-.16,.10])))
+    M['uR']=nrm(M['uR']*(1-w)+w*(tgtv([-.74,.64,.14])+r*np.array([-.05,-.30,.05]))); M['fR']=nrm(M['fR']*(1-w)+w*(tgtv([-.50,.85,.12])+r*np.array([.05,-.16,.10])))
+    up=(sm((sB-2.04)/.14)*(1-sm((sB-2.40)/.10)))[:,None]      # the eyes go up to the falling racket and the hand goes to meet it
+    ar=up*(1-w)*.75; M['uR']=nrm(M['uR']*(1-ar)+ar*tgtv([-.62,.42,.66])); M['fR']=nrm(M['fR']*(1-ar)+ar*tgtv([-.25,.92,.30]))
     wl=sm((sB-2.50)/.16)[:,None]; M['uL']=nrm(M['uL']*(1-wl)+wl*(tgtv([.72,-.42,.30])+r*np.array([0,-.3,0]))); M['fL']=nrm(M['fL']*(1-wl)+wl*(tgtv([.10,.86,.50])+r*np.array([-.1,-.2,.1])))
-    M['hand']=toward(M['hand'],rot(.05,.10,.20),sm((sB-2.20)/.14)[:,None]); M['head']=toward(M['head'],rot(.40,.14,.08),w*.96)
+    M['hand']=toward(M['hand'],rot(.05,.10,.20),sm((sB-2.20)/.14)[:,None]); M['head']=toward(M['head'],rot(-.55,-.35,0),up*.8); M['head']=toward(M['head'],rot(.40,.14,.08),sm((sB-2.46)/.14)[:,None]*.96)
     M['P']=M['P']+LAND
     for n in('anR','anL','knR','knL','ballR','ballL'): M[n]=M[n]+LAND
     print('land',LAND)
@@ -100,17 +104,19 @@ def build(c=CFG,log=False):
     # then a breath, and the head turns from the racket to whoever is watching
     nC=int(c['Cd']*FPS); u=np.arange(nC)/FPS; K={n:np.repeat(M[n][-1:],nC,0) for n in M}; k0={n:M[n][-1] for n in M}
     wd=sm(u/.17); v=np.maximum(0,u-.15); e=1-np.exp(-11*v)*np.cos(12*v); g=np.clip(e,0,1); W_=(wd*(1-g))[:,None]; E=e[:,None]; Z=np.clip(1-wd-0*g,0,1)[:,None]*(1-g)[:,None]
-    turn=sm((u-.62)/.26); br=np.sin(np.maximum(0,u-.55)*5.0)*sm((u-.55)/.3)
+    br=np.sin(np.maximum(0,u-.55)*5.0)*sm((u-.55)/.3)
+    pump=sm((u-.56)/.14)*(1-sm((u-.72)/.09)); v2=np.maximum(0,u-.74); kick=np.exp(-9*v2)*np.sin(15*v2)*(u>.74); X_=(-pump+.45*kick)      # one more thrust of the racket, then still but breathing
     def key(n,wind,end): a_=k0[n][None]; return nrm(a_*Z+tgtv(wind)*W_+tgtv(end)*E)
     def keyq(n,wind,end):
         a_=np.repeat(k0[n][None],nC,0); q1=toward(a_,wind,wd[:,None]); return slerp(q1,np.repeat(m2q(end[None]),nC,0)*np.sign((q1[0]*m2q(end[None])[0]).sum()),E)
-    Rw=rot(.10,.42,-.10); R_=rot(-.07,-.30,-.25); ex_=np.array([1.,0,0])
+    Rw=rot(.10,.42,-.10); R_=rot(-.09,-.26,-.17); ex_=np.array([1.,0,0])
     K['body']=keyq('body',Rw,R_); K['sl']=key('sl',Rw@rot(0,.12,0)@ex_,R_@rot(0,-.10,0)@ex_); K['hl']=key('hl',rot(0,.15,0)@ex_,rot(0,-.12,-.04)@ex_)
-    K['uR']=key('uR',[.30,-.42,.86],[-.86,.47,.20]); K['fR']=key('fR',[.90,.25,.35],[-.80,.58,.16]); K['uL']=key('uL',[.80,-.55,-.10],[.70,-.34,.62]); K['fL']=key('fL',[-.15,.25,.95],[-.80,.30,.52])
-    K['hand']=keyq('hand',rot(.2,.5,-1.0),rot(.05,-.05,.62)); K['head']=keyq('head',rot(.30,.15,0),rot(.24,-.62,.06)); K['head']=slerp(K['head'],np.repeat(m2q(rot(.24,.02,-.05)[None]),nC,0),turn[:,None])
-    bL,bR=k0['ballL']*[1,0,1],k0['ballR']*[1,0,1]; stp=sm((u-.13)/.17); lift=np.sin(np.pi*np.clip((u-.13)/.17,0,1))*.08; toR=bL+np.array([-.74,0,.10])
+    K['uR']=key('uR',[-.02,-.72,.69],[-.80,.58,.14]); K['fR']=key('fR',[.72,-.22,.66],[-.70,.70,.12]); K['uL']=key('uL',[.80,-.55,-.10],[.74,-.60,-.30]); K['fL']=key('fL',[-.15,.25,.95],[-.70,-.36,.62])
+    K['uR']=nrm(K['uR']+X_[:,None]*np.array([.02,.62,-.30])); K['fR']=nrm(K['fR']+X_[:,None]*np.array([-.55,-.10,-.10]))
+    K['hand']=keyq('hand',rot(.2,.5,-1.0),rot(.05,-.05,.50)); K['head']=keyq('head',rot(.30,.15,0),rot(.26,-.12,.02))
+    bL,bR=k0['ballL']*[1,0,1],k0['ballR']*[1,0,1]; stp=sm((u-.13)/.17); lift=np.sin(np.pi*np.clip((u-.13)/.17,0,1))*.08; toR=bL+np.array([-.62,0,.10])
     f0=lambda y:np.repeat(m2q((yawM(y)@q2m(q0[None])[0])[None]),nC,0); K['fRq']=slerp(K['fRq'],f0(-.62),stp[:,None]); K['fLq']=slerp(K['fLq'],f0(.38),sm((u-.05)/.25)[:,None])
-    P0=k0['P']; Pw=bL*[1,0,1]+np.array([-.10,.80,-.02]); Pe=bL+np.array([-.24,.80,-.03]); K['P']=P0*Z+Pw*W_+Pe*np.minimum(1,1-Z-W_); K['P'][:,1]+=.012*br
+    P0=k0['P']; Pw=bL*[1,0,1]+np.array([-.10,.80,-.02]); Pe=bL+np.array([-.22,.835,-.03]); K['P']=P0*Z+Pw*W_+Pe*np.minimum(1,1-Z-W_); K['P'][:,1]+=.014*br+.05*X_
     K['uR'][:,1]+=.02*br; K['uL'][:,1]+=.03*br
     for s_,b in(('R',bR+(toR-bR)*stp[:,None]),('L',np.repeat(bL[None],nC,0))):
         a_=b-np.einsum('nij,j->ni',q2m(K['f'+s_+'q']),[0,-.07,.12]); a_[:,1]=.072+(lift if s_=='R' else 0); K['an'+s_]=a_; hip=K['P']+K['hl']*(-.12 if s_=='R' else .12); K['kn'+s_]=(hip+a_)/2+np.array([-.16 if s_=='R' else .14,0,.30]); K['ball'+s_]=b
