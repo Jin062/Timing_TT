@@ -1,0 +1,2 @@
+import { start } from '/home/user/Timing_TT/tests/game/harness.mjs';
+const a=await start(), p=await (await a.browser.newContext()).newPage(); p.on('pageerror',e=>console.log('ERR',e.message,(e.stack||'').slice(0,300))); await p.goto(a.url,{waitUntil:'domcontentloaded'}); const ok=await p.waitForFunction(()=>document.getElementById('boot')?.classList.contains('ready'),null,{timeout:20000}).then(()=>1,()=>0); console.log('ready',ok); await a.close();
