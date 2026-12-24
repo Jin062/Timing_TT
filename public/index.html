@@ -19633,7 +19633,7 @@ try{ const K='러버 붙이기(버튼)'; Object.assign(I18N.en.t,{[K]:'Glue rubb
 #glueWS .gwmid p{font-size:13.5px;color:#fff}
 #glueWS .gwspec{margin-bottom:3px;font-size:10.5px;padding:2px 8px}
 #glueWS .gwmeters{margin-top:5px}
-#glueWS .gwdone{top:8px;bottom:auto;max-height:calc(100% - 16px);box-sizing:border-box;right:10px;transform:none;min-width:0;width:300px;overflow-y:auto;padding:10px 16px;animation:none}
+#glueWS .gwdone{top:52px;bottom:auto;max-height:calc(100% - 58px);box-sizing:border-box;right:10px;transform:none;min-width:0;width:300px;overflow-y:auto;padding:10px 16px;animation:none}
 #glueWS .gwdone b{margin-bottom:2px} #glueWS .gwdone .d0{font-size:18px} #glueWS .gwdone .d1{font-size:13px;margin:0 0 4px}
 #glueWS .gwdone p{margin:2px 0;font-size:12px} #glueWS .gwdone .gwgrade{margin-bottom:4px;padding:2px 9px}
 #glueWS .gwdone .gwstats{margin:5px 0 2px} #glueWS .gwdone .gwstats div{padding:4px}
@@ -19695,7 +19695,7 @@ function poreTex(base,n){ const c=document.createElement('canvas'); c.width=c.he
 // the open face of the foam: its own colour, deep enough to survive the bench lamp, with pores that catch light on one rim
 function foamTex(base){ const c=document.createElement('canvas'); c.width=c.height=512; const x=c.getContext('2d'); x.fillStyle=base; x.fillRect(0,0,512,512);
   for(let k=0;k<1500;k++){ const X=Math.random()*512, Y=Math.random()*512, r=1.4+Math.pow(Math.random(),3)*4.6;
-    x.fillStyle='rgba(255,252,240,.5)'; x.beginPath(); x.arc(X+r*.3,Y+r*.36,r,0,7); x.fill(); x.fillStyle='rgba(140,92,30,.2)'; x.beginPath(); x.arc(X,Y,r*.9,0,7); x.fill(); }
+    x.fillStyle='rgba(255,252,240,.5)'; x.beginPath(); x.arc(X+r*.3,Y+r*.36,r,0,7); x.fill(); x.fillStyle='rgba(140,82,20,.36)'; x.beginPath(); x.arc(X,Y,r*.9,0,7); x.fill(); }
   const t=new T.CanvasTexture(c); t.anisotropy=4; return t; }
 // one glue coat: P keeps every dab, D = P cut to the face shape (mask); coverage read back at 64 x 64
 function glueLayer(w,h,mask,maskData){ const S=256, P=document.createElement('canvas'), D=document.createElement('canvas'); P.width=P.height=D.width=D.height=S;
@@ -19738,7 +19738,8 @@ function gwBuild(){ const P=GW.pending, g=P?P.g:editGear(), bladeId=P?P.bladeId:
   const mGeo=new T.BufferGeometry(), mN=42, mPos=new Float32Array(mN*3);
   for(let i=0;i<mN;i++){ mPos[i*3]=(Math.random()-.5)*.95; mPos[i*3+1]=.04+Math.random()*.42; mPos[i*3+2]=(Math.random()-.5)*.7; }
   mGeo.setAttribute('position',new T.BufferAttribute(mPos,3));
-  const motes=new T.Points(mGeo,new T.PointsMaterial({color:0xffe9c2,size:.0038,transparent:true,opacity:.32,depthWrite:false,blending:T.AdditiveBlending}));
+  const mc2=document.createElement('canvas'); mc2.width=mc2.height=32; { const g2=mc2.getContext('2d'), rg2=g2.createRadialGradient(16,16,0,16,16,16); rg2.addColorStop(0,'#fff'); rg2.addColorStop(.5,'rgba(255,255,255,.6)'); rg2.addColorStop(1,'rgba(255,255,255,0)'); g2.fillStyle=rg2; g2.fillRect(0,0,32,32); }   // round, so a mote near the eye is not a square
+  const motes=new T.Points(mGeo,new T.PointsMaterial({map:new T.CanvasTexture(mc2),color:0xffe9c2,size:.0038,transparent:true,opacity:.32,depthWrite:false,blending:T.AdditiveBlending}));
   sc.add(motes);
   // subtle active-tool floor halo ring
   const toolHalo=new T.Mesh(new T.RingGeometry(.024,.031,32),new T.MeshBasicMaterial({color:0xffd86e,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));
@@ -19786,7 +19787,7 @@ function gwBuild(){ const P=GW.pending, g=P?P.g:editGear(), bladeId=P?P.bladeId:
   const GB=glueLayer(hw,hh,mc,mk); GW.maskCanvas=mc; GB.mesh.position.set(hx0+hw/2,faceY+.00035,hz0+hh/2); GB.mesh.renderOrder=2; sc.add(GB.mesh);
   // the rubber sheet: topsheet on -y, sponge on +y (starts topsheet up, i.e. turned over)
   const RS=.17, RT=.0040, spCol=spongeOf(rub), spT=foamTex(spCol);
-  const sideM=M(0xffffff,{map:rubberSideTex(spCol,RCOL[col]||'#d2232b',!!rub.ox,true),roughness:.95}), rm=new T.Mesh(new T.BoxGeometry(RS,RT,RS),[sideM,sideM,M(0xd2c9b8,{map:spT,roughness:.97}),M(0xffffff,{visible:false}),sideM,sideM]);
+  const sideM=M(0xffffff,{map:rubberSideTex(spCol,RCOL[col]||'#d2232b',!!rub.ox,true),roughness:.95}), rm=new T.Mesh(new T.BoxGeometry(RS,RT,RS),[sideM,sideM,M(0xdcbb80,{map:spT,roughness:.97}),M(0xffffff,{visible:false}),sideM,sideM]);
   rm.castShadow=true; rm.receiveShadow=true; rm.renderOrder=5; const rg=new T.Group(); rg.add(rm); const GR=glueLayer(RS-.002,RS-.002,null,null); GR.mesh.position.y=RT/2+.0004; GR.mesh.renderOrder=3; rg.add(GR.mesh);
   // the topsheet: a fine sheet of its own so trapped air can lift it. It faces -y here (the rubber starts turned over);
   // the print runs like the bat's own: logo by the handle, reading upright
@@ -19796,9 +19797,10 @@ function gwBuild(){ const P=GW.pending, g=P?P.g:editGear(), bladeId=P?P.bladeId:
   // the protective film over the topsheet, one corner (near right) already lifted
   const FH=(RS-.004)/2, fgeo=new T.PlaneGeometry(RS-.004,RS-.004,36,36); fgeo.rotateX(Math.PI/2); const f0=Float32Array.from(fgeo.attributes.position.array);
   const film=new T.Mesh(fgeo,new T.MeshStandardMaterial({color:0xf4f8ff,transparent:true,opacity:.22,roughness:.06,metalness:.15,side:T.DoubleSide,depthWrite:false})); film.renderOrder=6; rg.add(film);
-  const HOME=new T.Vector3(.13,RT/2+.0004,-.035); rg.position.copy(HOME); rg.rotation.z=Math.PI; sc.add(rg);
+  // a phone held upright: the sheet waits beyond the blade, not beside it, so both can fill the narrow screen
+  const stacked=innerHeight>innerWidth*1.18, HOME=stacked?new T.Vector3((HB.min.x+HB.max.x)/2,RT/2+.0004,(jp?HB.max.z-.24*hh:HB.max.z-.012)-RS/2-(RS+.018)):new T.Vector3(.13,RT/2+.0004,-.035); rg.position.copy(HOME); rg.rotation.z=Math.PI; sc.add(rg);
   // packaging: bare blades start in a two-part box; already-built rackets rest directly on the mat with their old rubber ready to peel off
-  const caseList=hasOld?[[rid,.19,.13,-.035]]:[[b.id,.2,-.12,-.005],[rid,.19,.13,-.035]];
+  const caseList=hasOld?[[rid,.19,HOME.x,HOME.z]]:[[b.id,.2,-.12,-.005],[rid,.19,HOME.x,HOME.z]];
   const cases=[]; for(const [id,W,x,z] of caseList){ let m=null; try{ const it=csItem(id); csThumb(it); m=caseModel3D(it,{lit:true}); }catch(e){ m=null; }
     if(!m){ m=new T.Group(); m.add(new T.Mesh(new T.BoxGeometry(2,2,.1),M('#3a4150'))); m.userData={w:2,h:2,D:.1}; }
     const G=new T.Group(); G.add(m); m.rotation.x=-Math.PI/2; m.position.y=m.userData.D; const s=W/m.userData.w; G.scale.setScalar(s); G.position.set(x,0,z);
@@ -19866,7 +19868,7 @@ function gwBuild(){ const P=GW.pending, g=P?P.g:editGear(), bladeId=P?P.bladeId:
   }
   const blobGeo=new T.SphereGeometry(1,22,10,0,Math.PI*2,0,Math.PI/2), blobMat=M('#f7f4ec',{roughness:.1,transparent:true,opacity:.93});
   Object.assign(GW,{hasOld,hasOpp,oldId,oldCol,oldT,oppId,oppCol,oppT,oldRub,oldTop,oldSp,oldTop0,oldSp0,oldHW,oldHH,oldCX,oldCZ,oldPeelA:.052,oldPeeling:false,motes,toolHalo,parts:[],tapeMesh:null,TA:null,tapeP:0,tapeS:0,tpiv:null,strip:null,tapeSkip:false,tapeEd:null,lanes:null,lane:null,cutY:null,cutG:null,sq:null,hk:null,warned:false,covA:null,piv:null,taping:false,OL,head,areaH,areaR,knife,KN_HOME,tape,TA_HOME,tapeM,blobGeo,blobMat,blobs:[],load:0,dep:{b:0,r:0},need:{b:areaH*.75,r:areaR*.75},bottle,BO_HOME:bottle.position.clone()});
-  Object.assign(GW,{side,skin,y0,vc,film,f0,FH,peelA:.014,rub,hh,mk,r,sc,cam,b,jp,rid,col,pp,pad,bg,HB,faceY,edgeZ,GB,GR,RS,RT,rg,rm,HOME,cases,sponge,roller,SP_HOME,RO_HOME,bubbles:[],anims:[],step:0,sub:hasOld?'strip':'cases',tool:null,down:false,drag:null,flipped:false,dryT:0,ray:new T.Raycaster()});
+  Object.assign(GW,{stacked,side,skin,y0,vc,film,f0,FH,peelA:.014,rub,hh,mk,r,sc,cam,b,jp,rid,col,pp,pad,bg,HB,faceY,edgeZ,GB,GR,RS,RT,rg,rm,HOME,cases,sponge,roller,SP_HOME,RO_HOME,bubbles:[],anims:[],step:0,sub:hasOld?'strip':'cases',tool:null,down:false,drag:null,flipped:false,dryT:0,ray:new T.Raycaster()});
   setFilm(GW.peelA); if(GW.oldRub) setOldPeel(GW.oldPeelA); }
 
 // recorded foley (made by the user for this scene). Grains for the dragging sounds: their level follows the hand's speed
@@ -20058,7 +20060,8 @@ function laneMove(e){ const l=GW.lane;
   const h=laneAt(e), pt=h?h[1]:onPlane(e,GW.faceY); if(pt){ const L2=h&&h[0]; GW.sponge.position.set(L2?clamp(pt.x,L2.x0,L2.x1):pt.x,(L2?L2.y:GW.faceY)+.011,L2?(L2.z0+L2.z1)/2:pt.z); GW.sponge.rotation.y=Math.PI/2; } }
 // air left under the sheet: more where the glue went on thin, never right at the rim
 // upright phone: the camera is close on the blade, so the tool waits beside it instead of out of view
-function toolNear(o){ if(!GW.cam||GW.cam.aspect>=1) return; const H=GW.HB, kn=o===GW.knife; o.position.set(H.max.x+(kn?-.03:-.004),GW.faceY+GW.RT+(kn?.03:.01),(H.min.z+H.max.z)/2+(kn?.035:.108)); }
+function toolNear(o){ if(!GW.cam) return; const H=GW.HB, kn=o===GW.knife, wide=GW.cam.aspect>=1; if(wide&&kn) return;   // the roller comes to the bat on every screen: left at home it sat outside the zoomed view
+  o.position.set(H.max.x+(wide?.05:kn?-.03:-.004),GW.faceY+GW.RT+(kn?.03:.01),(H.min.z+H.max.z)/2+(kn?.035:wide?.07:.108)); }
 function startRoll(){ GW.sub='roll'; toolNear(GW.roller); if(GW.GB&&GW.GB.mesh) GW.GB.mesh.visible=false; if(GW.GR&&GW.GR.mesh) GW.GR.mesh.visible=false; const H=GW.HB, N=64, al=GW.GB.alpha, n=Math.max(5,Math.min(9,5+Math.round((1-GW.GB.cov)*25))), cand=[];
   for(let j=4;j<N-4;j++) for(let i=4;i<N-4;i++){ if(!maskAt(i,j)||!maskAt(i-4,j)||!maskAt(i+4,j)||!maskAt(i,j-4)||!maskAt(i,j+4)) continue; const thin=al?1-al[(j*N+i)*4+3]/255:.5; cand.push([i,j,.35+thin*thin*3]); }
   const pts=[]; let guard=0, tot=cand.reduce((q,c)=>q+c[2],0);
@@ -20132,10 +20135,10 @@ function startTape(){ try{ tpSync(); if(tpMine()&&!EDGES.some(x=>x.id!=='none'&&
   Object.assign(GW,{TA:A,TS:S,tapeMesh:m,tapeP:0,tapeS:0,tapeY:yM,tapeH:yT-yB,tpiv:piv,thc:hc,strip,tapeAcc:0});
   const q0=piv.quaternion.clone(), p0=piv.position.clone(); GW.sub='busy'; fx('set'); tapeMenu(true);
   tween(800,k=>{ piv.quaternion.slerpQuaternions(q0,tapeQuat(0),k); piv.position.lerpVectors(p0,tapeAnchor(piv.quaternion,0),k); },()=>{ setStep(3,'tape'); }); }
-const tapeTilt=()=>GW.cam.aspect<.85?.95:.5;   // held upright the face turns further toward the eye
+const tapeTilt=()=>.95;   // the face turns toward the eye, so the pose reads as a bat and not as an edge
 function tapeView(){ const cam=GW.cam, look=new T.Vector3(); cam.getWorldDirection(look); const c=look.clone().negate(), R=new T.Vector3(1,0,0).applyQuaternion(cam.quaternion);
   const tall=cam.aspect<.85;   // a phone held upright: the whole head stays in frame, the edge being taped just left of centre
-  return {P:cam.position.clone().addScaledVector(look,.4*Math.max(1,(tall?.80:.85)/cam.aspect)).addScaledVector(R,tall?-.04:.01),c,R}; }
+  return {P:cam.position.clone().addScaledVector(look,.4*Math.max(1,(tall?.80:.85)/cam.aspect)).addScaledVector(R,tall?-.04:-.012),c,R}; }
 function tapePt(s){ const A=GW.TA, S=GW.TS; let j=0; while(j<A.length-2&&S[j+1]<=s) j++; const a=A[j], b=A[j+1], f=Math.min(1,Math.max(0,(s-S[j])/Math.max(1e-6,S[j+1]-S[j])));
   let nx=a.nx+(b.nx-a.nx)*f, nz=a.nz+(b.nz-a.nz)*f; const nl=Math.hypot(nx,nz)||1; nx/=nl; nz/=nl; const tx=b.x-a.x, tz=b.z-a.z, tl=Math.hypot(tx,tz)||1;
   return {x:a.x+(b.x-a.x)*f+nx*.0009,z:a.z+(b.z-a.z)*f+nz*.0009,nx,nz,tx:tx/tl,tz:tz/tl,j}; }
@@ -20456,14 +20459,21 @@ function gfCam(d,dt){ const s=GW.sub, H=GW.HB; let z=GF.cz, f=null;
   else if(s==='place'){ z=.12; f=new T.Vector3((H.min.x+H.max.x)/2,0,(H.min.z+H.max.z)/2); }
   else if(s==='done'&&GW.piv){ z=.5; f=GW.piv.position.clone(); f.y-=.02; }
   else if(s!=='busy'){ z=0; }
+  // a passing 'busy' (the sheet turning over, a placing tween) keeps the framing: a view that drifts under a held finger moves the grab
+  const cs=GF.cs=s==='busy'&&GF.cs?GF.cs:s, both=GW.stacked&&!GW.tpiv&&(cs==='squeeze'||cs==='glue'||cs==='dry'||cs==='place');   // the two faces one above the other
+  if(both){ z=.12; const tg=placeTarget(); f=new T.Vector3(tg.x,0,(tg.z+GW.HOME.z)/2+.012); }
   const k=1-Math.exp(-dt*3.2); GF.cz+=(z-GF.cz)*k; if(f) GF.cf.lerp(f,k); else if(z===0) GF.cf.lerp(CAM0,k);
-  const look=CAM0.clone().lerp(GF.cf,Math.min(1,GF.cz*1.4)), off=new T.Vector3(0,.68*d,.46*d).multiplyScalar(1-.42*GF.cz);
-  if(GW.cam.aspect<1) look.z+=s==='done'?.22*Math.min(1,GF.cz*2):GF.lz=(GF.lz??-.2)+((s==='roll'||s==='cut'||s==='strip'?-.07:s==='place'||s==='dry'||s==='glue'?-.13:-.2)-(GF.lz??-.2))*k;   // portrait: the bench sits mid-screen, and above the result card at the end
-  const pz=GW.cam.aspect<1?(s==='roll'||s==='cut'?.48:s==='strip'?.45:s==='flip'?.56:s==='peel'?.72:s==='place'?.63:s==='glue'?.82:s==='dry'?.70:s==='done'?.48:1):1; GF.pz=(GF.pz||1)+(pz-(GF.pz||1))*k; off.multiplyScalar(GF.pz);
+  const look=CAM0.clone().lerp(GF.cf,Math.min(1,GF.cz*1.4)); GF.bk=(GF.bk||0)+((both?1:0)-(GF.bk||0))*k; if(GF.bk>.001){ const tg=placeTarget(); look.lerp(new T.Vector3(tg.x,0,(tg.z+GW.HOME.z)/2+.012),GF.bk); }
+  const off=new T.Vector3(0,.68*d,.46*d).multiplyScalar(1-.42*GF.cz);
+  if(GW.cam.aspect<1) look.z+=cs==='done'?.22*Math.min(1,GF.cz*2):GF.lz=(GF.lz??-.2)+((both?-.05:cs==='roll'||cs==='cut'||cs==='strip'?-.07:cs==='place'||cs==='dry'||cs==='glue'?-.13:-.2)-(GF.lz??-.2))*k;   // portrait: the bench sits mid-screen, and above the result card at the end
+  const pz=GW.cam.aspect<1?(cs==='roll'||cs==='cut'?.48:cs==='strip'?.45:cs==='flip'?.56:cs==='peel'?.72:both?.43:cs==='place'?.63:cs==='glue'?.82:cs==='dry'?.70:cs==='done'?.48:1):1; GF.pz=(GF.pz||1)+(pz-(GF.pz||1))*k; off.multiplyScalar(GF.pz);
+  const near=GW.cam.aspect>=1&&innerHeight<500&&(cs==='place'||cs==='squeeze'||cs==='glue'||cs==='dry')?.86:1; GF.nz=(GF.nz||1)+(near-(GF.nz||1))*k; off.multiplyScalar(GF.nz);   // a phone held sideways: the bat and sheet a size up under the finger
   // held upright there is no room for props that are not in use: they would sit cut off at the edges
   const tall=GW.cam.aspect<1, put=(o,hide)=>{ if(!o) return; if(hide){ if(o.visible){ o.visible=false; o.userData.put=true; } } else if(o.userData.put){ o.visible=true; o.userData.put=false; } };
   put(GW.knife,tall&&GW.knife.position.distanceTo(GW.KN_HOME)<.01); put(GW.tape,tall&&GW.tape.position.distanceTo(GW.TA_HOME)<.01);
-  for(const o of [GW.bottle,GW.sponge,GW.roller]) put(o,tall&&(s==='dry'||s==='strip'));
+  const low=!tall&&innerHeight<500&&(s==='roll'||s==='cut');   // held sideways and zoomed in, the glue things would be cut by the edge
+  const taping=tall&&!!GW.tpiv&&s==='tape';
+  for(const o of [GW.bottle,GW.sponge]) put(o,low||taping||tall&&(s==='dry'||s==='strip')); put(GW.roller,taping||tall&&(s==='dry'||s==='strip'));
   const pos=look.clone().add(off); if(GF.shk>1e-5){ pos.x+=(Math.random()-.5)*GF.shk; pos.y+=(Math.random()-.5)*GF.shk; GF.shk*=Math.exp(-dt*16); } else GF.shk=0;
   GW.cam.position.copy(pos); GW.cam.lookAt(look); }
 function gfTick(dt){ const now=performance.now();
@@ -20513,7 +20523,7 @@ function gfTick(dt){ const now=performance.now();
 const _loop=loop; loop=function(t){ const now=performance.now(), dt=Math.min(.05,(now-(GF.tp||now))/1000); GF.tp=now; _loop(t); if(GW.on) try{ gfTick(dt); }catch(e){ console.warn('gluefeel',e); } };
 // any real input resets the idle timer
 const _down=down, _move=move, _up=up; down=function(e){ GF.act=performance.now(); return _down(e); }; move=function(e){ if(GW.down) GF.act=performance.now(); return _move(e); }; up=function(e){ GF.act=performance.now(); return _up(e); };
-const _open=gwOpen; gwOpen=function(job){ Object.assign(GF,{prog:-1,full:false,cz:0,shk:0,act:performance.now(),bA0:null,guide:null,guideOuter:null,guideBlade:null,lastRG:null,snapT:0,sweetT:0,sweet:false,placeDist:0,tp:0}); GF.cf.copy(CAM0); GF.fx.length=0; if(GF.hint){ GF.hint.remove(); GF.hint=null; } if(GF.tapeHint){ GF.tapeHint.remove(); GF.tapeHint=null; } return _open(job); };
+const _open=gwOpen; gwOpen=function(job){ Object.assign(GF,{prog:-1,full:false,cz:0,shk:0,act:performance.now(),bA0:null,guide:null,guideOuter:null,guideBlade:null,lastRG:null,snapT:0,sweetT:0,sweet:false,placeDist:0,tp:0,bk:0,cs:null,nz:1}); GF.cf.copy(CAM0); GF.fx.length=0; if(GF.hint){ GF.hint.remove(); GF.hint=null; } if(GF.tapeHint){ GF.tapeHint.remove(); GF.tapeHint=null; } return _open(job); };
 // trapped air (user 2026-12-14: blisters should look real): a dome with a soft rim instead of a glowing blob. The height is the
 // real ~1 mm; the shading normals come from the same height field drawn steeper, so the light and the reflections roll over it
 // like a lifted sheet. The top goes a touch paler (the sheet is not pressed onto the glue there), a faint crease rings the foot.
@@ -20528,7 +20538,7 @@ updateSkin=function(){ const g=GW.skin.geometry, p=g.attributes.position, y0=GW.
     // solve the height gradient in x/z from the two grid directions
     const det=ax*bz-az*bx; let hx=0, hz=0; if(Math.abs(det)>1e-12){ hx=(dA*bz-dB*az)/det; hz=(ax*dB-bx*dA)/det; }
     let nx=-E*hx, ny=-1, nz=-E*hz; const l=Math.hypot(nx,ny,nz); nr.setXYZ(i,nx/l,ny/l,nz/l);
-    const t=Math.min(1,H[i]/.0005), cr=1;
+    const t=Math.min(1,H[i]/.0005), cr=t<.4?1-1.4*(t/.4)*(1-t/.4):1;   // a shaded skirt round each dot, so it reads as trapped air
     vc[i*3]=(1+.45*t)*cr; vc[i*3+1]=vc[i*3+2]=(1+9*t*t)*cr; }   // the small dots have to be seen on a phone
   p.needsUpdate=true; nr.needsUpdate=true; g.attributes.color.needsUpdate=true; };
 // air left under the sheet is a few small dots (user 2026-12-14: "작은 점 정도"), not 2 cm blisters: 5-8 mm across, under half a millimetre high
