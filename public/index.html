@@ -11362,8 +11362,9 @@ function rubberSideTex(spCol,topCol,isOx,flip){
     const gs=x.createLinearGradient(0,H-7,0,H); gs.addColorStop(0,'rgba(24,18,12,0)'); gs.addColorStop(1,'rgba(24,18,12,.45)');
     x.fillStyle=gs; x.fillRect(0,H-7,W,7);
     x.fillStyle='rgba(0,0,0,.24)'; x.fillRect(0,spY-1,W,2);
-    // colored rubber topsheet band
+    // colored rubber topsheet band, its pips reaching down to the sponge
     x.fillStyle=topCol||'#d2232b'; x.fillRect(0,0,W,topH);
+    for(let px=1;px<W;px+=8){ x.fillStyle=topCol||'#d2232b'; x.fillRect(px,topH-1,5,9); x.fillStyle='rgba(0,0,0,.28)'; x.fillRect(px+4,topH-1,1,9); x.fillStyle='rgba(255,255,255,.28)'; x.fillRect(px,topH-1,1,9); }
     const tg=x.createLinearGradient(0,0,0,topH); tg.addColorStop(0,'rgba(255,255,255,.22)'); tg.addColorStop(.3,'rgba(255,255,255,0)'); tg.addColorStop(1,'rgba(0,0,0,.18)');
     x.fillStyle=tg; x.fillRect(0,0,W,topH);
   }
@@ -19699,9 +19700,28 @@ function poreTex(base,n){ const c=document.createElement('canvas'); c.width=c.he
   return new T.CanvasTexture(c); }
 
 // the open face of the foam: its own colour, deep enough to survive the bench lamp, with pores that catch light on one rim
+// the loose rubber sheet as a soft slab: rounded corners, bevelled sponge, and a topsheet that stands out as a thin lip
+// around the sponge. Groups follow BoxGeometry's order so the same materials apply (0 cut edge, 2 sponge face).
+const RUB_BT=.003, RUB_BS=.006, RUB_LIP=.0024;
+function rubberSlab(S,T0){ const h=S/2, R=.009, tp=T0*.32, y=v=>v-T0/2;
+  const strips=[ [[0,RUB_BT],[RUB_BT*.3,RUB_BT*.3],[RUB_BT,0],[tp,0]], [[tp,0],[tp,RUB_LIP]], [[tp,RUB_LIP],[T0-RUB_BS,RUB_LIP],[T0-RUB_BS*.45,RUB_LIP+RUB_BS*.25],[T0,RUB_LIP+RUB_BS]] ];
+  const ring=inset=>{ const a=h-inset, r=Math.max(.002,R-inset*.5), P=[];
+    for(const [sx,sz,a0] of [[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]]) for(let i=0;i<=6;i++){ const g=(a0+i/6)*Math.PI/2; P.push([sx*(a-r)+Math.cos(g)*r,sz*(a-r)+Math.sin(g)*r]); }
+    P.push(P[0]); return P; };
+  const pos=[], uv=[], side=[], top=[];
+  for(const st of strips){ const base=pos.length/3, ledge=st.length===2; let n=0;
+    for(const [v,inset] of st){ const P=ring(inset); n=P.length; let u=0; P.forEach((q,i)=>{ if(i) u+=Math.hypot(q[0]-P[i-1][0],q[1]-P[i-1][1]); pos.push(q[0],y(v),q[1]); uv.push(u/(T0*2),ledge?.1:v/T0); }); }   // the ledge is plain topsheet rubber
+    for(let j=0;j<st.length-1;j++) for(let i=0;i<n-1;i++){ const a=base+j*n+i, b=a+1, c=a+n, d=c+1; side.push(a,c,b, b,c,d); } }
+  const P=ring(RUB_LIP+RUB_BS), c0=pos.length/3; pos.push(0,y(T0),0); uv.push(.5,.5);
+  P.forEach(q=>{ pos.push(q[0],y(T0),q[1]); uv.push((q[0]+h)/S,1-(q[1]+h)/S); });
+  for(let i=0;i<P.length-1;i++) top.push(c0,c0+2+i,c0+1+i);
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(side.concat(top));
+  g.addGroup(0,side.length,0); g.addGroup(side.length,top.length,2); g.computeVertexNormals(); return g; }
 function foamTex(base){ const c=document.createElement('canvas'); c.width=c.height=512; const x=c.getContext('2d'); x.fillStyle=base; x.fillRect(0,0,512,512);
   for(let k=0;k<1500;k++){ const X=Math.random()*512, Y=Math.random()*512, r=1.4+Math.pow(Math.random(),3)*4.6;
     x.fillStyle='rgba(255,252,240,.5)'; x.beginPath(); x.arc(X+r*.3,Y+r*.36,r,0,7); x.fill(); x.fillStyle='rgba(140,82,20,.36)'; x.beginPath(); x.arc(X,Y,r*.9,0,7); x.fill(); }
+  for(const [x0,y0,w,h,gx,gy,col] of [[0,0,512,22,0,1,'255,250,232'],[0,0,22,512,1,0,'255,250,232'],[0,490,512,22,0,-1,'90,52,10'],[490,0,22,512,-1,0,'90,52,10']]){
+    const g=x.createLinearGradient(gx<0?512:0,gy<0?512:0,gx<0?490:gx?22:0,gy<0?490:gy?22:0); g.addColorStop(0,'rgba('+col+',.75)'); g.addColorStop(1,'rgba('+col+',0)'); x.fillStyle=g; x.fillRect(x0,y0,w,h); }
   const t=new T.CanvasTexture(c); t.anisotropy=4; return t; }
 // one glue coat: P keeps every dab, D = P cut to the face shape (mask); coverage read back at 64 x 64
 function glueLayer(w,h,mask,maskData){ const S=256, P=document.createElement('canvas'), D=document.createElement('canvas'); P.width=P.height=D.width=D.height=S;
@@ -19723,8 +19743,9 @@ function glueLayer(w,h,mask,maskData){ const S=256, P=document.createElement('ca
   return L; }
 
 const GW={on:false,pending:null,committed:false,isNewBuild:false,snapUrl:null,parts:[]}; let R=null, ATH=null;
+let _gwDot=null; function gwDotTex(){ if(_gwDot) return _gwDot; const c=document.createElement('canvas'); c.width=c.height=32; const x=c.getContext('2d'), g=x.createRadialGradient(16,16,0,16,16,16); g.addColorStop(0,'rgba(255,255,255,.9)'); g.addColorStop(.55,'rgba(255,255,255,.55)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,32,32); return _gwDot=new T.CanvasTexture(c); }
 function gwBurst(x,y,z,col,cnt,o){ try{ if(!GW.sc) return; o=o||{}; const st=o.spark?starTex():null;
-  for(let i=0;i<(cnt||10);i++){ const mat=st?new T.SpriteMaterial({map:st,color:col||0xfff2cc,transparent:true,opacity:1,blending:T.AdditiveBlending,depthWrite:false}):new T.SpriteMaterial({color:col||0xffffff,transparent:true,opacity:.95,depthWrite:false});
+  for(let i=0;i<(cnt||10);i++){ const mat=st?new T.SpriteMaterial({map:st,color:col||0xfff2cc,transparent:true,opacity:1,blending:T.AdditiveBlending,depthWrite:false}):new T.SpriteMaterial({map:gwDotTex(),color:col||0xffffff,transparent:true,opacity:.95,depthWrite:false});
     const sp=new T.Sprite(mat); sp.position.set(x,y,z); const sz=(o.size||.005)*(.65+Math.random()*.75); sp.scale.setScalar(sz);
     const a=Math.random()*Math.PI*2, spd=(o.spread||.07)*(.35+Math.random()*.85);
     GW.sc.add(sp); GW.parts.push({sp,vx:Math.cos(a)*spd,vy:(o.up||.08)*(.45+Math.random()*.85),vz:Math.sin(a)*spd,g:o.grav==null?.42:o.grav,t0:performance.now(),ms:(o.life||460)*(.75+Math.random()*.5),sz,rot:(Math.random()-.5)*4}); } }catch(e){} }
@@ -19776,7 +19797,7 @@ function gwBuild(){ const P=GW.pending, g=P?P.g:editGear(), bladeId=P?P.bladeId:
     grip:'none',edge:'none'
   });
   pp.red.visible=false; pp.jpFace.visible=false; pp.blk.visible=hasOpp; if(pp.tape) pp.tape.visible=false;
-  if(!jp){ const m=pp.blade.material[0]; m.map=woodTex(bladeLook(b).wood); m.color.set('#ffffff'); m.needsUpdate=true; }
+  if(!jp){ const m=pp.blade.material[0]; m.map=woodTex(bladeLook(b).wood); m.color.set('#e2d9c8'); m.needsUpdate=true; }
   const bg=new T.Group(); pad.position.set(0,0,0); pad.rotation.set(-Math.PI/2,0,0); pad.scale.set(1,1,1); bg.add(pad); sc.add(bg);
   pad.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
   const head=jp?pp.jpHead:pp.blade; bg.updateMatrixWorld(true); let hb=new T.Box3().setFromObject(head);
@@ -19792,12 +19813,13 @@ function gwBuild(){ const P=GW.pending, g=P?P.g:editGear(), bladeId=P?P.bladeId:
       if(h&&h.point.y>faceY-.0008){ mk[j*N+i]=1; im.data[(j*N+i)*4+3]=255; } } mx.putImageData(im,0,0); }
   const GB=glueLayer(hw,hh,mc,mk); GW.maskCanvas=mc; GB.mesh.position.set(hx0+hw/2,faceY+.00035,hz0+hh/2); GB.mesh.renderOrder=2; sc.add(GB.mesh);
   // the rubber sheet: topsheet on -y, sponge on +y (starts topsheet up, i.e. turned over)
-  const RS=.17, RT=.0040, spCol=spongeOf(rub), spT=foamTex(spCol);
-  const sideM=M(0xffffff,{map:rubberSideTex(spCol,RCOL[col]||'#d2232b',!!rub.ox,true),roughness:.95}), rm=new T.Mesh(new T.BoxGeometry(RS,RT,RS),[sideM,sideM,M(0xdcbb80,{map:spT,roughness:.97}),M(0xffffff,{visible:false}),sideM,sideM]);
-  rm.castShadow=true; rm.receiveShadow=true; rm.renderOrder=5; const rg=new T.Group(); rg.add(rm); const GR=glueLayer(RS-.002,RS-.002,null,null); GR.mesh.position.y=RT/2+.0004; GR.mesh.renderOrder=3; rg.add(GR.mesh);
+  const RS=.17, RT=.0100, spCol=spongeOf(rub), spT=foamTex(spCol);   // drawn thicker than life, so it reads as a soft slab and not a card
+  const sideM=M(0xffffff,{map:rubberSideTex(spCol,RCOL[col]||'#d2232b',!!rub.ox,true),color:'#e6cca0',roughness:.95}), rm=new T.Mesh(rubberSlab(RS,RT),[sideM,sideM,M(0xdcbb80,{map:spT,bumpMap:spT,bumpScale:.0016,roughness:.97}),M(0xffffff,{visible:false}),sideM,sideM]);
+  rm.castShadow=true; rm.receiveShadow=true; rm.renderOrder=5; const rg=new T.Group(); rg.add(rm); const GR=glueLayer(RS-2*(RUB_LIP+RUB_BS)-.001,RS-2*(RUB_LIP+RUB_BS)-.001,null,null); GR.mesh.position.y=RT/2+.0004; GR.mesh.renderOrder=3; rg.add(GR.mesh);
   // the topsheet: a fine sheet of its own so trapped air can lift it. It faces -y here (the rubber starts turned over);
   // the print runs like the bat's own: logo by the handle, reading upright
-  const sgeo=new T.PlaneGeometry(RS,RS,96,96); sgeo.rotateX(Math.PI/2); sgeo.rotateY(Math.PI); sgeo.translate(0,-RT/2-.00018,0);
+  const sgeo=new T.PlaneGeometry(RS-2*RUB_BT,RS-2*RUB_BT,96,96); sgeo.rotateX(Math.PI/2); sgeo.rotateY(Math.PI); sgeo.translate(0,-RT/2-.00018,0);
+{ const a=sgeo.attributes.position, c=RS/2-RUB_BT-.0075; for(let i=0;i<a.count;i++){ const x=a.getX(i), z=a.getZ(i), dx=Math.abs(x)-c, dz=Math.abs(z)-c, d=Math.hypot(dx,dz); if(dx>0&&dz>0&&d>.0075){ a.setX(i,Math.sign(x)*(c+dx*.0075/d)); a.setZ(i,Math.sign(z)*(c+dz*.0075/d)); } } }
   const y0=Float32Array.from(sgeo.attributes.position.array), vc=new Float32Array(sgeo.attributes.position.count*3).fill(1); sgeo.setAttribute('color',new T.BufferAttribute(vc,3));
   const skin=new T.Mesh(sgeo,M(0xffffff,{map:rubberTexSH(rid,col),vertexColors:true,roughness:.3})); skin.receiveShadow=true; skin.castShadow=true; skin.renderOrder=5; rg.add(skin);
   // the protective film over the topsheet, one corner (near right) already lifted
@@ -19871,10 +19893,12 @@ function gwBuild(){ const P=GW.pending, g=P?P.g:editGear(), bladeId=P?P.bladeId:
     oldTop=new T.Mesh(oTopGeo,oTopMat); oldTop.castShadow=true; oldTop.receiveShadow=true; oldTop.renderOrder=4;
     oldSp=new T.Mesh(oSpGeo,oSpMat); oldSp.castShadow=true; oldSp.receiveShadow=true; oldSp.renderOrder=4;
     oldRub=new T.Group(); oldRub.position.set(oldCX,faceY+.001,oldCZ); oldRub.add(oldTop,oldSp); sc.add(oldRub);
+    const oRim=rubberRim(OL,HB,faceY+.001,RCOL[oldCol]||'#d2232b',oSpCol,p=>((hx0+hw-p.x)+(hz0+hh-p.z))*Math.SQRT1_2>.064,.001);   // not across the corner that is already lifted oRim.position.set(-oldCX,-faceY-.001,-oldCZ); oldRub.add(oRim);
   }
   const blobGeo=new T.SphereGeometry(1,22,10,0,Math.PI*2,0,Math.PI/2), blobMat=M('#f7f4ec',{roughness:.1,transparent:true,opacity:.93});
   Object.assign(GW,{hasOld,hasOpp,oldId,oldCol,oldT,oppId,oppCol,oppT,oldRub,oldTop,oldSp,oldTop0,oldSp0,oldHW,oldHH,oldCX,oldCZ,oldPeelA:.052,oldPeeling:false,motes,toolHalo,parts:[],tapeMesh:null,TA:null,tapeP:0,tapeS:0,tpiv:null,strip:null,tapeSkip:false,tapeEd:null,lanes:null,lane:null,cutY:null,cutG:null,sq:null,hk:null,warned:false,covA:null,piv:null,taping:false,OL,head,areaH,areaR,knife,KN_HOME,tape,TA_HOME,tapeM,blobGeo,blobMat,blobs:[],load:0,dep:{b:0,r:0},need:{b:areaH*.75,r:areaR*.75},bottle,BO_HOME:bottle.position.clone()});
   Object.assign(GW,{stacked,side,skin,y0,vc,film,f0,FH,peelA:.014,rub,hh,mk,r,sc,cam,b,jp,rid,col,pp,pad,bg,HB,faceY,edgeZ,GB,GR,RS,RT,rg,rm,HOME,cases,sponge,roller,SP_HOME,RO_HOME,bubbles:[],anims:[],step:0,sub:hasOld?'strip':'cases',tool:null,down:false,drag:null,flipped:false,dryT:0,ray:new T.Raycaster()});
+  GW.skinDirty=true;   // shade the rubber's rounded edge from the start, not only once rolling begins
   setFilm(GW.peelA); if(GW.oldRub) setOldPeel(GW.oldPeelA); }
 
 // recorded foley (made by the user for this scene). Grains for the dragging sounds: their level follows the hand's speed
@@ -19947,9 +19971,10 @@ function setFilm(A){ const p=GW.film.geometry.attributes.position, f0=GW.f0, FH=
   for(let i=0;i<p.count;i++){ const x=f0[i*3], z=f0[i*3+2], a=(x-z+2*FH)*s2; let a2=a, h=0;
     if(a<A){ const u=A-a; if(u<r*tm){ const th=u/r; a2=A-r*Math.sin(th); h=r*(1-Math.cos(th)); } else { a2=A-r*st-(u-r*tm)*ct; h=r*(1-ct)+(u-r*tm)*st; } }
     p.setXYZ(i,x+(a2-a)*s2,base-h,z-(a2-a)*s2); } p.needsUpdate=true; GW.film.geometry.computeVertexNormals(); }
-function filmCorner(){ return new T.Vector3(GW.rg.position.x+GW.FH,GW.rg.position.y+.004,GW.rg.position.z+GW.FH); }
+function filmCorner(){ return new T.Vector3(GW.rg.position.x+GW.FH,GW.rg.position.y+GW.RT/2+.002,GW.rg.position.z+GW.FH); }
 // old rubber peel: everything behind peel front A (measured diagonally from the top-right/near-right corner) curls up and over, showing the real sponge underneath
 function setOldPeel(A){ if(!GW.oldTop||!GW.oldSp||!GW.oldTop0) return;
+  const oRim=GW.oldRub&&GW.oldRub.getObjectByName('gwBead'); if(oRim) oRim.visible=A<.056;
   const hw=GW.oldHW/2, hh=GW.oldHH/2, s2=Math.SQRT1_2, r=.016, tm=2.55, ct=Math.cos(tm), st=Math.sin(tm);
   const apply=(geo,base,offY)=>{ const p=geo.attributes.position;
     for(let i=0;i<p.count;i++){ const x=base[i*3], z=base[i*3+2], a=((hw-x)+(hh-z))*s2; let a2=a, h=0;
@@ -20109,10 +20134,30 @@ function cutAt(e){ const pt=onPlane(e,GW.cutY); if(!pt) return; const a=GW.lastC
   const on=O.filter(p=>p.on), k=on.filter(p=>p.cut).length/on.length;
   if(GW.cutAcc%2===0){ fx('cutSlice',{p:k}); try{ const shCol=GW.col==='black'?0x2a303c:GW.col==='blue'?0x2574cc:GW.col==='green'?0x2ea062:0xd93832; gwBurst(pt.x,GW.cutY+.003,pt.z,shCol,3,{up:.07,spread:.06,size:.0038,life:380,grav:.55}); gwBurst(pt.x,GW.cutY+.003,pt.z,0xfff2c2,1,{spark:true,up:.05,spread:.03,size:.006,life:200,grav:.1}); }catch(e){} }
   if(k>=.92&&GW.sub==='cut'){ GW.sub='busy'; O.forEach(p=>{ if(p.on) p.cut=true; }); for(let i=0;i<n;i++) cutSeg(i); fx('snip'); gfShake(.0028); gfVib(16); try{ gwBurst((GW.HB.min.x+GW.HB.max.x)/2,GW.cutY+.01,(GW.HB.min.z+GW.HB.max.z)/2,0xffe49c,16,{spark:true,up:.12,spread:.12,size:.01,life:580}); }catch(e){} setTimeout(()=>trim(()=>{ fx('tock'); GW.jp?lift():startTape(); }),300); } }
+// a rounded lip of rubber round the trimmed head, with the sponge just showing under it, so a finished face reads as
+// two soft layers and not a painted disc. The arc stops short of the neck, where the rubber is cut straight across.
+function headArc(OL,on){ const n=OL.length, keep=OL.map(on); let s=0; for(let i=0;i<n;i++) if(keep[i]&&!keep[(i-1+n)%n]){ s=i; break; }
+  const a=[]; for(let k=0;k<n&&keep[(s+k)%n];k++) a.push(OL[(s+k)%n]);
+  return a.map((p,i)=>{ const q=a[Math.max(0,i-1)], r=a[Math.min(a.length-1,i+1)]; return {x:(q.x+2*p.x+r.x)/4,z:(q.z+2*p.z+r.z)/4}; }); }
+function rubberRim(OL,HB,y,col,spCol,on,out){ const g=new T.Group(); g.name='gwBead'; const cx=(HB.min.x+HB.max.x)/2, cz=(HB.min.z+HB.max.z)/2, arc=headArc(OL,p=>p.z<HB.max.z-.015&&(!on||on(p)));
+  for(const [inset0,dy,r,c,rough] of [[.0011,-.0004,.0018,col,.28],[-.0001,-.0029,.0013,new T.Color(spCol).multiplyScalar(.72),.95]]){
+    const inset=inset0-(out||0);
+    const pts=arc.map(p=>{ const d=Math.hypot(cx-p.x,cz-p.z)||1; return new T.Vector3(p.x+(cx-p.x)/d*inset,y+dy,p.z+(cz-p.z)/d*inset); });
+    const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),200,r,8,false),M(c,{roughness:rough})); m.receiveShadow=true; g.add(m); }
+  return g; }
+function faceSheen(OL,HB,y){ const w=HB.max.x-HB.min.x, d=HB.max.z-HB.min.z, c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'), arc=headArc(OL,p=>p.z<HB.max.z-.015);
+  const path=()=>{ x.beginPath(); arc.forEach((p,i)=>x[i?'lineTo':'moveTo']((p.x-HB.min.x)/w*256,(p.z-HB.min.z)/d*256)); x.closePath(); };
+  path(); x.clip();
+  const g=x.createLinearGradient(30,0,230,256); g.addColorStop(0,'rgba(255,255,255,.2)'); g.addColorStop(.42,'rgba(255,255,255,0)'); g.addColorStop(1,'rgba(40,0,0,.34)'); x.fillStyle=g; x.fillRect(0,0,256,256);
+  x.shadowColor='rgba(30,0,0,.75)'; x.shadowBlur=18; x.beginPath(); x.rect(-60,-60,376,376); arc.forEach((p,i)=>x[i?'lineTo':'moveTo']((p.x-HB.min.x)/w*256,(p.z-HB.min.z)/d*256)); x.closePath(); x.fillStyle='#300'; x.fill('evenodd');
+  const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.set((HB.min.x+HB.max.x)/2,y+.0003,(HB.min.z+HB.max.z)/2); m.renderOrder=6; return m; }
+function rimBead(face){ const par=face.parent, old=par.getObjectByName('gwBead'); if(old) par.remove(old); if(!GW.OL) return;
+  const g=rubberRim(GW.OL,GW.HB,new T.Box3().setFromObject(face).max.y,RCOL[GW.col]||'#d2232b',spongeOf(GW.rub)); g.add(faceSheen(GW.OL,GW.HB,new T.Box3().setFromObject(face).max.y)); g.updateMatrixWorld(true); par.updateMatrixWorld(true); par.add(g);
+  g.matrix.copy(par.matrixWorld).invert(); g.matrix.decompose(g.position,g.quaternion,g.scale); }
 // trim: the offcut comes away and the shaped rubber is left on the face
 function trim(done){ const P=GW.pp, face=GW.jp?P.jpFace:P.red; face.material[0].map=rubberTexSH(GW.rid,GW.col); face.material[0].color.set('#ffffff'); face.material[1].color.set('#ffffff'); face.material[1].map=rubberSideTex(spongeOf(GW.rub),RCOL[GW.col]||'#d2232b',!!(GW.rub&&GW.rub.ox)); face.material[0].needsUpdate=true; face.material[1].needsUpdate=true;
   const sk=GW.skin.material, rmm=GW.rm.material; sk.transparent=true; rmm.forEach(m=>{ m.transparent=true; }); GW.GB.mesh.visible=false; GW.knife.position.copy(GW.KN_HOME); GW.knife.rotation.set(Math.PI/2,0,1.25);
-  face.visible=true; if(!GW.jp&&P.spF) P.spF.visible=true; const r0=GW.rg.position.clone(); GW.cutG.visible=false; fx('off');
+  face.visible=true; rimBead(face); if(!GW.jp&&P.spF) P.spF.visible=true; const r0=GW.rg.position.clone(); GW.cutG.visible=false; fx('off');
   // only the offcut comes away: the sheet gets a hole the shape of the head, slides off sideways and drops to the mat
   punchHole(); GW.GR.mesh.visible=false; GW.skin.castShadow=false; GW.rm.castShadow=false; const yM=GW.RT/2;
   tween(1100,k=>{ const sl=Math.min(1,k/.55), dr=Math.min(1,Math.max(0,(k-.5)/.3)), fa=Math.max(0,(k-.78)/.22);
@@ -20128,7 +20173,7 @@ function punchHole(){ const rg=GW.rg; rg.updateMatrixWorld(true); const inv=new 
     m.customProgramCacheKey=()=>'gwhole'; m.needsUpdate=true; } }
 // tape: one strip round the rim from one side of the throat to the other; the roll rides at the end of the strip
 function startTape(){ try{ tpSync(); if(tpMine()&&!EDGES.some(x=>x.id!=='none'&&tpHave('e',x.id)>0)){ GW.tapeSkip=true; lift(); return; } }catch(e){} const O=GW.OL, n=O.length; let s0=O.findIndex((p,i)=>p.on&&!O[(i-1+n)%n].on); if(s0<0) s0=0; const A=[]; for(let k=0;k<n;k++){ const p=O[(s0+k)%n]; if(!p.on) break; A.push(p); }
-  const yB=(!GW.jp&&GW.hasOpp&&GW.pp.blk&&GW.pp.blk.visible)?(new T.Box3().setFromObject(GW.pp.blk).min.y-.0002):(GW.HB.min.y-.0002), yT=GW.faceY+GW.RT+.0006, o=.0009, pos=[], uv=[], idx=[]; let L=0; GW.tapeW=yT-yB;
+  const yB=(!GW.jp&&GW.hasOpp&&GW.pp.blk&&GW.pp.blk.visible)?(new T.Box3().setFromObject(GW.pp.blk).min.y-.0002):(GW.HB.min.y-.0002), yT=GW.faceY+.0046, o=.0009, pos=[], uv=[], idx=[]; let L=0; GW.tapeW=yT-yB;
   A.forEach((p,j)=>{ if(j) L+=Math.hypot(p.x-A[j-1].x,p.z-A[j-1].z); const x=p.x+p.nx*o, z=p.z+p.nz*o; pos.push(x,yB,z,x,yT,z); uv.push(L/.05,0,L/.05,1); if(j){ const a=(j-1)*2; idx.push(a,a+1,a+2,a+1,a+3,a+2); } });
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals(); g.setDrawRange(0,0);
   if(GW.tapeM.map){ GW.tapeM.map=GW.tapeM.map.clone(); GW.tapeM.map.wrapS=T.RepeatWrapping; GW.tapeM.map.needsUpdate=true; }
@@ -20214,7 +20259,7 @@ function lift(){ GW.sub='done'; gwCommitPending();
 // the glint: a soft light band sweeps the face (cut to the head's shape), white four-point stars wink on the rim and face
 function starTex(){ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'), g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.18,'rgba(235,244,255,.7)'); g.addColorStop(1,'rgba(255,255,255,0)');
   x.fillStyle=g; x.beginPath(); for(let k=0;k<8;k++){ const a=k*Math.PI/4, r=k%2?5:31; x.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r); } x.closePath(); x.fill(); return new T.CanvasTexture(c); }
-function sparkle(spin,hc){ fx('shine'); gfVib([10,40,10]); const H=GW.HB, W=H.max.x-H.min.x, D=H.max.z-H.min.z, y=GW.faceY+GW.RT+.0015-hc.y, c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'), tx=new T.CanvasTexture(c), mc=GW.maskCanvas;
+function sparkle(spin,hc){ fx('shine'); gfVib([10,40,10]); const H=GW.HB, W=H.max.x-H.min.x, D=H.max.z-H.min.z, y=GW.faceY+.0055-hc.y, c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'), tx=new T.CanvasTexture(c), mc=GW.maskCanvas;
   const pl=new T.Mesh(new T.PlaneGeometry(W,D),new T.MeshBasicMaterial({map:tx,transparent:true,blending:T.AdditiveBlending,depthWrite:false})); pl.rotation.x=-Math.PI/2; pl.position.set((H.min.x+H.max.x)/2-hc.x,y,(H.min.z+H.max.z)/2-hc.z); spin.add(pl);
   tween(1100,k=>{ x.globalCompositeOperation='source-over'; x.clearRect(0,0,128,128); const p=-60+k*250, g=x.createLinearGradient(p-40,p-40,p+40,p+40); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(.5,'rgba(255,255,255,.68)'); g.addColorStop(1,'rgba(255,255,255,0)');
     x.fillStyle=g; x.fillRect(0,0,128,128); if(mc){ x.globalCompositeOperation='destination-in'; x.drawImage(mc,0,0,128,128); } tx.needsUpdate=true; },()=>{ pl.visible=false; });
@@ -20544,7 +20589,8 @@ updateSkin=function(){ const g=GW.skin.geometry, p=g.attributes.position, y0=GW.
     // solve the height gradient in x/z from the two grid directions
     const det=ax*bz-az*bx; let hx=0, hz=0; if(Math.abs(det)>1e-12){ hx=(dA*bz-dB*az)/det; hz=(ax*dB-bx*dA)/det; }
     let nx=-E*hx, ny=-1, nz=-E*hz; const l=Math.hypot(nx,ny,nz); nr.setXYZ(i,nx/l,ny/l,nz/l);
-    const t=Math.min(1,H[i]/.0005), cr=t<.4?1-1.4*(t/.4)*(1-t/.4):1;   // a shaded skirt round each dot, so it reads as trapped air
+    const ex=GW.RS/2-RUB_BT-Math.abs(y0[i*3]), ez=GW.RS/2-RUB_BT-Math.abs(y0[i*3+2]), edge=Math.min(ex,ez), lit=(ez<ex?y0[i*3+2]<0:y0[i*3]>0), rk=Math.min(1,Math.max(0,edge)/.011), rim=1+(1-rk)*(1-rk)*(lit?.75:-.5)+Math.max(0,1-Math.abs(edge-.012)/.004)*(lit?-.08:.06);   // a rounded edge: bright toward the lamp, dark away from it
+    const t=Math.min(1,H[i]/.0005), cr=(t<.4?1-1.4*(t/.4)*(1-t/.4):1)*rim;   // a shaded skirt round each dot, so it reads as trapped air
     vc[i*3]=(1+.45*t)*cr; vc[i*3+1]=vc[i*3+2]=(1+9*t*t)*cr; }   // the small dots have to be seen on a phone
   p.needsUpdate=true; nr.needsUpdate=true; g.attributes.color.needsUpdate=true; };
 // air left under the sheet is a few small dots (user 2026-12-14: "작은 점 정도"), not 2 cm blisters: 5-8 mm across, under half a millimetre high
@@ -20557,7 +20603,7 @@ window.__glue={open:job=>gwOpen(job),close:toMy=>gwClose(toMy),flyPreview:(bid,i
     else if(st==='place'){ GW.rg.rotation.set(0,0,0); GW.rg.position.copy(GW.HOME); GW.flipped=true; GW.GB.mesh.visible=true; GW.GR.mesh.visible=true; setStep(2,'place'); }
     else if(st==='roll'){ GW.rg.rotation.set(0,0,Math.PI); const tg=placeTarget(); GW.rg.position.set(tg.x,GW.faceY+GW.RT/2+.0011,tg.z); GW.GB.mesh.visible=false; GW.GR.mesh.visible=false; startRoll(); }
     else if(st==='cut'||st==='tape'||st==='done'){ GW.rg.rotation.set(0,0,Math.PI); const tg=placeTarget(); GW.rg.position.set(tg.x,GW.faceY+GW.RT/2+.0011,tg.z); GW.GB.mesh.visible=false; GW.GR.mesh.visible=false;
-      if(st==='cut'){ startCut(); } else if(st==='tape'){ startCut(); GW.cutG.visible=false; GW.rg.visible=false; const P=GW.pp, face=GW.jp?P.jpFace:P.red; face.material[0].map=rubberTexSH(GW.rid,GW.col); face.material[0].color.set('#ffffff'); face.material[1].color.set(SPONGE[GW.rub.type]||'#f2d36b'); face.material[0].needsUpdate=true; face.visible=true; if(!GW.jp&&P.spF) P.spF.visible=true; startTape(); } else if(st==='done'){ startCut(); GW.cutG.visible=false; GW.rg.visible=false; const P=GW.pp, face=GW.jp?P.jpFace:P.red; face.material[0].map=rubberTexSH(GW.rid,GW.col); face.material[0].color.set('#ffffff'); face.material[1].color.set(SPONGE[GW.rub.type]||'#f2d36b'); face.material[0].needsUpdate=true; face.visible=true; if(!GW.jp&&P.spF) P.spF.visible=true; lift(); showCard(); } } },
+      if(st==='cut'){ startCut(); } else if(st==='tape'){ startCut(); GW.cutG.visible=false; GW.rg.visible=false; const P=GW.pp, face=GW.jp?P.jpFace:P.red; face.material[0].map=rubberTexSH(GW.rid,GW.col); face.material[0].color.set('#ffffff'); face.material[1].color.set(SPONGE[GW.rub.type]||'#f2d36b'); face.material[0].needsUpdate=true; face.visible=true; rimBead(face); if(!GW.jp&&P.spF) P.spF.visible=true; startTape(); } else if(st==='done'){ startCut(); GW.cutG.visible=false; GW.rg.visible=false; const P=GW.pp, face=GW.jp?P.jpFace:P.red; face.material[0].map=rubberTexSH(GW.rid,GW.col); face.material[0].color.set('#ffffff'); face.material[1].color.set(SPONGE[GW.rub.type]||'#f2d36b'); face.material[0].needsUpdate=true; face.visible=true; if(!GW.jp&&P.spF) P.spF.visible=true; lift(); showCard(); } } },
   state:()=>({on:GW.on,step:GW.step,sub:GW.sub,hasOld:!!GW.hasOld,hasOpp:!!GW.hasOpp,oppVisible:!!(GW.pp&&GW.pp.blk&&GW.pp.blk.visible),oldRubVisible:!!(GW.oldRub&&GW.oldRub.visible),oldPeelA:GW.oldPeelA||0,casesCount:GW.cases?GW.cases.length:0,col:GW.col,load:GW.load,dep:GW.dep,cut:GW.OL?GW.OL.filter(p=>p.on&&p.cut).length+'/'+GW.OL.filter(p=>p.on).length:null,cutSegs:GW.OL?GW.OL.filter(p=>p.seg).length:0,tapeHint:!!(GF.tapeHint&&GF.tapeHint.classList.contains('on')),tapeP:GW.tapeP,tapeS:GW.tapeS,lanes:GW.lanes?GW.lanes.filter(l=>l.done).length+'/'+GW.lanes.length:null,cov:GW.GB?[GW.GB.cov,GW.GR.cov]:null,thick:GW.GB?[GW.GB.thick,GW.GR.thick]:null,bubbles:GW.bubbles?GW.bubbles.filter(b=>!b.gone).length:0,sweet:!!GF.sweet,guideBlade:!!GF.guideBlade,knifeYaw:GW.knifeYaw||0,drumRot:GW.roller&&GW.roller.userData.drum?GW.roller.userData.drum.rotation.x:0,gfSub:(q('.gfsub')&&!q('.gfsub').hidden)?q('.gfsub').textContent:''}),
   scr:n=>{ if(!GW.on) return null; const V=(x,y,z)=>screenOf(new T.Vector3(x,y,z));
     if(n==='oldCorner'&&GW.oldRub) return V(GW.oldCX+GW.oldHW*.34,GW.faceY+.010,GW.oldCZ+GW.oldHH*.30);
