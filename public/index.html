@@ -2918,7 +2918,7 @@ body.finale header,body.finale .board,body.finale .pads,body.finale #stage>*:not
     </div>
     <div class="overlay" id="menu" hidden>
       <div class="card">
-        <div id="resHero" hidden><div><div class="rwl" id="resWL">WIN</div><div class="rsub" id="resSub"></div></div><div class="rscore" id="resScore"></div></div>
+        <div id="resHero" hidden><div><div class="rwl" id="resWL">WIN</div><div class="rsub" id="resSub"></div></div><div class="rscore" id="resScore"></div><div class="rhi" id="resHi" hidden></div></div>
         <div id="resGrid" hidden><div class="rcol"><div class="rstats" id="resStats"></div><div class="rbox" id="resGoalsBox"><h4>오늘의 목표</h4><div class="rgl" id="resGoals"></div></div></div>
           <div class="rcol" id="resRight"><div class="rbox"><h4>받은 핑</h4><div class="rping"><b id="resPing">+0</b><span id="resPingWhy"></span></div>
               <button class="adbtn" id="resAd" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg><span>광고 보고 핑 2배</span></button></div>
@@ -2931,7 +2931,8 @@ body.finale header,body.finale .board,body.finale .pads,body.finale #stage>*:not
         <div class="cardbtns">
           <button class="go" id="resume">계속하기</button>
           <button class="go" id="again">다시 하기</button>
-          <button class="go ghost" id="shareGo" hidden>결과 카드 저장 · 공유</button>
+          <button class="go ghost" id="shareGo" title="결과 카드 저장 · 공유" hidden>공유</button>
+          <button class="go ghost" id="resMore" hidden>자세히</button>
           <button class="go ghost" id="pTech" hidden>기술 도감</button>
           <button class="go ghost" id="pSettings">환경설정</button>
           <button class="go ghost" id="toHome">메인으로</button>
@@ -22994,6 +22995,7 @@ function showCard(kind,title,text){
   $('resume').hidden=kind!=='pause'; $('again').hidden=kind!=='over'; $('shareGo').hidden=!(kind==='over'&&G.mode!=='demo'&&!G.tut); $('pSettings').hidden=kind!=='pause'; if($('pTech')) $('pTech').hidden=true;
   $('toHome').textContent=G.mode==='online'?'나가기':'메인으로';
   $('menu').hidden=false; renderOnline(); $('menu').classList.toggle('isover',kind==='over'&&G.mode!=='demo'&&!G.tut); $('menu').classList.toggle('plain',!G.story); if(kind==='over') $('again').textContent='다시 하기'; if(kind!=='over'){ $('resHero').hidden=true; $('resGrid').hidden=true; }
+  $('menu').classList.remove('more'); $('resMore').hidden=!$('menu').classList.contains('isover'); $('resMore').textContent=trS('자세히');
   (kind==='pause'?$('resume'):kind==='over'?$('again'):$('toHome')).focus();
 }
 function pauseClock(){ if(!PAUSE.at) PAUSE.at=rawT(); }
@@ -24334,7 +24336,11 @@ function metaAfter(rm,ctx){
     ['서브 득점률',svTot0?svPct:'-',svTot0?'%':''],['리시브 득점률',rcvTot0?rcvPct:'-',rcvTot0?'%':''],
     thirdW0?['3구 공격 득점',thirdW0,'']:mt.svDecep?['서브 페이크',mt.svDecep,'']:['가장 빠른 공',S.topK?Math.round(S.topK):'-',S.topK?'km/h':''],
     mt.aces?['서브 에이스',mt.aces,'']:['가장 센 회전',Math.round((S.topR||0)/100)*100,'rpm']];
-  $('resStats').innerHTML=tiles.map(([k,v,u])=>`<div class="rtile"><small>${trS(k)}</small><b>${v.toLocaleString('en-US')}<em>${u}</em></b></div>`).join('');
+  $('resStats').innerHTML=tiles.filter(([,v])=>v!=='-'&&v!==0).map(   // an empty figure says nothing: leave its tile out
+  ([k,v,u])=>`<div class="rtile"><small>${trS(k)}</small><b>${v.toLocaleString('en-US')}<em>${u}</em></b></div>`).join('');
+  { const rally=Math.max(S.maxR||0,G.best||0), perfR=hits?Math.round(perf/hits*100):0;
+    const hi=mt.aces>=2?['서브 에이스',mt.aces,'']:rally>=6?['최고 랠리',rally,'']:hits>=4&&perfR>=40?['퍼펙트 비율',perfR,'%']:S.topK?['가장 빠른 공',Math.round(S.topK),'km/h']:null;
+    $('resHi').hidden=!hi; if(hi) $('resHi').innerHTML=`<small>${trS(hi[0])}</small><b>${hi[1].toLocaleString('en-US')}<em>${hi[2]}</em></b>`; }
   const grid=$('resGrid'); grid.hidden=false;
   $('resRight').hidden=two; $('resGoalsBox').hidden=two; if(two) return;
   // pings (the game's own match pay) + goals + XP
@@ -24354,10 +24360,14 @@ function metaAfter(rm,ctx){
     $('resLvUp').innerHTML=res.ups.length?`<div class="rlvup">${trS('레벨 업!')} Lv ${res.ups[res.ups.length-1].lv} · ◆ +${res.ups.reduce((a,u)=>a+u.ping,0)}${got.map(r=>' · '+lvRwSwatch(r)+lvRwName(r)).join('')}</div>`+(got.length?`<div class="rlvsub">${trS('장비 화면에서 바로 쓸 수 있어요.')}</div>`:''):'';
     if(ssTier()>ss0) $('resLvUp').insertAdjacentHTML('beforeend',`<div class="rlvup">${ssF('시즌 패스 {n}단계 도착!',{n:ssTier()})}</div><div class="rlvsub">${trS('첫 화면의 시즌에서 보상을 받을 수 있어요.')}</div>`); }
   $('resGoals').innerHTML=goalRows(); $('resGoalsBox').hidden=!(REC.goals||[]).length;
+  { const nr=$('recNote'), m=nr.hidden?0:nr.children.length; nr.dataset.more=m>1?(LANG==='ko'?'외 '+(m-1)+'개':'+'+(m-1)):''; }   // one new title is shown, the rest counted
+  { const far=li=>parseFloat(li.querySelector('.gbar>i').style.width)||0, lead=[...$('resGoals').querySelectorAll('.gitem')].sort((a,b)=>far(b)-far(a))[0]; if(lead) lead.classList.add('lead'); }
   if(gp.all) $('resGoals').insertAdjacentHTML('beforeend',`<div class="rlvup">${trS('오늘의 목표 모두 완료!')} ◆ +${GOAL_PAY.allPing} · XP +${GOAL_PAY.allXp}</div>`);
   try{ pingUI(); }catch(e){}
   ADS.matchDone();
 }
+$('resMore').addEventListener('click',()=>{ const on=$('menu').classList.toggle('more'); $('resMore').textContent=trS(on?'접기':'자세히'); });
+Object.assign(I18N.en.t,{'자세히':'Details','접기':'Less','공유':'Share'}); Object.assign(I18N.ja.t,{'자세히':'詳しく','접기':'閉じる','공유':'共有'}); Object.assign(I18N.zh.t,{'자세히':'详情','접기':'收起','공유':'分享'}); Object.assign(I18N.zht.t,{'자세히':'詳情','접기':'收合','공유':'分享'});
 $('resAd').addEventListener('click',async()=>{ if(RES.dbl||!RES.ping) return; $('resAd').disabled=true; const ok=await ADS.rewarded('double');
   if(!ok){ $('resAd').disabled=false; $('resAd').hidden=!ADS.can(); toast2(adFailMsg()); return; }
   RES.dbl=true; walInit(); W.bal+=RES.ping; walSave(); wsOp('earn',{p_reason:'ad_double',p_amt:RES.ping}); pingUI(); try{ sChime(); }catch(e){} $('resPing').textContent='+'+(+$('resPing').textContent.replace('+','')+RES.ping); $('resAd').hidden=true; toast2('◆ +'+RES.ping); });
@@ -27299,4 +27309,75 @@ html:root body #gear#gear .gnote{
   html:root body #menu.isover .rgl .gitem{padding:3px 6px} html:root body #menu.isover .rgl .gitem *{font-size:9.5px!important;white-space:nowrap;letter-spacing:-.02em} html:root body #menu.isover .rcol:first-child{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   html:root body #menu.isover .rping{display:block} html:root body #menu.isover .rping span{display:block;text-align:left;font-size:10px;line-height:1.3}
   html:root body #menu.isover .rlv{gap:6px} html:root body #menu.isover .xpnum,html:root body #menu.isover .xpnum *{font-size:10px!important;white-space:nowrap}
-}</style></body></html>
+}</style><style id="result-card">
+/* the result card says one thing at a time: who won, one highlight, what you earned, the nearest goal. The rest is behind "자세히". */
+html:root body #menu.isover{align-items:center!important}
+html:root body #menu.isover>.card{width:min(440px,100%)!important;max-width:440px!important}
+html:root body #menu.isover #resHero .rhi{order:4;display:flex;align-items:baseline;justify-content:center;gap:10px;margin:10px 0 2px}
+html:root body #menu.isover #resHero .rhi[hidden]{display:none}
+html:root body #menu.isover .rhi small{font-size:13px;color:#aab3cf}
+html:root body #menu.isover .rhi b{font-family:var(--czF);font-weight:400;font-size:30px;color:#fff;line-height:1}
+html:root body #menu.isover .rhi em{font-style:normal;font-size:14px;color:#aab3cf;margin-left:3px}
+html:root body #menu.isover #resGrid{display:flex!important;flex-direction:column;gap:8px!important;padding:12px 20px 4px!important;margin:0!important}
+html:root body #menu.isover #resGrid[hidden]{display:none!important}
+html:root body #menu.isover #resRight{order:-1;display:grid;grid-template-columns:auto 1fr;gap:8px}
+html:root body #menu.isover #resRight[hidden]{display:none}
+html:root body #menu.isover #resRight .rbox{display:flex;flex-direction:column;justify-content:center;padding:10px 14px!important;min-width:0}
+html:root body #menu.isover #resRight h4,html:root body #menu.isover #resPingWhy{display:none}
+html:root body #menu.isover #resGoalsBox{padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
+html:root body #menu.isover #resGoalsBox h4{display:none}
+html:root body #menu.isover #resGoals{margin:0;padding:0;list-style:none}
+html:root body #menu.isover #resGrid>.rcol:first-child{display:flex!important;flex-direction:column;gap:8px;min-width:0;width:100%!important}
+html:root body #menu.isover #resGrid>.rcol:first-child>*{width:100%!important;box-sizing:border-box;grid-column:1/-1!important}
+html:root body #menu.isover #resGoals .gitem{display:grid!important;grid-template-columns:1fr auto!important;width:100%!important;max-width:none!important;box-sizing:border-box}
+html:root body #menu.isover #resAd:not([hidden]){margin:6px 0 0;font-size:12px;padding:5px 8px;white-space:nowrap}
+html:root body #menu.isover:not(.more) #resStats,html:root body #menu.isover:not(.more) #resGoals .gitem:not(.lead),
+html:root body #menu.isover.plain:not(.more) #menuText,html:root body #menu.isover:not(.more) #lossTips{display:none!important}
+html:root body #menu.isover #resPing::before{content:'◆ ';font-size:.7em}
+html:root body:has(#menu.isover:not([hidden])) #shotMeter{visibility:hidden}
+html:root body #menu.isover:not(.more) #recNote>*:nth-child(n+2){display:none!important}
+html:root body #menu.isover:not(.more) #recNote:not([hidden]){align-items:center;gap:8px;flex-wrap:nowrap}
+html:root body #menu.isover:not(.more) #recNote:not([data-more=""])::after{content:attr(data-more);font-size:13px;color:#f6dc9a}
+html:root body #menu.isover #resRight:has(#resAd:not([hidden])),html:root body #menu.isover.more #resRight{grid-template-columns:1fr}
+html:root body #menu.isover #resRight .rbox:has(#resAd:not([hidden])){flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+html:root body #menu.isover #resAd:not([hidden]){margin-top:0!important;width:auto!important}
+html:root body #menu.isover.more #resPingWhy{display:block}
+html:root body #menu.isover.more #resGoalsBox h4{display:block;margin:4px 0 6px!important}   /* so the rewards beside each row read as goals, not as already earned */
+html:root body #menu.isover.more #resRight #resPingWhy{text-align:left;font-size:11px}
+html:root body #menu.isover.more #resGoals{display:flex;flex-direction:column;gap:6px}
+html:root body #menu.isover>.card>.cardbtns{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:10px 20px 0!important;padding:4px 0 14px!important;background:none!important;position:static!important}
+html:root body #menu.isover>.card>.cardbtns #again{grid-column:1/-1;font-size:22px!important;min-height:54px}
+html:root body #menu.isover>.card>.cardbtns .go:not(#again){min-height:42px;font-size:14px!important;padding:4px 6px!important}
+html:root body #menu.isover>.card>.cardbtns #toHome{order:3} html:root body #menu.isover>.card>.cardbtns #resMore{order:2}
+/* details: the header and buttons stay put and only the middle scrolls, so nothing is cut under a button */
+html:root body #menu.isover.more>.card{display:flex!important;flex-direction:column;overflow:hidden!important;max-height:calc(100% - 4px)!important}
+html:root body #menu.isover.more>.card>*{flex:0 0 auto}
+html:root body #menu.isover.more>.card>#resGrid{flex:1 1 auto;min-height:0;overflow-y:auto;justify-content:flex-start;padding-bottom:18px!important;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+html:root body #menu.isover.more>.card>#resGrid>*{flex:0 0 auto}
+html:root body #menu.isover.more #resHero .rhi,html:root body #menu.isover.more #recNote{display:none!important}
+/* the figures as two columns of plain rows, not a wall of boxes */
+html:root body #menu.isover.more #resStats{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0 18px!important;padding:2px 4px}
+html:root body #menu.isover.more #resStats .rtile{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0!important;background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.08)!important;border-radius:0!important}
+html:root body #menu.isover.more #resStats .rtile small{font-size:12px;white-space:nowrap}
+html:root body #menu.isover.more #resStats .rtile b{margin:0;font-size:17px!important;white-space:nowrap}
+html:root body #menu.isover.more #resStats .rtile b em{font-size:11px;margin-left:2px}
+html:root body #menu.isover.plain.more #menuText{display:none!important}   /* the same figures again, as a sentence */
+@media (orientation:landscape) and (max-height:500px){
+  html:root body #menu.isover>.card{width:min(760px,100%)!important;max-width:760px!important;display:grid!important;grid-template-columns:1fr 1fr;align-content:center}
+  html:root body #menu.isover>.card>*{grid-column:1/-1}
+  html:root body #menu.isover>.card>#resHero{grid-column:1;grid-row:1;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:9px!important;padding:10px 12px 0!important}
+  html:root body #menu.isover #resHero>div:first-child{display:contents}
+  html:root body #menu.isover #resHero .rsub{white-space:nowrap}
+  html:root body #menu.isover #resHero .rhi{margin:4px 0 0;white-space:nowrap}
+  html:root body #menu.isover>.card>#resGrid{grid-column:2;grid-row:1;align-self:center}
+  html:root body #menu.isover:not(.more)>.card>#resHero{grid-row:1/span 2}
+  html:root body #menu.isover:not(.more)>.card>#recNote{grid-column:2;grid-row:2;margin:6px 20px 0!important}
+  html:root body #menu.isover.more>.card{display:grid!important;grid-template-columns:1fr 1.15fr;grid-template-rows:auto auto;align-content:center;height:auto}
+  html:root body #menu.isover.more>.card>#resGrid{grid-column:2;grid-row:1/span 2;align-self:stretch;height:0;min-height:100%}
+  html:root body #menu.isover.more>.card>.cardbtns{grid-column:1;grid-row:2;margin:10px 0 0 14px!important}
+  html:root body #menu.isover.more>.card>.cardbtns .go:not(#again){font-size:13px!important}
+  html:root body #menu.isover.more>.card>#menuText{display:none!important}
+  html:root body #menu.isover.more>.card{min-height:min(340px,100%)}
+}
+</style>
+</body></html>
