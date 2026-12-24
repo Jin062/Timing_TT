@@ -7862,7 +7862,7 @@ function hfxShow(id,t,draw,asp){
     g.ball.material.map=ballTexOf(eg.ball); g.ball.material.needsUpdate=true;
   }
   const sx=g.p0.lefty?-1:1;
-  const dt=clamp(t-(g.lastT||t),0,.05); g.lastT=t; g.simT+=dt;
+  const dt=clamp(t-(g.lastT||t),0,.25); g.lastT=t; g.simT+=dt;
   const elap=Math.max(0,t-g.t0), lp=Math.floor(elap/HFX_CLIP_DUR), u=elap-lp*HFX_CLIP_DUR;
   const smp=hfxMatchSample(u,sx), C1=V(...smp.C1), C2=V(...smp.C2), P0=V(...smp.P0), P1=V(...smp.P1);
   if(lp!==g.lp){
@@ -7918,7 +7918,8 @@ function hfxShow(id,t,draw,asp){
   // Update ball, athletes, slim flight ribbon, and hit-effect particles/sprites
   g.ball.position.set(smp.x,smp.y,smp.z);
   g.p0.lookAt=g.ball.position.clone(); g.p1.lookAt=g.ball.position.clone();
-  g.p0.update(g.simT,dt); g.p1.update(g.simT,dt);
+  // the athletes' springs need short steps: one long frame (a slow device) would throw them out of the hall
+  for(let i=1,n=Math.max(1,Math.ceil(dt*60)),h=dt/n;i<=n;i++){ g.p0.update(g.simT-dt+h*i,h); g.p1.update(g.simT-dt+h*i,h); }
   if(smp.tag!=='smashHold'){ g.rPts.push(g.ball.position.clone()); if(g.rPts.length>12) g.rPts.shift(); }
   if(g.rPts.length>=3){
     g.rMesh.visible=true; const n=g.rPts.length, dir=V(), sideV=V(), eye=V();
