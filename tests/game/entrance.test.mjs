@@ -46,7 +46,7 @@ test('the feet stay where they are put and never sink', async () => {
 test('sold for ping, worn, translated, and shown to an opponent only if it is a real one', async () => {
   const r = await g.run(() => { __own(false); delete GEAR[0].ent; W.bal = 20000; const a = ACC_LIST.find(x => x.key === 'ent'), pr = accPrice(a), ok = accBuy(a), again = accBuy(a), paid = 20000 - W.bal === pr; const base = { blade: GEAR[0].blade, fh: GEAR[0].fh, bh: GEAR[0].bh, fhCol: 'red', bhCol: 'black', ball: 'white', trail: 'none', kit: 'white' };
     takeOppGear({ ...base, ent: 'walk', fin: 'flip' }); const x = [GEAR[1].ent, GEAR[1].fin]; takeOppGear({ ...base, ent: '<b>', fin: 'constructor' }); return { price: a.price, paid, ok, again, x, y: [GEAR[1].ent, GEAR[1].fin] }; });
-  assert.deepEqual(r, { price: 6000, paid: true, ok: true, again: false, x: ['walk', 'flip'], y: [undefined, undefined] });
+  assert.deepEqual(r, { price: 7500, paid: true, ok: true, again: false, x: ['walk', 'flip'], y: [undefined, undefined] });
   for (const l of ['en', 'ja', 'zh', 'zht']) assert.equal(await g.run(l => ['입장 연출', '경기를 시작할 때', '상대가 입장 장면을 보고 있어요', ...Object.values(ENT_SHOP).flatMap(f => [f.name, f.desc])].every(t => I18N[l].t[t]), l), true, l);
   assert.deepEqual(g.errors, []);
 });

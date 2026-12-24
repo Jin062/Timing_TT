@@ -351,17 +351,18 @@ test('ball trails (TFX, mkTrailFx, drawTrail) stay sleek, restrained, and readab
 
   for (const id of ids) {
     const s = TFX[id];
-    assert.ok(s.w > 0 && s.w <= 2.8, `${id}: width w=${s.w} must stay <= 2.8 ball radii`);
-    assert.ok(s.len > 0 && s.len <= 0.44, `${id}: len=${s.len}s must stay <= 0.44s`);
-    assert.ok(s.glow >= 0 && s.glow <= 0.52, `${id}: glow=${s.glow} must stay <= 0.52`);
+    // limits widened 2026-12-24: trails now sit halfway between 1.4.280 and the thin version, at the owner's request
+    assert.ok(s.w > 0 && s.w <= 4.0, `${id}: width w=${s.w} must stay <= 4.0 ball radii`);
+    assert.ok(s.len > 0 && s.len <= 0.55, `${id}: len=${s.len}s must stay <= 0.55s`);
+    assert.ok(s.glow >= 0 && s.glow <= 0.65, `${id}: glow=${s.glow} must stay <= 0.65`);
     for (const q of s.sp) {
-      assert.ok(q[1] >= 0.05, `${id}: sprite spacing ${q[1]}m too dense`);
-      assert.ok(q[2] <= 0.068, `${id}: sprite size ${q[2]}m too large`);
+      assert.ok(q[1] >= 0.035, `${id}: sprite spacing ${q[1]}m too dense`);
+      assert.ok(q[2] <= 0.1, `${id}: sprite size ${q[2]}m too large`);
     }
     if (s.hit) {
       for (const h of s.hit) {
-        assert.ok(h[1] <= 7, `${id}: bounce burst count ${h[1]} too cluttered`);
-        assert.ok(h[2] <= 0.085, `${id}: bounce burst size ${h[2]}m too large`);
+        assert.ok(h[1] <= 10, `${id}: bounce burst count ${h[1]} too cluttered`);
+        assert.ok(h[2] <= 0.105, `${id}: bounce burst size ${h[2]}m too large`);
       }
     }
   }
@@ -372,7 +373,7 @@ test('ball trails (TFX, mkTrailFx, drawTrail) stay sleek, restrained, and readab
   assert.ok(!mkMatch[0].includes('lit?1.5:1'), 'mkTrailFx must not inflate ribbon width by 1.5x');
   assert.ok(!mkMatch[0].includes('lit?1.25:1'), 'mkTrailFx must not inflate trail length by 1.25x');
   assert.ok(!mkMatch[0].includes('lit?1.35:1'), 'mkTrailFx must not inflate trail sprites by 1.35x');
-  hasRe(mkMatch[0], /o\.k>=11\?Math\.min\(\.94,k\*2\.15\):Math\.min\(\.70/, 'mkTrailFx should keep hit-effect sprites vivid while keeping trail sprites airy');
+  hasRe(mkMatch[0], /o\.k>=11\?Math\.min\(\.96,k\*2\.3\):Math\.min\(\.86/, 'mkTrailFx should keep hit-effect sprites vivid while keeping trail sprites airy');
 });
 
 test('hit-effect preview runs a valid real-match 3D rally with net clearance, drive+smash bursts, and Shop/Locker wiring', () => {

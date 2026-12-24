@@ -49,7 +49,7 @@ for (const id of IDS) test(id + ': planted feet stay put and nothing goes throug
 
 test('sold for ping: bought once, worn, and gone from a wallet that does not own it', async () => {
   const r = await g.run(() => { __own(false); delete GEAR[0].fin; W.bal = 20000; const a = ACC_LIST.find(x => x.key === 'fin'), pr = accPrice(a), ok = accBuy(a), again = accBuy(a); GEAR[0].fin = 'flip'; return { price: a.price, paid: 20000 - W.bal === pr, ok, again, on: wcOf(0) }; });
-  assert.deepEqual(r, { price: 6000, paid: true, ok: true, again: false, on: 'flip' });
+  assert.deepEqual(r, { price: 5000, paid: true, ok: true, again: false, on: 'flip' });
   for (const l of ['en', 'ja', 'zh', 'zht']) assert.equal(await g.run(l => ['승리 세리머니', '경기를 이겼을 때', ...Object.values(FIN_SHOP).flatMap(f => [f.name, f.desc])].every(t => I18N[l].t[t]), l), true, l);
   assert.deepEqual(g.errors, []);
 });
