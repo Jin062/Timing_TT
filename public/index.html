@@ -25367,20 +25367,21 @@ function enSetLegs(M,lefty,P,bodyQ,flW,frW,klW,krW,fyL=0,fpL=0,fyR=0,fpR=0,shY=0
   setLeg(0,-1,flW,klW,fyL,fpL);
   setLeg(1,1,frW,krW,fyR,fpR);
 }
-function enWalkGait(z,baseY,ph,stride,lift,stanceX=.15){
-  const sL=Math.sin(ph), sR=-sL, upL=Math.max(0,Math.cos(ph)), upR=Math.max(0,-Math.cos(ph));
+function enWalkGait(z,baseY,ph,v,w,lift,stanceX=.15){   // v: forward speed, w: phase speed; the planted foot goes back exactly as fast as the body goes forward
+  const s=v*Math.PI/(2*w), foot=o=>{ const c=((ph/(2*Math.PI)+o)%1+1)%1; if(c<.5) return [s*(1-4*c),0]; const u=(c-.5)*2, u2=u*u, u3=u2*u; return [-s*(2*u3-3*u2+1)+s*(3*u2-2*u3)-2*s*(u3-2*u2+u)-2*s*(u3-u2),Math.sin(u*Math.PI)]; };
+  const [oL,upL]=foot(0), [oR,upR]=foot(.5), sL=clamp(oL/s,-1,1);
   const py=baseY+.028*Math.abs(sL);
-  const fl=[stanceX,.075+upL*lift,z+sL*stride], fr=[-stanceX,.075+upR*lift,z+sR*stride];
-  const kl=[stanceX+.02,.46+upL*lift*.7,z+sL*stride*.55+.24+upL*.12];
-  const kr=[-stanceX-.02,.46+upR*lift*.7,z+sR*stride*.55+.24+upR*.12];
-  return {P:[0,py,z],fl,fr,kl,kr,fpL:upL*.26-Math.max(0,-sL)*.12,fpR:upR*.26-Math.max(0,-sR)*.12,stride:sL};
+  const fl=[stanceX,.075+upL*lift,z+oL], fr=[-stanceX,.075+upR*lift,z+oR];
+  const kl=[stanceX+.02,.46+upL*lift*.7,z+oL*.55+.24+upL*.12];
+  const kr=[-stanceX-.02,.46+upR*lift*.7,z+oR*.55+.24+upR*.12];
+  return {P:[0,py,z],fl,fr,kl,kr,fpL:upL*.26,fpR:upR*.26,stride:sL};
 }
 function enFullBodySample(id,t){
   const sm=(a,b,x)=>{ const u=clamp((x-a)/Math.max(1e-5,b-a),0,1); return u*u*(3-2*u); };
   const lv=enLerpV, mx=(a,b,k)=>a+(b-a)*k;
   if(id==='crown'){
     if(t<1.20){
-      const u=t/1.20, z=mx(-.35,1.92,u), g=enWalkGait(z,.88,t*5.4,.28,.11,.15);
+      const u=t/1.20, z=mx(.05,1.92,u), g=enWalkGait(z,.88,t*6.8,(1.92-.05)/1.2,6.8,.11,.15);
       return {P:g.P,fl:g.fl,fr:g.fr,kl:g.kl,kr:g.kr,yaw:0,pitch:-.04,roll:0,fyL:.05,fpL:g.fpL,fyR:-.05,fpR:g.fpR,shY:g.stride*.12,hpY:-g.stride*.06,walkStr:g.stride};
     }
     if(t<2.50){
@@ -25393,7 +25394,7 @@ function enFullBodySample(id,t){
   }
   if(id==='neon'){
     if(t<0.85){
-      const u=t/0.85, z=mx(-.55,1.68,u), g=enWalkGait(z,.80,t*11.4,.42,.22,.16);
+      const u=t/0.85, z=mx(-.55,1.68,u), g=enWalkGait(z,.80,t*11.4,(1.68+.55)/.85,11.4,.22,.16);
       return {P:g.P,fl:g.fl,fr:g.fr,kl:g.kl,kr:g.kr,yaw:0,pitch:.24,roll:0,fyL:.04,fpL:g.fpL*1.2,fyR:-.04,fpR:g.fpR*1.2,shY:g.stride*.22,hpY:-g.stride*.12,walkStr:g.stride};
     }
     if(t<1.65){
@@ -25413,15 +25414,16 @@ function enFullBodySample(id,t){
   }
   if(id==='eclipse'){
     if(t<1.12){
-      const u=t/1.12, z=mx(-.42,1.86,u), py=mx(1.06,1.48,sm(0,.95,t))+.04*Math.sin(t*3.8);
-      return {P:[0,py,z],fl:[.20,py-.50,z+.24],fr:[-.16,py-.78,z-.14],kl:[.24,py-.14,z+.44],kr:[-.18,py-.34,z+.10],yaw:mx(0,-.12,u),pitch:-.09,roll:0,fyL:.12,fpL:.45,fyR:-.12,fpR:.52,shY:0,hpY:0};
+      const u=t/1.12, z=mx(-.42,1.86,u), py=mx(1.06,1.48,sm(0,.95,t))+.04*Math.sin(t*3.8), k=sm(.10,1.05,t), w=.04*Math.sin(t*5.2);
+      return {P:[0,py,z],fl:lv([.16,py-.80,z+.06],[.20,py-.50,z+.24+w],k),fr:lv([-.16,py-.82,z],[-.16,py-.70,z-.22-w],k),kl:lv([.18,py-.38,z+.24],[.24,py-.14,z+.44],k),kr:[-.18,py-.34,z+.10],yaw:mx(0,-.12,u),pitch:-.09,roll:0,fyL:.12,fpL:.45,fyR:-.12,fpR:.52,shY:0,hpY:0};
     }
     if(t<2.00){
       const rise=sm(1.12,1.76,t), hit=sm(1.76,1.94,t);
       const z=mx(1.86,2.70,sm(1.12,1.96,t)), py=t<1.76?mx(1.48,1.72,rise):mx(1.72,1.58,hit);
       const yaw=t<1.70?mx(-.12,-.44,sm(1.12,1.66,t)):mx(-.44,.22,sm(1.70,1.96,t));
       const pitch=t<1.76?mx(-.09,-.22,rise):mx(-.22,.14,hit);
-      return {P:[0,py,z],fl:[.22,py-.46,z+.28],fr:[-.20,py-.74,z-.18],kl:[.26,py-.12,z+.48],kr:[-.22,py-.32,z+.06],yaw,pitch,roll:0,fyL:.15,fpL:.48,fyR:-.15,fpR:.50,shY:yaw*.25,hpY:0};
+      const wind=sm(1.12,1.62,t), fire=sm(1.74,1.95,t), leg=(a,b,c)=>lv(lv(a,b,wind),c,fire);   // both heels drawn up behind, then they whip through with the smash
+      return {P:[0,py,z],fl:leg([.20,py-.50,z+.24],[.24,py-.46,z-.30],[.22,py-.46,z+.28]),fr:leg([-.16,py-.70,z-.22],[-.22,py-.40,z-.46],[-.20,py-.74,z-.18]),kl:leg([.24,py-.14,z+.44],[.27,py-.40,z+.20],[.26,py-.12,z+.48]),kr:leg([-.18,py-.34,z+.10],[-.24,py-.48,z],[-.22,py-.32,z+.06]),yaw,pitch,roll:0,fyL:.15,fpL:.48,fyR:-.15,fpR:.50,shY:yaw*.25,hpY:0};
     }
     if(t<2.80){
       const drop=sm(2.00,2.28,t), z=mx(2.70,2.74,drop), py=mx(1.58,.50,drop);
@@ -25433,11 +25435,11 @@ function enFullBodySample(id,t){
       return {P:[0,py,z],fl,fr,kl,kr,yaw,pitch,roll:0,fyL:.14,fpL:mx(.48,0,drop),fyR:-.10,fpR:mx(.50,.75,drop),shY:.12,hpY:0};
     }
     const up=sm(2.80,3.34,t), py=mx(.50,.91,up);
-    const fl=lv([.24,.075,3.06],[.22,.075,2.84],up);
-    const fr=lv([-.22,.12,2.22],[-.22,.075,2.68],up);
-    const kl=lv([.26,.46,3.16],[.24,.49,3.02],up);
-    const kr=lv([-.22,.14,2.62],[-.24,.49,2.86],up);
-    return {P:[0,py,2.74],fl,fr,kl,kr,yaw:mx(.16,.06,up),pitch:mx(.20,-.05,up),roll:0,fyL:.16,fpL:0,fyR:-.16,fpR:mx(.75,0,up),shY:.06,hpY:0};
+    const st=sm(2.98,3.34,t), fl=[.24,.075,3.06];
+    const fr=lv([-.22,.12,2.22],[-.22,.075,2.74],st); fr[1]+=Math.sin(st*Math.PI)*.14;
+    const kl=lv([.26,.46,3.16],[.26,.49,3.18],up);
+    const kr=lv([-.22,.14,2.62],[-.24,.49,2.90],up);
+    return {P:[0,py,mx(2.74,2.86,up)],fl,fr,kl,kr,yaw:mx(.16,.06,up),pitch:mx(.20,-.05,up),roll:0,fyL:.16,fpL:0,fyR:-.16,fpR:mx(.75,0,up),shY:.06,hpY:0};
   }
   if(id==='walk'&&t>=2.575){
     const k=sm(2.575,2.92,t);
@@ -25452,6 +25454,8 @@ function enMotionApply(M,lefty){
   const toW=(rT,fT,v)=>rT.clone().multiplyScalar(v[0]).addScaledVector(fT,v[1]).addScaledVector(UP,v[2]).normalize();
   const FB=enFullBodySample(id,t);
   if(FB){
+    const snap=(EN[id]||EN.walk).snap, br=clamp((t-snap)/.35,0,1);   // the held pose keeps breathing
+    if(br>0) FB.P=[FB.P[0]+.016*br*Math.sin((t-snap)*3.4),FB.P[1]+.010*br*Math.sin((t-snap)*6.8),FB.P[2]];
     const bQ=new T.Quaternion().setFromAxisAngle(UP,FB.yaw*mir).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),FB.pitch)).multiply(new T.Quaternion().setFromAxisAngle(V(0,0,1),FB.roll*mir));
     enSetLegs(M,lefty,FB.P,bQ,FB.fl,FB.fr,FB.kl,FB.kr,FB.fyL,FB.fpL,FB.fyR,FB.fpR,FB.shY,FB.hpY);
     M.head.identity();
@@ -25577,15 +25581,15 @@ function enStage(hostScene=scene,cacheObj=EN){ if(cacheObj.stage) return cacheOb
     const goldM=enMat('varying vec3 vN; varying vec3 vP; void main(){ vN=normalize(normalMatrix*normal); vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       'uniform float t; uniform float hl; varying vec3 vN; varying vec3 vP; void main(){ float d=dot(vN,normalize(vec3(-.3,.8,.5))); float sp=pow(max(0.,dot(vN,normalize(vec3(.2,.6,.8)))),12.); float sh=.5+.5*sin(vP.x*4.5-t*4.0); vec3 c=mix(vec3(.62,.40,.08),vec3(1.,.86,.36),clamp(.45+.55*d,0.,1.))+vec3(1.,.96,.75)*(sp*.55+hl*.22+sh*.08); gl_FragColor=vec4(c,1.); }',U,{side:T.DoubleSide});
     const cr=enShape([[-1.12,0],[-1.24,.64],[-.66,.30],[-.48,.82],[0,.36],[.48,.82],[.66,.30],[1.24,.64],[1.12,0]]);
-    const crM=add(new T.ExtrudeGeometry(cr,{depth:.16,bevelEnabled:true,bevelThickness:.03,bevelSize:.025,bevelSegments:1}),goldM,2,G); crM.position.set(0,2.76,EN_GZ+.26);
-    for(const [px,py,r] of [[-.48,.86,.065],[0,.46,.075],[.48,.86,.065]]){ const gm=add(new T.OctahedronGeometry(r,0),enMat('void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }','uniform float hl; void main(){ gl_FragColor=vec4(mix(vec3(1.,.95,.75),vec3(1.,.32,.26),.35)+hl*.3,1.); }',U),3,G); gm.position.set(px,2.76+py,EN_GZ+.38); }
+    const crM=add(new T.ExtrudeGeometry(cr,{depth:.16,bevelEnabled:true,bevelThickness:.03,bevelSize:.025,bevelSegments:1}),goldM,2,G); crM.position.set(0,2.60,EN_GZ+.26); crM.scale.set(.62,.56,1);
+    for(const [px,py,r] of [[-.48,.86,.065],[0,.46,.075],[.48,.86,.065]]){ const gm=add(new T.OctahedronGeometry(r,0),enMat('void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }','uniform float hl; void main(){ gl_FragColor=vec4(mix(vec3(1.,.95,.75),vec3(1.,.32,.26),.35)+hl*.3,1.); }',U),3,G); gm.position.set(px*.62,2.60+py*.56,EN_GZ+.45); gm.scale.setScalar(.65); }
     for(const z of [1.15,2.45]) for(const s of [-1,1]){
       const py=add(new T.CylinderGeometry(.09,.15,1.85,8),goldM,1,G); py.position.set(s*1.76,.92,z);
       const bowl=add(new T.CylinderGeometry(.22,.10,.20,10),goldM,1,G); bowl.position.set(s*1.76,1.92,z);
       const fl=add(new T.PlaneGeometry(.75,1.05),enMat('varying vec2 u; void main(){ u=uv; vec4 p=modelViewMatrix*vec4(0.,0.,0.,1.); p.xy+=position.xy; gl_Position=projectionMatrix*p; }','uniform float t; uniform float hl; varying vec2 u; void main(){ vec2 q=u*2.-1.; float r=length(q*vec2(1.4,.95)); float w=sin(u.y*12.-t*9.)*.12; float m=smoothstep(1.,.15,length(vec2(q.x+w,q.y*.85+.1))); gl_FragColor=vec4(mix(vec3(1.,.55,.12),vec3(1.,.96,.72),m)*m*(.75+.45*hl),1.); }',U,EN_ADD),6,G); fl.position.set(s*1.76,2.28,z);
     }
     const N=260, b=new T.PlaneGeometry(1,1), cg=new T.InstancedBufferGeometry(), sd=new Float32Array(N*4);
-    for(let i=0;i<N;i++){ sd[i*4]=((i*37.7)%100)/100; sd[i*4+1]=((i*73.1)%100)/100; sd[i*4+2]=((i*19.3)%100)/100; sd[i*4+3]=((i*53.9)%100)/100; }
+    for(let i=0;i<N*4;i++){ const h=Math.sin((i+1)*12.9898)*43758.5453; sd[i]=h-Math.floor(h); }
     cg.index=b.index; cg.attributes.position=b.attributes.position; cg.setAttribute('aS',new T.InstancedBufferAttribute(sd,4)); cg.instanceCount=N;
     add(cg,enMat(`attribute vec4 aS; uniform float t; uniform float dr; uniform float hl; varying vec3 vC; void main(){
       float cy=fract(aS.y-t*(.18+.16*aS.z)); vec3 p=vec3((aS.x-.5)*4.6+sin(t*2.4+aS.w*12.)*.28, .25+cy*4.2, ${EN_GZ.toFixed(2)}+.35+aS.z*3.6);
@@ -25593,7 +25597,7 @@ function enStage(hostScene=scene,cacheObj=EN){ if(cacheObj.stage) return cacheOb
       vec3 X=vec3(cos(sp),0.,sin(sp))*sz, Y=vec3(-sin(sp)*.4,cos(sp*.7),.5)*sz;
       p+=X*position.x+Y*position.y;
       float gl=.65+.35*abs(sin(sp*1.7)); vC=mix(vec3(.88,.62,.12),vec3(1.,.95,.68),gl)*(1.+.25*hl);
-      gl_Position=dr<.05?vec4(2.,2.,2.,1.):projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
+      vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=dr<.05||-mv.z<1.7?vec4(2.,2.,2.,1.):projectionMatrix*mv; }`,
       'varying vec3 vC; void main(){ gl_FragColor=vec4(vC,1.); }',U,{side:T.DoubleSide}),7,G); }
   // ---- Theme 2: Neon Laser Gate (3 holographic chevron arches + 12 sweeping dual lasers + smash shockwave ring) ----
   { const G=S.neonG=new T.Group(); G.visible=false; S.g.add(G);
@@ -25601,8 +25605,8 @@ function enStage(hostScene=scene,cacheObj=EN){ if(cacheObj.stage) return cacheOb
       const z=EN_GZ+.95+ci*1.12, hw=1.62+ci*.14, hh=2.68+ci*.12;
       const sh=enShape(enArch(hw+.055,hh+.055,.46),enArch(hw,hh,.42));
       const m=add(new T.ShapeGeometry(sh),enMat('varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-        `uniform float t; uniform float dr; uniform float hl; uniform vec3 c0; uniform vec3 c1; varying vec3 vP;
-         void main(){ float wave=.55+.45*sin(t*6.-${(ci*1.4).toFixed(2)}); vec3 col=mix(c0,c1,${(ci%2?'0.78':'0.18')}); gl_FragColor=vec4(mix(col,vec3(1.),.28*hl)*(.55+.65*wave+.45*hl)*smoothstep(.0,.18,dr),1.); }`,U,EN_ADD),4,G);
+        `uniform float t; uniform float dr; uniform float hl; uniform float sg; uniform vec3 c0; uniform vec3 c1; varying vec3 vP;
+         void main(){ float wave=.55+.45*sin(t*6.-${(ci*1.4).toFixed(2)}); vec3 col=mix(c0,c1,${(ci%2?'0.78':'0.18')}); gl_FragColor=vec4(mix(col,vec3(1.),.28*hl)*(.55+.65*wave+.45*hl)*smoothstep(.0,.18,dr)*(1.-sg*smoothstep(1.7,2.2,vP.y)),1.); }`,U,EN_ADD),4,G);
       m.position.z=z;
     }
     const LN=12, P=[], A=[], I=[];
@@ -25610,11 +25614,11 @@ function enStage(hostScene=scene,cacheObj=EN){ if(cacheObj.stage) return cacheOb
     const lg=new T.BufferGeometry(); lg.setAttribute('position',new T.Float32BufferAttribute(P,3)); lg.setAttribute('aI',new T.Float32BufferAttribute(A,1)); lg.setIndex(I);
     add(lg,enMat(`attribute float aI; uniform float t; uniform float hl; varying vec2 u; varying float vI; void main(){
       float s=mod(aI,2.)<.5?-1.:1., k=floor(aI*.5); vec3 a=vec3(s*(1.95+.18*k),2.85-.22*k,${EN_GZ.toFixed(2)}+.6+k*.58);
-      float ang=t*(2.2+k*.25)*s+k*1.3; vec3 b0=vec3(-s*(1.1+sin(ang)*1.3),.10+.9*(.5+.5*cos(ang*1.2)),${EN_GZ.toFixed(2)}+1.1+k*.55);
-      vec3 b1=vec3(0.,1.15,2.75); vec3 b=mix(b0,b1,smoothstep(0.,1.,hl)*.65);
+      float ang=t*(2.2+k*.25)*s+k*1.3; vec3 b0=vec3(s*(1.45+sin(ang)*.55),.05+.35*(.5+.5*cos(ang*1.2)),${EN_GZ.toFixed(2)}+1.1+k*.55);
+      vec3 b1=vec3(s*.80,.03,2.75); vec3 b=mix(b0,b1,smoothstep(0.,1.,hl)*.65);
       vec4 A_=modelViewMatrix*vec4(a,1.), B_=modelViewMatrix*vec4(b,1.); vec2 n=normalize(vec2(-(B_-A_).y,(B_-A_).x)+1e-5);
       vec4 p=mix(A_,B_,position.y); p.xy+=n*position.x*mix(.018,.045,position.y); u=position.xy; vI=aI; gl_Position=projectionMatrix*p; }`,
-      'uniform vec3 c0; uniform vec3 c1; uniform float dr; uniform float hl; varying vec2 u; varying float vI; void main(){ float core=1.-abs(u.x); vec3 col=mod(vI,2.)<.5?c0:c1; gl_FragColor=vec4(mix(col,vec3(1.),pow(core,4.)*.7)*pow(core,1.6)*(.45+.55*dr+.65*hl)*(1.-.5*u.y),1.); }',U,EN_ADD),6,G);
+      'uniform vec3 c0; uniform vec3 c1; uniform float dr; uniform float hl; uniform float sg; varying vec2 u; varying float vI; void main(){ float core=1.-abs(u.x); vec3 col=mod(vI,2.)<.5?c0:c1; gl_FragColor=vec4(mix(col,vec3(1.),pow(core,4.)*.7)*pow(core,1.6)*(.45+.55*dr+.65*hl)*(1.-.5*u.y)*(1.-sg*(1.-smoothstep(.25,.6,u.y))),1.); }',U,EN_ADD),6,G);
     const sw=add(new T.PlaneGeometry(6.8,6.8).rotateX(-Math.PI/2),enMat('varying vec2 q; void main(){ q=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       'uniform float tl; uniform vec3 c0; uniform vec3 c1; varying vec2 q; void main(){ if(tl<0.||tl>1.4) discard; float d=length(q), R=.25+tl*3.4; float ring=smoothstep(.24,.0,abs(d-R))+smoothstep(.16,.0,abs(d-R*.72))*.6; float fade=1.-smoothstep(.35,1.25,tl); gl_FragColor=vec4(mix(c0,c1,smoothstep(.5,2.5,d))*ring*fade*1.3,1.); }',U,EN_ADD),5,G);
     sw.position.set(0,.025,2.65); }
@@ -25628,7 +25632,8 @@ function enStage(hostScene=scene,cacheObj=EN){ if(cacheObj.stage) return cacheOb
          float dia=exp(-length(q-vec2(1.02,.96))*2.4)*(.45+1.15*hl);
          vec3 cor=mix(c0,c1,smoothstep(.4,.95,rim+dia))+vec3(1.,.95,.85)*(pow(rim,3.)*.85+dia*1.1);
          float core=1.-smoothstep(R-.03,R+.015,r);
-         vec3 col=mix(cor*(rim*1.4+outer*(.55+.55*hl)+dia),vec3(.02,.005,.008),core);
+         vec3 heart=mix(vec3(.34,.055,.035),vec3(.025,.005,.008),smoothstep(.02,R,r));
+         vec3 col=mix(cor*(rim*1.4+outer*(.55+.55*hl)+dia),heart,core);
          float alpha=clamp(core+rim*1.2+outer*.85+dia,0.,1.)*(.35+.65*smoothstep(.0,.35,dr));
          if(alpha<.01) discard; gl_FragColor=vec4(col,alpha); }`,U,{transparent:true,depthWrite:false,side:T.DoubleSide}),-3,G);
     ec.position.set(0,2.75,EN_GZ-1.45);
