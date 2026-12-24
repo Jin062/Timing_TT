@@ -19506,7 +19506,7 @@ try{ const K='러버 붙이기(버튼)'; Object.assign(I18N.en.t,{[K]:'Glue rubb
 .sthelp .stleg{gap:4px 14px} .sthelp .stleg .lgp{display:inline-flex;align-items:center;gap:6px;white-space:nowrap} .sthelp .stleg .lgp i{margin-left:0}`; document.head.appendChild(st); }
 // ---- rubber gluing workshop, phase 1 (1.4.225, patch_glue) ----
 (()=>{ const st=document.createElement('style'); st.textContent=`
-#glueWS{position:fixed;inset:0;z-index:120;background:#0c0f15;overflow:hidden;user-select:none}
+#glueWS{position:fixed;inset:0;z-index:120;background:#0c0f15;overflow:hidden;overflow:clip;user-select:none}
 #glueWS[hidden]{display:none}
 #glueWS>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
 #glueWS.grab>canvas{cursor:grab} #glueWS.tool>canvas{cursor:none} #glueWS.pull>canvas{cursor:grab} #glueWS.pull.held>canvas{cursor:grabbing}
@@ -19577,6 +19577,16 @@ try{ const K='러버 붙이기(버튼)'; Object.assign(I18N.en.t,{[K]:'Glue rubb
 #gear #gearItems.gcards .gimg .rkst.newb{background:linear-gradient(90deg,#ffba3b,#f28a1d);color:#2a1700;border-color:#ffe49b;animation:rkNewPulse 1.4s ease-in-out infinite}
 @keyframes rkNewPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,200,75,.55)}50%{box-shadow:0 0 0 7px rgba(255,200,75,0)}}
 #gearItems .rk-reg-toast{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(255,200,75,.18),rgba(95,216,154,.18));border:1px solid rgba(255,212,108,.55);color:#fff2c6;font-size:13.5px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.28);animation:rkToastIn .32s cubic-bezier(.2,1.3,.35,1)}
+@media (max-width:700px) and (orientation:portrait){
+#glueWS .gwtop{flex-wrap:wrap;gap:10px;padding:10px 12px}
+#glueWS .gwsteps{order:1;flex:1;min-width:0;flex-wrap:wrap;gap:4px}
+#glueWS .gwsteps span{padding:5px 8px;font-size:11.5px}
+#glueWS .gwx{order:2;min-width:0;gap:6px}
+#glueWS .gwmid{order:3;flex:0 0 100%}
+#glueWS .gwmeters{flex-wrap:wrap;gap:8px}
+#glueWS .gwtape{left:12px;right:12px;top:auto;bottom:12px;transform:none;max-height:42%}
+#glueWS .gwdone{left:12px;right:12px;top:auto;bottom:12px;transform:none;min-width:0;max-width:none;max-height:62%;overflow-y:auto;padding:18px 18px;animation:none}
+}
 #gearItems .rk-reg-toast.fade{opacity:0;transform:translateY(-6px);transition:opacity .45s,transform .45s}
 @keyframes rkToastIn{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}`; document.head.appendChild(st);
 
@@ -20053,7 +20063,7 @@ function startTape(){ try{ tpSync(); if(tpMine()&&!EDGES.some(x=>x.id!=='none'&&
   tween(800,k=>{ piv.quaternion.slerpQuaternions(q0,tapeQuat(0),k); piv.position.lerpVectors(p0,tapeAnchor(piv.quaternion,0),k); },()=>{ setStep(3,'tape'); }); }
 const TB=.5;
 function tapeView(){ const cam=GW.cam, look=new T.Vector3(); cam.getWorldDirection(look); const c=look.clone().negate(), R=new T.Vector3(1,0,0).applyQuaternion(cam.quaternion);
-  return {P:cam.position.clone().addScaledVector(look,.4).addScaledVector(R,.01),c,R}; }
+  return {P:cam.position.clone().addScaledVector(look,.4*Math.max(1,.85/cam.aspect)).addScaledVector(R,.01),c,R}; }
 function tapePt(s){ const A=GW.TA, S=GW.TS; let j=0; while(j<A.length-2&&S[j+1]<=s) j++; const a=A[j], b=A[j+1], f=Math.min(1,Math.max(0,(s-S[j])/Math.max(1e-6,S[j+1]-S[j])));
   let nx=a.nx+(b.nx-a.nx)*f, nz=a.nz+(b.nz-a.nz)*f; const nl=Math.hypot(nx,nz)||1; nx/=nl; nz/=nl; const tx=b.x-a.x, tz=b.z-a.z, tl=Math.hypot(tx,tz)||1;
   return {x:a.x+(b.x-a.x)*f+nx*.0009,z:a.z+(b.z-a.z)*f+nz*.0009,nx,nz,tx:tx/tl,tz:tz/tl,j}; }
@@ -20159,7 +20169,7 @@ function showCard(){ if(!GW.on) return; const d=q('.gwdone'), nm=id=>{ try{ retu
 
 function loop(t){ if(!GW.on) return; const _tS=performance.now(), now=_tS, dt=Math.min(.05,(now-(GW.tp||now))/1000); GW.tp=now; scrubTick(dt);
   const cv=GW.r.domElement, w=el.clientWidth, h=el.clientHeight; if(cv.width!==Math.round(w*GW.r.getPixelRatio())||cv.height!==Math.round(h*GW.r.getPixelRatio())){ GW.r.setSize(w,h,false); }
-  const a=w/h; GW.cam.aspect=a; GW.cam.fov=a<1.5?40:34; GW.cam.updateProjectionMatrix(); const d=a<1.5?1.18:1; gfCam(d,dt);
+  const a=w/h; GW.cam.aspect=a; GW.cam.fov=a<1.5?40:34; GW.cam.updateProjectionMatrix(); const d=a<1?1.35/a:a<1.5?1.18:1; gfCam(d,dt);
   { const cur=GW.anims; GW.anims=[]; const keep=cur.filter(n=>{ const k=Math.min(1,(now-n.t0)/n.dur); n.fn(ease(k)); if(k>=1){ n.done&&n.done(); return false; } return true; }); GW.anims=keep.concat(GW.anims); }
   if(GW.sub==='squeeze'){ const sq=GW.sq; const rdt=Math.min(.25,(now-(GW.sqP||now))/1000); GW.sqP=now; if(GW.down&&sq&&sq.V<.012){ const dV=.02*rdt; sq.V+=dV; GW.dep[sq.s]+=dV; const r=blobLook(sq), [L,x0,z0]=layerOf(sq.s); L.dab((sq.x-x0)/L.w,(sq.z-z0)/L.h,r*.9/L.w); GW.sqT=(GW.sqT||0)+dt; if(GW.sqT>.14){ GW.sqT=0; fx('squish',{hold:1}); } }
     GW.GB.refresh(); GW.GR.refresh(); if(!GW.down&&GW.dep.b>=GW.need.b&&GW.dep.r>=GW.need.r){ GW.sub='busy'; fx('tock'); const b0=GW.bottle.position.clone(); tween(420,k=>{ GW.bottle.position.lerpVectors(b0,GW.BO_HOME,k); },()=>{ GW.bottle.rotation.set(0,0,0); GW.bottle.position.copy(GW.BO_HOME); GW.covA=null; GW.warned=false; setupLanes(); setStep(1,'glue'); }); }
@@ -20246,7 +20256,7 @@ function gwFlyToMyRackets(bladeId,isNew,imgUrl,racketName){
 function gwOpen(job){ if(GW.on) return; GW.pending=job||null; GW.committed=false; GW.isNewBuild=!!(job&&job.wasBare); GW.snapUrl=null; GW.placeErr=.015; GW.tapeSkip=false; GW.parts=[];
   try{ gwBuild(); }catch(e){ console.warn('glue',e); GW.pending=null; gwClose(); return; } maskAt=(i,j)=>GW.GB&&GW.mk?GW.mk[j*64+i]:1;
   try{ sAudio(); smpLoad(); }catch(e){} GW.on=true; window.__glueActive=true; el.hidden=false; q('.gwdone').hidden=true; const tp0=q('.gwtape'); if(tp0) tp0.hidden=true; const cl=q('.gwclose'); if(cl) cl.classList.remove('primary'); GW.tp=0; setStep(0,GW.hasOld?'strip':'cases'); GW.raf=requestAnimationFrame(loop);
-  q('.gwx .gwtour').setAttribute('aria-label',trS('라켓 조립 방법')); q('.gwx .mclose').setAttribute('aria-label',trS('닫기')); q('.gwx .mclose').focus(); }
+  q('.gwx .gwtour').setAttribute('aria-label',trS('라켓 조립 방법')); q('.gwx .mclose').setAttribute('aria-label',trS('닫기')); q('.gwx .mclose').focus({preventScroll:true}); }
 function gwClose(toMyRackets){ const shouldFly=!!(toMyRackets&&GW.b&&GW.sub==='done'), bid=GW.b&&GW.b.id, isNew=GW.isNewBuild, img=GW.snapUrl, rnm=bid?(rkNm(bid)||rkName(bid)):'';
   if(MT.on&&MT.key==='tt3d-gwtour') try{ mtourEnd(); }catch(e){} GW.on=false; window.__glueActive=false; for(const k in SCR) SCR[k].lv=SCR[k].tgt=0; clearTimeout(GW.tm); cancelAnimationFrame(GW.raf); el.hidden=true; el.classList.remove('tool','grab'); const tp0=q('.gwtape'); if(tp0) tp0.hidden=true;
   if(GW.parts){ GW.parts.length=0; } if(GW.r){ try{ GW.r.dispose(); GW.r.forceContextLoss(); }catch(e){} GW.r.domElement.remove(); GW.r=null; }
@@ -20376,6 +20386,7 @@ function gfCam(d,dt){ const s=GW.sub, H=GW.HB; let z=GF.cz, f=null;
   else if(s!=='busy'){ z=0; }
   const k=1-Math.exp(-dt*3.2); GF.cz+=(z-GF.cz)*k; if(f) GF.cf.lerp(f,k); else if(z===0) GF.cf.lerp(CAM0,k);
   const look=CAM0.clone().lerp(GF.cf,Math.min(1,GF.cz*1.4)), off=new T.Vector3(0,.68*d,.46*d).multiplyScalar(1-.42*GF.cz);
+  if(s==='done'&&GW.cam.aspect<1) look.z+=.3*Math.min(1,GF.cz*2);   // portrait: the result card covers the lower half
   const pos=look.clone().add(off); if(GF.shk>1e-5){ pos.x+=(Math.random()-.5)*GF.shk; pos.y+=(Math.random()-.5)*GF.shk; GF.shk*=Math.exp(-dt*16); } else GF.shk=0;
   GW.cam.position.copy(pos); GW.cam.lookAt(look); }
 function gfTick(dt){ const now=performance.now();
