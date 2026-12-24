@@ -19703,8 +19703,8 @@ function poreTex(base,n){ const c=document.createElement('canvas'); c.width=c.he
 // the open face of the foam: its own colour, deep enough to survive the bench lamp, with pores that catch light on one rim
 // the loose rubber sheet as it really is, cut flush on every side: a thin smooth topsheet, a row of round pips with
 // air between them, and a thicker open-pored sponge. Materials: 0 topsheet rubber, 1 sponge edge, 2 sponge face, 3 shade.
-const RUB_BT=.0006, RUB_BS=.0007, RUB_LIP=0, RUB_R=.004;
-function rubberSlab(S,T0){ const h=S/2, tk=T0*.2, pp=T0*.29, y=v=>v-T0/2, G=[[],[],[],[]], pos=[], uv=[];
+const RUB_BT=.0012, RUB_BS=.0008, RUB_LIP=0, RUB_R=.0026;
+function rubberSlab(S,T0){ const h=S/2, tk=T0*.23, pp=T0*.29, y=v=>v-T0/2, G=[[],[],[],[],[]], pos=[], uv=[];
   const vert=(x,yy,z,u,v)=>{ pos.push(x,yy,z); uv.push(u,v); return pos.length/3-1; };
   const ring=inset=>{ const a=h-inset, r=Math.max(.0012,RUB_R-inset*.5), P=[];
     for(const [sx,sz,a0] of [[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]]) for(let i=0;i<=5;i++){ const g=(a0+i/5)*Math.PI/2; P.push([sx*(a-r)+Math.cos(g)*r,sz*(a-r)+Math.sin(g)*r]); }
@@ -19712,17 +19712,17 @@ function rubberSlab(S,T0){ const h=S/2, tk=T0*.2, pp=T0*.29, y=v=>v-T0/2, G=[[],
   const band=(m,y0,i0,y1,i1,v0,v1)=>{ const A=ring(i0), B=ring(i1), ia=[], ib=[]; let u=0;
     A.forEach((q,i)=>{ if(i) u+=Math.hypot(q[0]-A[i-1][0],q[1]-A[i-1][1]); ia.push(vert(q[0],y(y0),q[1],u/.034,v0)); ib.push(vert(B[i][0],y(y1),B[i][1],u/.034,v1)); });
     for(let i=0;i<A.length-1;i++) G[m].push(ia[i],ib[i],ia[i+1], ia[i+1],ib[i],ib[i+1]); };
-  band(0,0,RUB_BT,RUB_BT,0,0,1); band(0,RUB_BT,0,tk,0,0,1);                 // topsheet skin
+  band(4,0,RUB_BT,RUB_BT,0,0,1); band(0,RUB_BT,0,tk,0,0,1);                 // topsheet skin
   band(0,tk,0,tk,.008,0,1);                                                 // its pip side, seen through the gaps
   band(3,tk,.0075,tk+pp,.0075,0,1);                                         // shade behind the pips
   band(3,tk+pp,.0075,tk+pp,0,0,1);                                          // underside of the sponge
   band(1,tk+pp,0,T0-RUB_BS,0,0,1); band(1,T0-RUB_BS,0,T0,RUB_BS,1,1);       // sponge edge
-  // the pips themselves: two staggered rows just inside the edge
-  const pitch=.0064, pr=.0023;
-  for(const [inset,shift] of [[.0025,0],[.0062,.5]]){ const a=h-inset, n=Math.floor((2*a-pr)/pitch);
-    for(let side=0;side<4;side++) for(let k=0;k<n;k++){ const t=-a+pr+(k+shift)*(2*a-2*pr)/n, cx=side===0?a:side===1?t:side===2?-a:t, cz=side===0?t:side===1?a:side===2?t:-a;
-      const lo=[], hi=[]; for(let q=0;q<=8;q++){ const g=q/8*Math.PI*2, x=cx+Math.cos(g)*pr, z=cz+Math.sin(g)*pr; lo.push(vert(x,y(tk),z,q/8,0)); hi.push(vert(x,y(tk+pp),z,q/8,1)); }
-      for(let q=0;q<8;q++) G[0].push(lo[q],hi[q],lo[q+1], lo[q+1],hi[q],hi[q+1]); } }
+  // the pips themselves: one row just inside the edge, each a little barrel so the light rolls round it
+  const pitch=.0084, pr=.0027;
+  { const a=h-pr-.0001, n=Math.floor(2*a/pitch), prof=[[0,.68],[.22,.93],[.5,1],[.78,.93],[1,.68]];
+    for(let side=0;side<4;side++) for(let k=0;k<n;k++){ const t=-a+k*2*a/n, cx=side===0?a:side===1?-t:side===2?-a:t, cz=side===0?t:side===1?a:side===2?-t:-a;
+      const R=prof.map(([v,m])=>{ const L=[]; for(let q=0;q<=10;q++){ const g=q/10*Math.PI*2; L.push(vert(cx+Math.cos(g)*pr*m,y(tk+pp*v),cz+Math.sin(g)*pr*m,q/10,v)); } return L; });
+      for(let r=0;r<R.length-1;r++) for(let q=0;q<10;q++) G[0].push(R[r][q],R[r+1][q],R[r][q+1], R[r][q+1],R[r+1][q],R[r+1][q+1]); } }
   const P=ring(RUB_BS), c0=vert(0,y(T0),0,.5,.5), first=pos.length/3;
   P.forEach(q=>vert(q[0],y(T0),q[1],(q[0]+h)/S,1-(q[1]+h)/S));
   for(let i=0;i<P.length-1;i++) G[2].push(c0,first+i+1,first+i);
@@ -19732,11 +19732,11 @@ function rubberSlab(S,T0){ const h=S/2, tk=T0*.2, pp=T0*.29, y=v=>v-T0/2, G=[[],
 function spongeEdgeTex(spCol){ const W=256, H=64, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.fillStyle=spCol; x.fillRect(0,0,W,H);
   let sd=77; const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
   for(let i=0;i<150;i++){ const px=rnd()*W, py=4+rnd()*(H-8), r=2+rnd()*rnd()*6;
-    for(const ox of [-W,0,W]){ x.fillStyle='rgba(70,30,0,.42)'; x.beginPath(); x.ellipse(px+ox,py,r,r*.9,0,0,7); x.fill(); x.fillStyle='rgba(255,246,220,.45)'; x.beginPath(); x.ellipse(px+ox,py+r*.45,r*.75,r*.35,0,0,7); x.fill(); } }
+    for(const ox of [-W,0,W]){ x.fillStyle='rgba(120,55,0,.34)'; x.beginPath(); x.ellipse(px+ox,py,r,r*.9,0,0,7); x.fill(); x.fillStyle='rgba(255,246,220,.45)'; x.beginPath(); x.ellipse(px+ox,py+r*.45,r*.75,r*.35,0,0,7); x.fill(); } }
   const t=new T.CanvasTexture(c); t.wrapS=T.RepeatWrapping; t.anisotropy=4; return t; }
 function foamTex(base){ const c=document.createElement('canvas'); c.width=c.height=512; const x=c.getContext('2d'); x.fillStyle=base; x.fillRect(0,0,512,512);
-  for(let k=0;k<1500;k++){ const X=Math.random()*512, Y=Math.random()*512, r=1.4+Math.pow(Math.random(),3)*4.6;
-    x.fillStyle='rgba(255,252,240,.5)'; x.beginPath(); x.arc(X+r*.3,Y+r*.36,r,0,7); x.fill(); x.fillStyle='rgba(140,82,20,.36)'; x.beginPath(); x.arc(X,Y,r*.9,0,7); x.fill(); }
+  for(let k=0;k<5200;k++){ const X=Math.random()*512, Y=Math.random()*512, r=.9+Math.pow(Math.random(),3)*2.4;   // fine, even pores
+    x.fillStyle='rgba(255,252,240,.5)'; x.beginPath(); x.arc(X+r*.3,Y+r*.36,r,0,7); x.fill(); x.fillStyle='rgba(140,82,20,.27)'; x.beginPath(); x.arc(X,Y,r*.9,0,7); x.fill(); }
   for(const [x0,y0,w,h,gx,gy,col] of [[0,0,512,22,0,1,'255,250,232'],[0,0,22,512,1,0,'255,250,232'],[0,490,512,22,0,-1,'90,52,10'],[490,0,22,512,-1,0,'90,52,10']]){
     const g=x.createLinearGradient(gx<0?512:0,gy<0?512:0,gx<0?490:gx?22:0,gy<0?490:gy?22:0); g.addColorStop(0,'rgba('+col+',.75)'); g.addColorStop(1,'rgba('+col+',0)'); x.fillStyle=g; x.fillRect(x0,y0,w,h); }
   const t=new T.CanvasTexture(c); t.anisotropy=4; return t; }
@@ -19830,8 +19830,8 @@ function gwBuild(){ const P=GW.pending, g=P?P.g:editGear(), bladeId=P?P.bladeId:
       if(h&&h.point.y>faceY-.0008){ mk[j*N+i]=1; im.data[(j*N+i)*4+3]=255; } } mx.putImageData(im,0,0); }
   const GB=glueLayer(hw,hh,mc,mk); GW.maskCanvas=mc; GB.mesh.position.set(hx0+hw/2,faceY+.00035,hz0+hh/2); GB.mesh.renderOrder=2; sc.add(GB.mesh);
   // the rubber sheet: topsheet on -y, sponge on +y (starts topsheet up, i.e. turned over)
-  const RS=.17, RT=.016, spCol=spongeOf(rub), spT=foamTex(spCol);   // drawn thicker than life, so it reads as a soft slab and not a card
-  const rm=new T.Mesh(rubberSlab(RS,RT),[M(RCOL[col]||'#d2232b',{roughness:.38,side:T.DoubleSide}),M('#fff0cc',{map:spongeEdgeTex(spCol),roughness:.9}),M(0xdcbb80,{map:spT,bumpMap:spT,bumpScale:.0016,roughness:.97}),M(new T.Color(RCOL[col]||'#d2232b').multiplyScalar(.22),{roughness:.9,side:T.DoubleSide})]);
+  const RS=.17, RT=.021, spCol=spongeOf(rub), spT=foamTex(spCol);   // drawn thicker than life, so it reads as a soft slab and not a card
+  const rm=new T.Mesh(rubberSlab(RS,RT),[M(RCOL[col]||'#d2232b',{roughness:.38,side:T.DoubleSide}),M(0xe8c686,{map:spongeEdgeTex(spCol),roughness:.9,emissive:new T.Color(spCol).multiplyScalar(.3)}),M(0xdcbb80,{map:spT,bumpMap:spT,bumpScale:.0016,roughness:.97}),M(new T.Color(RCOL[col]||'#d2232b').multiplyScalar(.2),{roughness:.9,side:T.DoubleSide}),M(new T.Color(RCOL[col]||'#d2232b').lerp(new T.Color('#ffffff'),.38),{roughness:.3})]);
   rm.castShadow=true; rm.receiveShadow=true; rm.renderOrder=5; const rg=new T.Group(); rg.add(rm); const GR=glueLayer(RS-2*(RUB_LIP+RUB_BS)-.001,RS-2*(RUB_LIP+RUB_BS)-.001,null,null); GR.mesh.position.y=RT/2+.0004; GR.mesh.renderOrder=3; rg.add(GR.mesh);
   // the topsheet: a fine sheet of its own so trapped air can lift it. It faces -y here (the rubber starts turned over);
   // the print runs like the bat's own: logo by the handle, reading upright
@@ -20165,7 +20165,7 @@ function sectionTex(col,spCol){ const W=256, H=64, c=document.createElement('can
   for(let px=0;px<W;px+=21.333){ x.fillStyle=col; x.fillRect(px+2,top-1,13,pip+1); x.fillStyle='rgba(255,255,255,.3)'; x.fillRect(px+4,top,3,pip); x.fillStyle='rgba(0,0,0,.3)'; x.fillRect(px+12,top,3,pip); }
   x.fillStyle='rgba(255,255,255,.3)'; x.fillRect(0,0,W,3);
   const t=new T.CanvasTexture(c); t.wrapS=T.RepeatWrapping; t.anisotropy=4; return t; }
-function rubberRim(OL,HB,yb,yt,col,spCol,on,out){ const g=new T.Group(); g.name='gwBead'; const cx=(HB.min.x+HB.max.x)/2, cz=(HB.min.z+HB.max.z)/2, arc=headArc(OL,p=>p.z<HB.max.z-.015&&(!on||on(p)));
+function rubberRim(OL,HB,yb,yt,col,spCol,on,out){ const g=new T.Group(); g.name='gwBead'; const cx=(HB.min.x+HB.max.x)/2, cz=(HB.min.z+HB.max.z)/2, arc=headArc(OL,p=>p.z<HB.max.z-(on?.026:.015)&&(!on||on(p)));
   const loop=on?arc:arc.concat(arc[0]), pos=[], uv=[], ix=[]; let u=0;   // a whole head is closed across the neck, where it was cut straight
   loop.forEach((p,i)=>{ if(i) u+=Math.hypot(p.x-loop[i-1].x,p.z-loop[i-1].z); const d=Math.hypot(cx-p.x,cz-p.z)||1, x=p.x-(cx-p.x)/d*(out||0), z=p.z-(cz-p.z)/d*(out||0);
     pos.push(x,yb,z, x,yt,z); uv.push(u/.034,0, u/.034,1); if(i){ const a=(i-1)*2; ix.push(a,a+2,a+1, a+1,a+2,a+3); } });
@@ -20174,8 +20174,8 @@ function rubberRim(OL,HB,yb,yt,col,spCol,on,out){ const g=new T.Group(); g.name=
 function faceSheen(OL,HB,y){ const w=HB.max.x-HB.min.x, d=HB.max.z-HB.min.z, c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'), arc=headArc(OL,p=>p.z<HB.max.z-.015);
   const path=()=>{ x.beginPath(); arc.forEach((p,i)=>x[i?'lineTo':'moveTo']((p.x-HB.min.x)/w*256,(p.z-HB.min.z)/d*256)); x.closePath(); };
   path(); x.clip();
-  const g=x.createLinearGradient(30,0,230,256); g.addColorStop(0,'rgba(255,255,255,.2)'); g.addColorStop(.42,'rgba(255,255,255,0)'); g.addColorStop(1,'rgba(40,0,0,.34)'); x.fillStyle=g; x.fillRect(0,0,256,256);
-  x.shadowColor='rgba(30,0,0,.75)'; x.shadowBlur=18; x.beginPath(); x.rect(-60,-60,376,376); arc.forEach((p,i)=>x[i?'lineTo':'moveTo']((p.x-HB.min.x)/w*256,(p.z-HB.min.z)/d*256)); x.closePath(); x.fillStyle='#300'; x.fill('evenodd');
+  const g=x.createLinearGradient(30,0,230,256); g.addColorStop(0,'rgba(255,255,255,.12)'); g.addColorStop(.42,'rgba(255,255,255,0)'); g.addColorStop(1,'rgba(40,0,0,.18)'); x.fillStyle=g; x.fillRect(0,0,256,256);
+  x.shadowColor='rgba(30,0,0,.4)'; x.shadowBlur=10; x.beginPath(); x.rect(-60,-60,376,376); arc.forEach((p,i)=>x[i?'lineTo':'moveTo']((p.x-HB.min.x)/w*256,(p.z-HB.min.z)/d*256)); x.closePath(); x.fillStyle='#300'; x.fill('evenodd');
   const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.set((HB.min.x+HB.max.x)/2,y+.0003,(HB.min.z+HB.max.z)/2); m.renderOrder=6; return m; }
 function rimBead(face){ const par=face.parent, old=par.getObjectByName('gwBead'); if(old) par.remove(old); if(!GW.OL) return;
   // lift the finished rubber off the blade to a thickness the eye can read, and wall its edge with the three layers
@@ -20282,7 +20282,7 @@ function lift(){ GW.sub='done'; gwCommitPending();
   }
   setStep(4,'done'); el.classList.remove('tool'); const H=GW.HB, hc=new T.Vector3((H.min.x+H.max.x)/2,GW.faceY,(H.min.z+H.max.z)/2);
   const piv=new T.Group(), spin=new T.Group(); piv.position.copy(hc); piv.add(spin); GW.sc.add(piv); piv.updateMatrixWorld(true); for(const o of [GW.bg,GW.tapeMesh].filter(Boolean)) spin.attach(o);
-  fx('set'); tween(900,k=>{ piv.position.y=hc.y+k*.1; piv.position.z=hc.z+k*.03; piv.rotation.x=k*.62; },()=>{ tween(2600,k=>{ spin.rotation.z=k*Math.PI*2; },()=>{ sparkle(spin,hc); fx('complete'); setTimeout(()=>{ GW.snapUrl=gwSnapCanvas(); showCard(); },650); }); });
+  fx('set'); tween(900,k=>{ piv.position.y=hc.y+k*.1; piv.position.z=hc.z+k*.03; piv.rotation.x=k*.62; piv.rotation.z=k*.46; },()=>{ tween(2600,k=>{ spin.rotation.z=k*Math.PI*2; },()=>{ sparkle(spin,hc); fx('complete'); setTimeout(()=>{ GW.snapUrl=gwSnapCanvas(); showCard(); },650); }); });
   GW.piv=piv; GW.spin=spin; GW.hc=hc; saveRec(); }
 // the glint: a soft light band sweeps the face (cut to the head's shape), white four-point stars wink on the rim and face
 function starTex(){ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'), g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.18,'rgba(235,244,255,.7)'); g.addColorStop(1,'rgba(255,255,255,0)');
@@ -20547,7 +20547,7 @@ function gfCam(d,dt){ const s=GW.sub, H=GW.HB; let z=GF.cz, f=null;
   GF.an=(GF.an??1)+((GW.tpiv||s==='tape'?0:1)-(GF.an??1))*k;
   const el=(56-9*GF.an)*Math.PI/180, yw=(GW.cam.aspect<1?6:11)*GF.an*Math.PI/180, off=new T.Vector3(Math.sin(yw)*Math.cos(el),Math.sin(el),Math.cos(yw)*Math.cos(el)).multiplyScalar(.821*d*(1-.42*GF.cz));
   if(GW.cam.aspect<1) look.z+=cs==='done'?.22*Math.min(1,GF.cz*2):GF.lz=(GF.lz??-.2)+((both?-.05:cs==='roll'||cs==='cut'||cs==='strip'?-.07:cs==='place'||cs==='dry'||cs==='glue'?-.13:-.2)-(GF.lz??-.2))*k;   // portrait: the bench sits mid-screen, and above the result card at the end
-  const pz=GW.cam.aspect<1?(cs==='roll'||cs==='cut'?.48:cs==='strip'?.45:both?.43:cs==='flip'?.56:cs==='peel'?.72:cs==='place'?.63:cs==='glue'?.82:cs==='dry'?.70:cs==='done'?.48:1):1; GF.pz=(GF.pz||1)+(pz-(GF.pz||1))*k; off.multiplyScalar(GF.pz);
+  const pz=GW.cam.aspect<1?(cs==='roll'||cs==='cut'?.48:cs==='strip'?.45:both?.43:cs==='flip'?.56:cs==='peel'?.72:cs==='place'?.63:cs==='glue'?.82:cs==='dry'?.70:cs==='done'?.48:cs==='tape'?.62:1)*(cs==='done'||cs==='tape'?1:.86):1; GF.pz=(GF.pz||1)+(pz-(GF.pz||1))*k; off.multiplyScalar(GF.pz);
   const near=GW.cam.aspect>=1&&innerHeight<500&&(cs==='place'||cs==='squeeze'||cs==='glue'||cs==='dry')?.86:1; GF.nz=(GF.nz||1)+(near-(GF.nz||1))*k; off.multiplyScalar(GF.nz);   // a phone held sideways: the bat and sheet a size up under the finger
   // held upright there is no room for props that are not in use: they would sit cut off at the edges
   const tall=GW.cam.aspect<1, put=(o,hide)=>{ if(!o) return; if(hide){ if(o.visible){ o.visible=false; o.userData.put=true; } } else if(o.userData.put){ o.visible=true; o.userData.put=false; } };
@@ -24389,7 +24389,7 @@ function metaAfter(rm,ctx){
     $('resLvUp').innerHTML=res.ups.length?`<div class="rlvup">${trS('레벨 업!')} Lv ${res.ups[res.ups.length-1].lv} · ◆ +${res.ups.reduce((a,u)=>a+u.ping,0)}${got.map(r=>' · '+lvRwSwatch(r)+lvRwName(r)).join('')}</div>`+(got.length?`<div class="rlvsub">${trS('장비 화면에서 바로 쓸 수 있어요.')}</div>`:''):'';
     if(ssTier()>ss0) $('resLvUp').insertAdjacentHTML('beforeend',`<div class="rlvup">${ssF('시즌 패스 {n}단계 도착!',{n:ssTier()})}</div><div class="rlvsub">${trS('첫 화면의 시즌에서 보상을 받을 수 있어요.')}</div>`); }
   $('resGoals').innerHTML=goalRows(); $('resGoalsBox').hidden=!(REC.goals||[]).length;
-  { const nr=$('recNote'), m=nr.hidden?0:nr.children.length; nr.dataset.more=m>1?(LANG==='ko'?'외 '+(m-1)+'개':'+'+(m-1)):''; }   // one new title is shown, the rest counted
+  { const nr=$('recNote'), m=nr.hidden?0:nr.children.length; if(m) nr.children[0].dataset.more=m>1?(LANG==='ko'?' 외 '+(m-1)+'개':' +'+(m-1)):''; }   // one new title is shown, the rest counted
   { const far=li=>parseFloat(li.querySelector('.gbar>i').style.width)||0, lead=[...$('resGoals').querySelectorAll('.gitem')].sort((a,b)=>far(b)-far(a))[0]; if(lead) lead.classList.add('lead'); }
   if(gp.all) $('resGoals').insertAdjacentHTML('beforeend',`<div class="rlvup">${trS('오늘의 목표 모두 완료!')} ◆ +${GOAL_PAY.allPing} · XP +${GOAL_PAY.allXp}</div>`);
   try{ pingUI(); }catch(e){}
@@ -27366,13 +27366,20 @@ html:root body #menu.isover #resPing::before{content:'◆ ';font-size:.7em}
 html:root body:has(#menu.isover:not([hidden])) #shotMeter{visibility:hidden}
 html:root body #menu.isover:not(.more) #recNote>*:nth-child(n+2){display:none!important}
 html:root body #menu.isover:not(.more) #recNote:not([hidden]){align-items:center;gap:8px;flex-wrap:nowrap}
-html:root body #menu.isover:not(.more) #recNote:not([data-more=""])::after{content:attr(data-more);font-size:13px;color:#f6dc9a}
-html:root body #menu.isover #resRight:has(#resAd:not([hidden])),html:root body #menu.isover.more #resRight{grid-template-columns:1fr}
+html:root body #menu.isover:not(.more) #recNote>*:first-child::after{content:attr(data-more);opacity:.75}
+html:root body #menu.isover #resRight:has(#resAd:not([hidden])){grid-template-columns:1fr}
 html:root body #menu.isover #resRight .rbox:has(#resAd:not([hidden])){flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
 html:root body #menu.isover #resAd:not([hidden]){margin-top:0!important;width:auto!important}
 html:root body #menu.isover.more #resPingWhy{display:block}
+/* details has more to show in the same height: ping and XP side by side, a smaller score */
+html:root body #menu.isover.more #resRight{grid-template-columns:1fr}
+html:root body #menu.isover.more #resRight .rbox{flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:12px}
+html:root body #menu.isover.more #resRight .rlv{flex:1;min-width:0}
+html:root body #menu.isover.more #resRight .rbox>*{white-space:nowrap}
+html:root body #menu.isover.more .rscore span{height:42px;width:76px;font-size:28px!important}
+html:root body #menu.isover.more #resGrid .gitem{padding:6px 10px}
 html:root body #menu.isover.more #resGoalsBox h4{display:block;margin:4px 0 6px!important}   /* so the rewards beside each row read as goals, not as already earned */
-html:root body #menu.isover.more #resRight #resPingWhy{text-align:left;font-size:11px}
+html:root body #menu.isover.more #resRight #resPingWhy{text-align:right;font-size:12px;white-space:nowrap;line-height:1.45}
 html:root body #menu.isover.more #resGoals{display:flex;flex-direction:column;gap:6px}
 html:root body #menu.isover>.card>.cardbtns{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:10px 20px 0!important;padding:4px 0 14px!important;background:none!important;position:static!important}
 html:root body #menu.isover>.card>.cardbtns #again{grid-column:1/-1;font-size:22px!important;min-height:54px}
@@ -27391,6 +27398,16 @@ html:root body #menu.isover.more #resStats .rtile small{font-size:12px;white-spa
 html:root body #menu.isover.more #resStats .rtile b{margin:0;font-size:17px!important;white-space:nowrap}
 html:root body #menu.isover.more #resStats .rtile b em{font-size:11px;margin-left:2px}
 html:root body #menu.isover.plain.more #menuText{display:none!important}   /* the same figures again, as a sentence */
+/* a wide screen: details sits in two columns, so every goal shows without scrolling */
+@media (min-width:800px) and (min-height:501px){
+  html:root body #menu.isover.more>.card{width:min(780px,100%)!important;max-width:780px!important;display:grid!important;grid-template-columns:1fr 1.15fr;grid-template-rows:auto auto;align-content:center}
+  html:root body #menu.isover.more>.card>*{grid-column:1/-1}
+  html:root body #menu.isover.more>.card>#resHero{grid-column:1;grid-row:1;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:10px!important}
+  html:root body #menu.isover.more #resHero>div:first-child{display:contents}
+  html:root body #menu.isover.more>.card>#resGrid{grid-column:2;grid-row:1/span 2;align-self:center;padding:18px 20px 18px 8px!important;-webkit-mask-image:none;mask-image:none}
+  html:root body #menu.isover.more>.card>.cardbtns{grid-column:1;grid-row:2;align-self:end;margin:0 8px 4px 20px!important}
+  html:root body #menu.isover.more>.card>#menuText{display:none!important}
+}
 @media (orientation:landscape) and (max-height:500px){
   html:root body #menu.isover>.card{width:min(760px,100%)!important;max-width:760px!important;display:grid!important;grid-template-columns:1fr 1fr;align-content:center}
   html:root body #menu.isover>.card>*{grid-column:1/-1}
@@ -27406,7 +27423,16 @@ html:root body #menu.isover.plain.more #menuText{display:none!important}   /* th
   html:root body #menu.isover.more>.card>.cardbtns{grid-column:1;grid-row:2;margin:10px 0 0 14px!important}
   html:root body #menu.isover.more>.card>.cardbtns .go:not(#again){font-size:13px!important}
   html:root body #menu.isover.more>.card>#menuText{display:none!important}
-  html:root body #menu.isover.more>.card{min-height:min(340px,100%)}
+  html:root body #menu.isover.more>.card{min-height:min(374px,100%);grid-template-rows:1fr auto;align-content:stretch}
+  /* sideways has the least height: one-line reward boxes and tighter rows so no goal is cut off */
+  html:root body #menu.isover.more #resPingWhy{display:none!important}
+  html:root body #menu.isover.more #resRight{grid-template-columns:auto 1fr}
+  html:root body #menu.isover.more #resRight .rbox{padding:6px 12px!important}
+  html:root body #menu.isover.more>.card>#resGrid{gap:6px!important;padding:8px 16px 14px!important}
+  html:root body #menu.isover.more #resStats .rtile{padding:3px 0!important}
+  html:root body #menu.isover.more #resGoals{gap:4px}
+  html:root body #menu.isover.more #resGrid .gitem{padding:4px 10px}
+  html:root body #menu.isover.more #resGoalsBox h4{margin:2px 0 4px!important}
 }
 </style>
 </body></html>
