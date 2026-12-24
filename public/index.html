@@ -11494,7 +11494,7 @@ function metalize(src,tone){ const c=document.createElement('canvas'); c.width=s
 function rubberLivery(x,S,r,col){ // authentic topsheet stamp near handle: brand lockup, model name, type spec & homologation box
   const b=r.brand, tone=(col==='red'||col==='pink'||col==='violet')?'gold':'silver';
   const ink=tone==='gold'?'rgba(255,232,168,.92)':'rgba(232,238,247,.92)';
-  x.save();
+  x.save(); x.translate(0,-S*.045);   // the whole print sits clear of the cut line by the handle
   // subtle metallic rule separating active hitting surface from stamp window
   const rg=x.createLinearGradient(S*.24,0,S*.76,0); rg.addColorStop(0,'rgba(255,255,255,0)'); rg.addColorStop(.2,ink); rg.addColorStop(.8,ink); rg.addColorStop(1,'rgba(255,255,255,0)');
   x.globalAlpha=.42; x.fillStyle=rg; x.fillRect(S*.24,S*.732,S*.52,1); x.globalAlpha=1;
@@ -19703,8 +19703,8 @@ function poreTex(base,n){ const c=document.createElement('canvas'); c.width=c.he
 // the open face of the foam: its own colour, deep enough to survive the bench lamp, with pores that catch light on one rim
 // the loose rubber sheet as it really is, cut flush on every side: a thin smooth topsheet, a row of round pips with
 // air between them, and a thicker open-pored sponge. Materials: 0 topsheet rubber, 1 sponge edge, 2 sponge face, 3 shade.
-const RUB_BT=.0012, RUB_BS=.0008, RUB_LIP=0, RUB_R=.0026;
-function rubberSlab(S,T0){ const h=S/2, tk=T0*.23, pp=T0*.29, y=v=>v-T0/2, G=[[],[],[],[],[]], pos=[], uv=[];
+const RUB_BT=.0012, RUB_BS=.0008, RUB_LIP=0, RUB_R=.0018;
+function rubberSlab(S,T0){ const h=S/2, tk=T0*.22, pp=T0*.28, y=v=>v-T0/2, G=[[],[],[],[],[]], pos=[], uv=[];
   const vert=(x,yy,z,u,v)=>{ pos.push(x,yy,z); uv.push(u,v); return pos.length/3-1; };
   const ring=inset=>{ const a=h-inset, r=Math.max(.0012,RUB_R-inset*.5), P=[];
     for(const [sx,sz,a0] of [[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]]) for(let i=0;i<=5;i++){ const g=(a0+i/5)*Math.PI/2; P.push([sx*(a-r)+Math.cos(g)*r,sz*(a-r)+Math.sin(g)*r]); }
@@ -19718,7 +19718,7 @@ function rubberSlab(S,T0){ const h=S/2, tk=T0*.23, pp=T0*.29, y=v=>v-T0/2, G=[[]
   band(3,tk+pp,.0075,tk+pp,0,0,1);                                          // underside of the sponge
   band(1,tk+pp,0,T0-RUB_BS,0,0,1); band(1,T0-RUB_BS,0,T0,RUB_BS,1,1);       // sponge edge
   // the pips themselves: one row just inside the edge, each a little barrel so the light rolls round it
-  const pitch=.0084, pr=.0027;
+  const pitch=.0046, pr=.0018;
   { const a=h-pr-.0001, n=Math.floor(2*a/pitch), prof=[[0,.68],[.22,.93],[.5,1],[.78,.93],[1,.68]];
     for(let side=0;side<4;side++) for(let k=0;k<n;k++){ const t=-a+k*2*a/n, cx=side===0?a:side===1?-t:side===2?-a:t, cz=side===0?t:side===1?a:side===2?-t:-a;
       const R=prof.map(([v,m])=>{ const L=[]; for(let q=0;q<=10;q++){ const g=q/10*Math.PI*2; L.push(vert(cx+Math.cos(g)*pr*m,y(tk+pp*v),cz+Math.sin(g)*pr*m,q/10,v)); } return L; });
@@ -19830,8 +19830,8 @@ function gwBuild(){ const P=GW.pending, g=P?P.g:editGear(), bladeId=P?P.bladeId:
       if(h&&h.point.y>faceY-.0008){ mk[j*N+i]=1; im.data[(j*N+i)*4+3]=255; } } mx.putImageData(im,0,0); }
   const GB=glueLayer(hw,hh,mc,mk); GW.maskCanvas=mc; GB.mesh.position.set(hx0+hw/2,faceY+.00035,hz0+hh/2); GB.mesh.renderOrder=2; sc.add(GB.mesh);
   // the rubber sheet: topsheet on -y, sponge on +y (starts topsheet up, i.e. turned over)
-  const RS=.17, RT=.021, spCol=spongeOf(rub), spT=foamTex(spCol);   // drawn thicker than life, so it reads as a soft slab and not a card
-  const rm=new T.Mesh(rubberSlab(RS,RT),[M(RCOL[col]||'#d2232b',{roughness:.38,side:T.DoubleSide}),M(0xe8c686,{map:spongeEdgeTex(spCol),roughness:.9,emissive:new T.Color(spCol).multiplyScalar(.3)}),M(0xdcbb80,{map:spT,bumpMap:spT,bumpScale:.0016,roughness:.97}),M(new T.Color(RCOL[col]||'#d2232b').multiplyScalar(.2),{roughness:.9,side:T.DoubleSide}),M(new T.Color(RCOL[col]||'#d2232b').lerp(new T.Color('#ffffff'),.38),{roughness:.3})]);
+  const RS=.17, RT=.012, spCol=spongeOf(rub), spT=foamTex(spCol);   // a little thicker than life: enough to see the three layers, thin enough to be a sheet
+  const rm=new T.Mesh(rubberSlab(RS,RT),[M(RCOL[col]||'#d2232b',{roughness:.38,side:T.DoubleSide}),M(0xe8c686,{map:spongeEdgeTex(spCol),roughness:.9,emissive:new T.Color(spCol).multiplyScalar(.3)}),M(0xdcbb80,{map:spT,bumpMap:spT,bumpScale:.0016,roughness:.97}),M(new T.Color(RCOL[col]||'#d2232b').multiplyScalar(.36),{roughness:.9,side:T.DoubleSide}),M(new T.Color(RCOL[col]||'#d2232b').lerp(new T.Color('#ffffff'),.38),{roughness:.3})]);
   rm.castShadow=true; rm.receiveShadow=true; rm.renderOrder=5; const rg=new T.Group(); rg.add(rm); const GR=glueLayer(RS-2*(RUB_LIP+RUB_BS)-.001,RS-2*(RUB_LIP+RUB_BS)-.001,null,null); GR.mesh.position.y=RT/2+.0004; GR.mesh.renderOrder=3; rg.add(GR.mesh);
   // the topsheet: a fine sheet of its own so trapped air can lift it. It faces -y here (the rubber starts turned over);
   // the print runs like the bat's own: logo by the handle, reading upright
@@ -20159,18 +20159,18 @@ function headArc(OL,on){ const n=OL.length, keep=OL.map(on); let s=0; for(let i=
   return a.map((p,i)=>{ const q=a[Math.max(0,i-1)], r=a[Math.min(a.length-1,i+1)]; return {x:(q.x+2*p.x+r.x)/4,z:(q.z+2*p.z+r.z)/4}; }); }
 // the cut edge of a rubber already on the blade: sponge, pips with dark gaps, topsheet, bottom to top
 function sectionTex(col,spCol){ const W=256, H=64, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'), top=13, pip=19;
-  x.fillStyle=spCol; x.fillRect(0,0,W,H); let sd=41; const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  for(let i=0;i<90;i++){ const px=rnd()*W, py=top+pip+4+rnd()*(H-top-pip-7), r=1.5+rnd()*3.5; x.fillStyle='rgba(70,30,0,.42)'; x.beginPath(); x.arc(px,py,r,0,7); x.fill(); }
-  x.fillStyle='#240406'; x.fillRect(0,top,W,pip); x.fillStyle=col; x.fillRect(0,0,W,top);
-  for(let px=0;px<W;px+=21.333){ x.fillStyle=col; x.fillRect(px+2,top-1,13,pip+1); x.fillStyle='rgba(255,255,255,.3)'; x.fillRect(px+4,top,3,pip); x.fillStyle='rgba(0,0,0,.3)'; x.fillRect(px+12,top,3,pip); }
-  x.fillStyle='rgba(255,255,255,.3)'; x.fillRect(0,0,W,3);
+  const sp='#'+new T.Color(spCol).offsetHSL(-.008,.12,-.05).getHexString(); x.fillStyle=sp; x.fillRect(0,0,W,H); let sd=41; const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let i=0;i<90;i++){ const px=rnd()*W, py=top+pip+3+rnd()*(H-top-pip-5), r=1+rnd()*2; x.fillStyle='rgba(120,60,0,.3)'; x.beginPath(); x.arc(px,py,r,0,7); x.fill(); }
+  x.fillStyle='#5a0d12'; x.fillRect(0,top,W,pip); x.fillStyle=col; x.fillRect(0,0,W,top);
+  for(let px=0;px<W;px+=14.2222){ x.fillStyle=col; x.fillRect(px+1.5,top-1,10,pip+1); x.fillStyle='rgba(255,255,255,.28)'; x.fillRect(px+3,top,2.5,pip); x.fillStyle='rgba(0,0,0,.22)'; x.fillRect(px+9,top,2.5,pip); }
+  x.fillStyle='rgba(255,255,255,.3)'; x.fillRect(0,0,W,3); x.fillStyle='rgba(60,22,0,.6)'; x.fillRect(0,H-6,W,6);   // the glue line that parts sponge from wood
   const t=new T.CanvasTexture(c); t.wrapS=T.RepeatWrapping; t.anisotropy=4; return t; }
 function rubberRim(OL,HB,yb,yt,col,spCol,on,out){ const g=new T.Group(); g.name='gwBead'; const cx=(HB.min.x+HB.max.x)/2, cz=(HB.min.z+HB.max.z)/2, arc=headArc(OL,p=>p.z<HB.max.z-(on?.026:.015)&&(!on||on(p)));
   const loop=on?arc:arc.concat(arc[0]), pos=[], uv=[], ix=[]; let u=0;   // a whole head is closed across the neck, where it was cut straight
   loop.forEach((p,i)=>{ if(i) u+=Math.hypot(p.x-loop[i-1].x,p.z-loop[i-1].z); const d=Math.hypot(cx-p.x,cz-p.z)||1, x=p.x-(cx-p.x)/d*(out||0), z=p.z-(cz-p.z)/d*(out||0);
     pos.push(x,yb,z, x,yt,z); uv.push(u/.034,0, u/.034,1); if(i){ const a=(i-1)*2; ix.push(a,a+2,a+1, a+1,a+2,a+3); } });
   const ge=new T.BufferGeometry(); ge.setAttribute('position',new T.Float32BufferAttribute(pos,3)); ge.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); ge.setIndex(ix); ge.computeVertexNormals();
-  const m=new T.Mesh(ge,M(0xffffff,{map:sectionTex(col,spCol),roughness:.7,side:T.DoubleSide})); m.receiveShadow=true; m.castShadow=true; g.add(m); return g; }
+  const tx=sectionTex(col,spCol), m=new T.Mesh(ge,M(0xffffff,{map:tx,roughness:.7,side:T.DoubleSide,emissive:new T.Color(0x333333),emissiveMap:tx})); m.receiveShadow=true; m.castShadow=true; g.add(m); return g; }
 function faceSheen(OL,HB,y){ const w=HB.max.x-HB.min.x, d=HB.max.z-HB.min.z, c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'), arc=headArc(OL,p=>p.z<HB.max.z-.015);
   const path=()=>{ x.beginPath(); arc.forEach((p,i)=>x[i?'lineTo':'moveTo']((p.x-HB.min.x)/w*256,(p.z-HB.min.z)/d*256)); x.closePath(); };
   path(); x.clip();
@@ -20619,7 +20619,7 @@ updateSkin=function(){ const g=GW.skin.geometry, p=g.attributes.position, y0=GW.
     // solve the height gradient in x/z from the two grid directions
     const det=ax*bz-az*bx; let hx=0, hz=0; if(Math.abs(det)>1e-12){ hx=(dA*bz-dB*az)/det; hz=(ax*dB-bx*dA)/det; }
     let nx=-E*hx, ny=-1, nz=-E*hz; const l=Math.hypot(nx,ny,nz); nr.setXYZ(i,nx/l,ny/l,nz/l);
-    const ex=GW.RS/2-RUB_BT-Math.abs(y0[i*3]), ez=GW.RS/2-RUB_BT-Math.abs(y0[i*3+2]), edge=Math.min(ex,ez), lit=(ez<ex?y0[i*3+2]<0:y0[i*3]>0), rk=Math.min(1,Math.max(0,edge)/.0035), rim=1+(1-rk)*(lit?.3:-.22);   // a crisp cut edge catching the lamp
+    const ex=GW.RS/2-RUB_BT-Math.abs(y0[i*3]), ez=GW.RS/2-RUB_BT-Math.abs(y0[i*3+2]), edge=Math.min(ex,ez), lit=(ez<ex?y0[i*3+2]<0:y0[i*3]>0), rk=Math.min(1,Math.max(0,edge)/.0022), rim=1+(1-rk)*(lit?.2:-.1);   // a crisp cut edge catching the lamp
     const t=Math.min(1,H[i]/.0005), cr=(t<.4?1-1.4*(t/.4)*(1-t/.4):1)*rim;   // a shaded skirt round each dot, so it reads as trapped air
     vc[i*3]=(1+.45*t)*cr; vc[i*3+1]=vc[i*3+2]=(1+9*t*t)*cr; }   // the small dots have to be seen on a phone
   p.needsUpdate=true; nr.needsUpdate=true; g.attributes.color.needsUpdate=true; };
