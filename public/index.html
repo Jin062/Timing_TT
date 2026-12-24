@@ -19539,9 +19539,10 @@ try{ const K='러버 붙이기(버튼)'; Object.assign(I18N.en.t,{[K]:'Glue rubb
 (()=>{ const st=document.createElement('style'); st.textContent=`
 #glueWS{position:fixed;inset:0;z-index:120;background:#0c0f15;overflow:hidden;overflow:clip;user-select:none}
 #glueWS[hidden]{display:none}
-#glueWS .gwmid p{word-break:keep-all}
+#glueWS .gwmid p{word-break:keep-all;text-wrap:balance}
+#glueWS .gwx .mclose{clip-path:none;border-radius:50%!important}   /* round like the ? beside it: the cut-corner outline looked broken over the bench */
 @media (max-aspect-ratio:1/1){#glueWS .gfsub{display:none}}
-@media (max-aspect-ratio:1/1){#glueWS .gwtop{background:linear-gradient(180deg,rgba(10,13,19,.94) 0,rgba(10,13,19,.9) 76%,rgba(10,13,19,0) 100%);padding-bottom:34px}
+@media (max-aspect-ratio:1/1){#glueWS .gwtop{background:linear-gradient(180deg,rgba(10,13,19,.9) 0,rgba(10,13,19,.74) 62%,rgba(10,13,19,0) 100%);padding-bottom:44px}
 #glueWS:has(.gwdone:not([hidden])) .gwmid{visibility:hidden}#glueWS:has(.gwdone:not([hidden])) .gwtop{background:none}}
 #glueWS>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
 #glueWS.grab>canvas{cursor:grab} #glueWS.tool>canvas{cursor:none} #glueWS.pull>canvas{cursor:grab} #glueWS.pull.held>canvas{cursor:grabbing}
@@ -19624,7 +19625,10 @@ try{ const K='러버 붙이기(버튼)'; Object.assign(I18N.en.t,{[K]:'Glue rubb
 }
 @media (orientation:landscape) and (max-height:500px){
 #glueWS .gwtop{gap:8px;padding:8px 10px}
-#glueWS .gwsteps{min-width:0;gap:4px}
+#glueWS .gwsteps{min-width:0;gap:4px;flex:none}
+#glueWS .gwsteps span{flex:none}
+#glueWS .gwsteps span:not(.on):not(.ok){color:rgba(255,255,255,.82);background:rgba(255,255,255,.18)}
+#glueWS .gwtop{background:linear-gradient(180deg,rgba(10,13,19,.72),rgba(10,13,19,.5) 62%,rgba(10,13,19,0));padding-bottom:18px}
 #glueWS .gwsteps span{padding:4px 9px;font-size:11px}
 #glueWS .gwsteps span:not(.on){font-size:0;width:26px;box-sizing:border-box;padding:4px 0;text-align:center;line-height:16px}
 #glueWS .gwsteps span:not(.on)::first-letter{font-size:11px}
