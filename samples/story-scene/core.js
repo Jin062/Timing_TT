@@ -10,13 +10,13 @@ function resize() { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H 
 // how the 1280x720 picture sits on the screen: whole width on a wide screen, a tighter crop above the words on an upright phone
 function layout(S) {
   const up = H > W * 1.1; if (!up) { const k = Math.min(H / 720, W / 1120), w = Math.min(W / k, 1600), y = (H - 720 * k) / 2; return { up, k, x: 0, y, w: W, h: 720 * k, vw: w, vh: 720 }; }
-  const pw = S.pw || 620, k = Math.min(W / pw, H * .58 / 720), h = 720 * k; return { up, k, x: 0, y: Math.max(56, (H - h - 170) / 2), w: W, h, vw: W / k, vh: 720 };
+  const m = 10, pw = S.pw || 620, k = Math.min((W - m * 2) / pw, H * .58 / 720), h = Math.min(720 * k * (S.vh || 1), H * .6); return { up, k, x: m, y: Math.max(58, (H - h - 170) / 2), w: W, h, vw: W / k, vh: 720 };
 }
 function state(T) { // everything a shot needs to know about this moment
   const B = beats(), b = B[st.i], f = st.frozen, bt = f ? f.t : T - st.t0; let me = {}, aj = {}, a0 = st.i; while (a0 > 0 && !B[a0].shot) a0--;
   for (let j = a0; j <= st.i; j++) { if (B[j].me) me = B[j].me; if (B[j].aj) aj = B[j].aj; }
   const n = b.t ? [...b.t].length : 0, shown = b.t ? Math.min(n, Math.floor(Math.max(0, bt - .16) * CPS * (b.big ? 1.5 : 1))) : 0;
-  return { now: f ? f.t + st.i * 1.7 + 1 : T, t: bt, beatT: bt, shotT: f ? f.t + (st.i - a0) * 2.5 : T - st.shot0, pokeT: f ? f.t : T - st.poke0, beat: b, cut: B[a0], line: b.t ? { who: b.who, off: b.off, t: b.t } : null, shown, typing: b.t && shown < n, girl: st.girl, win: st.scene === 'win',
+  return { now: f ? f.t + st.i * 1.7 + 1 : T, t: bt, beatT: bt, shotT: f ? f.t + (st.i - a0) * 2.5 : T - st.shot0, pokeT: f ? f.t : T - st.poke0, beat: b, cut: B[a0], line: b.t ? { who: b.who, off: b.off, t: b.t } : null, shown, typing: b.t && shown < n, girl: st.girl, win: st.scene === 'win', up: H > W * 1.1,
     me: { eye: .8, px: .5, py: 0, brow: 0, ang: 0, mouth: 'flat', ...me }, aj: { eye: .8, px: -.5, py: 0, brow: 0, ang: 0, mouth: 'flat', ...aj } };
 }
 function go(i) { const B = beats(); if (i >= B.length) { st.menu = true; return; } const T = now(); if (B[i].shot) st.shot0 = T; if (B[i].poke && !(B[i - 1] || {}).poke) st.poke0 = T; st.i = i; st.t0 = T; blip = -1; if (B[i].sfx) sfx(B[i].sfx); }
@@ -45,7 +45,7 @@ function sfx(k) { if (!ac) return;
   if (k === 'bell') { hiss(420, 1.2, 0, .3, .12, 240); for (const d of [.12, .3, .52]) { tone(2093, d, .7, .11); tone(3340, d, .4, .05); } }
   else if (k === 'pop') tone(320, 0, .1, .16, 'sine', 760); else if (k === 'zip') hiss(900, 3, 0, .38, .2, 4200); else if (k === 'flake') { hiss(1800, 3, .28, .05, .3); hiss(2600, 4, .85, .04, .1); }
   else if (k === 'think') { tone(196, .2, .12, .14, 'square'); tone(196, 1.1, .12, .14, 'square'); tone(196, 1.95, .12, .14, 'square'); for (let i = 0; i < 7; i++) tone(90 + (i % 3) * 26, 2.2 + i * .09, .13, .22, 'sawtooth', 62); }
-  else if (k === 'serve') { ball(.5, .3); ball(1.05, .6); } else if (k === 'slurp') { hiss(700, 2, .5, .9, .1, 1300); tone(110, 1.5, .2, .3, 'sine', 60); } else if (k === 'can') { hiss(2600, 1, .3, .06, .4); tone(1400, .3, .12, .1, 'square', 700); hiss(5200, 1, .42, .5, .12); } else if (k === 'grab') { hiss(500, 1.5, .1, .16, .4, 200); hiss(1500, 2, .32, .12, .2); } else if (k === 'hush') hiss(180, 1, 0, 1.4, .1); }
+  else if (k === 'serve') { ball(.5, .3); ball(1.05, .6); } else if (k === 'slurp') { hiss(700, 2, .5, .9, .1, 1300); tone(110, 1.5, .2, .3, 'sine', 60); } else if (k === 'can') { hiss(2600, 1, .3, .06, .4); tone(1400, .3, .12, .1, 'square', 700); hiss(5200, 1, .42, .5, .12); } else if (k === 'grab') { hiss(500, 1.5, .1, .16, .4, 200); hiss(1500, 2, .32, .12, .2); } else if (k === 'vend') { hiss(3000, 3, .35, .03, .3); tone(130, .95, .12, .4, 'triangle', 70); hiss(900, 2, .95, .1, .35); tone(150, 1.2, .07, .2, 'triangle', 90); } else if (k === 'dawn') { for (const [d, f] of [[.1, 2900], [.25, 3300], [.6, 3000], [.72, 3400]]) tone(f, d, .09, .05, 'sine', f * 1.2); hiss(1400, 1, 1.05, .14, .25, 3200); ball(1.2, .8); } else if (k === 'hush') hiss(180, 1, 0, 1.4, .1); }
 // ---------- input ----------
 cv.addEventListener('pointerdown', e => { audio(); for (const [x, y, w, h, f] of hits) if (e.clientX >= x && e.clientX <= x + w && e.clientY >= y && e.clientY <= y + h) { f(); return; } next(); });
 addEventListener('keydown', e => { audio(); if (e.key === 'Escape') { st.menu = true; return; } if (e.repeat) return; if ([' ', 'Enter', 'ArrowRight'].includes(e.key)) { e.preventDefault(); if (st.menu) hits[0] && hits[0][4](); else next(); } });
@@ -58,20 +58,22 @@ function wrapAt(m, t, max) { const L = []; let cur = ''; for (const w of t.split
 
 // ---------- the cartoon look on screen ----------
 // a close-up is the same set with the camera moved in
-function camOf(S, s) { const c = s.cut; if (!c.close) return S.cam(s.shotT); const [x, y, z] = c.close; return { x, y, z: z + (c.push ? Math.min(s.shotT, 4) * .05 : s.shotT * .008), close: 1 }; }
+const focusOf = (S, s) => S.pan ? 350 + 530 * Story.out(s.beat.door ? (s.shotT - .8) / .7 : s.beat.aj && s.beat.aj.stop ? 1 - (s.shotT - .9) / .4 : 1) : S.focus;   // upright: the wide shot becomes a pan
+function camOf(S, s) { const c = s.cut; if (!c.close) return S.cam(s.shotT, s.up); const [x, y, z] = c.close; return { x, y, z: z + (c.push ? Math.min(s.shotT, 4) * .05 : s.shotT * .008), close: 1 }; }
 Story.LOOKS.toon = { shots: ToonShots, ink: Toon.INK,
   draw(g, o) { const { S, s, V, W, H, dpr, cache } = o, B = S.tall ? [-160, -300, 1440, 800] : [-160, -20, 1440, 740], cam = camOf(S, s), res = Math.min(V.k * dpr * Math.ceil(cam.z * 4) / 4, 2.4), key = o.shot + res.toFixed(1);
     const mk = () => { const c = document.createElement('canvas'); c.width = Math.ceil((B[2] - B[0]) * res); c.height = Math.ceil((B[3] - B[1]) * res); return c; };
     const paint = (c, fn, fr, j) => { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.setTransform(res, 0, 0, res, -B[0] * res, -B[1] * res); Toon.begin(x, fr, j); fn(); };
     if (cache.key !== key) { cache.key = key; cache.bg = cache.bg && cache.bg.width === Math.ceil((B[2] - B[0]) * res) && cache.bg.height === Math.ceil((B[3] - B[1]) * res) ? cache.bg : mk(); paint(cache.bg, () => S.bg(s), 3, .8); cache.fr = null; cache.fg = cache.fg && cache.fg.width === cache.bg.width && cache.fg.height === cache.bg.height ? cache.fg : mk(); }
     const fr = Math.floor(s.now * 12); if (cache.fr !== fr) { cache.fr = fr; paint(cache.fg, () => S.fg(s), Math.floor(fr / 3) % 4, 1); }   // drawn on twos, the line boils slower
-    g.save(); g.beginPath(); g.rect(V.x, V.y, V.w, V.h); g.clip(); const fx = V.up && !cam.close ? S.focus : 640, put = (c, z) => { const k = V.k * z; g.drawImage(c, V.w / 2 + (B[0] - cam.x - (fx - 640)) * k, V.y + V.h / 2 + (B[1] - cam.y) * k, (B[2] - B[0]) * k, (B[3] - B[1]) * k); };
-    put(cache.bg, cam.z); put(cache.fg, cam.z); g.restore();
+    if (V.up) this.page(g, W, H); g.save(); g.beginPath(); g.rect(V.x, V.y, V.w - V.x * 2, V.h); g.clip(); const fx = V.up && !cam.close ? focusOf(S, s) : 640, put = (c, z) => { const k = V.k * z; g.drawImage(c, V.w / 2 + (B[0] - cam.x - (fx - 640)) * k, V.y + V.h / 2 + (B[1] - cam.y) * k, (B[2] - B[0]) * k, (B[3] - B[1]) * k); };
+    put(cache.bg, cam.z); put(cache.fg, cam.z); g.restore(); if (V.up) { Toon.begin(g, Math.floor(s.now * 3) % 3, .7); Toon.box(V.x, V.y, V.w - V.x * 2, V.h, null, 7); }
     const sc = (x, y) => [V.w / 2 + (x - cam.x - (fx - 640)) * V.k * cam.z, V.y + V.h / 2 + (y - cam.y) * V.k * cam.z];
     if (s.line) this.balloon(g, o, sc); },
+  page(g, W, H) { const C = Toon.C; g.fillStyle = C.must; g.fillRect(0, 0, W, H); g.fillStyle = C.mustD; const d = 15; for (let y = 0, r = 0; y < H + d; y += d * .87, r++) { const k = Math.pow(Math.abs(y / H - .42) * 1.7, 1.5) * d * .52; if (k > .6) for (let x = r % 2 ? d / 2 : 0; x < W + d; x += d) { g.beginPath(); g.arc(x, y, k, 0, 7); g.fill(); } } },
   balloon(g, { S, s, V, W, H }, sc) { const L = s.line, big = s.beat.big, fs = V.up ? Math.min(W * .066, 34) : Math.max(17, 39 * V.k), F = `${fs * (big ? 1.12 : 1)}px Jua`; g.font = F; const lh = fs * 1.36 * (big ? 1.1 : 1), max = V.up ? W * .74 : Math.min(470 * V.k, W * .42), rows = wrapWords(t => g.measureText(t).width, L.t, max), tw = Math.max(...rows.map(r => g.measureText(r).width)), w = tw + fs * 1.7, h = rows.length * lh + fs * 1.15;
-    let [bx, by] = V.up ? [W / 2, V.y + V.h + h / 2 + fs * .9] : (s.cut.close ? (L.who === 'aj' ? [W * .24, V.y + V.h * .26] : [W * .76, V.y + V.h * .28]) : sc(...S.bal[L.who])); bx = Story.clamp(bx, w / 2 + 14, W - w / 2 - 14); by = Story.clamp(by, h / 2 + (V.up ? 0 : 14 + (bx + w / 2 > (Story.st.chipX || 1e9) - 10 ? Story.st.chipB : 0)), H - h / 2 - 14); if (V.up) by = Math.min(by, H - h / 2 - 20);
-    let [mx, my] = sc(...S.mouth[L.who]); mx = Story.clamp(mx, 6, W - 6); my = Math.max(my, 6); if (V.up) { my = V.y + V.h - fs * 1.6; mx = Story.clamp(mx, W * .14, W * .86); }
+    let [bx, by] = V.up ? [W / 2, V.y + V.h + h / 2 + fs * .9] : (s.cut.close ? (L.who === 'aj' ? [W * .24, V.y + V.h * .26] : [W * .76, V.y + V.h * .28]) : sc(...(s.beat.bal || S.bal[L.who]))); bx = Story.clamp(bx, w / 2 + 14, W - w / 2 - 14); by = Story.clamp(by, h / 2 + (V.up ? 0 : 14 + (bx + w / 2 > (Story.st.chipX || 1e9) - 10 ? Story.st.chipB : 0)), H - h / 2 - 14); if (V.up) by = Math.min(by, H - h / 2 - 20);
+    let [mx, my] = sc(...(s.beat.mouth || S.mouth[L.who])); mx = Story.clamp(mx, 6, W - 6); my = Math.max(my, 6); if (V.up) { my = V.y + V.h - fs * 1.6; mx = Story.clamp(mx, W * .14, W * .86); }
     const q = s.t / .16, z = q < 1 ? .6 + .52 * q : 1 + .12 * Math.exp(-(q - 1) * 3) * Math.cos((q - 1) * 5) * (q < 4 ? 1 : 0); const fr = Math.floor(s.now * 4) % 4;
     g.save(); g.translate(bx, by); g.scale(z, z); const u = fs / 39; Toon.begin(g, fr, u);
     const a = Math.atan2(my - by, mx - bx), D = Math.hypot(mx - bx, my - by), reach = L.off ? D : D * .8, P = [], n = big ? 26 : 16, tail = [];
