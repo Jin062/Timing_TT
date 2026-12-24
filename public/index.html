@@ -19622,6 +19622,32 @@ try{ const K='러버 붙이기(버튼)'; Object.assign(I18N.en.t,{[K]:'Glue rubb
 #glueWS .gwtape{left:12px;right:12px;top:auto;bottom:12px;transform:none;max-height:42%}
 #glueWS .gwdone{left:12px;right:12px;top:auto;bottom:12px;transform:none;min-width:0;max-width:none;max-height:62%;overflow-y:auto;padding:18px 18px;animation:none}
 }
+@media (orientation:landscape) and (max-height:500px){
+#glueWS .gwtop{gap:8px;padding:8px 10px}
+#glueWS .gwsteps{min-width:0;gap:4px}
+#glueWS .gwsteps span{padding:4px 9px;font-size:11px}
+#glueWS .gwsteps span:not(.on){font-size:0;width:26px;box-sizing:border-box;padding:4px 0;text-align:center;line-height:16px}
+#glueWS .gwsteps span:not(.on)::first-letter{font-size:11px}
+#glueWS .gwx{min-width:0;gap:6px}
+#glueWS .gwmid b{display:none}
+#glueWS .gwmid p{font-size:13.5px;color:#fff}
+#glueWS .gwspec{margin-bottom:3px;font-size:10.5px;padding:2px 8px}
+#glueWS .gwmeters{margin-top:5px}
+#glueWS .gwdone{top:8px;bottom:auto;max-height:calc(100% - 16px);box-sizing:border-box;right:10px;transform:none;min-width:0;width:300px;overflow-y:auto;padding:10px 16px;animation:none}
+#glueWS .gwdone b{margin-bottom:2px} #glueWS .gwdone .d0{font-size:18px} #glueWS .gwdone .d1{font-size:13px;margin:0 0 4px}
+#glueWS .gwdone p{margin:2px 0;font-size:12px} #glueWS .gwdone .gwgrade{margin-bottom:4px;padding:2px 9px}
+#glueWS .gwdone .gwstats{margin:5px 0 2px} #glueWS .gwdone .gwstats div{padding:4px}
+#glueWS .gwdone .gwnm{margin:6px 0 2px;padding-top:6px;gap:3px} #glueWS .gwdone .gwnm small{display:none}
+#glueWS .gwdone .gwnmin{height:30px} #glueWS .gwdone .gwacts{margin-top:8px}
+#glueWS:has(.gwdone:not([hidden])) .gwmid{visibility:hidden}
+}
+@media (min-height:501px) and (min-width:900px){
+#glueWS .gwmid b{font-size:22px}
+#glueWS .gwmid p{font-size:16px;color:rgba(255,255,255,.94)}
+#glueWS .gwmeters{font-size:14px;color:#fff}
+#glueWS .gwm i{width:170px;height:8px;border-radius:4px}
+#glueWS .gfbar{width:300px;height:8px;border-radius:4px}
+}
 #gearItems .rk-reg-toast.fade{opacity:0;transform:translateY(-6px);transition:opacity .45s,transform .45s}
 @keyframes rkToastIn{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}`; document.head.appendChild(st);
 
@@ -20055,12 +20081,12 @@ function roll(e){ const pt=onPlane(e,GW.faceY+GW.RT); if(!pt) return; const lr=G
 // cut: the knife follows the rim; a rim guide shows the blade edge and a crisp black slit marks every stretch cut
 function startCut(){ if(GW.cutG){ GW.sc.remove(GW.cutG); GW.cutG=null; } const near=placeTarget().z+GW.RS/2; GW.OL.forEach(p=>{ p.on=p.z<near-.003; p.cut=!p.on; p.seg=false; }); GW.cutY=GW.faceY+GW.RT+.0014; GW.cutG=new T.Group(); GW.sc.add(GW.cutG);
   const darkRub=GW.col==='black';
-  GW.cutGuideM=new T.MeshBasicMaterial({color:darkRub?0xe9eef8:0x141822,transparent:true,opacity:darkRub?.8:.72,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+  GW.cutGuideM=new T.MeshBasicMaterial({color:darkRub?0xe9eef8:0xfff3c4,transparent:true,opacity:.95,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
   GW.cutRimM=new T.MeshBasicMaterial({color:darkRub?0xf2e8cf:0xfff6dc,transparent:true,opacity:darkRub?.95:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5});
   GW.cutM=new T.MeshBasicMaterial({color:0x050608,transparent:true,opacity:.98,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-7});
-  const O=GW.OL, n=O.length;
+  const O=GW.OL, n=O.length; let cum=0;
   for(let i=0;i<n;i++){ const a=O[i], b=O[(i+1)%n]; if(!a.on||!b.on) continue; const L=Math.hypot(b.x-a.x,b.z-a.z), ang=-Math.atan2(b.z-a.z,b.x-a.x);
-    const gm=new T.Mesh(new T.PlaneGeometry(L+.0006,.0026),GW.cutGuideM); gm.rotation.set(-Math.PI/2,0,ang); gm.position.set((a.x+b.x)/2,GW.cutY-.00025,(a.z+b.z)/2); gm.renderOrder=7; GW.cutG.add(gm); }
+    const gm=new T.Mesh(new T.PlaneGeometry(L+.0006,.0032),GW.cutGuideM); cum+=L; if(Math.floor(cum/.008)%2) gm.visible=false; gm.rotation.set(-Math.PI/2,0,ang); gm.position.set((a.x+b.x)/2,GW.cutY-.00025,(a.z+b.z)/2); gm.renderOrder=7; GW.cutG.add(gm); }
   GW.lastCut=null; GW.knifeYaw=0; GW.roller.visible=true; setStep(3,'cut'); toolNear(GW.knife); if(GW.cam&&GW.cam.aspect<1) GW.knife.rotation.set(1.2,0,-.62); }
 function cutSeg(i){ const O=GW.OL, n=O.length, a=O[i], b=O[(i+1)%n]; if(!a.on||!b.on||!a.cut||!b.cut||a.seg) return; a.seg=true; const L=Math.hypot(b.x-a.x,b.z-a.z), ang=-Math.atan2(b.z-a.z,b.x-a.x), mx=(a.x+b.x)/2, mz=(a.z+b.z)/2;
   const rim=new T.Mesh(new T.PlaneGeometry(L+.001,.0038),GW.cutRimM); rim.rotation.set(-Math.PI/2,0,ang); rim.position.set(mx,GW.cutY,mz); rim.renderOrder=8; GW.cutG.add(rim);
@@ -20468,10 +20494,10 @@ function gfTick(dt){ const now=performance.now();
     if(pl>2){
       const ux=sx/pl, uy=sy/pl;
       // the arrow sits just ahead of the roll, off the rubber, pointing the way the roll is pulled
-      const c=screenOf(GW.tape.position), low=rc.height<520, mx=Math.max(90,Math.min(rc.width-90,c[0]-rc.left+(low?-78:ux*78))), my=c[1]-rc.top+(low?24:uy*78);   // on a phone held sideways there is only text above the roll
+      const c=screenOf(GW.tape.position), low=rc.height<520, mx=Math.max(90,Math.min(rc.width-90,c[0]-rc.left+(low?-78:ux*78))), under=el.querySelector('.gwmid').getBoundingClientRect().bottom-rc.top, my=Math.max(under+22,c[1]-rc.top+(low?24:uy*78));   // on a phone held sideways there is only text above the roll
       const ang=(Math.atan2(sy,sx)*180/Math.PI).toFixed(1);
       GF.tapeHint.style.transform=`translate(${mx.toFixed(1)}px,${my.toFixed(1)}px)`;
-      GF.tapeHint.style.setProperty('--ly',Math.round(uy<0&&!low?-(56+Math.abs(uy)*20):24+Math.abs(uy)*34)+'px');
+      GF.tapeHint.style.setProperty('--ly',Math.round(uy<0&&!low&&my-(56+Math.abs(uy)*20)>under+8?-(56+Math.abs(uy)*20):24+Math.abs(uy)*34)+'px');
       GF.tapeHint.querySelector('.gfta').style.setProperty('--ang',ang+'deg');
       const lb=GF.tapeHint.querySelector('.gftlbl'), txt=trS('화살표 방향으로 끌기');
       if(lb.textContent!==txt) lb.textContent=txt;
