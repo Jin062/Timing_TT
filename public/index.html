@@ -18911,7 +18911,7 @@ function csCard(it,big){ if(!it.rar&&(it.type==='blade'||it.type==='rubber')) it
 function csRender(){ if(!CS.open) return; walInit();
   $('csBal').textContent=fmtP(W.bal);
   $('csTabs').innerHTML=CS_CATS.map(([k,l])=>`<button class="cstab${CS.cat===k?' on':''}" data-cat="${k}" style="--cc:${CS_COL[k]||'#ffd25c'}">${trS(l)}</button>`).join('');
-  { const tb=$('csTabs'), on=tb.querySelector('.on'); if(on&&tb.scrollWidth>tb.clientWidth+2){ const a=on.getBoundingClientRect(), b=tb.getBoundingClientRect(); tb.scrollLeft+=a.left+a.width/2-b.left-b.width/2; } }
+  { const tb=$('csTabs'), on=tb.querySelector('.on'); if(on&&tb.scrollWidth>tb.clientWidth+2){ const a=on.getBoundingClientRect(), b=tb.getBoundingClientRect(); tb.scrollLeft+=a.left+a.width/2-b.left-b.width/2; } tb.dispatchEvent(new Event('scroll')); }
   const all=csAll(); let h='';
   if(CS.cat==='rec'){ const deals=dealsToday().map(csItem).filter(Boolean);
     h+=`<div class="csbanner"><div class="csbtxt"><span class="csbtag">WEEKLY DEAL</span><b>${trS('이번 주 특가')} <em>-30%</em></b><span class="cstime">⏰ <i id="csTime">${csUntilMidnight()}</i> ${trS('남음')}</span></div><div class="csbcards">${deals.map(it=>csCard(it,true)).join('')}</div></div>`;
@@ -19582,7 +19582,7 @@ try{ const K='러버 붙이기(버튼)'; Object.assign(I18N.en.t,{[K]:'Glue rubb
 @media (max-width:700px) and (orientation:portrait){
 #glueWS .gwtop{flex-wrap:wrap;gap:10px;padding:10px 12px}
 #glueWS .gwsteps{order:1;flex:1;min-width:0;flex-wrap:wrap;gap:4px}
-#glueWS .gwsteps span{padding:5px 8px;font-size:11.5px}
+#glueWS .gwsteps span{padding:4px 6px;font-size:10.5px}
 #glueWS .gwx{order:2;min-width:0;gap:6px}
 #glueWS .gwmid{order:3;flex:0 0 100%}
 #glueWS .gwmeters{flex-wrap:wrap;gap:8px}
@@ -20171,7 +20171,7 @@ function showCard(){ if(!GW.on) return; const d=q('.gwdone'), nm=id=>{ try{ retu
 
 function loop(t){ if(!GW.on) return; const _tS=performance.now(), now=_tS, dt=Math.min(.05,(now-(GW.tp||now))/1000); GW.tp=now; scrubTick(dt);
   const cv=GW.r.domElement, w=el.clientWidth, h=el.clientHeight; if(cv.width!==Math.round(w*GW.r.getPixelRatio())||cv.height!==Math.round(h*GW.r.getPixelRatio())){ GW.r.setSize(w,h,false); }
-  const a=w/h; GW.cam.aspect=a; GW.cam.fov=a<1.5?40:34; GW.cam.updateProjectionMatrix(); const d=a<1?1.35/a:a<1.5?1.18:1; gfCam(d,dt);
+  const a=w/h; GW.cam.aspect=a; GW.cam.fov=a<1.5?40:34; GW.cam.updateProjectionMatrix(); const d=a<1?1.52/a:a<1.5?1.18:1; gfCam(d,dt);
   { const cur=GW.anims; GW.anims=[]; const keep=cur.filter(n=>{ const k=Math.min(1,(now-n.t0)/n.dur); n.fn(ease(k)); if(k>=1){ n.done&&n.done(); return false; } return true; }); GW.anims=keep.concat(GW.anims); }
   if(GW.sub==='squeeze'){ const sq=GW.sq; const rdt=Math.min(.25,(now-(GW.sqP||now))/1000); GW.sqP=now; if(GW.down&&sq&&sq.V<.012){ const dV=.02*rdt; sq.V+=dV; GW.dep[sq.s]+=dV; const r=blobLook(sq), [L,x0,z0]=layerOf(sq.s); L.dab((sq.x-x0)/L.w,(sq.z-z0)/L.h,r*.9/L.w); GW.sqT=(GW.sqT||0)+dt; if(GW.sqT>.14){ GW.sqT=0; fx('squish',{hold:1}); } }
     GW.GB.refresh(); GW.GR.refresh(); if(!GW.down&&GW.dep.b>=GW.need.b&&GW.dep.r>=GW.need.r){ GW.sub='busy'; fx('tock'); const b0=GW.bottle.position.clone(); tween(420,k=>{ GW.bottle.position.lerpVectors(b0,GW.BO_HOME,k); },()=>{ GW.bottle.rotation.set(0,0,0); GW.bottle.position.copy(GW.BO_HOME); GW.covA=null; GW.warned=false; setupLanes(); setStep(1,'glue'); }); }
@@ -20388,7 +20388,7 @@ function gfCam(d,dt){ const s=GW.sub, H=GW.HB; let z=GF.cz, f=null;
   else if(s!=='busy'){ z=0; }
   const k=1-Math.exp(-dt*3.2); GF.cz+=(z-GF.cz)*k; if(f) GF.cf.lerp(f,k); else if(z===0) GF.cf.lerp(CAM0,k);
   const look=CAM0.clone().lerp(GF.cf,Math.min(1,GF.cz*1.4)), off=new T.Vector3(0,.68*d,.46*d).multiplyScalar(1-.42*GF.cz);
-  if(s==='done'&&GW.cam.aspect<1) look.z+=.3*Math.min(1,GF.cz*2);   // portrait: the result card covers the lower half
+  if(GW.cam.aspect<1) look.z+=s==='done'?.3*Math.min(1,GF.cz*2):-.2;   // portrait: the bench sits mid-screen, and above the result card at the end
   const pos=look.clone().add(off); if(GF.shk>1e-5){ pos.x+=(Math.random()-.5)*GF.shk; pos.y+=(Math.random()-.5)*GF.shk; GF.shk*=Math.exp(-dt*16); } else GF.shk=0;
   GW.cam.position.copy(pos); GW.cam.lookAt(look); }
 function gfTick(dt){ const now=performance.now();
@@ -26295,6 +26295,10 @@ html body #menu.isover>.card>.cardbtns{margin-bottom:16px!important}
 @media (max-height:620px),(max-width:700px){
   html body #cshop .cstabs{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
   html body #cshop .cstabs .cstab{flex:none}
+  html body #cshop .cstabs.mr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)!important;mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)!important}
+  html body #cshop .cstabs.ml{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px)!important;mask-image:linear-gradient(90deg,transparent,#000 36px)!important}
+  html body #cshop .cstabs.ml.mr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)!important;mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)!important}
+  html body #cshop .csbcards .cscard .csprice s{display:inline!important}
   html body #cshop .csbanner{grid-template-columns:1fr!important;gap:8px!important;padding:10px!important}
   html body #cshop .csbtxt{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px 8px}
   html body #cshop .csbtxt b{font-size:18px}
