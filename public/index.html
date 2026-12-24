@@ -19701,23 +19701,39 @@ function poreTex(base,n){ const c=document.createElement('canvas'); c.width=c.he
   return new T.CanvasTexture(c); }
 
 // the open face of the foam: its own colour, deep enough to survive the bench lamp, with pores that catch light on one rim
-// the loose rubber sheet as a soft slab: rounded corners, bevelled sponge, and a topsheet that stands out as a thin lip
-// around the sponge. Groups follow BoxGeometry's order so the same materials apply (0 cut edge, 2 sponge face).
-const RUB_BT=.003, RUB_BS=.006, RUB_LIP=.0024;
-function rubberSlab(S,T0){ const h=S/2, R=.009, tp=T0*.32, y=v=>v-T0/2;
-  const strips=[ [[0,RUB_BT],[RUB_BT*.3,RUB_BT*.3],[RUB_BT,0],[tp,0]], [[tp,0],[tp,RUB_LIP]], [[tp,RUB_LIP],[T0-RUB_BS,RUB_LIP],[T0-RUB_BS*.45,RUB_LIP+RUB_BS*.25],[T0,RUB_LIP+RUB_BS]] ];
-  const ring=inset=>{ const a=h-inset, r=Math.max(.002,R-inset*.5), P=[];
-    for(const [sx,sz,a0] of [[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]]) for(let i=0;i<=6;i++){ const g=(a0+i/6)*Math.PI/2; P.push([sx*(a-r)+Math.cos(g)*r,sz*(a-r)+Math.sin(g)*r]); }
+// the loose rubber sheet as it really is, cut flush on every side: a thin smooth topsheet, a row of round pips with
+// air between them, and a thicker open-pored sponge. Materials: 0 topsheet rubber, 1 sponge edge, 2 sponge face, 3 shade.
+const RUB_BT=.0006, RUB_BS=.0007, RUB_LIP=0, RUB_R=.004;
+function rubberSlab(S,T0){ const h=S/2, tk=T0*.2, pp=T0*.29, y=v=>v-T0/2, G=[[],[],[],[]], pos=[], uv=[];
+  const vert=(x,yy,z,u,v)=>{ pos.push(x,yy,z); uv.push(u,v); return pos.length/3-1; };
+  const ring=inset=>{ const a=h-inset, r=Math.max(.0012,RUB_R-inset*.5), P=[];
+    for(const [sx,sz,a0] of [[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]]) for(let i=0;i<=5;i++){ const g=(a0+i/5)*Math.PI/2; P.push([sx*(a-r)+Math.cos(g)*r,sz*(a-r)+Math.sin(g)*r]); }
     P.push(P[0]); return P; };
-  const pos=[], uv=[], side=[], top=[];
-  for(const st of strips){ const base=pos.length/3, ledge=st.length===2; let n=0;
-    for(const [v,inset] of st){ const P=ring(inset); n=P.length; let u=0; P.forEach((q,i)=>{ if(i) u+=Math.hypot(q[0]-P[i-1][0],q[1]-P[i-1][1]); pos.push(q[0],y(v),q[1]); uv.push(u/(T0*2),ledge?.1:v/T0); }); }   // the ledge is plain topsheet rubber
-    for(let j=0;j<st.length-1;j++) for(let i=0;i<n-1;i++){ const a=base+j*n+i, b=a+1, c=a+n, d=c+1; side.push(a,c,b, b,c,d); } }
-  const P=ring(RUB_LIP+RUB_BS), c0=pos.length/3; pos.push(0,y(T0),0); uv.push(.5,.5);
-  P.forEach(q=>{ pos.push(q[0],y(T0),q[1]); uv.push((q[0]+h)/S,1-(q[1]+h)/S); });
-  for(let i=0;i<P.length-1;i++) top.push(c0,c0+2+i,c0+1+i);
-  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(side.concat(top));
-  g.addGroup(0,side.length,0); g.addGroup(side.length,top.length,2); g.computeVertexNormals(); return g; }
+  const band=(m,y0,i0,y1,i1,v0,v1)=>{ const A=ring(i0), B=ring(i1), ia=[], ib=[]; let u=0;
+    A.forEach((q,i)=>{ if(i) u+=Math.hypot(q[0]-A[i-1][0],q[1]-A[i-1][1]); ia.push(vert(q[0],y(y0),q[1],u/.034,v0)); ib.push(vert(B[i][0],y(y1),B[i][1],u/.034,v1)); });
+    for(let i=0;i<A.length-1;i++) G[m].push(ia[i],ib[i],ia[i+1], ia[i+1],ib[i],ib[i+1]); };
+  band(0,0,RUB_BT,RUB_BT,0,0,1); band(0,RUB_BT,0,tk,0,0,1);                 // topsheet skin
+  band(0,tk,0,tk,.008,0,1);                                                 // its pip side, seen through the gaps
+  band(3,tk,.0075,tk+pp,.0075,0,1);                                         // shade behind the pips
+  band(3,tk+pp,.0075,tk+pp,0,0,1);                                          // underside of the sponge
+  band(1,tk+pp,0,T0-RUB_BS,0,0,1); band(1,T0-RUB_BS,0,T0,RUB_BS,1,1);       // sponge edge
+  // the pips themselves: two staggered rows just inside the edge
+  const pitch=.0064, pr=.0023;
+  for(const [inset,shift] of [[.0025,0],[.0062,.5]]){ const a=h-inset, n=Math.floor((2*a-pr)/pitch);
+    for(let side=0;side<4;side++) for(let k=0;k<n;k++){ const t=-a+pr+(k+shift)*(2*a-2*pr)/n, cx=side===0?a:side===1?t:side===2?-a:t, cz=side===0?t:side===1?a:side===2?t:-a;
+      const lo=[], hi=[]; for(let q=0;q<=8;q++){ const g=q/8*Math.PI*2, x=cx+Math.cos(g)*pr, z=cz+Math.sin(g)*pr; lo.push(vert(x,y(tk),z,q/8,0)); hi.push(vert(x,y(tk+pp),z,q/8,1)); }
+      for(let q=0;q<8;q++) G[0].push(lo[q],hi[q],lo[q+1], lo[q+1],hi[q],hi[q+1]); } }
+  const P=ring(RUB_BS), c0=vert(0,y(T0),0,.5,.5), first=pos.length/3;
+  P.forEach(q=>vert(q[0],y(T0),q[1],(q[0]+h)/S,1-(q[1]+h)/S));
+  for(let i=0;i<P.length-1;i++) G[2].push(c0,first+i+1,first+i);
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex([].concat(...G));
+  let at=0; G.forEach((ix,m)=>{ g.addGroup(at,ix.length,m); at+=ix.length; }); g.computeVertexNormals(); return g; }
+// the cut face of the sponge: matte foam full of small round cells
+function spongeEdgeTex(spCol){ const W=256, H=64, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.fillStyle=spCol; x.fillRect(0,0,W,H);
+  let sd=77; const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let i=0;i<150;i++){ const px=rnd()*W, py=4+rnd()*(H-8), r=2+rnd()*rnd()*6;
+    for(const ox of [-W,0,W]){ x.fillStyle='rgba(70,30,0,.42)'; x.beginPath(); x.ellipse(px+ox,py,r,r*.9,0,0,7); x.fill(); x.fillStyle='rgba(255,246,220,.45)'; x.beginPath(); x.ellipse(px+ox,py+r*.45,r*.75,r*.35,0,0,7); x.fill(); } }
+  const t=new T.CanvasTexture(c); t.wrapS=T.RepeatWrapping; t.anisotropy=4; return t; }
 function foamTex(base){ const c=document.createElement('canvas'); c.width=c.height=512; const x=c.getContext('2d'); x.fillStyle=base; x.fillRect(0,0,512,512);
   for(let k=0;k<1500;k++){ const X=Math.random()*512, Y=Math.random()*512, r=1.4+Math.pow(Math.random(),3)*4.6;
     x.fillStyle='rgba(255,252,240,.5)'; x.beginPath(); x.arc(X+r*.3,Y+r*.36,r,0,7); x.fill(); x.fillStyle='rgba(140,82,20,.36)'; x.beginPath(); x.arc(X,Y,r*.9,0,7); x.fill(); }
@@ -19814,13 +19830,13 @@ function gwBuild(){ const P=GW.pending, g=P?P.g:editGear(), bladeId=P?P.bladeId:
       if(h&&h.point.y>faceY-.0008){ mk[j*N+i]=1; im.data[(j*N+i)*4+3]=255; } } mx.putImageData(im,0,0); }
   const GB=glueLayer(hw,hh,mc,mk); GW.maskCanvas=mc; GB.mesh.position.set(hx0+hw/2,faceY+.00035,hz0+hh/2); GB.mesh.renderOrder=2; sc.add(GB.mesh);
   // the rubber sheet: topsheet on -y, sponge on +y (starts topsheet up, i.e. turned over)
-  const RS=.17, RT=.0100, spCol=spongeOf(rub), spT=foamTex(spCol);   // drawn thicker than life, so it reads as a soft slab and not a card
-  const sideM=M(0xffffff,{map:rubberSideTex(spCol,RCOL[col]||'#d2232b',!!rub.ox,true),color:'#e6cca0',roughness:.95}), rm=new T.Mesh(rubberSlab(RS,RT),[sideM,sideM,M(0xdcbb80,{map:spT,bumpMap:spT,bumpScale:.0016,roughness:.97}),M(0xffffff,{visible:false}),sideM,sideM]);
+  const RS=.17, RT=.016, spCol=spongeOf(rub), spT=foamTex(spCol);   // drawn thicker than life, so it reads as a soft slab and not a card
+  const rm=new T.Mesh(rubberSlab(RS,RT),[M(RCOL[col]||'#d2232b',{roughness:.38,side:T.DoubleSide}),M('#fff0cc',{map:spongeEdgeTex(spCol),roughness:.9}),M(0xdcbb80,{map:spT,bumpMap:spT,bumpScale:.0016,roughness:.97}),M(new T.Color(RCOL[col]||'#d2232b').multiplyScalar(.22),{roughness:.9,side:T.DoubleSide})]);
   rm.castShadow=true; rm.receiveShadow=true; rm.renderOrder=5; const rg=new T.Group(); rg.add(rm); const GR=glueLayer(RS-2*(RUB_LIP+RUB_BS)-.001,RS-2*(RUB_LIP+RUB_BS)-.001,null,null); GR.mesh.position.y=RT/2+.0004; GR.mesh.renderOrder=3; rg.add(GR.mesh);
   // the topsheet: a fine sheet of its own so trapped air can lift it. It faces -y here (the rubber starts turned over);
   // the print runs like the bat's own: logo by the handle, reading upright
   const sgeo=new T.PlaneGeometry(RS-2*RUB_BT,RS-2*RUB_BT,96,96); sgeo.rotateX(Math.PI/2); sgeo.rotateY(Math.PI); sgeo.translate(0,-RT/2-.00018,0);
-{ const a=sgeo.attributes.position, c=RS/2-RUB_BT-.0075; for(let i=0;i<a.count;i++){ const x=a.getX(i), z=a.getZ(i), dx=Math.abs(x)-c, dz=Math.abs(z)-c, d=Math.hypot(dx,dz); if(dx>0&&dz>0&&d>.0075){ a.setX(i,Math.sign(x)*(c+dx*.0075/d)); a.setZ(i,Math.sign(z)*(c+dz*.0075/d)); } } }
+{ const a=sgeo.attributes.position, c=RS/2-RUB_BT-.0036; for(let i=0;i<a.count;i++){ const x=a.getX(i), z=a.getZ(i), dx=Math.abs(x)-c, dz=Math.abs(z)-c, d=Math.hypot(dx,dz); if(dx>0&&dz>0&&d>.0036){ a.setX(i,Math.sign(x)*(c+dx*.0036/d)); a.setZ(i,Math.sign(z)*(c+dz*.0036/d)); } } }
   const y0=Float32Array.from(sgeo.attributes.position.array), vc=new Float32Array(sgeo.attributes.position.count*3).fill(1); sgeo.setAttribute('color',new T.BufferAttribute(vc,3));
   const skin=new T.Mesh(sgeo,M(0xffffff,{map:rubberTexSH(rid,col),vertexColors:true,roughness:.3})); skin.receiveShadow=true; skin.castShadow=true; skin.renderOrder=5; rg.add(skin);
   // the protective film over the topsheet, one corner (near right) already lifted
@@ -19893,8 +19909,9 @@ function gwBuild(){ const P=GW.pending, g=P?P.g:editGear(), bladeId=P?P.bladeId:
     const oSpMat=M(0xffffff,{map:poreTex(oSpCol,1800),alphaMap:oMaskS,alphaTest:.5,roughness:.95,side:T.FrontSide});
     oldTop=new T.Mesh(oTopGeo,oTopMat); oldTop.castShadow=true; oldTop.receiveShadow=true; oldTop.renderOrder=4;
     oldSp=new T.Mesh(oSpGeo,oSpMat); oldSp.castShadow=true; oldSp.receiveShadow=true; oldSp.renderOrder=4;
-    oldRub=new T.Group(); oldRub.position.set(oldCX,faceY+.001,oldCZ); oldRub.add(oldTop,oldSp); sc.add(oldRub);
-    const oRim=rubberRim(OL,HB,faceY+.001,RCOL[oldCol]||'#d2232b',oSpCol,p=>((hx0+hw-p.x)+(hz0+hh-p.z))*Math.SQRT1_2>.064,.001);   // not across the corner that is already lifted oRim.position.set(-oldCX,-faceY-.001,-oldCZ); oldRub.add(oRim);
+    oldRub=new T.Group(); oldRub.position.set(oldCX,faceY+.0062,oldCZ); oldRub.add(oldTop,oldSp); sc.add(oldRub);
+    // not across the corner that is already lifted
+    const oRim=rubberRim(OL,HB,faceY,faceY+.0062,RCOL[oldCol]||'#d2232b',oSpCol,p=>((hx0+hw-p.x)+(hz0+hh-p.z))*Math.SQRT1_2>.064,.0002); oRim.position.set(-oldCX,-faceY-.0062,-oldCZ); oldRub.add(oRim);
   }
   const blobGeo=new T.SphereGeometry(1,22,10,0,Math.PI*2,0,Math.PI/2), blobMat=M('#f7f4ec',{roughness:.1,transparent:true,opacity:.93});
   Object.assign(GW,{hasOld,hasOpp,oldId,oldCol,oldT,oppId,oppCol,oppT,oldRub,oldTop,oldSp,oldTop0,oldSp0,oldHW,oldHH,oldCX,oldCZ,oldPeelA:.052,oldPeeling:false,motes,toolHalo,parts:[],tapeMesh:null,TA:null,tapeP:0,tapeS:0,tpiv:null,strip:null,tapeSkip:false,tapeEd:null,lanes:null,lane:null,cutY:null,cutG:null,sq:null,hk:null,warned:false,covA:null,piv:null,taping:false,OL,head,areaH,areaR,knife,KN_HOME,tape,TA_HOME,tapeM,blobGeo,blobMat,blobs:[],load:0,dep:{b:0,r:0},need:{b:areaH*.75,r:areaR*.75},bottle,BO_HOME:bottle.position.clone()});
@@ -20135,17 +20152,25 @@ function cutAt(e){ const pt=onPlane(e,GW.cutY); if(!pt) return; const a=GW.lastC
   const on=O.filter(p=>p.on), k=on.filter(p=>p.cut).length/on.length;
   if(GW.cutAcc%2===0){ fx('cutSlice',{p:k}); try{ const shCol=GW.col==='black'?0x2a303c:GW.col==='blue'?0x2574cc:GW.col==='green'?0x2ea062:0xd93832; gwBurst(pt.x,GW.cutY+.003,pt.z,shCol,3,{up:.07,spread:.06,size:.0038,life:380,grav:.55}); gwBurst(pt.x,GW.cutY+.003,pt.z,0xfff2c2,1,{spark:true,up:.05,spread:.03,size:.006,life:200,grav:.1}); }catch(e){} }
   if(k>=.92&&GW.sub==='cut'){ GW.sub='busy'; O.forEach(p=>{ if(p.on) p.cut=true; }); for(let i=0;i<n;i++) cutSeg(i); fx('snip'); gfShake(.0028); gfVib(16); try{ gwBurst((GW.HB.min.x+GW.HB.max.x)/2,GW.cutY+.01,(GW.HB.min.z+GW.HB.max.z)/2,0xffe49c,16,{spark:true,up:.12,spread:.12,size:.01,life:580}); }catch(e){} setTimeout(()=>trim(()=>{ fx('tock'); GW.jp?lift():startTape(); }),300); } }
-// a rounded lip of rubber round the trimmed head, with the sponge just showing under it, so a finished face reads as
-// two soft layers and not a painted disc. The arc stops short of the neck, where the rubber is cut straight across.
+// the head outline short of the neck, where the rubber is cut straight across
+const GW_LIFT=.0055;
 function headArc(OL,on){ const n=OL.length, keep=OL.map(on); let s=0; for(let i=0;i<n;i++) if(keep[i]&&!keep[(i-1+n)%n]){ s=i; break; }
   const a=[]; for(let k=0;k<n&&keep[(s+k)%n];k++) a.push(OL[(s+k)%n]);
   return a.map((p,i)=>{ const q=a[Math.max(0,i-1)], r=a[Math.min(a.length-1,i+1)]; return {x:(q.x+2*p.x+r.x)/4,z:(q.z+2*p.z+r.z)/4}; }); }
-function rubberRim(OL,HB,y,col,spCol,on,out){ const g=new T.Group(); g.name='gwBead'; const cx=(HB.min.x+HB.max.x)/2, cz=(HB.min.z+HB.max.z)/2, arc=headArc(OL,p=>p.z<HB.max.z-.015&&(!on||on(p)));
-  for(const [inset0,dy,r,c,rough] of [[.0011,-.0004,.0018,col,.28],[-.0001,-.0029,.0013,new T.Color(spCol).multiplyScalar(.72),.95]]){
-    const inset=inset0-(out||0);
-    const pts=arc.map(p=>{ const d=Math.hypot(cx-p.x,cz-p.z)||1; return new T.Vector3(p.x+(cx-p.x)/d*inset,y+dy,p.z+(cz-p.z)/d*inset); });
-    const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),200,r,8,false),M(c,{roughness:rough})); m.receiveShadow=true; g.add(m); }
-  return g; }
+// the cut edge of a rubber already on the blade: sponge, pips with dark gaps, topsheet, bottom to top
+function sectionTex(col,spCol){ const W=256, H=64, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'), top=13, pip=19;
+  x.fillStyle=spCol; x.fillRect(0,0,W,H); let sd=41; const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let i=0;i<90;i++){ const px=rnd()*W, py=top+pip+4+rnd()*(H-top-pip-7), r=1.5+rnd()*3.5; x.fillStyle='rgba(70,30,0,.42)'; x.beginPath(); x.arc(px,py,r,0,7); x.fill(); }
+  x.fillStyle='#240406'; x.fillRect(0,top,W,pip); x.fillStyle=col; x.fillRect(0,0,W,top);
+  for(let px=0;px<W;px+=21.333){ x.fillStyle=col; x.fillRect(px+2,top-1,13,pip+1); x.fillStyle='rgba(255,255,255,.3)'; x.fillRect(px+4,top,3,pip); x.fillStyle='rgba(0,0,0,.3)'; x.fillRect(px+12,top,3,pip); }
+  x.fillStyle='rgba(255,255,255,.3)'; x.fillRect(0,0,W,3);
+  const t=new T.CanvasTexture(c); t.wrapS=T.RepeatWrapping; t.anisotropy=4; return t; }
+function rubberRim(OL,HB,yb,yt,col,spCol,on,out){ const g=new T.Group(); g.name='gwBead'; const cx=(HB.min.x+HB.max.x)/2, cz=(HB.min.z+HB.max.z)/2, arc=headArc(OL,p=>p.z<HB.max.z-.015&&(!on||on(p)));
+  const loop=on?arc:arc.concat(arc[0]), pos=[], uv=[], ix=[]; let u=0;   // a whole head is closed across the neck, where it was cut straight
+  loop.forEach((p,i)=>{ if(i) u+=Math.hypot(p.x-loop[i-1].x,p.z-loop[i-1].z); const d=Math.hypot(cx-p.x,cz-p.z)||1, x=p.x-(cx-p.x)/d*(out||0), z=p.z-(cz-p.z)/d*(out||0);
+    pos.push(x,yb,z, x,yt,z); uv.push(u/.034,0, u/.034,1); if(i){ const a=(i-1)*2; ix.push(a,a+2,a+1, a+1,a+2,a+3); } });
+  const ge=new T.BufferGeometry(); ge.setAttribute('position',new T.Float32BufferAttribute(pos,3)); ge.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); ge.setIndex(ix); ge.computeVertexNormals();
+  const m=new T.Mesh(ge,M(0xffffff,{map:sectionTex(col,spCol),roughness:.7,side:T.DoubleSide})); m.receiveShadow=true; m.castShadow=true; g.add(m); return g; }
 function faceSheen(OL,HB,y){ const w=HB.max.x-HB.min.x, d=HB.max.z-HB.min.z, c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'), arc=headArc(OL,p=>p.z<HB.max.z-.015);
   const path=()=>{ x.beginPath(); arc.forEach((p,i)=>x[i?'lineTo':'moveTo']((p.x-HB.min.x)/w*256,(p.z-HB.min.z)/d*256)); x.closePath(); };
   path(); x.clip();
@@ -20153,7 +20178,9 @@ function faceSheen(OL,HB,y){ const w=HB.max.x-HB.min.x, d=HB.max.z-HB.min.z, c=d
   x.shadowColor='rgba(30,0,0,.75)'; x.shadowBlur=18; x.beginPath(); x.rect(-60,-60,376,376); arc.forEach((p,i)=>x[i?'lineTo':'moveTo']((p.x-HB.min.x)/w*256,(p.z-HB.min.z)/d*256)); x.closePath(); x.fillStyle='#300'; x.fill('evenodd');
   const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.set((HB.min.x+HB.max.x)/2,y+.0003,(HB.min.z+HB.max.z)/2); m.renderOrder=6; return m; }
 function rimBead(face){ const par=face.parent, old=par.getObjectByName('gwBead'); if(old) par.remove(old); if(!GW.OL) return;
-  const g=rubberRim(GW.OL,GW.HB,new T.Box3().setFromObject(face).max.y,RCOL[GW.col]||'#d2232b',spongeOf(GW.rub)); g.add(faceSheen(GW.OL,GW.HB,new T.Box3().setFromObject(face).max.y)); g.updateMatrixWorld(true); par.updateMatrixWorld(true); par.add(g);
+  // lift the finished rubber off the blade to a thickness the eye can read, and wall its edge with the three layers
+  par.updateMatrixWorld(true); if(!face.userData.lift){ const w=face.getWorldPosition(new T.Vector3()); w.y+=GW_LIFT; face.position.copy(par.worldToLocal(w)); face.userData.lift=true; face.updateMatrixWorld(true); }
+  const top=new T.Box3().setFromObject(face).max.y, g=rubberRim(GW.OL,GW.HB,GW.faceY,top-.0002,RCOL[GW.col]||'#d2232b',spongeOf(GW.rub),null,.0003); g.add(faceSheen(GW.OL,GW.HB,top)); g.updateMatrixWorld(true); par.updateMatrixWorld(true); par.add(g);
   g.matrix.copy(par.matrixWorld).invert(); g.matrix.decompose(g.position,g.quaternion,g.scale); }
 // trim: the offcut comes away and the shaped rubber is left on the face
 function trim(done){ const P=GW.pp, face=GW.jp?P.jpFace:P.red; face.material[0].map=rubberTexSH(GW.rid,GW.col); face.material[0].color.set('#ffffff'); face.material[1].color.set('#ffffff'); face.material[1].map=rubberSideTex(spongeOf(GW.rub),RCOL[GW.col]||'#d2232b',!!(GW.rub&&GW.rub.ox)); face.material[0].needsUpdate=true; face.material[1].needsUpdate=true;
@@ -20516,7 +20543,9 @@ function gfCam(d,dt){ const s=GW.sub, H=GW.HB; let z=GF.cz, f=null;
   if(both){ z=.12; const tg=placeTarget(); f=new T.Vector3(tg.x,0,(tg.z+GW.HOME.z)/2+.012); }
   const k=1-Math.exp(-dt*3.2); GF.cz+=(z-GF.cz)*k; if(f) GF.cf.lerp(f,k); else if(z===0) GF.cf.lerp(CAM0,k);
   const look=CAM0.clone().lerp(GF.cf,Math.min(1,GF.cz*1.4)); GF.bk=(GF.bk||0)+((both?1:0)-(GF.bk||0))*k; if(GF.bk>.001){ const tg=placeTarget(); look.lerp(new T.Vector3(tg.x,0,(tg.z+GW.HOME.z)/2+.012),GF.bk); }
-  const off=new T.Vector3(0,.68*d,.46*d).multiplyScalar(1-.42*GF.cz);
+  // the bench is seen at a slant, so the rubber's side shows its layers; taping keeps the straight view it was laid out for
+  GF.an=(GF.an??1)+((GW.tpiv||s==='tape'?0:1)-(GF.an??1))*k;
+  const el=(56-9*GF.an)*Math.PI/180, yw=(GW.cam.aspect<1?6:11)*GF.an*Math.PI/180, off=new T.Vector3(Math.sin(yw)*Math.cos(el),Math.sin(el),Math.cos(yw)*Math.cos(el)).multiplyScalar(.821*d*(1-.42*GF.cz));
   if(GW.cam.aspect<1) look.z+=cs==='done'?.22*Math.min(1,GF.cz*2):GF.lz=(GF.lz??-.2)+((both?-.05:cs==='roll'||cs==='cut'||cs==='strip'?-.07:cs==='place'||cs==='dry'||cs==='glue'?-.13:-.2)-(GF.lz??-.2))*k;   // portrait: the bench sits mid-screen, and above the result card at the end
   const pz=GW.cam.aspect<1?(cs==='roll'||cs==='cut'?.48:cs==='strip'?.45:both?.43:cs==='flip'?.56:cs==='peel'?.72:cs==='place'?.63:cs==='glue'?.82:cs==='dry'?.70:cs==='done'?.48:1):1; GF.pz=(GF.pz||1)+(pz-(GF.pz||1))*k; off.multiplyScalar(GF.pz);
   const near=GW.cam.aspect>=1&&innerHeight<500&&(cs==='place'||cs==='squeeze'||cs==='glue'||cs==='dry')?.86:1; GF.nz=(GF.nz||1)+(near-(GF.nz||1))*k; off.multiplyScalar(GF.nz);   // a phone held sideways: the bat and sheet a size up under the finger
@@ -20590,7 +20619,7 @@ updateSkin=function(){ const g=GW.skin.geometry, p=g.attributes.position, y0=GW.
     // solve the height gradient in x/z from the two grid directions
     const det=ax*bz-az*bx; let hx=0, hz=0; if(Math.abs(det)>1e-12){ hx=(dA*bz-dB*az)/det; hz=(ax*dB-bx*dA)/det; }
     let nx=-E*hx, ny=-1, nz=-E*hz; const l=Math.hypot(nx,ny,nz); nr.setXYZ(i,nx/l,ny/l,nz/l);
-    const ex=GW.RS/2-RUB_BT-Math.abs(y0[i*3]), ez=GW.RS/2-RUB_BT-Math.abs(y0[i*3+2]), edge=Math.min(ex,ez), lit=(ez<ex?y0[i*3+2]<0:y0[i*3]>0), rk=Math.min(1,Math.max(0,edge)/.011), rim=1+(1-rk)*(1-rk)*(lit?.75:-.5)+Math.max(0,1-Math.abs(edge-.012)/.004)*(lit?-.08:.06);   // a rounded edge: bright toward the lamp, dark away from it
+    const ex=GW.RS/2-RUB_BT-Math.abs(y0[i*3]), ez=GW.RS/2-RUB_BT-Math.abs(y0[i*3+2]), edge=Math.min(ex,ez), lit=(ez<ex?y0[i*3+2]<0:y0[i*3]>0), rk=Math.min(1,Math.max(0,edge)/.0035), rim=1+(1-rk)*(lit?.3:-.22);   // a crisp cut edge catching the lamp
     const t=Math.min(1,H[i]/.0005), cr=(t<.4?1-1.4*(t/.4)*(1-t/.4):1)*rim;   // a shaded skirt round each dot, so it reads as trapped air
     vc[i*3]=(1+.45*t)*cr; vc[i*3+1]=vc[i*3+2]=(1+9*t*t)*cr; }   // the small dots have to be seen on a phone
   p.needsUpdate=true; nr.needsUpdate=true; g.attributes.color.needsUpdate=true; };
