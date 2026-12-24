@@ -19570,6 +19570,7 @@ try{ const K='러버 붙이기(버튼)'; Object.assign(I18N.en.t,{[K]:'Glue rubb
 #glueWS .gwm em{font-style:normal;width:38px;text-align:right;font-variant-numeric:tabular-nums}
 #glueWS .gwx{pointer-events:auto;position:static;flex:none;min-width:250px;display:flex;justify-content:flex-end;align-items:center;gap:10px;background:none;border:0;padding:0}
 #glueWS .gwx button{pointer-events:auto}
+#glueWS .gwx .mclose:focus-visible{outline:1.5px solid rgba(255,255,255,.45);outline-offset:1px}
 #glueWS .gwx .mclose{position:static;top:auto;right:auto;margin:0;flex:none}
 #glueWS .gwx .gwtour{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(255,210,92,.6);background:rgba(255,210,92,.12);color:#ffd25c;font:inherit;font-size:17px;font-weight:900;cursor:pointer;display:grid;place-items:center}
 #glueWS .gwx .gwtour:hover{background:rgba(255,210,92,.25)}
@@ -19634,6 +19635,7 @@ try{ const K='러버 붙이기(버튼)'; Object.assign(I18N.en.t,{[K]:'Glue rubb
 #glueWS .gwsteps span:not(.on)::first-letter{font-size:11px}
 #glueWS .gwx{min-width:0;gap:6px}
 #glueWS .gwmid b{display:none}
+#glueWS .gfsub{display:none}   /* it repeats the line above and there is no height to spare */
 #glueWS .gwmid p{font-size:13.5px;color:#fff}
 #glueWS .gwspec{margin-bottom:3px;font-size:10.5px;padding:2px 8px}
 #glueWS .gwmeters{margin-top:5px}
@@ -20064,7 +20066,7 @@ function laneMove(e){ const l=GW.lane;
   const h=laneAt(e), pt=h?h[1]:onPlane(e,GW.faceY); if(pt){ const L2=h&&h[0]; GW.sponge.position.set(L2?clamp(pt.x,L2.x0,L2.x1):pt.x,(L2?L2.y:GW.faceY)+.011,L2?(L2.z0+L2.z1)/2:pt.z); GW.sponge.rotation.y=Math.PI/2; } }
 // air left under the sheet: more where the glue went on thin, never right at the rim
 // upright phone: the camera is close on the blade, so the tool waits beside it instead of out of view
-function toolNear(o){ if(!GW.cam) return; const H=GW.HB, kn=o===GW.knife, wide=GW.cam.aspect>=1; if(wide&&kn) return;   // the roller comes to the bat on every screen: left at home it sat outside the zoomed view
+function toolNear(o){ if(!GW.cam) return; const H=GW.HB, kn=o===GW.knife, wide=GW.cam.aspect>=1; if(wide&&kn&&innerHeight>=500) return;   // the roller comes to the bat on every screen: left at home it sat outside the zoomed view
   o.position.set(H.max.x+(wide?.05:kn?-.03:-.004),GW.faceY+GW.RT+(kn?.03:.01),(H.min.z+H.max.z)/2+(kn?.035:wide?.07:.108)); }
 function startRoll(){ GW.sub='roll'; toolNear(GW.roller); if(GW.GB&&GW.GB.mesh) GW.GB.mesh.visible=false; if(GW.GR&&GW.GR.mesh) GW.GR.mesh.visible=false; const H=GW.HB, N=64, al=GW.GB.alpha, n=Math.max(5,Math.min(9,5+Math.round((1-GW.GB.cov)*25))), cand=[];
   for(let j=4;j<N-4;j++) for(let i=4;i<N-4;i++){ if(!maskAt(i,j)||!maskAt(i-4,j)||!maskAt(i+4,j)||!maskAt(i,j-4)||!maskAt(i,j+4)) continue; const thin=al?1-al[(j*N+i)*4+3]/255:.5; cand.push([i,j,.35+thin*thin*3]); }
@@ -20094,7 +20096,7 @@ function startCut(){ if(GW.cutG){ GW.sc.remove(GW.cutG); GW.cutG=null; } const n
   const O=GW.OL, n=O.length; let cum=0;
   for(let i=0;i<n;i++){ const a=O[i], b=O[(i+1)%n]; if(!a.on||!b.on) continue; const L=Math.hypot(b.x-a.x,b.z-a.z), ang=-Math.atan2(b.z-a.z,b.x-a.x);
     const gm=new T.Mesh(new T.PlaneGeometry(L+.0006,.0032),GW.cutGuideM); cum+=L; if(Math.floor(cum/.008)%2) gm.visible=false; gm.rotation.set(-Math.PI/2,0,ang); gm.position.set((a.x+b.x)/2,GW.cutY-.00025,(a.z+b.z)/2); gm.renderOrder=7; GW.cutG.add(gm); }
-  GW.lastCut=null; GW.knifeYaw=0; GW.roller.visible=true; setStep(3,'cut'); toolNear(GW.knife); if(GW.cam&&GW.cam.aspect<1) GW.knife.rotation.set(1.2,0,-.62); }
+  GW.lastCut=null; GW.knifeYaw=0; GW.roller.visible=true; setStep(3,'cut'); toolNear(GW.knife); if(GW.cam&&(GW.cam.aspect<1||innerHeight<500)) GW.knife.rotation.set(1.2,0,-.62); }
 function cutSeg(i){ const O=GW.OL, n=O.length, a=O[i], b=O[(i+1)%n]; if(!a.on||!b.on||!a.cut||!b.cut||a.seg) return; a.seg=true; const L=Math.hypot(b.x-a.x,b.z-a.z), ang=-Math.atan2(b.z-a.z,b.x-a.x), mx=(a.x+b.x)/2, mz=(a.z+b.z)/2;
   const rim=new T.Mesh(new T.PlaneGeometry(L+.001,.0038),GW.cutRimM); rim.rotation.set(-Math.PI/2,0,ang); rim.position.set(mx,GW.cutY,mz); rim.renderOrder=8; GW.cutG.add(rim);
   const m=new T.Mesh(new T.PlaneGeometry(L+.0008,.0024),GW.cutM); m.rotation.set(-Math.PI/2,0,ang); m.position.set(mx,GW.cutY+.0002,mz); m.renderOrder=10; GW.cutG.add(m); }
@@ -20142,7 +20144,7 @@ function startTape(){ try{ tpSync(); if(tpMine()&&!EDGES.some(x=>x.id!=='none'&&
 const tapeTilt=()=>.95;   // the face turns toward the eye, so the pose reads as a bat and not as an edge
 function tapeView(){ const cam=GW.cam, look=new T.Vector3(); cam.getWorldDirection(look); const c=look.clone().negate(), R=new T.Vector3(1,0,0).applyQuaternion(cam.quaternion);
   const tall=cam.aspect<.85;   // a phone held upright: the whole head stays in frame, the edge being taped just left of centre
-  return {P:cam.position.clone().addScaledVector(look,.4*Math.max(1,(tall?.80:.85)/cam.aspect)).addScaledVector(R,tall?-.04:-.012),c,R}; }
+  return {P:cam.position.clone().addScaledVector(look,.4*Math.max(1,(tall?.80:.85)/cam.aspect)*(!tall&&innerHeight<500?1.2:1)).addScaledVector(R,tall?-.04:-.012).addScaledVector(new T.Vector3(0,1,0).applyQuaternion(cam.quaternion),!tall&&innerHeight<500?-.014:0),c,R}; }
 function tapePt(s){ const A=GW.TA, S=GW.TS; let j=0; while(j<A.length-2&&S[j+1]<=s) j++; const a=A[j], b=A[j+1], f=Math.min(1,Math.max(0,(s-S[j])/Math.max(1e-6,S[j+1]-S[j])));
   let nx=a.nx+(b.nx-a.nx)*f, nz=a.nz+(b.nz-a.nz)*f; const nl=Math.hypot(nx,nz)||1; nx/=nl; nz/=nl; const tx=b.x-a.x, tz=b.z-a.z, tl=Math.hypot(tx,tz)||1;
   return {x:a.x+(b.x-a.x)*f+nx*.0009,z:a.z+(b.z-a.z)*f+nz*.0009,nx,nz,tx:tx/tl,tz:tz/tl,j}; }
@@ -20464,13 +20466,13 @@ function gfCam(d,dt){ const s=GW.sub, H=GW.HB; let z=GF.cz, f=null;
   else if(s==='done'&&GW.piv){ z=.5; f=GW.piv.position.clone(); f.y-=.02; }
   else if(s!=='busy'){ z=0; }
   // a passing 'busy' (the sheet turning over, a placing tween) keeps the framing: a view that drifts under a held finger moves the grab
-  const cs=GF.cs=s==='busy'&&GF.cs?GF.cs:s, both=GW.stacked&&!GW.tpiv&&(cs==='squeeze'||cs==='glue'||cs==='dry'||cs==='place');   // the two faces one above the other
+  const cs=GF.cs=s==='busy'&&GF.cs?GF.cs:s, both=GW.stacked&&!GW.tpiv&&(cs==='cases'||cs==='peel'||cs==='flip'||cs==='squeeze'||cs==='glue'||cs==='dry'||cs==='place');   // the two faces one above the other
   if(both){ z=.12; const tg=placeTarget(); f=new T.Vector3(tg.x,0,(tg.z+GW.HOME.z)/2+.012); }
   const k=1-Math.exp(-dt*3.2); GF.cz+=(z-GF.cz)*k; if(f) GF.cf.lerp(f,k); else if(z===0) GF.cf.lerp(CAM0,k);
   const look=CAM0.clone().lerp(GF.cf,Math.min(1,GF.cz*1.4)); GF.bk=(GF.bk||0)+((both?1:0)-(GF.bk||0))*k; if(GF.bk>.001){ const tg=placeTarget(); look.lerp(new T.Vector3(tg.x,0,(tg.z+GW.HOME.z)/2+.012),GF.bk); }
   const off=new T.Vector3(0,.68*d,.46*d).multiplyScalar(1-.42*GF.cz);
   if(GW.cam.aspect<1) look.z+=cs==='done'?.22*Math.min(1,GF.cz*2):GF.lz=(GF.lz??-.2)+((both?-.05:cs==='roll'||cs==='cut'||cs==='strip'?-.07:cs==='place'||cs==='dry'||cs==='glue'?-.13:-.2)-(GF.lz??-.2))*k;   // portrait: the bench sits mid-screen, and above the result card at the end
-  const pz=GW.cam.aspect<1?(cs==='roll'||cs==='cut'?.48:cs==='strip'?.45:cs==='flip'?.56:cs==='peel'?.72:both?.43:cs==='place'?.63:cs==='glue'?.82:cs==='dry'?.70:cs==='done'?.48:1):1; GF.pz=(GF.pz||1)+(pz-(GF.pz||1))*k; off.multiplyScalar(GF.pz);
+  const pz=GW.cam.aspect<1?(cs==='roll'||cs==='cut'?.48:cs==='strip'?.45:both?.43:cs==='flip'?.56:cs==='peel'?.72:cs==='place'?.63:cs==='glue'?.82:cs==='dry'?.70:cs==='done'?.48:1):1; GF.pz=(GF.pz||1)+(pz-(GF.pz||1))*k; off.multiplyScalar(GF.pz);
   const near=GW.cam.aspect>=1&&innerHeight<500&&(cs==='place'||cs==='squeeze'||cs==='glue'||cs==='dry')?.86:1; GF.nz=(GF.nz||1)+(near-(GF.nz||1))*k; off.multiplyScalar(GF.nz);   // a phone held sideways: the bat and sheet a size up under the finger
   // held upright there is no room for props that are not in use: they would sit cut off at the edges
   const tall=GW.cam.aspect<1, put=(o,hide)=>{ if(!o) return; if(hide){ if(o.visible){ o.visible=false; o.userData.put=true; } } else if(o.userData.put){ o.visible=true; o.userData.put=false; } };
@@ -20508,7 +20510,7 @@ function gfTick(dt){ const now=performance.now();
     if(pl>2){
       const ux=sx/pl, uy=sy/pl;
       // the arrow sits just ahead of the roll, off the rubber, pointing the way the roll is pulled
-      const c=screenOf(GW.tape.position), low=rc.height<520, mx=Math.max(90,Math.min(rc.width-90,c[0]-rc.left+(low?-78:ux*78))), under=el.querySelector('.gwmid').getBoundingClientRect().bottom-rc.top, my=Math.max(under+22,c[1]-rc.top+(low?24:uy*78));   // on a phone held sideways there is only text above the roll
+      const c=screenOf(GW.tape.position), low=rc.height<520, mx=Math.max(90,Math.min(rc.width-90,c[0]-rc.left+(low?-60:ux*78))), under=el.querySelector('.gwmid').getBoundingClientRect().bottom-rc.top, my=Math.max(under+22,c[1]-rc.top+(low?24:uy*78));   // on a phone held sideways there is only text above the roll
       const ang=(Math.atan2(sy,sx)*180/Math.PI).toFixed(1);
       GF.tapeHint.style.transform=`translate(${mx.toFixed(1)}px,${my.toFixed(1)}px)`;
       GF.tapeHint.style.setProperty('--ly',Math.round(uy<0&&!low&&my-(56+Math.abs(uy)*20)>under+8?-(56+Math.abs(uy)*20):24+Math.abs(uy)*34)+'px');
