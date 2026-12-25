@@ -8,7 +8,7 @@ await g.page.waitForTimeout(1500);
 const dur=await g.run(who=>{ window.__r0=renderer.render; renderer.render=()=>{}; if(who){ GEAR[1].ent='walk'; } G.phase='serveWait'; G.score=[0,0]; entPlay(); for(let i=0;i<5;i++) tick(); window.__T0=CLOCK; return [FIN.ph,ENT.W&&ENT.W.K.dur]; },who); console.log(JSON.stringify(dur));
 if(fps) ts=Array.from({length:Math.floor((dur[1]+(O.tail||0))*fps)},(_,i)=>i/fps);
 const dir=out+'.d'; execSync(`rm -rf ${dir}`); mkdirSync(dir,{recursive:true}); let i=0;
-for(const t of ts){ const u=await g.run(t=>{ while(CLOCK<__T0+t-1/60-1e-6){ CLOCK+=1/60; tick(); } renderer.render=__r0; CLOCK=__T0+t; tick(); const cv=document.createElement('canvas'); cv.width=renderer.domElement.width; cv.height=renderer.domElement.height; const x=cv.getContext('2d'); x.drawImage(renderer.domElement,0,0); if(FIN.cv&&!FIN.cv.hidden) x.drawImage(FIN.cv,0,0,cv.width,cv.height); renderer.render=()=>{}; return cv.toDataURL('image/jpeg',.9); },t);
+for(const t of ts){ const u=await g.run(t=>{ while(CLOCK<__T0+t-1/60-1e-6){ CLOCK+=1/60; tick(); } renderer.render=__r0; CLOCK=__T0+t; if(ENT.W) ENT.W.key=null; tick(); const cv=document.createElement('canvas'); cv.width=renderer.domElement.width; cv.height=renderer.domElement.height; const x=cv.getContext('2d'); x.drawImage(renderer.domElement,0,0); if(FIN.cv&&!FIN.cv.hidden) x.drawImage(FIN.cv,0,0,cv.width,cv.height); renderer.render=()=>{}; return cv.toDataURL('image/jpeg',.9); },t);
   writeFileSync(`${dir}/${String(i++).padStart(4,'0')}.jpg`,Buffer.from(u.split(',')[1],'base64')); }
 if(g.errors.length) console.log('ERR',g.errors.slice(0,3)); await app.close();
 if(strip) execSync(`ffmpeg -y -v error -i ${dir}/%04d.jpg -vf "tile=${cols}x${Math.ceil(ts.length/cols)}" -frames:v 1 -q:v 3 ${out}`);

@@ -35,7 +35,7 @@ test('nobody serves while it plays; not played with reduced effects or once the 
 });
 
 // measured within each shot: at a cut the camera and the ground under the feet both change
-for (const id of ['walk', 'calm']) test('the feet stay where they are put and never sink: ' + id, async () => {
+for (const id of ['walk', 'calm', 'photo', 'lamp', 'tunnel', 'floor']) test('the feet stay where they are put and never sink: ' + id, async () => {
   const r = await g.run(id => { W.own.push('acc:ent:' + id); GEAR[0].ent = id; const o = {}; for (const lefty of [false, true]) { players[0].setGearHand(lefty); __go(); const p = players[0], M = p.mc, K = EN[id], d = .025; let low = 9;
       const at = t => { M.t = t; p.pose(CLOCK, 0, 0); p.root.updateMatrixWorld(true); return [0, 1].map(i => { const q = p.root.getWorldQuaternion(new T.Quaternion()).multiply(M.foot[i]), b = p.root.localToWorld(M.an[i].clone()); return b.clone().add(new T.Vector3(0, -.07, .12).applyQuaternion(q)); }); };
       const cuts = [K.cut, K.cut2, K.cut3], shot = t => cuts.filter(c => t >= c).length, F = [], N = []; for (let t = 0; t < K.dur - .03; t += d) { F.push(at(t + .0005)); N.push(shot(t + .0005)); } let slip = 0; for (const i of [0, 1]) { let a = null; for (let k = 1; k < F.length; k++) { low = Math.min(low, F[k][i].y); if (N[k] !== N[k - 1]) { a = null; continue; } const dn = F[k][i].y < .025 && Math.abs(F[k][i].y - F[k - 1][i].y) < .003; if (!dn) { a = null; continue; } if (!a) a = F[k][i]; const s = Math.hypot(F[k][i].x - a.x, F[k][i].z - a.z); slip = Math.max(slip, s); } } o[lefty ? 'L' : 'R'] = { slip, low }; finEnd(); } players[0].setGearHand(false); return o; }, id);
@@ -44,13 +44,22 @@ for (const id of ['walk', 'calm']) test('the feet stay where they are put and ne
 });
 
 // a steady walk: the body goes forward evenly, hardly rises, and the knees bend straight ahead between hip and foot
-for (const id of ['walk', 'calm', 'crown', 'neon']) test('walks out without wobbling: ' + id, async () => {
+for (const id of ['walk', 'calm', 'crown', 'neon', 'photo', 'lamp', 'tunnel', 'floor']) test('walks out without wobbling: ' + id, async () => {
   const r = await g.run(id => { W.own.push('acc:ent:' + id); GEAR[0].ent = id; players[0].setGearHand(false); __go(); const p = players[0], M = p.mc, K = EN[id], z = [], y = []; let knee = 0, sway = 0;
     for (let t = .2; t < K.cut - .03; t += .05) { M.t = t; p.pose(CLOCK, 0, 0); z.push(M.P.z); y.push(M.P.y); sway = Math.max(sway, Math.abs(M.P.x));
       for (const i of [0, 1]) { const a = M.an[i], k = M.kn[i], h = (i ? -1 : 1) * .12; knee = Math.max(knee, Math.abs(k.x - (a.x + h) / 2)); } }
     finEnd(); const v = z.slice(1).map((q, i) => (q - z[i]) / .05); return { v: [Math.min(...v), Math.max(...v)], y: Math.max(...y) - Math.min(...y), sway, knee }; }, id);
   console.log(JSON.stringify(r));
   assert.ok(r.v[0] > .8 && r.v[1] < 1.35 * r.v[0], 'speed ' + r.v); assert.ok(r.y < .04, 'rises ' + r.y); assert.ok(r.sway < .03, 'sways ' + r.sway); assert.ok(r.knee < .09, 'knee ' + r.knee);
+});
+
+for (const id of ['photo', 'lamp', 'tunnel', 'floor']) test('the fitting room plays it without an error: ' + id, async () => {
+  const g = await open(app, { width: 1280, height: 720 });
+  await g.run((id) => { walInit(); openShop(); CS.cat = 'ent'; CS.sel = 'acc:ent:' + id; csRender(); csPreview(CS.sel); csDetail(); }, id);
+  let seen; for (let i = 0; i < 100 && !(seen && seen.on && seen.a > .3); i++) { await g.page.waitForTimeout(200); seen = await g.run((id) => ({ on: !!(PV.enCache[id] && PV.enCache[id].g.visible), a: PV.finW ? PV.finW.a : 0 }), id); }
+  assert.equal(seen.on, true); assert.ok(seen.a > .3);
+  assert.deepEqual(g.errors, []);
+  await g.page.close();
 });
 
 test('sold for ping, worn, translated, and shown to an opponent only if it is a real one', async () => {
