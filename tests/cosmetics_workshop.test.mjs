@@ -19,10 +19,10 @@ test('all inline <script> blocks in public/index.html parse cleanly', () => {
   assert.ok(count >= 1, 'Expected at least one inline script block');
 });
 
-test('ENT_SHOP and EN define all 4 entrance cinematics with unique theme IDs', () => {
+test('ENT_SHOP and EN define all 5 entrance cinematics with unique theme IDs', () => {
   const entBlock = html.match(/const ENT_SHOP=\{[\s\S]*?\n\};/);
   assert.ok(entBlock, 'ENT_SHOP object should exist');
-  for (const id of ['walk', 'crown', 'neon', 'eclipse']) {
+  for (const id of ['walk', 'calm', 'crown', 'neon', 'eclipse']) {
     hasRe(entBlock[0], new RegExp(`\\b${id}\\s*:\\s*\\{`), `ENT_SHOP should define entrance '${id}'`);
   }
   hasRe(html, /thId:0[\s\S]{0,600}thId:1[\s\S]{0,600}thId:2[\s\S]{0,600}thId:3/, 'EN should define thId 0..3');
@@ -36,7 +36,8 @@ test('ENT_SHOP and EN define all 4 entrance cinematics with unique theme IDs', (
   for (const body of glslBodies) {
     assert.ok(!/(?<!\$\{)EN_GZ\b/.test(body), `Uninterpolated EN_GZ found in GLSL body: ${body.slice(0, 120)}`);
   }
-  assert.ok(html.includes('kits/ent-walk-s.webp?v=1'), 'walk entrance card should keep its static thumbnail');
+  assert.ok(html.includes('kits/ent-${it.a.id}-s.webp?v=2'), 'entrances with recorded motion should keep a static thumbnail');
+  for (const id of ['walk', 'calm', 'lamp', 'tunnel', 'floor']) assert.ok(fs.existsSync(new URL(`../public/kits/ent-${id}-s.webp`, import.meta.url)), `${id} thumbnail file`);
 });
 
 test('pickRandomOwned never repeats immediately and gearForNet resolves random IDs', () => {
@@ -112,7 +113,7 @@ test('all 4 entrance cinematics pass strict full-body anatomy, leg kinematics, a
   const choreoMatch = html.match(/const EN_CHOREO=\{[\s\S]*?\n\};/);
   const lerpMatch = html.match(/function enLerpV\([^\n]+\}/);
   const sampleMatch = html.match(/function enChoreoSample\([\s\S]*?\n\}/);
-  const gaitMatch = html.match(/function enWalkGait\([\s\S]*?\n\}/);
+  const gaitMatch = html.match(/const EN_GAIT=[^\n]+\nfunction enWalkGait\([\s\S]*?\n\}/);
   const fbMatch = html.match(/function enFullBodySample\([\s\S]*?\n\}/);
   const walkMatch = html.match(/MOC\.walk=\{fps:40,cut:\[40, 65, 103\],n:160,w:49,d:'([^']+)'\};/);
   assert.ok(
