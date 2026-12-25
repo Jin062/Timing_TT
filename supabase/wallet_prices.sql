@@ -243,6 +243,7 @@ insert into public.tt_price(id,kind,price,free_tape) values
   ('acc:fin:moon','acc',7000,false),
   ('acc:fin:wall','acc',9000,false),
   ('acc:ent:walk','acc',7500,false),
+  ('acc:ent:calm','acc',2500,false),
   ('acc:ent:crown','acc',6000,false),
   ('acc:ent:neon','acc',8000,false),
   ('acc:ent:eclipse','acc',9500,false),

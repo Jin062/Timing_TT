@@ -35,10 +35,10 @@ test('nobody serves while it plays; not played with reduced effects or once the 
 });
 
 // measured within each shot: at a cut the camera and the ground under the feet both change
-test('the feet stay where they are put and never sink', async () => {
-  const r = await g.run(() => { __own(true); const o = {}; for (const lefty of [false, true]) { players[0].setGearHand(lefty); __go(); const p = players[0], M = p.mc, K = EN.walk, d = .025; let low = 9;
+for (const id of ['walk', 'calm']) test('the feet stay where they are put and never sink: ' + id, async () => {
+  const r = await g.run(id => { W.own.push('acc:ent:' + id); GEAR[0].ent = id; const o = {}; for (const lefty of [false, true]) { players[0].setGearHand(lefty); __go(); const p = players[0], M = p.mc, K = EN[id], d = .025; let low = 9;
       const at = t => { M.t = t; p.pose(CLOCK, 0, 0); p.root.updateMatrixWorld(true); return [0, 1].map(i => { const q = p.root.getWorldQuaternion(new T.Quaternion()).multiply(M.foot[i]), b = p.root.localToWorld(M.an[i].clone()); return b.clone().add(new T.Vector3(0, -.07, .12).applyQuaternion(q)); }); };
-      const cuts = [K.cut, K.cut2, K.cut3], shot = t => cuts.filter(c => t >= c).length, F = [], N = []; for (let t = 0; t < K.dur - .03; t += d) { F.push(at(t + .0005)); N.push(shot(t + .0005)); } let slip = 0; for (const i of [0, 1]) { let a = null; for (let k = 1; k < F.length; k++) { low = Math.min(low, F[k][i].y); if (N[k] !== N[k - 1]) { a = null; continue; } const dn = F[k][i].y < .025 && Math.abs(F[k][i].y - F[k - 1][i].y) < .003; if (!dn) { a = null; continue; } if (!a) a = F[k][i]; const s = Math.hypot(F[k][i].x - a.x, F[k][i].z - a.z); slip = Math.max(slip, s); } } o[lefty ? 'L' : 'R'] = { slip, low }; finEnd(); } players[0].setGearHand(false); return o; });
+      const cuts = [K.cut, K.cut2, K.cut3], shot = t => cuts.filter(c => t >= c).length, F = [], N = []; for (let t = 0; t < K.dur - .03; t += d) { F.push(at(t + .0005)); N.push(shot(t + .0005)); } let slip = 0; for (const i of [0, 1]) { let a = null; for (let k = 1; k < F.length; k++) { low = Math.min(low, F[k][i].y); if (N[k] !== N[k - 1]) { a = null; continue; } const dn = F[k][i].y < .025 && Math.abs(F[k][i].y - F[k - 1][i].y) < .003; if (!dn) { a = null; continue; } if (!a) a = F[k][i]; const s = Math.hypot(F[k][i].x - a.x, F[k][i].z - a.z); slip = Math.max(slip, s); } } o[lefty ? 'L' : 'R'] = { slip, low }; finEnd(); } players[0].setGearHand(false); return o; }, id);
   console.log(JSON.stringify(r));
   for (const k of ['R', 'L']) { assert.ok(r[k].slip <= .03, k + ' feet ' + r[k].slip); assert.ok(r[k].low >= -.02, k + ' floor ' + r[k].low); }
 });
