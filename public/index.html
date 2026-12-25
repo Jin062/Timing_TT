@@ -366,7 +366,7 @@ html.portal-poki #lgClaim{background:linear-gradient(180deg,#5ee07a,#2fb457);col
 </style><style id="ofPrevCss">
 #gear .ofgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 #gear .ofitem .ofvis.wide{height:84px}
-#gear .ofitem .ofvis img{width:136px;height:82px;border-radius:6px}
+#gear .ofitem .ofpic{display:block;width:136px;height:82px;border-radius:6px}
 </style><style id="gearUxCss">
 #gear .pvhint{top:8px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:92%;padding:3px 12px;border-radius:999px;background:rgba(8,12,28,.66);transition:opacity .5s}
 #gear .pv.used .pvhint{opacity:0}
@@ -379,7 +379,7 @@ html.portal-poki #lgClaim{background:linear-gradient(180deg,#5ee07a,#2fb457);col
 #gear #hairRow{display:block}
 #gear #hairRow .hrTitle{font-weight:700;margin:0 0 8px 2px}
 #gear #hairRow .ofgrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));padding-right:6px}
-#gear #hairRow .ofitem .ofvis img{width:104px;height:64px;border-radius:6px}
+#gear #hairRow .ofitem .ofpic{width:104px;height:62px}
 #gear:not(.stylemode) .gearside .pv{min-height:200px}
 </style>
 <style id="tourCss2">
@@ -2087,9 +2087,16 @@ html:root body #gear button.item.lkc[aria-pressed="true"]{border-color:var(--bal
 #gear .lkc .lkpic img{width:auto;height:92%;max-width:92%;object-fit:contain;grid-row:auto;border-radius:0}
 #gear .lkc.lkfull .lkpic img,#gear .lkc.lkmix .lkpic img{width:100%;height:100%;max-width:none;object-fit:cover;min-width:0;min-height:0}
 #gear .lkscene .lkpic{aspect-ratio:1/1}
-#gear .lkc.lkme .lkpic img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 30%}
+#gear .lkc.lkme .lkpic img{width:100%;height:100%;max-width:none;object-fit:cover}
 #gear .lkc.lkmix .lkpic{grid-template:1fr 1fr/1fr 1fr;gap:2px}#gear .lkc.lkmix.n2 .lkpic,#gear .lkc.lkmix.n3 .lkpic{grid-template:1fr/repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column}
 #gear .lkc b{padding:8px 10px 0;font-size:13px;line-height:1.3;word-break:keep-all}
+#gear .lkseg{display:flex;gap:4px;padding:4px;margin:0 0 8px;border-radius:12px;background:rgba(0,0,0,.28);width:fit-content;max-width:100%}
+html:root body #gear button.lksegb{font:inherit;font-size:13px;font-weight:700;color:var(--chalk);padding:7px 14px;border:0;border-radius:9px;background:none;cursor:pointer}
+html:root body #gear button.lksegb[aria-pressed="true"]{background:rgba(255,255,255,.16);color:#fff}
+#gear .lksegb small{margin-left:6px;font-size:11px;font-weight:600;opacity:.65}
+#gear .lkdesc{margin:0 2px 8px;font-size:12.5px;line-height:1.5;color:var(--muted)}#gear .lkdesc b{color:var(--chalk);margin-right:4px}
+#gear .lkballs{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}#gear .lkballs .lkc b{font-size:12px;text-align:center;padding:7px 4px 0}#gear .lkc.lkball .lkpic{border-bottom-width:1px}#gear .lkc.lkball .lkpic img{height:76%}
+#gear .lkc .lkpic svg{width:60%;height:auto}#gear .lkc .lkpic .trailprev{width:48px;height:48px;background:none;transform:scale(1.7);grid-row:auto}
 #gear .lkc small{padding:3px 10px 0;font-size:11px;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #gear .lkc .k2rar{position:absolute;right:6px;top:6px;padding:2px 8px;border-radius:999px;background:var(--rc);color:#120d22;font-size:10px;font-weight:900;letter-spacing:.02em}
 #gear .lkc.r-legend .k2rar{background:linear-gradient(90deg,#ffb43a,#ff7a1a)}
@@ -3010,6 +3017,7 @@ body.finale header,body.finale .board,body.finale .pads,body.finale #stage>*:not
           <div class="colorrow" id="colBH"></div>
           <small style="color:var(--muted);font-size:11px;line-height:1.5">규정상 한 면은 반드시 검정이고, 다른 면은 빨강 또는 허용된 컬러(파랑·초록·분홍·보라)예요. 컬러는 그 색으로 출시된 러버에만 열려요.</small>
           <div class="colorrow" id="hdlRow" role="group" aria-label="핸들 모양"></div>
+          <div class="lkseg" id="tapeSeg"></div>
           <div class="colorrow decorow" id="edgeRow" role="group" aria-label="엣지 테이프"></div>
           <div class="colorrow decorow" id="gripRow" role="group" aria-label="그립 테이프"></div>
           </div><div class="gpanel" id="gpChar" hidden>
@@ -19034,14 +19042,17 @@ function gcImg(x){ let src='', rc='#8a97ba'; try{ const it=csItem(x.id); src=csT
 #gearItems.gcards .item .nums b{font-weight:700;color:#dfe6ff;font-size:12px}
 #gearItems.gcards .item .rkln{order:4;margin:6px 10px 0;padding-top:6px;border-top:1px solid rgba(255,255,255,.08)}
 #gearItems.gcards .item .swatches{display:none}
-#edgeRow,#gripRow{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;align-items:stretch;margin:6px 0 10px;padding:12px;background:rgba(16,20,29,.92);border:1px solid rgba(255,255,255,.12);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#edgeRow,#gripRow{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;align-items:stretch;margin:0 0 10px;padding:0 2px 6px}
 #edgeRow[hidden],#gripRow[hidden]{display:none!important}
-#edgeRow .tpt,#gripRow .tpt{grid-column:1/-1;font-size:12px;letter-spacing:.06em;color:rgba(255,255,255,.55);font-weight:600;margin:0 6px 6px}
-html:root body #gear #edgeRow button.chip.deco,html:root body #gear #gripRow button.chip.deco{display:flex;align-items:center;justify-content:flex-start;gap:10px;height:34px;margin:0;padding:0 10px;border-radius:9px!important;border:1px solid transparent!important;background:none!important;box-shadow:none!important;color:rgba(255,255,255,.86);font-size:13.5px;font-weight:500;text-align:left;transform:none}
-html:root body #gear #edgeRow button.chip.deco:hover,html:root body #gear #gripRow button.chip.deco:hover{background:rgba(255,255,255,.07)!important}
-html:root body #gear #edgeRow button.chip.deco[aria-pressed="true"],html:root body #gear #gripRow button.chip.deco[aria-pressed="true"]{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.28)!important;color:#fff}
-#edgeRow .chip.deco img,#gripRow .chip.deco img{display:block;margin:0}
-#edgeRow .chip.deco .ofsw,#gripRow .chip.deco .ofsw{width:24px;height:10px;border-radius:3px;flex:none;margin:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+#edgeRow .tpnote,#gripRow .tpnote{grid-column:1/-1;font-size:11.5px;color:rgba(255,255,255,.5)}
+#edgeRow .tpt,#gripRow .tpt{grid-column:1/-1;font-size:13px;color:var(--chalk);font-weight:700;margin:6px 0 0}
+#edgeRow .tpt i,#gripRow .tpt i{font-style:normal;font-size:11px;font-weight:600;margin-left:4px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.12)}
+html:root body #gear #edgeRow button.chip.deco,html:root body #gear #gripRow button.chip.deco{position:relative;display:grid;grid-template:26px 1fr/minmax(0,1fr) auto;align-items:center;gap:7px 6px;height:auto;min-height:66px;margin:0;padding:8px;border-radius:10px!important;border:1px solid rgba(255,255,255,.1)!important;background:rgba(255,255,255,.035)!important;box-shadow:none!important;color:rgba(255,255,255,.9);font-size:12.5px;font-weight:600;line-height:1.25;text-align:left;white-space:normal;transform:none}
+html:root body #gear #edgeRow button.chip.deco:hover,html:root body #gear #gripRow button.chip.deco:hover{background:rgba(255,255,255,.08)!important}
+html:root body #gear #edgeRow button.chip.deco[aria-pressed="true"],html:root body #gear #gripRow button.chip.deco[aria-pressed="true"]{border-color:var(--ball)!important;box-shadow:0 0 0 1px var(--ball)!important;color:#fff}
+#gear .deco .tpsw{grid-column:1/-1;display:block;width:100%;height:26px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 8px 8px -6px rgba(255,255,255,.3),inset 0 -8px 8px -6px rgba(0,0,0,.35)}
+#gear .deco .tpsw.none{box-shadow:none;border:1.5px dashed rgba(255,255,255,.35)}
+#gear .deco .tpnm{min-width:0;word-break:keep-all;overflow-wrap:anywhere}#gear .deco .tpnm img{display:block;margin:0;max-width:100%}
 #gearItems.gcards .item.locked .gimg img{filter:grayscale(.8) brightness(.7)}
 `; document.head.appendChild(st); }
 // ---- rubber sheets and assembled rackets (1.4.230, patch_racks) ----
@@ -21201,19 +21212,25 @@ function ballPreview(id){
   x.fillStyle=gr; x.fillRect(0,0,96,96); x.restore();
   return ballPrevs[id]=c.toDataURL();
 }
+let ballSub='ball', tapeSub='edge';
+const lkSeg=(attr,cur,L)=>L.map(([v,l,n])=>`<button type="button" class="lksegb" data-${attr}="${v}" aria-pressed="${v===cur}">${trS(l)}<small>${n}</small></button>`).join('');
 function renderBallTab(g){
-  const tr=trailTag;
-  const lockTxt=x=>{ const a=ACH_BY[x.reward]; return a?`🔒 ${trS(a&&a[7]?'주간 도전':'도전 과제')}: ${!achGot(x.reward)?'???':trS(a[2])}`:''; };   // a hidden achievement keeps its secret here too
-  const rB=b=>{ const ok=achGot(b.reward); return `<button class="item ballitem${ok?'':' locked'}" data-ball="${b.id}" aria-pressed="${g.ball===b.id}" ${ok?'':'disabled'}>${ok?`<img src="${ballPreview(b.id)}" alt="" width="48" height="48">`:`<span class="silh"><img src="${ballPreview(b.id)}" alt="" width="48" height="48"><i>?</i></span>`}<b>${ok?b.name:'???'}</b><small>${ok?b.desc:lockTxt(b)}</small></button>`; };
-  const rT=t=>{ const ok=achGot(t.reward); return `<button class="item ballitem${ok?'':' locked'}" data-trail="${t.id}" aria-pressed="${g.trail===t.id}" ${ok?'':'disabled'}>${ok?tr(t):`<span class="silh">${tr({id:'basic',css:'#fff'})}<i>?</i></span>`}<b>${ok?t.name:'???'}</b><small>${ok?t.desc:lockTxt(t)}</small></button>`; };
-  const rwB=BALLS.filter(b=>b.reward&&achGot(b.reward)), rwT=TRAILS.filter(t=>t.reward&&achGot(t.reward)), buyT=TRAILS.filter(t=>!t.reward&&(!t.price||trailOwn(t)));   // only what is unlocked (1.4.105)
-  $('gearItems').innerHTML=(rwB.length||rwT.length?`<h4 class="itemhead rewardh">🎁 보상 아이템</h4><div class="ballgrid">${rwB.map(rB).join('')}${rwT.map(rT).join('')}</div>`:'')+`
-    <h4 class="itemhead">공</h4><div class="ballgrid">${BALLS.filter(b=>ballOpen(b)&&!b.reward).map(b=>`<button class="item ballitem" data-ball="${b.id}" aria-pressed="${g.ball===b.id}"><img src="${ballPreview(b.id)}" alt="" width="48" height="48"><b>${b.name}</b><small>${b.desc}</small></button>`).join('')}</div>
-    <p class="typenote">스토리 모드에서는 단계마다 정해진 공을 쓰고, 그 단계에 도달하면 그 공을 여기서도 고를 수 있어요. 모든 공에는 회전을 읽을 수 있는 진한 띠가 하나씩 들어 있어요. 한 점을 치르는 동안은 <b>서브하는 사람의 공</b>을 써요.</p>
-    <h4 class="itemhead">꼬리 효과</h4><div class="ballgrid">${buyT.map(t=>`<button class="item ballitem" data-trail="${t.id}" aria-pressed="${g.trail===t.id}">${tr(t)}<b>${t.name}</b><small>${t.desc}</small></button>`).join('')}</div>
-    ${Object.keys(HFX).some(id=>accOwn({key:'hfx',id,price:HFX[id].price}))?`<h4 class="itemhead">타격 효과</h4><div class="ballgrid">${[['std','기본','동그란 고리예요.']].concat(Object.keys(HFX).filter(id=>PREVIEW_UNLOCK_ALL||accOwn({key:'hfx',id,price:HFX[id].price})).map(id=>[id,HFX[id].name,HFX[id].desc])).map(([id,n,d])=>`<button class="item ballitem" data-hfx="${id}" aria-pressed="${(HFX[g.hfx]?g.hfx:'std')===id}">${id==='std'?'':`<img class="trpic" src="${hfxPic(id)}" alt="" width="48" height="48">`}<b>${n}</b><small>${d}</small></button>`).join('')}</div>`:''}
-    <p class="typenote">꼬리는 <b>내가 친 공</b>에 붙어요. 컴퓨터 대전에서는 꼬리 색이 회전을 알려 줘서 모양만 바뀌고, 사람과 하는 대전에서는 색까지 바뀌어요. 노란색은 찬스볼 표시라 꼬리 색으로 쓰지 않아요.</p>`;
+  const ord=Object.keys(K2RAR), byRar=(a,b)=>ord.indexOf(b.rar)-ord.indexOf(a.rar);   // what has no rarity comes last
+  const balls=BALLS.filter(b=>ballOpen(b)&&achGot(b.reward)), trails=TRAILS.filter(t=>achGot(t.reward)&&(!t.price||trailOwn(t)));
+  const std={id:'std',name:'기본',desc:'동그란 고리예요.'}, hfx=Object.keys(HFX).filter(id=>accOwn({key:'hfx',id,price:HFX[id].price})).map(id=>({id,...HFX[id]}));
+  if(ballSub==='hfx'&&!hfx.length) ballSub='ball';
+  const ring=`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="14" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/><circle cx="24" cy="24" r="5" fill="#fff"/></svg>`;
+  const V={ball:{L:balls,cur:BALL_BY[g.ball]?g.ball:balls[0].id,pic:b=>`<img src="${ballPreview(b.id)}" alt="">`,cls:'lkball',
+      note:'모든 공에는 회전을 읽을 수 있는 진한 띠가 하나씩 들어 있어요. 한 점을 치르는 동안은 서브하는 사람의 공을 써요.'},
+    trail:{L:[TRAILS[0],...trails.filter(t=>t!==TRAILS[0]).sort(byRar)],cur:g.trail||'basic',pic:trailTag,cls:'lkfull',
+      note:'꼬리는 내가 친 공에 붙어요. 컴퓨터 대전에서는 꼬리 색이 회전을 알려 줘서 모양만 바뀌어요.'},
+    hfx:{L:[std,...hfx.sort(byRar)],cur:HFX[g.hfx]?g.hfx:'std',pic:x=>x.id==='std'?ring:`<img src="${hfxPic(x.id)}" alt="">`,cls:'lkfull',note:''}}[ballSub];
+  const on=V.L.find(x=>x.id===V.cur)||V.L[0];
+  $('gearItems').innerHTML=`<div class="lkseg">${lkSeg('ballsub',ballSub,[['ball','공',balls.length],['trail','꼬리 효과',trails.length],...(hfx.length?[['hfx','타격 효과',hfx.length+1]]:[])])}</div>`+
+    `<p class="lkdesc"><b>${trS(on.name)}</b> ${trS(on.desc)}</p><div class="ballgrid lkgrid${ballSub==='ball'?' lkballs':''}">${V.L.map(x=>lkCard('data-'+ballSub,x.id,trS(x.name),x===on,V.pic(x),x.rar,V.cls)).join('')}</div>`+
+    (V.note?`<p class="typenote">${trS(V.note)}</p>`:'');
 }
+$('gearItems').addEventListener('click',e=>{ const b=e.target.closest('[data-ballsub]'); if(!b) return; e.stopImmediatePropagation(); ballSub=b.dataset.ballsub; PV.sw=null; PV.trSel=null; renderGear(); },true);
 const kitPrevs={};
 function kitPreview(k){
   if(kitPrevs[k.id]) return kitPrevs[k.id]; if(k.v2) return kitPrevs[k.id]=kitThumb2(k,240,256);
@@ -21232,14 +21249,14 @@ function kitPreview(k){
 function lkPic(kind,id){ return csThumb({id:'acc:'+kind+':'+id,type:'acc',cat:kind,a:{id}}); }
 // pictures that have to be drawn come in one by one after the tab is up, so opening it never stalls
 const lkLate=key=>`<img src="${CS_BLANK}" data-lk="${key}" alt="">`;
-function lkFill(g){ const im=document.querySelector('#gearItems img[data-lk]'); if(!im) return; const [kind,id]=im.dataset.lk.split(':'); im.removeAttribute('data-lk');
-  try{ const u=kind==='me'?portraitOf({g,kit:KIT_BY[g.kit]||KITS[0],num:KIT_NUM[gearWho],name:'',look:null,style:null,side:0,...(id==='fin'?{cele:'fist'}:{})}):lkPic(kind,id); if(u) im.src=u; }catch(e){}
-  setTimeout(()=>lkFill(g),0); }
+function lkFill(){ const im=document.querySelector('#gearItems img[data-lk]'); if(!im) return; const [kind,id]=im.dataset.lk.split(':'); im.removeAttribute('data-lk');
+  try{ im.src=lkPic(kind,id); }catch(e){}
+  setTimeout(lkFill,0); }
 function lkCard(attr,id,name,on,pic,rar,cls=''){ const R=rar&&K2RAR[rar];
   return `<button class="item ballitem lkc${R?' r-'+rar:''}${cls?' '+cls:''}" ${attr}="${id}" aria-pressed="${on}"${R?` style="--rc:${R[1]}"`:''}><span class="lkpic">${pic}</span>${R?`<span class="k2rar">${trS(R[0])}</span>`:''}<b>${name}</b></button>`; }
 function lkShow(kind,shop,g,title,note){ const own=ownedCosIds(kind), img=u=>u?`<img src="${u}" alt="" loading="lazy">`:'', cur=shop[g[kind]]||g[kind]==='random'?g[kind]:'';
   const ord=Object.keys(K2RAR), list=own.slice().sort((a,b)=>ord.indexOf(shop[b].rar)-ord.indexOf(shop[a].rar));
-  return `<h4 class="itemhead">${trS(title)} <small class="posenote">${trS(note)}</small></h4><div class="ballgrid lkgrid lkscene">${lkCard('data-'+kind,'',trS('기본'),!cur,lkLate('me:'+kind),null,'lkme')}`+
+  return `<h4 class="itemhead">${trS(title)} <small class="posenote">${trS(note)}</small></h4><div class="ballgrid lkgrid lkscene">${lkCard('data-'+kind,'',trS('기본'),!cur,img(`kits/${kind}-none-s.webp?v=1`),null,'lkme')}`+
     (own.length>=2?lkCard('data-'+kind,'random',trS('보유 연출 랜덤'),cur==='random',list.slice(0,4).map(id=>img(lkPic(kind,id))).join(''),null,'lkmix n'+Math.min(4,own.length)):'')+
     list.map(id=>lkCard('data-'+kind,id,trS(shop[id].name),cur===id,img(lkPic(kind,id)),shop[id].rar,'lkfull')).join('')+`</div>`; }
 function lkSkins(kind,map,ids,g,title,note){ return `<h4 class="itemhead">${trS(title)} <small class="posenote">${trS(note)}</small></h4><div class="ballgrid lkgrid">${ids.map(id=>lkCard('data-'+kind,id,trS(map[id].name),(map[g[kind]]?g[kind]:'std')===id,CS.thumbs['acc:'+kind+':'+id]?`<img src="${lkPic(kind,id)}" alt="">`:lkLate(kind+':'+id),map[id].rar)).join('')}</div>`; }
@@ -21258,42 +21275,28 @@ function renderPoseTab(g){
     lkSkins('arena',ARENA_SKINS,ownArn,g,'코트 스킨','테이블 · 프레임')+
     lkSkins('banner',BANNERS,ownBan,g,'매치 배너','스코어보드 · 프로필')+
     `<p class="typenote">${trS('입장 연출·승리 세리머니·타구음·코트 스킨·배너는 상점에서 더 살 수 있어요.')}</p>`;
-  setTimeout(()=>lkFill(g),0);
+  setTimeout(lkFill,0);
 }
 
 // ---------- outfit tab (1.4.164): collar / shorts / socks / shoes / headband / wristbands as picture cards ----------
-const OFP={};
+// fixed pictures, drawn once by tools/outfit_pics.mjs: what you wear does not change them, so nothing is rendered while you choose
+const OF_V=1;
+const OF_SHEET={"hair":["short","buzz","twoblock","part","pony","bun","bob"],"band":["kit","white","black","none","red","blue","neon","pink","gold","b-rainbow","b-check","b-flame","b-stars","b-stripe","b-dots","b-camo","b-tennis","b-wave","b-leopard","b-galaxy","b-tri","b-heart","g-knot","g-visor","g-bandana","g-cap","g-h-cat","g-h-bucket","g-h-ronin","g-h-pilot","g-h-halo","g-h-bear"],"shorts":["kit","#14161c","#1d2a4e","#f2f4f7","#c8202f","#5b6270","#1f8a6a","#6d4bc4","#e8b81e","s-side","s-fade","s-camo","s-check","s-flame","s-tropic","s-stripe","s-galaxy","s-wave","s-splash","s-court","s-racer","g-layer","g-tidal","g-wedge","g-wing","g-s-cat","g-s-bucket","g-s-ronin","g-s-pilot","g-s-halo","g-s-bear"],"socks":["kit","k-tube","k-navy","k-neon","k-black","k-argyle","k-dots","k-sunset","k-rainbow","k-ball","k-camo","g-chev","g-tide","g-trail","g-aero","g-k-cat","g-k-bucket","g-k-ronin","g-k-pilot","g-k-halo","g-k-bear"],"shoes":["classic","white","black","red","blue","neon","gold","pink","mint","purple","orange","blackgold","cloud","checker","camo","flame","ice","retro","aurora","marble","splash","court","holo","g-high","g-slip","g-strap","g-racer","g-cat","g-bucket","g-ronin","g-pilot","g-halo","g-bear"]};
+function ofPic(key,id){ const L=OF_SHEET[key], n=L?L.indexOf(id):-1; if(n<0) return ''; const R=Math.ceil(L.length/8);
+  return `<i class="ofpic" style="background:url(kits/of-${key}.webp?v=${OF_V}) ${(n%8)/7*100}% ${R>1?Math.floor(n/8)/(R-1)*100:0}%/800% ${R*100}% no-repeat"></i>`; }
 function ofShirtSvg(id,c){ const body='M10,18 L25,8 L35,8 L50,18 L57,32 L47,36 L45,30 L45,60 L15,60 L15,30 L13,36 L3,32 Z';
   const neck={crew:'<path d="M25,8 Q30,20 35,8 Z" fill="#11131a"/><path d="M24,8 Q30,22 36,8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
     v:'<path d="M25,8 L30,24 L35,8 Z" fill="#11131a"/><path d="M24,8 L30,25 L36,8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>',
     polo:'<path d="M26,8 L30,18 L34,8 Z" fill="#11131a"/><path d="M22,9 L30,19 L27,10 Z M38,9 L30,19 L33,10 Z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><path d="M30,19 L30,30" stroke="#fff" stroke-width="1.6"/>',
     stand:'<path d="M25,8 Q30,13 35,8 L35,13 Q30,18 25,13 Z" fill="#fff"/>'}[id]||'';
   return `<svg viewBox="0 0 60 64" width="64" height="68" aria-hidden="true"><path d="${body}" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="1.2" stroke-linejoin="round"/>${neck}</svg>`; }
-function ofShortsSvg(c){ return `<svg viewBox="0 0 60 64" width="64" height="68" aria-hidden="true"><path d="M10,12 L50,12 L53,56 L34,56 L30,32 L26,56 L7,56 Z" fill="${c}" stroke="rgba(255,255,255,.35)" stroke-width="1.2" stroke-linejoin="round"/><path d="M10,17 L50,17" stroke="rgba(0,0,0,.28)" stroke-width="2"/></svg>`; }
-function ofSockSvg(c,len){ const top=len==='low'?34:len==='high'?6:20;
-  return `<svg viewBox="0 0 60 64" width="64" height="68" aria-hidden="true"><path d="M20,${top} L38,${top} L38,46 Q50,50 52,58 L52,60 L16,60 L16,54 Q20,50 20,44 Z" fill="${c}" stroke="rgba(255,255,255,.4)" stroke-width="1.2" stroke-linejoin="round"/><path d="M20,${top+4} L38,${top+4}" stroke="rgba(0,0,0,.25)" stroke-width="2"/></svg>`; }
-function ofBandSvg(c,img){ const fill=img?`url(#pt)`:c;
-  return `<svg viewBox="0 0 60 64" width="64" height="68" aria-hidden="true"><defs>${img?`<pattern id="pt" width="60" height="64" patternUnits="userSpaceOnUse"><image href="${img}" x="0" y="20" width="60" height="22" preserveAspectRatio="none"/></pattern>`:''}</defs><path d="M6,22 Q30,14 54,22 L54,40 Q30,32 6,40 Z" fill="${fill}" stroke="rgba(255,255,255,.4)" stroke-width="1.2" stroke-linejoin="round"/></svg>`; }
 function ofWristSvg(n,c){ const one=`<rect x="0" y="0" width="22" height="16" rx="4" fill="${c}" stroke="rgba(255,255,255,.4)" stroke-width="1.2"/>`;
   return `<svg viewBox="0 0 60 64" width="64" height="68" aria-hidden="true">${n==='both'?`<g transform="translate(6,16)">${one}</g><g transform="translate(32,34)">${one}</g>`:`<g transform="translate(19,24)">${one}</g>`}</svg>`; }
 function renderOutfitTab(g){
   try{ if(PV.ath) PV.ath.vpose=null; }catch(e){}
-  const k=KIT_BY[g.kit]||KITS[0], o=outfitOf(g,k), acc=kitAcc(k), kc=k.base||(k.sl&&k.sl[0])||'#c9d0de';
-  const shoeImg=x=>{ const key=k.id+'|'+x.id; if(OFP[key]===undefined){ try{ OFP[key]=portraitOf({g:{...g,shoes:x.id},style:null,look:null,kit:k,num:KIT_NUM[gearWho],name:'',side:0,shoes:true}); }catch(e){ OFP[key]=null; } } return OFP[key]; };
-  const partImg=(part,key,x)=>{ const ck=part+'|'+k.id+'|'+g.body+'|'+(g.hair||'')+'|'+x.id; if(OFP[ck]===undefined){ try{ OFP[ck]=portraitOf({g:{...g,[key]:x.id},style:null,look:null,kit:k,num:KIT_NUM[gearWho],name:'',side:0,part}); }catch(e){ OFP[ck]=null; } } return OFP[ck]; };
-  const pimg=(part,key,x)=>{ const u=partImg(part,key,x); return u?`<img src="${u}" alt="" width="136" height="82" style="object-fit:cover">`:null; };
-  const vis=(key,x)=>{ if(key==='collar') return ofShirtSvg(x.id,kc);
-    if(key==='band'){ const r=pimg('head','band',x); if(r) return r; }
-    if(key==='shorts'){ const r=pimg('shorts','shorts',x); if(r) return r; }
-    if(key==='socks'){ const r=pimg('socks','socks',x); if(r) return r; }
-    if(key==='shorts') return ofShortsSvg(x.id==='kit'?k.shorts:(x.c||x.id));
-    if(key==='socks') return ofSockSvg(x.id==='kit'?k.band:x.id==='kitcol'?kc:(x.c||'#f3f4f7'),x.len||o.sockLen);
-    if(key==='shoes'){ const u=shoeImg(x); return u?`<img src="${u}" alt="" width="104" height="62" style="object-fit:contain">`:`<i class="ofsw" style="--c:${x.up};--c2:${x.flash==='kit'?acc:x.flash};width:34px;height:34px"></i>`; }
-    if(key==='band'){ if(x.id==='none') return `<svg viewBox="0 0 60 64" width="64" height="68" aria-hidden="true"><path d="M6,22 Q30,14 54,22 L54,40 Q30,32 6,40 Z" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="4 4"/></svg>`;
-      let img=null; try{ if(x.pat){ const t=bandTex(x); img=t&&t.image&&t.image.toDataURL?t.image.toDataURL('image/png'):null; } }catch(e){}
-      return ofBandSvg(x.id==='kit'?k.band:x.id==='white'?'#f4f5f8':x.id==='black'?'#17181d':(x.c||k.band),img); }
-    if(key==='wrist'){ if(x.id==='none') return `<svg viewBox="0 0 60 64" width="64" height="68" aria-hidden="true"><rect x="19" y="24" width="22" height="16" rx="4" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="4 4"/></svg>`; return ofWristSvg(x.id,k.band); }
-    return ''; };
+  const o=outfitOf(g,KIT_BY[g.kit]||KITS[0]), NEUTRAL='#e9edf5';
+  const vis=(key,x)=>key==='collar'?ofShirtSvg(x.id,NEUTRAL):key!=='wrist'?ofPic(key,x.id):
+    x.id==='none'?`<svg viewBox="0 0 60 64" width="64" height="68" aria-hidden="true"><rect x="19" y="24" width="22" height="16" rx="4" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="4 4"/></svg>`:ofWristSvg(x.id,NEUTRAL);
   const card=(key,x)=>`<button class="item ballitem kititem ofitem" data-of="${key}" data-v="${x.id}" aria-pressed="${o[key]===x.id}"><span class="ofvis${key==='shoes'||key==='band'||key==='shorts'||key==='socks'?' wide':''}">${vis(key,x)}</span><b>${x.name}</b></button>`;
   const sec=(label,key,show)=>show===false?'':`<h4 class="itemhead">${label}</h4><div class="ballgrid ofgrid">${OUTFIT[key].filter(x=>accOwn(x)).map(x=>card(key,x)).join('')}</div>`;
   $('gearItems').innerHTML=sec('헤어밴드','band')+sec('깃 모양','collar')+sec('반바지','shorts')+sec('양말','socks',OUTFIT.socks.some(x=>x.price&&accOwn(x)))+sec('신발','shoes')+sec('손목밴드','wrist',OUTFIT.wrist.some(x=>x.price&&accOwn(x)))
@@ -21609,15 +21612,18 @@ function renderGear(){
   const bd=handGear().body==='F'?'F':'M';
   $('bodyRow').innerHTML='캐릭터'+[['M','남자'],['F','여자']].map(([v,l])=>`<button class="chip" data-body="${v}" aria-pressed="${v===bd}">${l}</button>`).join('');
   { const hg=handGear(), hs=OUTFIT.hair.some(x=>x.id===hg.hair)?hg.hair:(bd==='F'?'pony':'short');
-    const kk=KIT_BY[editGear().kit]||KITS[gearWho], hairImg=x=>{ const ck='hair2|'+kk.id+'|'+bd+'|'+x.id; if(OFP[ck]===undefined){ try{ OFP[ck]=portraitOf({g:{...editGear(),hair:x.id,body:bd},style:null,look:null,kit:kk,num:KIT_NUM[gearWho],name:'',side:0,part:'hair'}); }catch(e){ OFP[ck]=null; } } return OFP[ck]; };
-    $('hairRow').innerHTML='<div class="hrTitle">머리 모양</div><div class="ofgrid">'+OUTFIT.hair.map(x=>{ const im=hairImg(x); return `<button class="item ofitem" data-hair="${x.id}" aria-pressed="${x.id===hs}"><span class="ofvis wide">${im?`<img src="${im}" alt="">`:''}</span><b>${x.name}</b></button>`; }).join('')+'</div>'; }
+    $('hairRow').innerHTML='<div class="hrTitle">머리 모양</div><div class="ofgrid">'+OUTFIT.hair.map(x=>{ return `<button class="item ofitem" data-hair="${x.id}" aria-pressed="${x.id===hs}"><span class="ofvis wide">${ofPic('hair',x.id)}</span><b>${x.name}</b></button>`; }).join('')+'</div>'; }
   $('handRow').innerHTML='주로 쓰는 손'+[['R','오른손'],['L','왼손']].map(([v,l])=>`<button class="chip" data-hand="${v}" aria-pressed="${v===hd}">${l}</button>`).join('');
   { const sp=bladeSpec(b), cur=handleOf(g); $('hdlRow').hidden=b.grip!=='sh';
     $('hdlRow').innerHTML='핸들'+['FL','ST','AN'].map(v=>{ const off=!sp.hd.includes(v); return `<button class="chip" data-hdl="${v}" aria-pressed="${v===cur}" ${off?'disabled title="이 블레이드는 이 핸들로 나오지 않아요"':''}>${HANDLE_NAME[v]}</button>`; }).join(''); }
-  { const deco=(key,label,list)=>{ const pv=tpMine()&&gearMode==='main'&&TP_PREV.blade===g.blade?TP_PREV[key]:null;
-      return `<b class="tpt">${trS(label)}${tpMine()?`<small class="tpnote">${trS('클릭하면 미리 보기 · 감기 버튼을 눌러야 1개씩 써요')}</small>`:''}</b>`+list.filter(x=>achGot(x.reward)).map(x=>{ const ok=achGot(x.reward), a=x.reward&&ACH_BY[x.reward], hid=!!a, isPrev=pv===x.id;
-      return `<button class="chip deco${isPrev?' tpprev':''}" data-deco="${key}" data-v="${x.id}" aria-pressed="${(g[key]||'none')===x.id}" ${ok?'':`disabled title="🔒 ${trS(a&&a[7]?'주간 도전':'도전 과제')}: ${hid?'???':trS(a[2])}"`}><i class="ofsw" style="--c:${ok?x.css:'#3a3f52'};background:${ok?x.css:'#3a3f52'}"></i>${ok?x.name:'🔒'}${tpBadge(key,x.id)}</button>`; }).join('')+tpBarHtml(key,g); };
-    $('edgeRow').innerHTML=deco('edge','엣지 테이프',EDGES); $('gripRow').innerHTML=deco('grip','그립 테이프',GRIPS); $('gripRow').hidden=jp; }
+  { const mine=tpMine(), k_=key=>key==='edge'?'e':'g', deco=(key,list)=>{ const pv=mine&&gearMode==='main'&&TP_PREV.blade===g.blade?TP_PREV[key]:null, cur=g[key]||'none', open=list.filter(x=>achGot(x.reward));
+      const card=x=>`<button class="chip deco${pv===x.id?' tpprev':''}" data-deco="${key}" data-v="${x.id}" aria-pressed="${cur===x.id}"><i class="tpsw${x.id==='none'?' none':''}" style="background:${x.id==='none'?'none':x.css}"></i><span class="tpnm">${x.brand?x.name:trS(x.name)}</span>${tpBadge(key,x.id)}</button>`;
+      if(!mine) return open.map(card).join('');
+      tpSync(); const have=open.filter(x=>x.id==='none'||x.id===cur||tpHave(k_(key),x.id)>0), buy=open.filter(x=>!have.includes(x)).sort((a,b)=>tpPrice(a)-tpPrice(b));   // what you can wrap now first, then what has to be bought
+      return `<small class="tpnote">${trS('클릭하면 미리 보기 · 감기 버튼을 눌러야 1개씩 써요')}</small><b class="tpt">${trS('보유 중')} <i>${have.length-1}</i></b>`+have.map(card).join('')+(buy.length?`<b class="tpt">${trS('사서 감기')} <i>${buy.length}</i></b>`+buy.map(card).join(''):'')+tpBarHtml(key,g); };
+    if(jp) tapeSub='edge'; const n=L=>L.filter(x=>x.id!=='none'&&achGot(x.reward)).length;
+    $('tapeSeg').innerHTML=lkSeg('tapesub',tapeSub,[['edge','엣지 테이프',n(EDGES)],...(jp?[]:[['grip','그립 테이프',n(GRIPS)]])]);
+    $('edgeRow').hidden=tapeSub!=='edge'; $('gripRow').hidden=tapeSub!=='grip'; $('edgeRow').innerHTML=deco('edge',EDGES); $('gripRow').innerHTML=deco('grip',GRIPS); }
   $('colFH').innerHTML=colorRow('fh',jp?'러버 색':'포핸드 색',g.fh,g.fhCol); $('colBH').innerHTML=colorRow('bh','백핸드 색',g.bh,g.bhCol); $('colBH').hidden=jp;
   const look=bladeLook(b);
   for(const [id,col,r] of [['ppF',RCOL[g.fhCol],f],['ppB',RCOL[g.bhCol],k]]){
@@ -21692,6 +21698,7 @@ $('bodyRow').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if
 $('hairRow').addEventListener('click',e=>{ const c=e.target.closest('[data-hair]'); if(!c) return; handGear().hair=c.dataset.hair; if(gearMode!=='story') editGear().hair=c.dataset.hair;
   PV.headUntil=performance.now()+3500; clearTimeout(PV.headT); PV.headT=setTimeout(()=>{ if(!$('gear').hidden) renderGear(); },3600); renderGear(); });
 $('handRow').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c) return; handGear().hand=c.dataset.hand; renderGear(); });
+$('tapeSeg').addEventListener('click',e=>{ const b=e.target.closest('[data-tapesub]'); if(!b) return; tapeSub=b.dataset.tapesub; tpPrevClear(); renderGear(); });
 ['edgeRow','gripRow'].forEach(id=>$(id).addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c||c.disabled) return; editGear()[c.dataset.deco]=c.dataset.v; renderGear(); }));
 $('hdlRow').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c||c.disabled) return; editGear().hd=c.dataset.hdl; renderGear(); });
 for(const id of ['colFH','colBH']) $(id).addEventListener('click',e=>{
@@ -24520,6 +24527,14 @@ Object.assign(I18N.en.t,{"한 줄기 조명": "A Single Lamp", "불 꺼진 연�
 Object.assign(I18N.ja.t,{"한 줄기 조명": "一筋の明かり", "불 꺼진 연습장에 전등 하나가 크게 흔들려요. 그 아래로 걸어 나와 라켓으로 전등을 멈춰 세우는 순간, 벽에 적힌 내 이름이 환해져요. 온라인에서는 상대 화면에도 나와요.": "明かりの消えた練習場で、電灯が一つだけ大きく揺れています。その下へ歩み出てラケットで電灯を止めた瞬間、壁に書かれた自分の名前が明るく照らされます。オンラインでは相手の画面にも流れます。", "선수 통로": "選手通路", "어두운 통로를 등 뒤에서 따라가다가 환한 경기장으로 한 번에 나가요. 관중 앞에서 라켓을 높이 들고, 내 이름이 큰 화면에 떠요. 온라인에서는 상대 화면에도 나와요.": "暗い通路を背中から追いかけ、明るい会場へひと続きで抜けます。観客の前でラケットを高く掲げると、大画面に自分の名前が映ります。オンラインでは相手の画面にも流れます。", "빛으로 그린 탁구대": "光で描く卓球台", "어두운 코트로 걸어 들어와 발을 힘껏 굴러요. 바닥에 퍼진 빛이 탁구대를 그려 내고, 그 탁구대가 내 이름과 함께 일어서요. 온라인에서는 상대 화면에도 나와요.": "暗いコートへ歩いて入り、力いっぱい足を踏み鳴らします。床に広がった光が卓球台を描き、自分の名前とともに立ち上がります。オンラインでは相手の画面にも流れます。"});
 Object.assign(I18N.zh.t,{"한 줄기 조명": "一束灯光", "불 꺼진 연습장에 전등 하나가 크게 흔들려요. 그 아래로 걸어 나와 라켓으로 전등을 멈춰 세우는 순간, 벽에 적힌 내 이름이 환해져요. 온라인에서는 상대 화면에도 나와요.": "熄灯的训练馆里，一盏吊灯大幅摇晃。你走到灯下，用球拍把灯停住的瞬间，墙上你的名字随之亮起。在线对战时对手也能看到。", "선수 통로": "球员通道", "어두운 통로를 등 뒤에서 따라가다가 환한 경기장으로 한 번에 나가요. 관중 앞에서 라켓을 높이 들고, 내 이름이 큰 화면에 떠요. 온라인에서는 상대 화면에도 나와요.": "镜头从身后跟随你穿过昏暗的通道，一口气走进明亮的赛场。你在观众面前高举球拍，名字出现在大屏幕上。在线对战时对手也能看到。", "빛으로 그린 탁구대": "光绘球台", "어두운 코트로 걸어 들어와 발을 힘껏 굴러요. 바닥에 퍼진 빛이 탁구대를 그려 내고, 그 탁구대가 내 이름과 함께 일어서요. 온라인에서는 상대 화면에도 나와요.": "你走进昏暗的球场，用力跺脚。在地面铺开的光画出一张球台，带着你的名字一起升起。在线对战时对手也能看到。"});
 Object.assign(I18N.zht.t,{"한 줄기 조명": "一束燈光", "불 꺼진 연습장에 전등 하나가 크게 흔들려요. 그 아래로 걸어 나와 라켓으로 전등을 멈춰 세우는 순간, 벽에 적힌 내 이름이 환해져요. 온라인에서는 상대 화면에도 나와요.": "熄燈的訓練館裡，一盞吊燈大幅搖晃。你走到燈下，用球拍把燈停住的瞬間，牆上你的名字隨之亮起。線上對戰時對手也能看到。", "선수 통로": "球員通道", "어두운 통로를 등 뒤에서 따라가다가 환한 경기장으로 한 번에 나가요. 관중 앞에서 라켓을 높이 들고, 내 이름이 큰 화면에 떠요. 온라인에서는 상대 화면에도 나와요.": "鏡頭從身後跟隨你穿過昏暗的通道，一口氣走進明亮的賽場。你在觀眾面前高舉球拍，名字出現在大螢幕上。線上對戰時對手也能看到。", "빛으로 그린 탁구대": "光繪球桌", "어두운 코트로 걸어 들어와 발을 힘껏 굴러요. 바닥에 퍼진 빛이 탁구대를 그려 내고, 그 탁구대가 내 이름과 함께 일어서요. 온라인에서는 상대 화면에도 나와요.": "你走進昏暗的球場，用力跺腳。在地面鋪開的光畫出一張球桌，帶著你的名字一起升起。線上對戰時對手也能看到。"});
+Object.assign(I18N.en.t,{"모든 공에는 회전을 읽을 수 있는 진한 띠가 하나씩 들어 있어요. 한 점을 치르는 동안은 서브하는 사람의 공을 써요.": "Every ball has one dark band so you can read its spin. Each point is played with the server's ball.", "꼬리는 내가 친 공에 붙어요. 컴퓨터 대전에서는 꼬리 색이 회전을 알려 줘서 모양만 바뀌어요.": "The trail follows the balls you hit. Against the computer its color shows the spin, so only the shape changes."});
+Object.assign(I18N.ja.t,{"모든 공에는 회전을 읽을 수 있는 진한 띠가 하나씩 들어 있어요. 한 점을 치르는 동안은 서브하는 사람의 공을 써요.": "どのボールにも回転を読むための濃い帯が1本入っています。1ポイントの間はサーブする人のボールを使います。", "꼬리는 내가 친 공에 붙어요. 컴퓨터 대전에서는 꼬리 색이 회전을 알려 줘서 모양만 바뀌어요.": "軌跡は自分が打ったボールに付きます。コンピューター戦では色が回転を示すため、形だけが変わります。"});
+Object.assign(I18N.zh.t,{"모든 공에는 회전을 읽을 수 있는 진한 띠가 하나씩 들어 있어요. 한 점을 치르는 동안은 서브하는 사람의 공을 써요.": "每个球都有一条深色带，方便看清旋转。每一分都使用发球方的球。", "꼬리는 내가 친 공에 붙어요. 컴퓨터 대전에서는 꼬리 색이 회전을 알려 줘서 모양만 바뀌어요.": "拖尾会跟随你击出的球。与电脑对战时，颜色表示旋转，因此只有形状会改变。"});
+Object.assign(I18N.zht.t,{"모든 공에는 회전을 읽을 수 있는 진한 띠가 하나씩 들어 있어요. 한 점을 치르는 동안은 서브하는 사람의 공을 써요.": "每顆球都有一條深色帶，方便看清旋轉。每一分都使用發球方的球。", "꼬리는 내가 친 공에 붙어요. 컴퓨터 대전에서는 꼬리 색이 회전을 알려 줘서 모양만 바뀌어요.": "拖尾會跟隨你擊出的球。與電腦對戰時，顏色表示旋轉，因此只有形狀會改變。"});
+I18N.en.t=Object.assign({"테이프 떼기": "Remove tape", "기존 테이프는 버려져요": "The current tape is thrown away", "1개 써서 감기": "Use 1 and wrap", "샴페인 골드": "Champagne Gold", "매트 카본": "Matte Carbon", "화이트 프로": "White Pro", "매트 블랙": "Matte Black", "로얄 블루": "Royal Blue", "네온 라임": "Neon Lime", "버건디 프로": "Burgundy Pro", "크림슨 라인": "Crimson Line", "클릭하면 미리 보기 · 감기 버튼을 눌러야 1개씩 써요": "Tap to preview. A tape is used only when you press the wrap button."},I18N.en.t);
+I18N.ja.t=Object.assign({"테이프 떼기": "テープをはがす", "기존 테이프는 버려져요": "今のテープは捨てられます", "1개 써서 감기": "1個使って巻く", "샴페인 골드": "シャンパンゴールド", "매트 카본": "マットカーボン", "화이트 프로": "ホワイトプロ", "매트 블랙": "マットブラック", "로얄 블루": "ロイヤルブルー", "네온 라임": "ネオンライム", "버건디 프로": "バーガンディプロ", "크림슨 라인": "クリムゾンライン", "클릭하면 미리 보기 · 감기 버튼을 눌러야 1개씩 써요": "タップでプレビュー。巻くボタンを押したときだけ1個使います。"},I18N.ja.t);
+I18N.zh.t=Object.assign({"테이프 떼기": "撕下胶带", "기존 테이프는 버려져요": "现有胶带会被丢弃", "1개 써서 감기": "使用1个缠上", "샴페인 골드": "香槟金", "매트 카본": "哑光碳纤", "화이트 프로": "纯白专业", "매트 블랙": "哑光黑", "로얄 블루": "皇家蓝", "네온 라임": "霓虹青柠", "버건디 프로": "勃艮第专业", "크림슨 라인": "绯红线条", "클릭하면 미리 보기 · 감기 버튼을 눌러야 1개씩 써요": "点击可预览，按下缠绕按钮才会使用1个。"},I18N.zh.t);
+I18N.zht.t=Object.assign({"테이프 떼기": "撕下膠帶", "기존 테이프는 버려져요": "現有膠帶會被丟棄", "1개 써서 감기": "使用1個纏上", "샴페인 골드": "香檳金", "매트 카본": "啞光碳纖", "화이트 프로": "純白專業", "매트 블랙": "啞光黑", "로얄 블루": "皇家藍", "네온 라임": "霓虹青檸", "버건디 프로": "勃根地專業", "크림슨 라인": "緋紅線條", "클릭하면 미리 보기 · 감기 버튼을 눌러야 1개씩 써요": "點擊可預覽，按下纏繞按鈕才會使用1個。"},I18N.zht.t);
 Object.assign(I18N.en.t,{"입장 연출": "Entrances", "빛 속에서 걸어 나오기": "Out of the Light", "문이 열리면 빛을 등지고 걸어 나와, 높이 뜬 공을 포핸드 스매시로 꽂고 주먹을 불끈 쥐어요. 내 이름이 전광판에 켜지고, 온라인에서는 상대 화면에도 나와요.": "The doors open and you walk out of the light, smash a high ball with your forehand and clench your fist. Your name lights up on the board, and online your opponent sees it too.", "담담한 등장": "Calm Arrival", "문이 열리면 조용히 걸어 나와 멈춰 서서 팔짱을 껴요. 폭죽도 스매시도 없는 가장 기본 입장이에요. 온라인에서는 상대 화면에도 나와요.": "The doors open, you walk out quietly, stop and fold your arms. The plainest entrance of all, with no fireworks and no smash. Online your opponent sees it too.", "보유 연출 랜덤": "Random Owned", "연출 미리보기 재생 중": "Playing cinematic preview", "실제 매치 미리보기 재생 중": "Playing match preview", "소리 켜기": "Sound On", "소리 끄기": "Sound Off", "다른 연출": "Shuffle", "경기를 시작할 때": "When a match starts", "상대가 입장 장면을 보고 있어요": "Your opponent is watching the entrance"});
 Object.assign(I18N.ja.t,{"입장 연출": "入場演出", "빛 속에서 걸어 나오기": "光の中から登場", "문이 열리면 빛을 등지고 걸어 나와, 높이 뜬 공을 포핸드 스매시로 꽂고 주먹을 불끈 쥐어요. 내 이름이 전광판에 켜지고, 온라인에서는 상대 화면에도 나와요.": "扉が開くと光を背に歩み出て、高く弾んだ球をフォアハンドスマッシュで決め、拳を握りしめます。電光掲示板に名前が灯り、オンラインでは相手の画面にも流れます。", "담담한 등장": "静かな登場", "문이 열리면 조용히 걸어 나와 멈춰 서서 팔짱을 껴요. 폭죽도 스매시도 없는 가장 기본 입장이에요. 온라인에서는 상대 화면에도 나와요.": "扉が開くと静かに歩み出て、立ち止まって腕を組みます。花火もスマッシュもない、いちばん基本の入場です。オンラインでは相手の画面にも流れます。", "보유 연출 랜덤": "所持演出ランダム", "연출 미리보기 재생 중": "演出プレビュー再生中", "실제 매치 미리보기 재생 중": "試合プレビュー再生中", "소리 켜기": "音声オン", "소리 끄기": "音声オフ", "다른 연출": "別の演出", "경기를 시작할 때": "試合が始まるとき", "상대가 입장 장면을 보고 있어요": "相手が入場シーンを見ています"});
 Object.assign(I18N.zh.t,{"입장 연출": "入场演出", "빛 속에서 걸어 나오기": "从光中走来", "문이 열리면 빛을 등지고 걸어 나와, 높이 뜬 공을 포핸드 스매시로 꽂고 주먹을 불끈 쥐어요. 내 이름이 전광판에 켜지고, 온라인에서는 상대 화면에도 나와요.": "大门打开，背对光芒走出，用正手扣杀打下高高弹起的球，再握紧拳头。你的名字会在电子屏亮起，在线对战时对手也能看到。", "담담한 등장": "从容登场", "문이 열리면 조용히 걸어 나와 멈춰 서서 팔짱을 껴요. 폭죽도 스매시도 없는 가장 기본 입장이에요. 온라인에서는 상대 화면에도 나와요.": "大门打开，安静地走出来，停下脚步，双臂交叉。没有烟花也没有扣杀，是最基本的入场。在线对战时对手也能看到。", "보유 연출 랜덤": "已拥有随机", "연출 미리보기 재생 중": "正在播放演出预览", "실제 매치 미리보기 재생 중": "正在播放实战预览", "소리 켜기": "开启声音", "소리 끄기": "关闭声音", "다른 연출": "换一个", "경기를 시작할 때": "比赛开始时", "상대가 입장 장면을 보고 있어요": "对手正在观看入场画面"});
