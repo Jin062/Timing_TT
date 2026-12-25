@@ -24923,7 +24923,7 @@ function tactTour(){ if(MT.on||!tactOn()||$('tactHud').hidden||!$('menu').hidden
   MT_STEPS=TACT_STEPS; MT.key='tt3d-tacttour'; MT.done=()=>{ if(CARD!=='pause') closePause(); }; mtourStart(); }
 let tactTourT=0;
 function tactTourMaybe(){ if(tactTourT<0||CLOCK!=null||MT.on) return;
-  if(G.phase!=='serveWait'||VS.on||!$('menu').hidden||PAUSE.at){ tactTourT=0; return; }
+  if(G.phase!=='serveWait'||VS.on||FIN.on||!$('menu').hidden||PAUSE.at){ tactTourT=0; return; }
   const t=performance.now(); if(!tactTourT){ tactTourT=t; return; } if(t-tactTourT<700) return;
   tactTourT=-1; let seen=true; try{ seen=!!localStorage.getItem('tt3d-tacttour'); }catch(e){} if(!seen) tactTour(); }
 $('tactQ').addEventListener('pointerdown',e=>e.stopPropagation());
