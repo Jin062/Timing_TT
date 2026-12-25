@@ -1,7 +1,7 @@
 // the shop pictures of the entrances, drawn by the game itself: node epic.mjs <out folder>
 import { start, open } from '../../tests/game/harness.mjs';
 import { writeFileSync } from 'node:fs'; import { execSync } from 'node:child_process'; import { tmpdir } from 'node:os';
-const out=process.argv[2], app=await start(), P=[['walk',2.16,'crop=1180:1180:860:210'],['calm',3.4,'crop=1400:1400:590:20'],['photo',3.0,'crop=1270:1270:1240:90'],['lamp',3.56,'crop=1270:1270:330:90'],['tunnel',3.5,'crop=1270:1270:1290:90'],['floor',3.4,'crop=1280:1280:640:90']].filter(q=>!process.argv[3]||process.argv[3].split(',').includes(q[0]));
+const out=process.argv[2], app=await start(), P=[['walk',2.16,'crop=1180:1180:860:210'],['calm',3.4,'crop=1400:1400:590:20'],['photo',3.0,'crop=1270:1270:1240:90'],['lamp',3.56,'crop=1270:1270:120:90'],['tunnel',3.5,'crop=1270:1270:1290:90'],['floor',3.4,'crop=1280:1280:640:90']].filter(q=>!process.argv[3]||process.argv[3].split(',').includes(q[0]));
 for(const [id,at,crop] of P){ const ctx=await app.browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:2,locale:'ko-KR'}), g=await open(app,{context:ctx,width:1280,height:720});
   await g.run(id=>{ __begin({mode:'cpu',lv:1}); __play(.3); SET.quality='high'; applySettings(); $('n0').textContent='나'; walInit(); window.__r=renderer.render; renderer.render=()=>{}; GEAR[0].ent=id; W.own.push('acc:ent:'+id); G.phase='serveWait'; G.score=[0,0]; applyKits(); renderer.setPixelRatio(2); entPlay(); for(let i=0;i<5;i++) tick(); window.__T0=CLOCK; },id);
   await g.page.waitForTimeout(700);
