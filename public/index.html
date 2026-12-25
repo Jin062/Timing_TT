@@ -231,7 +231,7 @@
 #tmBar .tmavg{position:absolute;top:-8px;width:0;height:0;margin-left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid #9fd4ff;display:none}
 #tmBar .tmends{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.5);line-height:1.2}
 #tmBar .tmavgtxt{color:#bfe2ff}
-body.home #tmBar,body.boot #tmBar{display:none}
+body.home #tmBar,body.boot #tmBar,body:has(#menu:not([hidden])) #tmBar,body:has(#svCard:not([hidden])) #tmBar{display:none}
 #rallyMs{position:absolute;left:50%;top:15%;transform:translateX(-50%);z-index:6;pointer-events:none;opacity:0;text-align:center;color:#fff;white-space:nowrap;
   text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 18px rgba(0,0,0,.55)}
 #rallyMs b{display:block;font:700 54px/1 var(--digits);letter-spacing:.02em}
@@ -241,7 +241,7 @@ body.home #tmBar,body.boot #tmBar{display:none}
 @keyframes rmShow{0%{opacity:0;transform:translateX(-50%) scale(.7)}14%{opacity:1;transform:translateX(-50%) scale(1.08)}24%{transform:translateX(-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-10px)}}
 #rally.bump{display:inline-block;animation:scBump .5s cubic-bezier(.2,1.6,.4,1)}
 body.home #rallyMs,body.boot #rallyMs{display:none}
-@media (pointer:coarse){#tmBar{bottom:auto;top:calc(var(--hudTop,120px) + 6px);width:220px}#rallyMs{top:30%}#rallyMs b{font-size:44px}}
+@media (pointer:coarse){#tmBar{bottom:auto;top:calc(var(--hudTop,120px) + 6px);width:220px}body:has(#tactHud:not([hidden])) #tmBar{top:calc(var(--hudTop,120px) + 50px)}#rallyMs{top:30%}#rallyMs b{font-size:44px}}
 @media (prefers-reduced-motion:reduce){#rallyMs.show{animation-duration:.01s;opacity:1}#tmBar .tk.new{animation:none}}
 </style>
 
@@ -3502,7 +3502,7 @@ SOFTWARE.</pre>
       <div class="setrow"><span>경기장<small>셔플은 게임마다 바뀌어요. 스토리 모드는 단계에 맞는 곳에서 해요</small></span><span class="seg segwrap" data-set="venue"><button data-v="shuffle">셔플</button><button data-v="shabby">동네</button><button data-v="hall">클럽</button><button data-v="arena">대회장</button><button data-v="champ">챔피언십</button><button data-v="outdoor">야외</button><button data-v="roof">옥상</button><button data-v="subway">지하철역</button><button data-v="sauna">찜질방</button><button data-v="gym">체육관</button><button data-v="palace">고궁</button><button data-v="esports">e스포츠</button><button data-v="beach">해변</button><button data-v="busan">광안 해변</button><button data-v="shanghai">강변 체육관</button><button data-v="paris">유리 지붕 홀</button></span></div>
       <div class="setrow"><span>카메라 시점</span><span class="seg" data-set="cam"><button data-v="near">가까이</button><button data-v="base">기본</button><button data-v="high">높게</button><button data-v="pov">선수 시점</button></span></div>
       <div class="setrow"><span>판정선 (타이밍 원)<small>공 둘레의 타이밍 원을 켜거나 꺼요 · 끄면 공만 보고 쳐야 해요</small></span><button class="switch" data-set="ring" role="switch" aria-label="판정선 (타이밍 원)"></button></div>
-      <div class="setrow"><span>타이밍 막대<small>기본은 연습·튜토리얼에서만 보여 실전 화면을 깔끔하게 유지해요</small></span><span class="seg" data-set="tmBar"><button data-v="prac">연습만</button><button data-v="all">항상</button><button data-v="off">끔</button></span></div>
+      <div class="setrow"><span>타이밍 막대<small>공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요</small></span><span class="seg" data-set="tmBar"><button data-v="all">항상</button><button data-v="prac">연습만</button><button data-v="off">끔</button></span></div>
       <div class="setrow"><span>회전 색 · 라벨 표시<small>끄면 리얼 아이 모드: 스윙·공 줄무늬·바운드로만 회전을 읽고 승리 시 핑 +20%</small></span><button class="switch" data-set="spin" role="switch" aria-label="회전 색 · 라벨 표시"></button></div>
       <div class="setrow" id="set_cvd"><span>구별하기 쉬운 회전 색<small>색을 구별하기 어려우면 켜요 · 회전 색끼리 차이가 더 커져요</small></span><button class="switch" data-set="cvd" role="switch" aria-label="구별하기 쉬운 회전 색"></button></div>
       <div class="setrow" hidden style="display:none"><span>판정 문구<small>퍼펙트, 아웃 같은 글자</small></span><button class="switch" data-set="pops" role="switch" aria-label="판정 문구"></button></div>
@@ -5294,10 +5294,10 @@ if(I18N.zht) Object.assign(I18N.zht.t,{"세계 정상":"世界之巔","점":"分
     '청바지 스매셔':'牛仔重砲手',
     '달빛 집중':'月下凝神','달빛 궁수':'月光射手'
   });
-  Object.assign(I18N.en.t,{'일반':'General','소리':'Sound','화면':'Display','플레이':'Play','타이밍 막대':'Timing bar','기본은 연습·튜토리얼에서만 보여 실전 화면을 깔끔하게 유지해요':'Practice & tutorial only by default to keep live matches clean','연습만':'Practice','항상':'Always','끔':'Off'});
-  Object.assign(I18N.ja.t,{'일반':'一般','소리':'サウンド','화면':'画面','플레이':'プレイ','타이밍 막대':'タイミングバー','기본은 연습·튜토리얼에서만 보여 실전 화면을 깔끔하게 유지해요':'通常は練習・チュートリアルのみ表示し、実戦画面をすっきり保ちます','연습만':'練習のみ','항상':'常に表示','끔':'オフ'});
-  Object.assign(I18N.zh.t,{'일반':'通用','소리':'声音','화면':'画面','플레이':'游戏','타이밍 막대':'时机条','기본은 연습·튜토리얼에서만 보여 실전 화면을 깔끔하게 유지해요':'默认仅在练习和教程中显示，保持实战画面简洁','연습만':'仅练习','항상':'始终显示','끔':'关闭'});
-  Object.assign(I18N.zht.t,{'일반':'一般','소리':'聲音','화면':'畫面','플레이':'遊戲','타이밍 막대':'時機條','기본은 연습·튜토리얼에서만 보여 실전 화면을 깔끔하게 유지해요':'預設僅在練習與教學中顯示，保持實戰畫面簡潔','연습만':'僅練習','항상':'始終顯示','끔':'關閉'});
+  Object.assign(I18N.en.t,{'일반':'General','소리':'Sound','화면':'Display','플레이':'Play','타이밍 막대':'Timing bar','공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요':'Shows early, perfect, or late timing at the bottom on every hit','연습만':'Practice','항상':'Always','끔':'Off'});
+  Object.assign(I18N.ja.t,{'일반':'一般','소리':'サウンド','화면':'画面','플레이':'プレイ','타이밍 막대':'タイミングバー','공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요':'打つたびに早い・パーフェクト・遅いのタイミングを画面下に表示します','연습만':'練習のみ','항상':'常に表示','끔':'オフ'});
+  Object.assign(I18N.zh.t,{'일반':'通用','소리':'声音','화면':'画面','플레이':'游戏','타이밍 막대':'时机条','공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요':'每次击球在屏幕下方显示偏早、完美或偏晚的时机','연습만':'仅练习','항상':'始终显示','끔':'关闭'});
+  Object.assign(I18N.zht.t,{'일반':'一般','소리':'聲音','화면':'畫面','플레이':'遊戲','타이밍 막대':'時機條','공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요':'每次擊球在畫面下方顯示偏早、完美或偏晚的時機','연습만':'僅練習','항상':'始終顯示','끔':'關閉'});
 })();
 /* (patch_svcard_text) */Object.assign(I18N.en.t,{"서브 카드": "Serve card", "서브 모션 · 토스 바꾸기 · 1~4 구질 고르기": "Change serve motion · toss · 1–4 pick spin", "노리는 쪽 (서브 카드에선 ↑ ↓로 길이도)": "Aim (↑ ↓ also set length on the serve card)", "모션 버튼": "Motion button", "구질 버튼": "Spin buttons", "모션 · 토스": "Motion · toss", "구질 고르기": "Pick spin", "화면 아래 서브 카드에서 구질(1~4)을 고르고 방향키로 노릴 칸을 정한 뒤, Space로 토스하고 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. R 키로 모션과 토스 높이를 바꿀 수 있어요.": "Pick a spin (1–4) on the serve card at the bottom and set the target cell with the arrow keys. Press Space to toss, then again in the green zone for a perfect serve. R changes the motion and toss height.", "서브 카드에서 구질을 탭하고 미니 테이블에서 노릴 칸을 탭한 뒤, 서브 버튼으로 토스하고 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.": "Tap a spin on the serve card and a target cell on the mini table, tap Serve to toss, then tap again in the green zone for a perfect serve.", "커트 + 짧게 고른 뒤 Space": "Pick Push + Short, then Space", "서브 카드에서 커트를 고르고 미니 테이블 맨 아래(짧게) 칸을 탭한 뒤 Space로 토스·타구해 보세요.": "On the serve card pick Push, tap a bottom (short) cell on the mini table, then press Space to toss and strike.", "횡회전 고르고 R로 모션 바꾸기": "Pick Sidespin, change the motion with R", "횡회전을 고르고 R로 펜듈럼·역펜듈럼을 바꿔 가며 좌우로 휘는 서브를 넣어 보세요. 미니 테이블의 화살표가 휘는 방향을 보여 줘요.": "Pick Sidespin and switch between Pendulum and Reverse pendulum with R to curve the serve either way. The arrow on the mini table shows the curve.", "너클 + 길게 고른 뒤 Space": "Pick No-spin + Long, then Space", "너클을 고르고 미니 테이블 맨 위(길게) 칸을 탭한 뒤 Space로 빠른 무회전 서브를 넣어 보세요.": "Pick No-spin, tap a top (long) cell on the mini table, then press Space for a fast no-spin serve.", "R(모션)에서 토스 [높게] 고른 뒤 Space": "Pick Toss [High] under R (Motion), then Space", "R 키로 모션 창을 열어 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.": "Open the motion panel with R, set Toss to [High], then press Space as the ball drops.", "상회전": "Topspin", "하회전": "Backspin", "옆으로 휨": "Curves", "코스 · 길이": "Course · length", "보통 길이": "Medium length", "모션": "Motion", "높게 던질수록 타이밍은 어렵고 회전은 커져요": "Higher toss: harder timing, more spin", "같은 모션 반전": "Same-motion switch", "기습 롱": "Surprise long", "짧은 커트": "Short push", "긴 커트": "Long push", "짧은 횡하회전": "Short side-backspin", "롱 너클": "Long no-spin", "짧은 너클": "Short no-spin", "짧은 드라이브": "Short topspin", "롱 드라이브": "Long topspin", "찍어 넣는": "Chop-down", "구질 따라": "By spin", "휨": "curve", "코스 따라": "By aim", "속임": "Deception", "상대가 읽기 어려운 정도": "How hard to read"});Object.assign(I18N.ja.t,{"서브 카드": "サーブカード", "서브 모션 · 토스 바꾸기 · 1~4 구질 고르기": "サーブ動作・トス変更 · 1〜4で球種", "노리는 쪽 (서브 카드에선 ↑ ↓로 길이도)": "狙うコース（サーブカードでは↑↓で長さも）", "모션 버튼": "モーションボタン", "구질 버튼": "球種ボタン", "모션 · 토스": "モーション · トス", "구질 고르기": "球種を選ぶ", "화면 아래 서브 카드에서 구질(1~4)을 고르고 방향키로 노릴 칸을 정한 뒤, Space로 토스하고 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. R 키로 모션과 토스 높이를 바꿀 수 있어요.": "画面下のサーブカードで球種（1〜4）を選び、矢印キーで狙うマスを決めてSpaceでトス。ゲージの緑ゾーンでもう一度押せばパーフェクトサーブ！Rでモーションとトスの高さを変えられます。", "서브 카드에서 구질을 탭하고 미니 테이블에서 노릴 칸을 탭한 뒤, 서브 버튼으로 토스하고 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.": "サーブカードで球種をタップし、ミニ卓で狙うマスをタップ。サーブボタンでトスし、ゲージの緑ゾーンでもう一度タップしてパーフェクトサーブを練習しよう。", "커트 + 짧게 고른 뒤 Space": "ツッツキ＋短めを選んでSpace", "서브 카드에서 커트를 고르고 미니 테이블 맨 아래(짧게) 칸을 탭한 뒤 Space로 토스·타구해 보세요.": "サーブカードでツッツキを選び、ミニ卓のいちばん下（短め）のマスをタップしてSpaceでトス・打球してみましょう。", "횡회전 고르고 R로 모션 바꾸기": "横回転を選びRでモーション変更", "횡회전을 고르고 R로 펜듈럼·역펜듈럼을 바꿔 가며 좌우로 휘는 서브를 넣어 보세요. 미니 테이블의 화살표가 휘는 방향을 보여 줘요.": "横回転を選び、Rでペンデュラムと逆ペンデュラムを切り替えて左右に曲がるサーブを出してみましょう。ミニ卓の矢印が曲がる向きを示します。", "너클 + 길게 고른 뒤 Space": "ナックル＋長めを選んでSpace", "너클을 고르고 미니 테이블 맨 위(길게) 칸을 탭한 뒤 Space로 빠른 무회전 서브를 넣어 보세요.": "ナックルを選び、ミニ卓のいちばん上（長め）のマスをタップしてSpaceで速い無回転サーブを出してみましょう。", "R(모션)에서 토스 [높게] 고른 뒤 Space": "R（モーション）でトス［高く］を選んでSpace", "R 키로 모션 창을 열어 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.": "Rでモーション画面を開いてトスを［高く］にし、落ちてくるボールに合わせてSpaceでサーブしてみましょう。", "상회전": "上回転", "하회전": "下回転", "옆으로 휨": "横に曲がる", "코스 · 길이": "コース · 長さ", "보통 길이": "普通の長さ", "모션": "モーション", "높게 던질수록 타이밍은 어렵고 회전은 커져요": "高く上げるほどタイミングは難しく、回転は強く", "같은 모션 반전": "同モーション反転", "기습 롱": "奇襲ロング", "짧은 커트": "短いツッツキ", "긴 커트": "長いツッツキ", "짧은 횡하회전": "短い横下回転", "롱 너클": "ロングナックル", "짧은 너클": "短いナックル", "짧은 드라이브": "短いドライブ", "롱 드라이브": "ロングドライブ", "찍어 넣는": "叩き込み", "구질 따라": "球種まかせ", "휨": "曲がる", "코스 따라": "コースまかせ", "속임": "フェイク度", "상대가 읽기 어려운 정도": "読まれにくさ"});Object.assign(I18N.zh.t,{"서브 카드": "发球卡", "서브 모션 · 토스 바꾸기 · 1~4 구질 고르기": "更换发球动作 · 抛球 · 1~4 选球种", "노리는 쪽 (서브 카드에선 ↑ ↓로 길이도)": "瞄准方向（发球卡上 ↑↓ 还能调长短）", "모션 버튼": "动作按钮", "구질 버튼": "球种按钮", "모션 · 토스": "动作 · 抛球", "구질 고르기": "选球种", "화면 아래 서브 카드에서 구질(1~4)을 고르고 방향키로 노릴 칸을 정한 뒤, Space로 토스하고 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. R 키로 모션과 토스 높이를 바꿀 수 있어요.": "在屏幕下方的发球卡上选球种（1~4），用方向键选好目标格，按 Space 抛球，在计量条绿色区再按一次即可打出完美发球。按 R 可更换动作和抛球高度。", "서브 카드에서 구질을 탭하고 미니 테이블에서 노릴 칸을 탭한 뒤, 서브 버튼으로 토스하고 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.": "在发球卡上点选球种，再点迷你球台上的目标格，点发球按钮抛球，在计量条绿色区再点一次，练习完美发球。", "커트 + 짧게 고른 뒤 Space": "选择 搓球 + 短 后按 Space", "서브 카드에서 커트를 고르고 미니 테이블 맨 아래(짧게) 칸을 탭한 뒤 Space로 토스·타구해 보세요.": "在发球卡上选择搓球，点迷你球台最下面（短）的格子，再按 Space 抛球并击球试试。", "횡회전 고르고 R로 모션 바꾸기": "选择侧旋，按 R 更换动作", "횡회전을 고르고 R로 펜듈럼·역펜듈럼을 바꿔 가며 좌우로 휘는 서브를 넣어 보세요. 미니 테이블의 화살표가 휘는 방향을 보여 줘요.": "选择侧旋，按 R 在钟摆式和反钟摆式之间切换，发出左右拐弯的发球。迷你球台上的箭头会显示拐弯方向。", "너클 + 길게 고른 뒤 Space": "选择 不转 + 长 后按 Space", "너클을 고르고 미니 테이블 맨 위(길게) 칸을 탭한 뒤 Space로 빠른 무회전 서브를 넣어 보세요.": "选择不转，点迷你球台最上面（长）的格子，再按 Space 发出快速不转发球。", "R(모션)에서 토스 [높게] 고른 뒤 Space": "在 R（动作）中选择抛球［高］后按 Space", "R 키로 모션 창을 열어 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.": "按 R 打开动作面板，把抛球改为［高］，在球落下时按 Space 发球。", "상회전": "上旋", "하회전": "下旋", "옆으로 휨": "侧向拐弯", "코스 · 길이": "落点 · 长短", "보통 길이": "中等长度", "모션": "动作", "높게 던질수록 타이밍은 어렵고 회전은 커져요": "抛得越高，时机越难，旋转越强", "같은 모션 반전": "同动作反转", "기습 롱": "突袭长球", "짧은 커트": "短搓", "긴 커트": "长搓", "짧은 횡하회전": "短侧下旋", "롱 너클": "长不转", "짧은 너클": "短不转", "짧은 드라이브": "短上旋", "롱 드라이브": "长上旋", "찍어 넣는": "下劈式", "구질 따라": "随球种", "휨": "拐", "코스 따라": "随落点", "속임": "迷惑性", "상대가 읽기 어려운 정도": "对手难以判断的程度"});Object.assign(I18N.zht.t,{"서브 카드": "發球卡", "서브 모션 · 토스 바꾸기 · 1~4 구질 고르기": "更換發球動作 · 拋球 · 1~4 選球種", "노리는 쪽 (서브 카드에선 ↑ ↓로 길이도)": "瞄準方向（發球卡上 ↑↓ 還能調長短）", "모션 버튼": "動作按鈕", "구질 버튼": "球種按鈕", "모션 · 토스": "動作 · 拋球", "구질 고르기": "選球種", "화면 아래 서브 카드에서 구질(1~4)을 고르고 방향키로 노릴 칸을 정한 뒤, Space로 토스하고 게이지 초록 칸에서 한 번 더 눌러 퍼펙트 서브를 연습해 보세요. R 키로 모션과 토스 높이를 바꿀 수 있어요.": "在畫面下方的發球卡上選球種（1~4），用方向鍵選好目標格，按 Space 拋球，在計量條綠色區再按一次即可打出完美發球。按 R 可更換動作和拋球高度。", "서브 카드에서 구질을 탭하고 미니 테이블에서 노릴 칸을 탭한 뒤, 서브 버튼으로 토스하고 게이지 초록 칸에서 한 번 더 탭해 퍼펙트 서브를 연습해 보세요.": "在發球卡上點選球種，再點迷你球台上的目標格，點發球按鈕拋球，在計量條綠色區再點一次，練習完美發球。", "커트 + 짧게 고른 뒤 Space": "選擇 搓球 + 短 後按 Space", "서브 카드에서 커트를 고르고 미니 테이블 맨 아래(짧게) 칸을 탭한 뒤 Space로 토스·타구해 보세요.": "在發球卡上選擇搓球，點迷你球台最下面（短）的格子，再按 Space 拋球並擊球試試。", "횡회전 고르고 R로 모션 바꾸기": "選擇側旋，按 R 更換動作", "횡회전을 고르고 R로 펜듈럼·역펜듈럼을 바꿔 가며 좌우로 휘는 서브를 넣어 보세요. 미니 테이블의 화살표가 휘는 방향을 보여 줘요.": "選擇側旋，按 R 在鐘擺式和反鐘擺式之間切換，發出左右拐彎的發球。迷你球台上的箭頭會顯示拐彎方向。", "너클 + 길게 고른 뒤 Space": "選擇 不轉 + 長 後按 Space", "너클을 고르고 미니 테이블 맨 위(길게) 칸을 탭한 뒤 Space로 빠른 무회전 서브를 넣어 보세요.": "選擇不轉，點迷你球台最上面（長）的格子，再按 Space 發出快速不轉發球。", "R(모션)에서 토스 [높게] 고른 뒤 Space": "在 R（動作）中選擇拋球［高］後按 Space", "R 키로 모션 창을 열어 토스를 [높게]로 바꾼 뒤 떨어지는 공에 맞춰 Space로 서브해 보세요.": "按 R 打開動作面板，把拋球改為［高］，在球落下時按 Space 發球。", "상회전": "上旋", "하회전": "下旋", "옆으로 휨": "側向拐彎", "코스 · 길이": "落點 · 長短", "보통 길이": "中等長度", "모션": "動作", "높게 던질수록 타이밍은 어렵고 회전은 커져요": "拋得越高，時機越難，旋轉越強", "같은 모션 반전": "同動作反轉", "기습 롱": "突襲長球", "짧은 커트": "短搓", "긴 커트": "長搓", "짧은 횡하회전": "短側下旋", "롱 너클": "長不轉", "짧은 너클": "短不轉", "짧은 드라이브": "短上旋", "롱 드라이브": "長上旋", "찍어 넣는": "下劈式", "구질 따라": "隨球種", "휨": "拐", "코스 따라": "隨落點", "속임": "迷惑性", "상대가 읽기 어려운 정도": "對手難以判斷的程度"});Object.assign(I18N.en.t,{"서브 차례가 되면 화면 아래 <b>서브 카드</b>에서 구질을 고르고, 미니 테이블을 탭해 <b>코스와 길이</b>를 정한 뒤 <kbd>Space</kbd>로 넣어요. <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd>를 누르면 그 구질로 바로 서브해요.": "On your serve, pick a spin on the <b>serve card</b> at the bottom, tap the mini table to set <b>course and length</b>, then press <kbd>Space</kbd>. <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> serve that spin at once.", "<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>로 노릴 칸을 옮기고, <kbd>R</kbd>로 <b>모션 · 토스 높이</b>를 바꿔요. 고른 서브는 다음 서브 때도 그대로 남아 있어요.": "Move the target cell with <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> and change the <b>motion · toss height</b> with <kbd>R</kbd>. Your pick stays for the next serve."});try{ Object.assign(I18N.en.h,{"서브 차례가 되면 화면 아래 <b>서브 카드</b>에서 구질을 고르고, 미니 테이블을 탭해 <b>코스와 길이</b>를 정한 뒤 <kbd>Space</kbd>로 넣어요. <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd>를 누르면 그 구질로 바로 서브해요.": "On your serve, pick a spin on the <b>serve card</b> at the bottom, tap the mini table to set <b>course and length</b>, then press <kbd>Space</kbd>. <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> serve that spin at once.", "<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>로 노릴 칸을 옮기고, <kbd>R</kbd>로 <b>모션 · 토스 높이</b>를 바꿔요. 고른 서브는 다음 서브 때도 그대로 남아 있어요.": "Move the target cell with <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> and change the <b>motion · toss height</b> with <kbd>R</kbd>. Your pick stays for the next serve."}); }catch(e){}
 try{ Object.assign(I18N.en.t,{
@@ -5433,15 +5433,15 @@ const KIND_NAME={drive:'드라이브',cut:'커트',side:'횡회전 서브',knuck
 const WIN={drive:{drive:[.028,.09],cut:[.038,.13]},cut:{drive:[.034,.11],cut:[.042,.14]},float:{drive:[.05,.15],cut:[.055,.16]},
   side:{drive:[.026,.1],cut:[.036,.13]},knuckle:{drive:[.036,.12],cut:[.034,.13]}};
 const MISREAD_PERFECT=.45;
-// Feel: generous timing, fast ball. Every window is widened (perfect x1.6, good x1.5) and every rally ball flies about
-// 15% quicker (and speeds up further as the rally goes on), so the challenge is keeping up, not hitting a frame.
-const WIN_PERF=1.6, WIN_OK=1.5, PACE=.78;   // reading the spin wrong shrinks the perfect window to 45%; crisper pro rally tempo paired with realistic air drag
+// Feel: forgiving outer timing window + continuous accuracy payoff. Loose outer hits keep rallies alive as softer, slower, center-biased returns,
+// while accurate/perfect timing sharpens corner angles, top speed, and heavy spin.
+const WIN_PERF=1.68, WIN_OK=2.05, PACE=.78, GAME_SPD=1.18;   // reading the spin wrong shrinks the perfect window to 45%; crisp pro rally tempo (~18% faster flights) paired with realistic air drag
 function spinName(i){ if(i.kind==='float'||i.kind==='knuckle') return SPIN_NAME[i.kind]; const {top,sx}=spinOf(i);
   return sx>=.5?(top>.3?'횡상회전':top<-.3?'횡하회전':'횡회전'):top>.3?'탑스핀':top<-.3?'백스핀':'무회전'; }
 const SPIN_NAME={drive:'탑스핀',cut:'백스핀',float:'찬스볼 · 튄 뒤 언제든 스매시',side:'횡회전',knuckle:'백스핀?'};
 const STAND_UP=.11, LEAN_ADD=0;   // pros (WTT footage): knees ~130 deg, trunk near upright
-const CPU_TC=.14, SERVE_TC=.2, SERVE_YAW=-1.05;   // forward-swing time of planned strokes (computer) and serves
-const BK_EXT=.52; const LATE_EXTRA=.12, CONTACT_LAG=.06, TOSS_T=.62, TOSS_H=.34, TOSS_HIT=.9;
+const CPU_TC=.12, SERVE_TC=.17, SERVE_YAW=-1.05;   // forward-swing time of planned strokes (computer) and serves
+const BK_EXT=.52; const LATE_EXTRA=.12, CONTACT_LAG=.055, TOSS_T=.54, TOSS_H=.32, TOSS_HIT=.9;
 const FWD=[new T.Vector3(0,0,-1),new T.Vector3(0,0,1)];   // P1 at +z faces -z ; P2 at -z faces +z
 const HOME_Z=[HALF+.55,-(HALF+.55)];
 const UP=new T.Vector3(0,1,0);
@@ -5470,11 +5470,12 @@ const rotY=(v,a)=>V(v.x*Math.cos(a)+v.z*Math.sin(a),v.y,-v.x*Math.sin(a)+v.z*Mat
 // ================= settings (this browser only) =================
 const COARSE=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
 const LOW_HW=(typeof navigator!=='undefined'&&((navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4&&(COARSE||!window.matchMedia||!matchMedia('(min-width:1200px)').matches))));
-const SET=Object.assign({sound:true,vol:70,scoreFx:'big',bgm:true,bgmVol:50,bgmTrack:'1',quality:LOW_HW?'low':COARSE?'mid':'high',cam:'base',ring:true,tmBar:'prac',spin:true,pops:true,fx:true,vib:true,cvd:false,pads:'auto',venue:'shuffle'},
+const SET=Object.assign({sound:true,vol:70,scoreFx:'big',bgm:true,bgmVol:50,bgmTrack:'1',quality:LOW_HW?'low':COARSE?'mid':'high',cam:'base',ring:true,tmBar:'all',spin:true,pops:true,fx:true,vib:true,cvd:false,pads:'auto',venue:'shuffle'},
   (()=>{try{return JSON.parse(localStorage.getItem('tt3d-settings')||'{}')||{}}catch(e){return{}}})());
 SET.scoreFx='big'; SET.pops=true;
 function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))}catch(e){}}
 try{ if(!localStorage.getItem('tt3d-mig-hud1')){ if(!COARSE&&SET.pads==='on'){ SET.pads='auto'; saveSet(); } localStorage.setItem('tt3d-mig-hud1','1'); } }catch(e){}
+try{ if(!localStorage.getItem('tt3d-mig-tmbar1')){ if(SET.tmBar==='prac'){ SET.tmBar='all'; saveSet(); } localStorage.setItem('tt3d-mig-tmbar1','1'); } }catch(e){}
 SET.lang=LANG;
 const APP_VERSION='1.4.283';
 // saves: settings, gear, story progress, best rally, tutorial flag (all localStorage 'tt3d-*'). A patch that changes
@@ -12660,9 +12661,9 @@ function kitHow(k){ if(!k.v2) return ''; if(SS_IS(k.id)) return trS(/^rk/.test(k
 // the uniform tab: only what you have, grouped by rarity, with a rarity badge on each
 function kitGrid2(g){
   const mine=KITS.filter(k=>k.v2&&!k.alt&&!k.hide&&achGot(k.reward)&&kitOwn(k)), ord=['myth','legend','epic','nat','rare','common'];
-  const card=k=>`<button class="item ballitem kititem k2item r-${k.rar}" data-kit="${k.id}" aria-pressed="${g.kit===k.id}" style="--rc:${K2RAR[k.rar][1]}"><img src="${kitPreview(k)}" alt="" width="60" height="64"><span class="k2rar">${trS(K2RAR[k.rar][0])}</span><b>${k.name}</b><small>${trS(k.ref)}</small></button>`;
+  const card=k=>styleCard({cat:'kit',rar:k.rar||'common',name:k.name,sub:trS(k.ref),img:styleCosThumb('kit',k.id,{kit:k,set:k.set})||kitPreview(k),on:g.kit===k.id,attrs:`data-kit="${k.id}"`,kitId:k.id});
   const left=KITS.filter(k=>k.v2&&!k.hide&&!(achGot(k.reward)&&kitOwn(k))).length;
-  return `<h4 class="itemhead">${trS('내 유니폼')} <small class="k2cnt">${mine.length}</small></h4><div class="ballgrid kitgrid">${ord.flatMap(r=>mine.filter(k=>k.rar===r)).map(card).join('')}</div>`+
+  return `<h4 class="itemhead">${trS('내 유니폼')} <small class="k2cnt">${mine.length}</small></h4><div class="scgrid">${ord.flatMap(r=>mine.filter(k=>k.rar===r)).map(card).join('')}</div>`+
     (left?`<button class="k2more" data-shop="kit">🛍 ${trS('유니폼 더 보기')} <small>${trS('상점 · 도전 과제 · 시즌 한정')}</small></button>`:'');
 }
 // ---- the 34 uniform designs (1.4.104). body(x,k,R) paints the shirt (512x256), sleeve(x,k,j,R) one sleeve (128x64,
@@ -13893,11 +13894,20 @@ DEPTHS.side=DEPTHS.drive;
 function chooseCourse(hitter,kind,q){
   const d=FWD[hitter], rx=players[hitter].ax, aim=q.aim||0, dp=q.depth||'normal';
   let ax=aim===0?rand(-.2,.2):aim*rand(.4,.56), depth=rand(...DEPTHS[kind][dp]);
-  if(q.ax0!=null) ax=clamp(q.ax0+rand(-.04,.04),-.72,.72);   // set by the timing (resolveHit)
-  if(q.acc!=null&&dp!=='normal'){ const a=Math.pow(q.acc,1.4), c=kind==='cut';   // the cleaner the hit, the deeper a long ball / the shorter a short one
-    depth=dp==='long'?(c?.92:1.02)+((c?1.26:1.31)-(c?.92:1.02))*a+rand(-.02,.02):(c?.54:.64)-((c?.54:.64)-(c?.34:.40))*a+rand(-.015,.015); }
+  if(q.ax0!=null) ax=clamp(q.ax0+rand(-.035,.035),-.73,.73);   // set by the timing accuracy (resolveHit)
+  if(q.acc!=null){
+    const a=Math.pow(clamp(q.acc,0,1),1.25), c=kind==='cut';
+    if(dp!=='normal'){
+      // the cleaner the hit, the deeper a long ball / the shorter a short one
+      depth=dp==='long'?(c?.86:.94)+((c?1.27:1.32)-(c?.86:.94))*a+rand(-.02,.02):(c?.58:.68)-((c?.58:.68)-(c?.33:.38))*a+rand(-.015,.015);
+    }else{
+      // normal rallies: loose outer-edge hits sit shorter & safer in mid-table; accurate hits push deeper toward the endline
+      const lo=c?.56:.70, hi=c?.92:1.14;
+      depth=lo+(hi-lo)*a+rand(-.03,.03);
+    }
+  }
   if(q.ddev) depth=clamp(depth*(1+q.ddev),.30,1.34);
-  if(q.perfect){ if(aim&&q.ax0==null) ax=aim*rand(.58,.66); if(dp==='long') depth=Math.max(depth,1.27); if(dp==='short') depth=Math.min(depth,DEPTHS[kind].short[0]+.04); }
+  if(q.perfect){ if(aim&&q.ax0==null) ax=aim*rand(.60,.70); if(dp==='long') depth=Math.max(depth,1.27); if(dp==='short') depth=Math.min(depth,DEPTHS[kind].short[0]+.04); }
   const label=[kind==='side'?'횡회전':'',q.perfect?(aim?'코너':'퍼펙트'):'',AIM_NAME[String(aim)],DEPTH_NAME[dp]].filter(Boolean).join(' · ');
   return {x:ax*rx,z:d.z*depth,label};
 }
@@ -13926,13 +13936,13 @@ function pathHorizV(path,t){
   const tc=clamp(t,.006,Math.max(.012,tLim-.006)), dt=.004;
   const p0=posAt(path,Math.max(0,tc-dt)), p1=posAt(path,Math.min(tLim,tc+dt));
   const vNow=Math.hypot(p1.x-p0.x,p1.z-p0.z)/Math.max(1e-4,Math.min(tLim,tc+dt)-Math.max(0,tc-dt));
-  return clamp(vSeg*.52+vNow*.48,2.0,14.5);
+  return clamp(vSeg*.52+vNow*.48,2.0,16.8);
 }
 
 // ---- one physics for every flight (realistic Earth gravity, Magnus dip/lift, quadratic air drag & spin bounce kick) ----
 // Each segment keeps its start, end and duration (so timing windows stay fair & exact), while launch speed, air braking,
 // topspin late-dip, backspin Magnus lift/check, and low topspin bounce kick behave like a real 2.7 g table tennis ball.
-const PHYS={G:3.85,drag:.46,corTop:.58,cor0:.83,corBack:.94,corFloor:.72};
+const PHYS={G:4.95,drag:.46,corTop:.58,cor0:.83,corBack:.94,corFloor:.72};
 function physPath(path,o){
   o=o||{}; const segs=path&&path.segs; if(!segs||!segs.length) return path;
   const info=path.info||{}, top=info.top||0, str=Math.min(2,(info.str==null?1:info.str)*(o.spin||1));
@@ -14022,7 +14032,7 @@ function shotPath(hitter,from,kind,speed,q){
     if(cv==='deep') hp.p.z=FWD[hitter].z*rand(1.95,2.15);
     hp.p.x=clamp(c.x+(c.x-from.x)*(Math.abs(hp.p.z)-Math.abs(c.z))/(Math.abs(from.z)+Math.abs(c.z)),-1.05,1.05);
     hp.stroke=strokeFor(rcv,hp.p.x);
-    T1=CV.T1; T2=CV.T2; a1=clearArc(from,bounce,CV.a1); a2=Math.max(.1,(hp.p.y-bounce.y)/4*1.2); q.cv=cv;
+    T1=CV.T1/1.16; T2=CV.T2/1.16; a1=clearArc(from,bounce,CV.a1); a2=Math.max(.1,(hp.p.y-bounce.y)/4*1.2); q.cv=cv;
     bounceKick=beatKick=.82;
   }else{
     c=chooseCourse(hitter,kind,q);
@@ -14074,15 +14084,17 @@ function shotPath(hitter,from,kind,speed,q){
     if(rub==='lp'){ carry*=.62; reb*=.82; if(kind==='cut') vOwn*=.92; }
     else if(rub==='anti'){ carry*=.52; reb*=.76; vOwn*=.88; }
     else if(rub==='sp'||rub==='mp'){ reb*=1.04; }
-    // Blend stroke speed + incoming momentum smoothly
-    let vAvg=inV>0?((1-carry)*vOwn+carry*(inV*reb)):vOwn;
+    // Blend stroke speed + incoming momentum smoothly, scaled by GAME_SPD and continuous hit timing accuracy (spdK)
+    const accSpdK=q.spdK!=null?q.spdK:1;
+    vOwn*=GAME_SPD*accSpdK;
+    let vAvg=inV>0?((1-carry)*vOwn+carry*(inV*reb*(.68+.32*accSpdK))):vOwn;
     if(inV>0&&!q.smash&&kind==='cut'&&!q.chopBlock&&dp!=='short'){
       // physical floor: cutting a blazing drive/smash never drops below ~62% of incoming kinetic pace (except soft short drops / pips / anti)
-      const minCarry=rub==='anti'?.46:rub==='lp'?.52:q.chop?.62:.66;
+      const minCarry=(rub==='anti'?.46:rub==='lp'?.52:q.chop?.62:.66)*(.80+.20*accSpdK);
       vAvg=Math.max(vAvg,inV*minCarry);
     }
-    vAvg=clamp(vAvg,q.smash?9.2:3.6,q.smash?13.8:11.6);
-    T1=clamp(dist1/vAvg,q.smash?.20:.25,q.chop?.72:.70);
+    vAvg=clamp(vAvg,q.smash?10.6:3.2,q.smash?16.8:15.6);
+    T1=clamp(dist1/vAvg,q.smash?.15:.18,q.chop?.72:.70);
     a1=clearArc(from,bounce,q.smash?.03:isOpenLoop?.16:kind==='drive'?.11:kind==='side'?.14:.12);
     a2=kind==='drive'?.12:kind==='side'?.15:.14;
     if(lpE>0&&kind!=='cut'&&!q.smash) hp.p.y=Math.max(.84,hp.p.y-.06*lpE);
@@ -14150,13 +14162,13 @@ function shotPath(hitter,from,kind,speed,q){
         else baseSx=.16+clamp(-fromR,0,.65)*.09+(q.perfect?.04:0);
       }
       const rubK=({tacky:1.16,hybrid:1.07,tensor:1,sp:.48,mp:.42,lp:.50,anti:.28})[q.rubType]||1;
-      let val=(baseSx+(q.loop||0)*.12+(q.tz==='heavy'?.055:0))*rubK;
+      let val=(baseSx+(q.loop||0)*.12+(q.tz==='heavy'?.055:0))*rubK*(q.acc!=null?(.72+.43*clamp(q.acc,0,1)):1);
       if(q.focus==='speed') val*=.68;
       if(q.tz==='rise') val*=.74;
       const inC=Math.sign(q.inCurl||0), inSx=q.inSx||0;
       const carryS=(q.rubType==='lp'||q.rubType==='anti')?.38:.14;
       const signed=dir*val+(inC&&inSx>.32?inC*inSx*carryS:0);
-      sx=clamp(Math.abs(signed),.06,.45);
+      sx=clamp(Math.abs(signed),.05,.52);
       curl=Math.abs(signed)>1e-3?Math.sign(signed):dir;
     }
   }
@@ -14197,11 +14209,11 @@ function shotPath(hitter,from,kind,speed,q){
   const T1o=T1; const sA=seg(from,bounce,T1,a1,'bounce'); sA.dragK=dragA; if(dip) sA.dip=dip;
   if(!q.chance){
     const vPreB=segEndHorizV(sA), vPostB=vPreB*bounceKick;
-    T2=bounceTFor(d2_xz,vPostB,dragB,q.smash?.10:.11,q.chop?.46:.48);
+    T2=bounceTFor(d2_xz,vPostB,dragB,q.smash?.085:.095,q.chop?.40:.42);
   }
   const sB=seg(bounce,hp.p,T2,a2,'hit'); sB.dragK=dragB;
   let beat0=T1o+T2;
-  if(!q.chance&&beatKick) beat0=T1o+bounceTFor(wideRun?Math.hypot(wideRun,hp.p.z-bounce.z):d2_xz,segEndHorizV({...sA,dragK:airDragFor(d1_xz,spinMag,q.smash)})*beatKick,dragB,q.smash?.10:.11,.48);   // the beat: as if the air braked it the usual way
+  if(!q.chance&&beatKick) beat0=T1o+bounceTFor(wideRun?Math.hypot(wideRun,hp.p.z-bounce.z):d2_xz,segEndHorizV({...sA,dragK:airDragFor(d1_xz,spinMag,q.smash)})*beatKick,dragB,q.smash?.085:.095,.42);   // the beat: as if the air braked it the usual way
   if(pwK) beat0*=1-.12*pwK; if(q.smash) beat0*=1.0; if(k==='drive') beat0*=1.01; else if(k==='cut') beat0*=1.06; else if(k==='side') beat0*=.915;   // the ball now keeps less speed on the table, so the next one would come later
   if(q.smash&&!q.chance) sB.corK=1.14;
   else if(q.loop>0&&k!=='cut'&&!q.smash) sB.corK=clamp(.96-.08*q.loop,.86,.96);
@@ -14218,7 +14230,7 @@ function shotPath(hitter,from,kind,speed,q){
     const dx=clamp(vS*T2+t22,lo,hi), hx=bounce.x+dx; hp.p.x=hx; hp.stroke=strokeFor(rcv,hx);
     const d2Now=Math.hypot(hp.p.x-bounce.x,hp.p.z-bounce.z);
     sB.dragK=airDragFor(d2Now,spinMag,q.smash);
-    T2=sB.T=bounceTFor(d2Now,segEndHorizV(sA)*bounceKick,sB.dragK,.11,q.chop?.46:.48);
+    T2=sB.T=bounceTFor(d2Now,segEndHorizV(sA)*bounceKick,sB.dragK,.095,q.chop?.40:.42);
     const uS2=sB.dragK>1e-3?sB.dragK/Math.log(1+sB.dragK):1;
     sB.bend=V(clamp((vS*T2-dx*uS2)/4,-.09,.09),0,0); ext.x=hx+(hx-c.x)*.8; }
   if(k==='cut'&&!q.chance&&sB.bend) sB.bend.x*=.3;   // backspin brakes on the table and goes on nearly straight
@@ -14226,7 +14238,7 @@ function shotPath(hitter,from,kind,speed,q){
   // the time from racket to racket is the game's beat and stays; how it is shared follows from the speed the ball keeps on the table
   { const beat=beat0, kB=sB.dragK>1e-3?sB.dragK/Math.log(1+sB.dragK):1, d2=Math.hypot(hp.p.x-bounce.x,hp.p.z-bounce.z);
     const rT=(d2/Math.max(.5,segEndHorizV(sA)*bounceKick)*kB)/T1, b0=sB.bend?sB.bend.x/T2:0;
-    T1=clamp(beat/(1+rT),q.smash?.17:.2,q.chance?1:.8); T2=T1*rT; sA.T=T1; sB.T=T2; if(sB.bend) sB.bend.x=b0*T2; }
+    T1=clamp(beat/(1+rT),q.smash?.145:.17,q.chance?.88:.68); T2=T1*rT; sA.T=T1; sB.T=T2; if(sB.bend) sB.bend.x=b0*T2; }
   { // past the receiver it keeps its speed
     const g=sB, kE=g.dragK>1e-3?g.dragK/((1+g.dragK)*Math.log(1+g.dragK)):1, f=.5/1.215/g.T, bx=g.bend?g.bend.x:0;
     ext.x=hp.p.x+((hp.p.x-bounce.x)*kE-4*bx)*f; ext.z=hp.p.z+(hp.p.z-bounce.z)*kE*f; }
@@ -14236,19 +14248,22 @@ function shotPath(hitter,from,kind,speed,q){
       if(CR.wind){ const w=cityWind(); sA.bend=(sA.bend?sA.bend.clone():V()).add(V(.14*w,0,0)); hp.p.x=clamp(hp.p.x+.12*w,-1.2,1.2); hp.stroke=strokeFor(rcv,hp.p.x); } } }
   const p=build([sA,sB,seg(hp.p,ext,.5,.12,'floor')]);
   p.tHit=T1+T2; p.tNet=T1*Math.abs(from.z/(bounce.z-from.z)); p.stroke=hp.stroke; p.bounce=bounce; p.hit=hp.p; p.label=c.label;
-  // Authentic spin strength per stroke type (scaled cleanly by loop, power, incoming topspin conversion, and rubber)
+  // Authentic spin strength per stroke type (scaled continuously by timing accuracy spinAcc, loop, power, incoming spin, and rubber)
   let baseStr=q.chance?.2:q.smash?.42:q.block?.58:k==='cut'?(q.chop||q.chopBlock?Math.max(1.05,inTop>.25?inStr*1.08:1.05):inTop>.25?Math.max(.95,inStr*.92):.92):1.0;
   if(!q.chance&&!q.smash&&!q.block){
     if(q.loop>0&&k!=='cut') baseStr*=1+.38*q.loop;
     if(isOpenLoop) baseStr*=1.12;
-    if(q.perfect) baseStr*=1.22;
+    if(q.spinAcc!=null) baseStr*=q.spinAcc;
+    else if(q.perfect) baseStr*=1.22;
     if((q.power||0)>0&&k!=='cut') baseStr*=1+.18*q.power;
     if(rub==='lp'||rub==='anti') baseStr*=.85;
   }
-  p.info={kind:k,depth:q.chance?'normal':dp,str:clamp(baseStr,.18,1.95),chance:!!q.chance,smash:!!q.smash,curl,top:q.chance?.1:q.block?.45:k==='drive'?1:k==='side'?.6:k==='cut'?-1:0,sx,openLoop:isOpenLoop};
+  p.info={kind:k,depth:q.chance?'normal':dp,str:clamp(baseStr,.18,1.98),chance:!!q.chance,smash:!!q.smash,curl,top:q.chance?.1:q.block?.45:k==='drive'?1:k==='side'?.6:k==='cut'?-1:0,sx,openLoop:isOpenLoop};
   if(q.cv) p.info.cv=q.cv;
   p.info.pw=q.smash?1:pwK;   // a hard hit leaves a longer, brighter trail
-  p.info.net=q.chance?0:rand(0,1)*(q.perfect?.07:.11)*(q.smash?.6:k==='cut'&&dp==='short'?.55:1);   // a clean hit stays closer to the net
+  { const accN=q.acc!=null?clamp(q.acc,0,1):(q.perfect?1:.55);
+    const netBase=(1-accN)*.085+rand(0,1)*(.035+.035*(1-accN));
+    p.info.net=q.chance?0:netBase*(q.smash?.45:k==='cut'&&dp==='short'?.50:1); }   // loose outer hits always clear safely higher; bullseye hits skim low over the net tape
   if(smashSide){ p.info.sx=.42; p.info.curl=smashSide*players[hitter].ax; }
   physPath(p,{spin:(q.spin||1)*(1+.32*(q.loop||0)),loop:q.loop||0});
   return p;
@@ -14259,7 +14274,7 @@ function lobPath(hitter,from,perfect,fish){
   const rcv=1-hitter, dz=FWD[hitter].z;
   const bounce=V(rand(-.5,.5),TH+BALL_R,dz*(fish?rand(.8,1.05):perfect?rand(1.12,1.26):rand(.9,1.15)));
   const hp=V(clamp(bounce.x+(bounce.x-from.x)*.4*Math.min(1,1.3/(Math.abs(from.z)+Math.abs(bounce.z))),-1.1,1.1),fish?rand(1.3,1.45):perfect?rand(1.62,1.8):rand(1.8,2.02),dz*(Math.abs(bounce.z)+(fish?rand(.45,.6):rand(.6,.75))));
-  const peak=fish?rand(1.9,2.25):perfect?rand(2.35,2.55):rand(2.55,2.8), T1=fish?.95:perfect?1.2:1.35, T2=fish?.48:.62;
+  const peak=fish?rand(1.9,2.25):perfect?rand(2.35,2.55):rand(2.55,2.8), T1=(fish?.95:perfect?1.2:1.35)*.9, T2=(fish?.48:.62)*.9;
   const a1=Math.max(clearArc(from,bounce,.5),peak-(from.y+bounce.y)/2);
   const sA=seg(from,bounce,T1,a1,'bounce'), sB=seg(bounce,hp,T2,(hp.y-bounce.y)/4,'hit');   // apex of the second bounce = contact
   sA.dragK=airDragFor(Math.hypot(bounce.x-from.x,bounce.z-from.z),.6,false); sB.dragK=airDragFor(Math.hypot(hp.x-bounce.x,hp.z-bounce.z),.5,false); sA.dip=.08;
@@ -14305,9 +14320,9 @@ function servePath(hitter,from,kind,aim,depth,curlRel,power=0,focus='spin',loose
   // Physically scaled serve speed: fast long kicker shoots cleanly across; short backspin floats low & checks on the bounce
   const d1=Math.hypot(b2.x-own.x,b2.z-own.z);
   const vServeBase=(isFast?6.8:kind==='knuckle'?(dp==='short'?3.5:dp==='long'?6.0:4.8):kind==='cut'?(dp==='short'?3.15:dp==='long'?5.0:4.15):(dp==='long'?5.6:dp==='short'?3.35:4.45))
-    *(1/MO.fast)*eqSp*(1+.28*pS)*(1-.05*pR)/PACE*.78;
-  const s1T=clamp(d1/vServeBase,.22,.46);
-  const s0T=clamp(from.distanceTo(own)/Math.max(3.0,vServeBase*.85),.12,.24);
+    *(1/MO.fast)*eqSp*(1+.28*pS)*(1-.05*pR)/PACE*.78*GAME_SPD;
+  const s1T=clamp(d1/vServeBase,.18,.40);
+  const s0T=clamp(from.distanceTo(own)/Math.max(3.4,vServeBase*.85),.10,.20);
   const arcBase=(kind==='drive'?.07:kind==='cut'?.11:kind==='knuckle'?.09:.105)*MO.arc*(1-.26*pS);
   const s1=seg(own,b2,s1T,clearArc(own,b2,arcBase),'bounce');
   const sTop=kind==='drive'?1:kind==='cut'?-1:kind==='side'?(dp==='long'?.45:-.45):0;
@@ -14318,7 +14333,7 @@ function servePath(hitter,from,kind,aim,depth,curlRel,power=0,focus='spin',loose
   const srvKick=isFast?1.10:kind==='knuckle'?.87:kind==='cut'?clamp(.65-.06*(MO.cut-1)-.06*pR,.54,.68):(dp==='long'?1.03:.66);
   const d2=Math.hypot(hp.p.x-b2.x,hp.p.z-b2.z), d2Drag=airDragFor(d2,spMag,false);
   const vPost2=segEndHorizV(s1)*srvKick;
-  const s2T=bounceTFor(d2,vPost2,d2Drag,.09,.48);
+  const s2T=bounceTFor(d2,vPost2,d2Drag,.075,.41);
   const s2=seg(b2,hp.p,s2T,.14*(1-.22*pS)*(isFast?.76:kind==='cut'?1.02:.95),'hit');
   s2.dragK=d2Drag;
   s2.corK=isFast?.72:kind==='cut'?.86:kind==='knuckle'?.82:(dp==='long'?.78:.86);
@@ -14705,8 +14720,9 @@ function sound(type,force,o){
       // A drive is fuller (more of the blade, a faint brush of the rubber); a push or chop is soft and short; a power
       // stroke or a smash hits harder: more click, more body.
       const cut=o.kind==='cut'||o.kind==='push'||o.kind==='chop'||o.kind==='chopBlock'||type==='hit', pw=o.power||(o.kind==='smash'?.8:0);
-      const atk=o.atk||0, spinVal=o.spin||1;
-      const v=sp.g*(cut?.55:.8)*(1+.45*pw)*(o.perfect?1.1:1)*(atk>=2?1.08:atk===1?1.04:1);
+      const atk=o.atk||0, spinVal=o.spin||1, acc=o.acc!=null?clamp(o.acc,0,1):(o.perfect?1:.65);
+      const dull=!o.perfect&&acc<.32&&pw<.45;
+      const v=sp.g*(cut?.55:.8)*(1+.45*pw)*(.76+.32*acc)*(o.perfect?1.08:1)*(atk>=2?1.08:atk===1?1.04:1);
       // soft takes for touch strokes, hard takes for attacks; a power stroke a touch lower and with a thump of the bat under it
       // the bat itself is heard: a tensor sponge pops, a tacky Chinese rubber thuds, pips click, long pips sound hollow;
       // a carbon blade adds a brighter crack, an all-wood blade a softer, warmer knock
@@ -14714,8 +14730,8 @@ function sound(type,force,o){
       // Tactile sound pack body + rubber spin-brush & attack crack/sub-punch
       if(!o.amb){
         sPackLayer(pk,t,out,v,j,cut,pw);
-        if(!pk.brushV&&(o.focus==='spin'||spinVal>=1.08||pw>=.28||o.perfect||atk>=1)){
-          const bv=v*(o.focus==='spin'?.15:cut?.09:.08)*(0.7+0.45*pw)*(atk>=2?1.2:1);
+        if(!pk.brushV&&!dull&&(o.focus==='spin'||spinVal>=1.08||pw>=.28||o.perfect||acc>=.68||atk>=1)){
+          const bv=v*(o.focus==='spin'?.15:cut?.09:.08)*(.65+.45*acc)*(0.7+0.45*pw)*(atk>=2?1.2:1);
           sBrush(t+.001,out,Math.min(.22,bv),spinVal,cut);
         }
         if(atk>=1||o.kind==='smash'||pw>=.45){
@@ -14724,9 +14740,10 @@ function sound(type,force,o){
           sClick(t,out,{f:o.kind==='smash'?4300:3700,q:1.2,dur:.0026,v:.13*v*(.55+.5*ap)});
         }
       }
-      if(sSample(cut&&pw<.5?'soft':'hard',t,out,{rate:(1-.05*pw)*(cut?.98:1)*tn.rate*pk.rate,v:v*(cut?1.15:1.2)*tn.v*pk.v*sv,lp:o.amb?1800:Math.min(cut?6000:20000,tn.lp||20000,pk.lp||20000),hp:o.amb?0:(pk.hp||0),pkF:o.amb?0:(pk.pkF||0),pkG:o.amb?0:(pk.pkG||0),pkQ:pk.pkQ||2.2,pk2F:o.amb?0:(pk.pk2F||0),pk2G:o.amb?0:(pk.pk2G||0),pk2Q:pk.pk2Q||2.5,lsF:o.amb?0:(pk.lsF||0),lsG:o.amb?0:(pk.lsG||0),hsF:o.amb?0:(pk.hsF||0),hsG:o.amb?0:(pk.hsG||0)})) return;
+      const accRate=.94+.08*acc, accLp=dull?4200:acc<.55?9500:20000;
+      if(sSample((cut&&pw<.5)||dull?'soft':'hard',t,out,{rate:(1-.05*pw)*(cut?.98:1)*accRate*tn.rate*pk.rate,v:v*(cut?1.15:1.2)*tn.v*pk.v*sv,lp:o.amb?1800:Math.min(cut?6000:accLp,tn.lp||20000,pk.lp||20000),hp:o.amb?0:(pk.hp||0),pkF:o.amb?0:(pk.pkF||0),pkG:o.amb?0:(pk.pkG||0),pkQ:pk.pkQ||2.2,pk2F:o.amb?0:(pk.pk2F||0),pk2G:o.amb?0:(pk.pk2G||0),pk2Q:pk.pk2Q||2.5,lsF:o.amb?0:(pk.lsF||0),lsG:o.amb?0:(pk.lsG||0),hsF:o.amb?0:(pk.hsF||0),hsG:o.amb?0:(pk.hsG||0)})) return;
       if(AU.loading) return;   // the recordings are in use: never mix in the synthesized stand-in (it sounded dull next to them)
-      sClick(t,out,{f:cut?1800:2600+900*pw,q:.7,dur:cut?.004:.003-.001*pw,v:.6*v});
+      sClick(t,out,{f:(cut?1800:2400+900*pw)*accRate,q:.7,dur:cut?.004:.003-.001*pw,v:(dull?.38:.6)*v});
       sMode(t,out,(cut?980:1080)*j,cut?.012:.018+.008*pw,.42*v);                         // blade
       sMode(t,out,(cut?1580:1720)*j,.01,.22*v);
       sMode(t,out,4350*j,cut?.005:.008,.1*v);                                              // a little of the ball's own ring
@@ -14798,7 +14815,7 @@ function sound(type,force,o){
 const isCPU=s=>(G.mode==='cpu'&&s===1)||G.mode==='demo';
 const isRemote=s=>G.mode==='online'&&s===1;
 function computeServer(){if(G.tut){ const S=tutStepNow(); return S&&S.serve?0:1; }const[a,b]=G.score,t=a+b,d=(G.target||11)-1;return(a>=d&&b>=d)?(G.firstServer+t)%2:(G.firstServer+Math.floor(t/2))%2}
-function moveServer(i,t){const pl=players[i], sp=G.servePos[i], tg=V(pl.ax*(pl.lefty?-SERVE_X[1-sp]:SERVE_X[sp+1]),0,HOME_Z[i]-pl.f.z*.15);pl.moveTo(tg,t,Math.max(.8,pl.pos.distanceTo(tg)/.9),true)}   // walk, don't dash, to the serve spot
+function moveServer(i,t){const pl=players[i], sp=G.servePos[i], tg=V(pl.ax*(pl.lefty?-SERVE_X[1-sp]:SERVE_X[sp+1]),0,HOME_Z[i]-pl.f.z*.15);pl.moveTo(tg,t,Math.max(.45,pl.pos.distanceTo(tg)/1.45),true)}   // brisk walk to the serve spot
 function toggleServeFocus(side){
   if(isCPU(side)||isRemote(side)) return;
   G.sFocus[side]=G.sFocus[side]==='spin'?'speed':'spin';
@@ -14927,9 +14944,9 @@ function setupServe(){
   players.forEach((pl,i)=>{
     pl.prep=null; pl.swing=null;
     if(i===G.server){ pl.serve={kind:null,t0:0}; if(isCPU(i)) G.servePos[i]=Math.floor(Math.random()*3)-1; moveServer(i,t); }
-    else { pl.serve=null; pl.receiving=true; pl.moveTo(V(-pl.r.x*.1,0,HOME_Z[i]),t,.7,true); }
+    else { pl.serve=null; pl.receiving=true; pl.moveTo(V(-pl.r.x*.1,0,HOME_Z[i]),t,.45,true); }
   });
-  if(isCPU(G.server)) G.serveAt=t+(G.tut?(TUT.fresh?(TUT.prac||TUT.first?1.6:2.8):TUT.prac?PRAC_SPD[PRAC.spd].gap:.9):Math.max(rand(1.3,1.8),...players.map(pl=>pl.move?pl.move.D+(pl.serve?1.05:.6):0)));   // tutorial: time to read a new drill first
+  if(isCPU(G.server)) G.serveAt=t+(G.tut?(TUT.fresh?(TUT.prac||TUT.first?1.6:2.8):TUT.prac?PRAC_SPD[PRAC.spd].gap:.9):Math.max(rand(.65,.95),...players.map(pl=>pl.move?pl.move.D+(pl.serve?.42:.25):0)));   // tutorial: time to read a new drill first
   updateBoard();
   // the how-to on the serve only while it is new (first matches, first serves of a match)
   { const mine=!(isCPU(G.server)||isRemote(G.server)); G.svTips=(G.svTips||0)+(mine?1:0);
@@ -15109,10 +15126,10 @@ function serve(side,kind,aim,depth,power=0,focus='spin'){
   const myToss=!isCPU(side)&&!isRemote(side)&&svFree()?svTossOf(side):null;
   const tossV=myToss||(st&&st.toss)?null:Math.random(), high=myToss?myToss==='high':tossV!=null&&tossV<.18, lowT=myToss?myToss==='low':tossV!=null&&tossV>.9;
   const squat=!(st&&st.sv)&&motion!=='bhserve'&&motion!=='chopdown'&&(motion==='tomahawk'||motion==='rtomahawk'||motion==='hook'||Math.random()<.15);
-  const TS={high:[1.0,1.0,.97],body:[.5,.22],low:[.55,.26]}[st&&st.toss]||(high?[1.28,1.9,.975]:lowT?[.5,.22]:[TOSS_T*((st&&st.tT)||1),TOSS_H*((st&&st.tH)||1)]);
-  if(!high&&!lowT&&!(st&&(st.toss||st.tT||st.tH))&&/^(r?tomahawk)$/.test(motion||'')){ TS[0]=.74; TS[1]=.5; }   /* (patch_svbody) up past the raised racket */   // high toss: ~2 m up, met low as it drops
+  const TS={high:[.90,.95,.97],body:[.44,.22],low:[.48,.25]}[st&&st.toss]||(high?[1.08,1.7,.975]:lowT?[.44,.22]:[TOSS_T*((st&&st.tT)||1),TOSS_H*((st&&st.tH)||1)]);
+  if(!high&&!lowT&&!(st&&(st.toss||st.tT||st.tH))&&/^(r?tomahawk)$/.test(motion||'')){ TS[0]=.64; TS[1]=.46; }   /* (patch_svbody) up past the raised racket */   // high toss: ~1.7 m up, met low as it drops
   const tl0=(high||(st&&st.toss==='high'))?'high':lowT?'low':'mid', mf0=SV_MOT_W[motion||'std']||1;
-  let pre=!isCPU(side)&&!isRemote(side)&&G.mode!=='demo'?Math.max(0,.85-(TS[0]*(TS[2]||TOSS_HIT)-SV_TOSS_W[tl0][1]*mf0-.02)):0;
+  let pre=!isCPU(side)&&!isRemote(side)&&G.mode!=='demo'?Math.max(0,.62-(TS[0]*(TS[2]||TOSS_HIT)-SV_TOSS_W[tl0][1]*mf0-.02)):0;
   pl.serve.kind=kind; pl.serve.t0=t+pre; pl.serve.style=motion; pl.serve.aim=aim||0; pl.serve.T=TS[0]; pl.serve.high=high||(st&&st.toss==='high'); pl.serve.squat=squat;
   let from0=null; const from=(pl.palmBall||pl.palm).clone();   // start toss directly off the rendered palm surface (zero pop)
   if(motion==='bhserve'){ const dr=.14-from.clone().sub(pl.pos).dot(pl.r); if(Math.abs(dr)>.05){ from0=from.clone(); from.addScaledVector(pl.r,dr); if(pre<.4){ pre=.4; pl.serve.t0=t+pre; } } }
@@ -15154,7 +15171,7 @@ function windowFor(resp,power=0){
   k*=placeK();
   if(G.story&&G.mode==='cpu'&&!isCPU(G.receiver)) k*=storyWinK();   /* (patch_storyramp) the player's timing window tightens over the story */
   const shrink=spinMatch(resp,G.path&&G.path.hit).shrink, wr=shrink<1?.9:1;   // the wrong answer to the spin: both windows 10% tighter
-  const pw=(1-.45*power)*wr, ow=(1-.3*power)*wr;                                 // a power stroke: a clearly narrower window for a heavier, faster ball
+  const pw=(1-.38*power)*wr, ow=(1-.20*power)*wr;                                 // a power stroke: narrower sweet spot for heavier payoff, forgiving outer edge
   return[w[0]*WIN_PERF*k*ctl*shrink*pw,w[1]*WIN_OK*k*(1+(eq.ctrl-7)*.04)*ow,w[1]*WIN_OK*k*(1+(eq.ctrl-7)*.04)*ow];
 }
 // reading the spin wrong: cut against topspin, or driving a short backspin
@@ -15213,7 +15230,7 @@ function press(side,kind,aim=null,depth=null,power=0){
 // Power strokes: press the stroke key before the ball arrives and hold it; the stroke goes off when it is released, harder
 // the longer it was held (full after about half a second). A press that lands inside the timing window is an ordinary
 // stroke at once, exactly as before, so a plain tap never changes.
-const CHARGE=[null,null], CHARGE_FULL=.38;
+const CHARGE=[null,null], CHARGE_FULL=.33;
 const chargeOf=(c,t)=>c?clamp((t-c.t0-.1)/(CHARGE_FULL-.1),0,1):0;
 // The charge can start any time the ball is in play, also while one's own ball is still on its way to the opponent:
 // players wind up as soon as they see the reply coming, not only once it has crossed the net.
@@ -15299,6 +15316,21 @@ function contactTimeFor(t,kind,power=0){
   const vv=kind==='cut'&&dt>0?Math.min(v,.03):v;
   return Math.max(t+.035,ideal+Math.sign(dt)*vv);
 }
+// Continuous accuracy profile: loose outer hits stay in play softer & closer to center, while accurate hits sharpen aim, speed, and spin.
+function hitAccuracyProfile(o){
+  const dt=o.dt||0, adt=Math.abs(dt), w=Math.max(.01,dt<0?(o.okEarly||o.ok||.15):(o.ok||.15));
+  const p=Math.max(.004,Math.min(o.perf||.045,w*.6));
+  let acc;
+  if(o.clutchSave){ acc=.12; }
+  else if(adt<=p){ acc=1-.14*(adt/p); }
+  else{ const f=clamp((adt-p)/Math.max(.01,w-p),0,1); acc=.86*Math.pow(1-f,1.15); }
+  acc=clamp(acc,0,1);
+  const aimReach=.18+.54*Math.pow(acc,.92);
+  const spdK=o.free?(o.perfect?1.10:.96):(.64+.64*Math.pow(acc,1.05));
+  const spinK=o.free?(o.perfect?1.25:1):(.60+.90*Math.pow(acc,1.12));
+  const powerK=o.perfect?1:(.45+.55*acc);
+  return {acc,aimReach,spdK,spinK,powerK};
+}
 function resolveHit(side,kind,t,aim,depth,sig,power=0){
   const stretched=(G.reachV||0)>2&&!(G.inInfo||{}).chance&&!G.tut; if(stretched) power=0;   // at full stretch there is no power stroke, only a reach
   G.pressed=true; CHARGE[side]=null; players[side].charge=0;
@@ -15341,29 +15373,28 @@ function resolveHit(side,kind,t,aim,depth,sig,power=0){
     // what the spin does to a contact that isn't clean (see spinMatch): into the net, long, off the side, or up
     const SM=defend||clutchSave?{mode:'ok'}:spinMatch(kind,cp), safe=clutchSave||!!(sig&&sig.safe)||(SM.name==='chopBlock'&&adt<=perf*1.5)||(isCPU(side)&&G.story&&G.mode==='cpu'&&Math.random()>storyMissK());   /* (patch_storyramp) a stronger stage takes fewer of its risks */
     let err=null, ctrlMiss=false, aimSoft=false, popWhy=null;
-    // course from timing (1.4.83): early sends it across, late down the line, perfect where the arrows aim
+    // course & shot quality from timing accuracy: higher accuracy sharpens corner aim, speed & spin; loose outer hits pull safely toward center
     const wD=dt<0?okEarly:ok, frD=clamp(dt/Math.max(.01,wD),-1,1), axs=players[side].ax||1, sgn=Math.sign((cp.x||0)*axs)||(G.stroke==='fh'?1:-1);
     const curlW=Math.sign(info.curl||0), sxIn=spinOf(info).sx, comp=!!(curlW&&aim&&Math.sign(aim*axs)===-curlW), free=!!(defend||info.chance||smash);
-    let devX=(perfect||free)?0:sgn*frD*.5;
+    const hpAcc=hitAccuracyProfile({dt,perf,ok,okEarly,perfect,free,clutchSave}), acc=hpAcc.acc;
+    let devX=(perfect||free)?0:sgn*frD*(aim?.07:.24)*(1-acc*.72);
     if(curlW&&!comp&&!free){
-      if(sxIn>=.48) devX+=curlW*axs*sxIn*.3*(perfect?.4:1);
-      else if(sxIn>=.16&&!perfect) devX+=curlW*axs*(sxIn-.12)*.22;   // subtle hidden mild sidespin drift on non-perfect contact
+      if(sxIn>=.48) devX+=curlW*axs*sxIn*.28*(perfect?.35:1-acc*.35);
+      else if(sxIn>=.16&&!perfect) devX+=curlW*axs*(sxIn-.12)*.20*(1-acc*.4);
     }
-    const devZ=(perfect||free)?0:frD*.16, wantX=(aim?aim*.58:0)+devX; G.lastComp=comp&&sxIn>=.48;
+    const devZ=(perfect||free)?0:frD*.09*(1-acc*.6), wantX=clamp((aim?aim*hpAcc.aimReach:0)+devX,-.73,.73); G.lastComp=comp&&sxIn>=.48;
     // a stronger computer player handles spin it reads correctly more cleanly (its unforced errors are already in its hit rate)
     const eK=isCPU(side)&&G.ai?(G.ai.demo?.12:clamp((1-(G.ai.hit||.9))*12,.3,1)*storyMissK()):1;   /* (patch_storyramp) */
     if(!perfect&&!safe){
-      // No dice anywhere in a hit. Every risk (spin you answered with the wrong stroke, side spin, a low-stability set-up,
-      // spin piled up over a long exchange) becomes a band at the outer edge of the timing window: hit in the inner part
-      // and the ball goes in, every time; the further out you hit, the more of those bands you reach. Same timing, same result.
+      // Looser outer timing line: routine off-center hits land safely (slower, lighter spin, center-biased via acc), while true spin misreads or heavy stretch still carry edge risk.
       const w=dt<0?okEarly:ok, fr=w>perf?clamp((adt-perf)/(w-perf),0,1):0;
       const curlW=Math.sign(info.curl||0), aimW=Math.sign((aim||0)*(players[side].ax||1)), against=SM.side&&curlW&&aimW===-curlW;
-      const zS=SM.mode==='skill'?1:SM.mode==='risk'?SM.pr*eK:0, zW=SM.side&&!comp?Math.min(.5,SM.side)*eK:0;
-      const zA=0, zR=stretched?clamp(.2+((G.reachV||0)-2)*.3,0,.45)*eK:0;   // corner aim: off the side at the very edge; stretched: floats up
-      if(aim&&!defend&&fr>.4) aimSoft=true;   // a corner hit from the outer part of the window drifts in toward the middle
-      const zC=(!defend&&power===0)?clamp((7.3-gearOf(side,G.stroke).ctrl)*.05,0,.14)*eK:0;
-      const zH=(sameSpin&&inStr>1.35)?Math.min(.45,(inStr-1.35)*1.1)*eK:0;
-      const Z=Math.min(.8,1-(1-Math.min(1,zS))*(1-zW)*(1-zC)*(1-zH)*(1-zA)*(1-zR));
+      const zS=SM.mode==='skill'?1:SM.mode==='risk'?SM.pr*.70*eK:0, zW=SM.side&&!comp?Math.min(.32,SM.side*.65)*eK:0;
+      const zA=0, zR=stretched?clamp(.14+((G.reachV||0)-2)*.22,0,.32)*eK:0;   // stretched: floats up at the very outer edge
+      if(aim&&!defend&&fr>.45) aimSoft=true;   // a corner hit from the outer part of the window pulls in toward the middle
+      const zC=(!defend&&power===0)?clamp((7.1-gearOf(side,G.stroke).ctrl)*.032,0,.08)*eK:0;
+      const zH=(sameSpin&&inStr>1.5)?Math.min(.28,(inStr-1.5)*.75)*eK:0;
+      const Z=Math.min(.58,1-(1-Math.min(1,zS))*(1-zW)*(1-zC)*(1-zH)*(1-zA)*(1-zR));
       if(zS>=1||(Z>0&&fr>1-Z)){
         const top=Math.max(zS,zW,zC,zH,zA,zR);   // the biggest risk is the one that bit
         const into=zS>=1||Z<=0?1:clamp((fr-(1-Z))/Z,0,1);   // how far into the risk band the hit was (0 = only just)
@@ -15376,9 +15407,8 @@ function resolveHit(side,kind,t,aim,depth,sig,power=0){
         if(err==='net'&&into<.3) err='tape';                                              // only just: it clips the tape and carries long
         else if((err==='wide'||err==='edge')&&into<.35&&Math.abs(wantX)>.55) err='post';   // aimed at a corner: off the net post
       }
-      if(power>0) power*=.5;
+      if(power>0) power*=hpAcc.powerK;
     }
-    if(!err&&!free&&!safe){ if(Math.abs(wantX)>.76) err=Math.abs(wantX)<.84?'post':'edge'; else if(depth==='long'&&devZ>.12) err='long'; else if(depth==='short'&&devZ<-.12&&kind!=='cut') err='net'; }   // the drift itself is the risk
     if(isCPU(side)&&G.mode!=='demo'){ if(G.cpuPop) err='pop'; else if(err&&err!=='pop'&&err!=='wide'&&Math.random()<.25) err='pop'; }   // the computer's misses: many of them float up as a chance ball
     const heavy=sameSpin&&(err==='long'||err==='net'||err==='tape');
     const chance=err==='pop';
@@ -15400,32 +15430,32 @@ function resolveHit(side,kind,t,aim,depth,sig,power=0){
       const isSecondRcv=side!==G.server&&nextRally===1&&!chance&&!lobReturn;
       const atk=attackPaceBoost({kind,focus,power,perfect,rally:nextRally,isThirdBall,chain:chainNext,smash,defend,chance,lobReturn});
       const outDir=new T.Vector3((aim||0)*.48*(side===0?1:-1),kind==='cut'?.14:.26,side===0?-1:1).normalize();
-      sound('racket',{side,kind:kind==='cut'?'cut':anim,power,perfect,focus,atk:atk.fxTier,p:cp,spin:(1+((info.chain||0)*.05))*atk.spinMul}); flashAt(cp,kind!=='cut'&&(perfect||smash||atk.fxTier>=2),outDir,smash?1:kind==='cut'?.1:clamp((perfect?.4:.1)+.6*(power||0),0,1));
-      hapHit(side,perfect,power,smash); hitFx(side,perfect,power,smash,cp,outDir,kind,atk.fxTier); chainFx(side,chainNext,cp,perfect); perfFx(side,perfect,cp);
-      if(SET.fx!==false&&(smash||power>.15||perfect||atk.fxTier>=1)) G.ballSq={t0:now(),amp:smash?.28:clamp(.15+.11*(power||0)+(perfect?.05:0)+(atk.fxTier>=2?.04:0),.15,.27)};
-      if(SET.fx!==false&&G.mode!=='demo'&&(smash||atk.fxTier>=1||power>=.25||perfect)) G.camFovPulse={t0:performance.now()/1000,amp:smash?2.4:atk.fxTier>=2?1.7+.5*(power||0):atk.fxTier===1?1.12:.62};
+      sound('racket',{side,kind:kind==='cut'?'cut':anim,power,perfect,acc,focus,atk:atk.fxTier,p:cp,spin:hpAcc.spinK*(1+((info.chain||0)*.05))*atk.spinMul}); flashAt(cp,kind!=='cut'&&(perfect||smash||atk.fxTier>=2),outDir,smash?1:kind==='cut'?.1:clamp((perfect?.45:acc>=.68?.28:acc<.32?.06:.14)+.55*(power||0),0,1),acc);
+      hapHit(side,perfect,power,smash); hitFx(side,perfect,power,smash,cp,outDir,kind,atk.fxTier,acc); chainFx(side,chainNext,cp,perfect); perfFx(side,perfect,cp);
+      if(SET.fx!==false&&(smash||power>.15||perfect||acc>=.68||atk.fxTier>=1)) G.ballSq={t0:now(),amp:smash?.28:clamp(.12+.11*(power||0)+(perfect?.07:acc>=.68?.03:0)+(atk.fxTier>=2?.04:0),.13,.27)};
+      if(SET.fx!==false&&G.mode!=='demo'&&(smash||atk.fxTier>=1||power>=.25||perfect||acc>=.70)) G.camFovPulse={t0:performance.now()/1000,amp:smash?2.4:atk.fxTier>=2?1.7+.5*(power||0):atk.fxTier===1?1.12:perfect?.65:.40};
       // the fireball roar: only off a perfect hit, a short burst right after contact (heavier with power and spin)
       G.fireLvl=perfect&&G.mode!=='demo'?Math.min(1,.45+(smash||power>=.85?.55:power*.4)+chainNext*.05+(atk.fxTier>=2?.12:0)):0; G.fireT0=now();
       try{ feelRally(nextRally); }catch(e){} G.rally=nextRally; if(G.rally>G.best&&G.mode!=='demo'){G.best=G.rally;try{localStorage.setItem('tt3d-best',G.best)}catch(e){}}
-      // a rally keeps getting quicker the longer it goes (climbs on to about rally 32)
-      G.speed=PACE*Math.max(.62,1-G.rally*.012);
+      // a rally keeps getting quicker the longer it goes (climbs smoothly on top of faster base speed)
+      G.speed=PACE*Math.max(.68,1-G.rally*.010);
       const eq=gearOf(side,G.stroke);
       const tr=traitAt(side,G.stroke);
-      const sp=G.speed*atk.paceMul*(perfect?.88:1)*(kind!=='cut'&&G.inKind==='drive'?.93:1)/clamp(1+(eq.speed-7.8)*.055,.88,1.12)*(1-(focus==='spin'?(kind==='cut'?.02:-.03):(kind==='cut'?.1:.18))*power)
+      const sp=G.speed*atk.paceMul*(kind!=='cut'&&G.inKind==='drive'?.93:1)/clamp(1+(eq.speed-7.8)*.055,.88,1.12)*(1-(focus==='spin'?(kind==='cut'?.02:-.03):(kind==='cut'?.1:.18))*power)
         /(tr.pace*(1+(tr.pow-1)*power))/(defend==='block'||defend==='counter'?tr.block:1);
       G.pressure=(perfect||power>=.6||atk.fxTier>=2)&&!chance;
-      const sCtx={stroke:(sig&&sig.stroke)||G.stroke,rubType:eq.type,focus,tz:tzK,inCurl:info.curl||0,inSx:sxIn,inV,inTop,inStr,power};
+      const sCtx={stroke:(sig&&sig.stroke)||G.stroke,rubType:eq.type,focus,tz:tzK,inCurl:info.curl||0,inSx:sxIn,inV,inTop,inStr,power,spdK:hpAcc.spdK,spinAcc:hpAcc.spinK};
       const path=lobReturn?lobPath(side,cp,perfect,defend==='fish')
         :defend==='block'?shotPath(side,cp,'drive',sp,{...sCtx,aim,depth:'normal',block:true})
-        :defend==='chop'?shotPath(side,cp,'cut',sp,{...sCtx,perfect,aim,depth:'long',chop:true})
-        :defend==='counter'?shotPath(side,cp,'drive',sp*.88,{...sCtx,perfect:true,aim,depth:'long'})
-        :anim==='chopBlock'&&!chance?shotPath(side,cp,'cut',sp,{...sCtx,perfect,aim,depth:depth==='long'?'normal':'short',chopBlock:true,sx:rand(.52,.72)})
-        :shotPath(side,cp,kind==='side'&&(anim==='strawberry')?'drive':kind,sp,{...sCtx,ax0:free?undefined:wantX,ddev:devZ,acc:free?undefined:(perfect?1:clamp(1-(adt-perf)/Math.max(.01,(dt<0?okEarly:ok)-perf),0,1)),chop:anim==='chop',perfect,aim:kind==='side'?curlRel:aim,depth:anim==='chop'?'long':depth,chance:defend?false:chance,smash,loop,chain:chainNext,curlDir:anim==='banana'?1:anim==='strawberry'?-1:0,sx:anim==='banana'||anim==='strawberry'?rand(.62,.8):undefined,spin:(perfect?1.3:1)*(1+chainNext*.07)}); path.perfect=perfect; path.gk=clamp(1+(eq.speed-7.8)*.055,.88,1.12)*tr.pace*(1+(tr.pow-1)*power);
+        :defend==='chop'?shotPath(side,cp,'cut',sp,{...sCtx,perfect,aim,depth:'long',chop:true,spin:hpAcc.spinK})
+        :defend==='counter'?shotPath(side,cp,'drive',sp*.92,{...sCtx,perfect:true,aim,depth:'long',spin:hpAcc.spinK})
+        :anim==='chopBlock'&&!chance?shotPath(side,cp,'cut',sp,{...sCtx,perfect,aim,depth:depth==='long'?'normal':'short',chopBlock:true,acc,spin:hpAcc.spinK,sx:rand(.52,.72)})
+        :shotPath(side,cp,kind==='side'&&(anim==='strawberry')?'drive':kind,sp,{...sCtx,ax0:free?undefined:wantX,ddev:devZ,acc:free?undefined:acc,chop:anim==='chop',perfect,aim:kind==='side'?curlRel:aim,depth:anim==='chop'?'long':depth,chance:defend?false:chance,smash,loop,chain:chainNext,curlDir:anim==='banana'?1:anim==='strawberry'?-1:0,sx:anim==='banana'||anim==='strawberry'?rand(.62,.8):undefined,spin:hpAcc.spinK*(1+chainNext*.07)}); path.perfect=perfect; path.gk=clamp(1+(eq.speed-7.8)*.055,.88,1.12)*tr.pace*(1+(tr.pow-1)*power);
       if(!chance&&!defend&&!lobReturn&&!smash){ path.info.str=Math.min(2,path.info.str*atk.spinMul*(1+chainNext*.07)*(1+(focus==='spin'?.55:.12)*power)*(focus==='spin'?1+(tr.loop-1)*power:1)); path.info.chain=chainNext; }
       if(power>=.5&&!chance&&!lobReturn){ path.power=power; path.label=(smash?'강한 스매시':kind==='cut'?(focus==='spin'?'강한 커트':'빠른 커트'):(focus==='spin'?'강한 루프':'강타'))+(path.label?' · '+path.label:''); }
-      if(!chance&&!defend&&!lobReturn&&!smash&&!perfect&&path.info){ const wZ=dt<0?okEarly:ok, z=.35+.65*clamp((adt-perf)/Math.max(.01,wZ-perf),0,1);   // timing zone (patch_tzone)
-        if(dt<0){ scalePath(path,1-.22*z); path.info.str*=1-.35*z; path.tz='rise'; path.label=trS('라이징')+(path.label?' · '+path.label:''); }
-        else { scalePath(path,1+.06*z); path.info.str=Math.min(2,path.info.str*(1+.4*z)); path.tz='heavy'; path.label=trS('묵직한 회전')+(path.label?' · '+path.label:''); }
+      if(!chance&&!defend&&!lobReturn&&!smash&&!perfect&&path.info){ const wZ=dt<0?okEarly:ok, z=.35+.65*clamp((adt-perf)/Math.max(.01,wZ-perf),0,1);   // subtle early/late tempo flavor that never inverts accuracy scaling
+        if(dt<0){ scalePath(path,1-.03*z); path.info.str*=1-.06*z; path.tz='rise'; path.label=trS('라이징')+(path.label?' · '+path.label:''); }
+        else { scalePath(path,1+.04*z); path.info.str=Math.min(2,path.info.str*(1+.05*(1-z))); path.tz='heavy'; path.label=trS('묵직한 회전')+(path.label?' · '+path.label:''); }
         if(path.tz&&!isCPU(side)&&!isRemote(side)) tzTip(side,path.tz); }
       if(anim==='chopBlock'&&!chance){ path.info.str=Math.max(path.info.str,Math.min(1.65,1.05+inStr*.35)); path.info.top=-.9; if(!(sig&&sig.label)) path.label='찹 블록'+(path.label?' · '+path.label:''); }
       // cutting/chopping incoming topspin converts its forward spin into heavy backspin proportionally
@@ -15565,6 +15595,7 @@ function resolveHit(side,kind,t,aim,depth,sig,power=0){
       else if(smash) popup(side,info.lob&&cp.y>1.4?'JUMP SMASH!':'SMASH!','var(--gold)');
       else if(hitPop) popup(side,hitPop,hitCol||'var(--gold)');
       else if(perfect&&!isCPU(side)) popup(side,'PERFECT','var(--gold)');
+      else if(!isCPU(side)&&!chance&&acc>=.68) popup(side,'GREAT','#7df0b0');
       if(G.tut&&side===0) tutHit({kind,perfect,aim,depth,power,smash,inTop:spinOf(info).top,popped:chance,comp:G.lastComp});
       if(side===0&&!isCPU(0)&&G.mode!=='demo'){ try{ if(typeof techOnHit==='function') techOnHit({kind,anim,defend,lobReturn,smash,power,focus,tz:path.tz,chance,isThirdBall,isElbowHit,lpRev:!!(path.info&&path.info.lpRev),vsLp:!!(info&&info.lpRev)}); }catch(e){} }
       path.info.perf=perfect&&!chance; startFlight(path,side,kind); updateBoard(); shotMeter(side,G.path);
@@ -15679,7 +15710,7 @@ function perfFx(side,perfect,p){
 // Shot readout: the speed and spin of the player's own stroke, so a faster blade or a spinnier rubber (and a perfect or
 // a power stroke) shows as a number. The game's flights are slowed for playability, so the speed is scaled to a
 // table-tennis-like range (K below) rather than the literal metres per second; spin comes from the ball's spin strength.
-const SHOT_K=2.95;
+const SHOT_K=2.60;
 function shotRead(path){ const g=path&&path.segs&&(path.segs.length===4?path.segs[1]:path.segs[0]); if(!g) return null;
   const a=posAt(path,g.t0), b=posAt(path,g.t0+g.T), d=Math.hypot(b.x-a.x,b.z-a.z), i=path.info||{};
   // shown like a radar gun reading, compared with measured play: an elite forehand loop leaves the bat at ~56-61 km/h
@@ -15745,33 +15776,38 @@ function hapHit(side,perfect,power,smash){
   const ms=Math.round(smash?34:(perfect?15:22)+10*clamp(power||0,0,1));
   try{ if(navigator.vibrate&&COARSE) navigator.vibrate(ms); padRumble(side,ms,smash?1:perfect?.8:.45+.35*clamp(power||0,0,1)); }catch(e){}
 }
-function hitFx(side,perfect,power,smash,p,dir,kind,atkTier=0){
+function hitFx(side,perfect,power,smash,p,dir,kind,atkTier=0,acc=null){
   if(!SET.fx||G.mode==='demo') return;
+  const sharp=!perfect&&acc!=null&&acc>=.68, dull=!perfect&&acc!=null&&acc<.32;
   if(perfect||smash||power>=.45||atkTier>=1) kfxHit(players[side],p,dir);
   const hum=!isCPU(side)&&!isRemote(side);
   const kx=dir?clamp(dir.x,-1,1):0, ky=dir?clamp(dir.y*.45,-.5,.5):0;
   // Heavy rally exchanges (non-perfect smashes, heavy power drives, 3rd-ball attacks, or intense counter-loops) get crisp physical weight while standard rallies stay clean
   if(!perfect){
-    const heavyRally=smash||power>=.45||atkTier>=1||(kind==='drive'&&(G.rally||0)>=4);
-    if(!heavyRally) return;
+    const heavyRally=smash||power>=.45||atkTier>=1||(kind==='drive'&&(G.rally||0)>=4&&!dull);
+    if(!heavyRally){
+      if(sharp&&hum){ juiceRing(p,kind==='cut'?.32:.50,hfxOf(side)); sound('impact',{p,v:.16}); }
+      return;
+    }
     const isPow=smash||power>=.45||atkTier>=2;
     G.shake={t0:performance.now()/1000,dur:smash?.085:isPow?.068:.052,amp:smash?.028:isPow?.016:.008,kx:kx*(smash?.022:isPow?.013:.007),ky:ky*(smash?.014:isPow?.009:.005)};
-    if(G.mode!=='online'&&!HSTOP.to){ const r=rawT(); HSTOP.from=r; HSTOP.to=r+(smash?.07:power>=.5?.044:atkTier>=2?.026:hum?.014:0); }
-    juiceRing(p,smash?1.15:isPow?.92:.4,hfxOf(side)); if(smash) hfxWave(p,0,hfxOf(side));
+    if(G.mode!=='online'&&!HSTOP.to&&(smash||power>=.75)){ const r=rawT(); HSTOP.from=r; HSTOP.to=r+(smash?.055:.032); }
+    juiceRing(p,smash?1.15:isPow?.92:sharp?.54:.4,hfxOf(side)); if(smash) hfxWave(p,0,hfxOf(side));
     sound('impact',{p,v:smash?.62:isPow?.38:.2});
-    if(SET.quality!=='low') sparks(p,smash?16:isPow?10:5,smash?0xffe08a:0xfff0cc,smash?2.8:2.1,dir);
+    if(SET.quality!=='low') sparks(p,smash?16:isPow?10:sharp?7:5,smash?0xffe08a:0xfff0cc,smash?2.8:2.1,dir);
     return;
   }
   const big=smash||power>=.85, mid=!big&&(power>=.5||atkTier>=2);
-  if(!big&&!mid){ if(!hum&&atkTier<1) return; G.shake={t0:performance.now()/1000,dur:.06,amp:atkTier>=1?.013:.01,kx:kx*.011,ky:ky*.007}; if(G.mode!=='online'&&!HSTOP.to){ const r=rawT(); HSTOP.from=r; HSTOP.to=r+(atkTier>=1?.038:.03); }
+  if(!big&&!mid){ if(!hum&&atkTier<1) return; G.shake={t0:performance.now()/1000,dur:.06,amp:atkTier>=1?.013:.01,kx:kx*.011,ky:ky*.007};
     juiceRing(p,kind==='cut'?.4:atkTier>=1?.88:.74,hfxOf(side)); sound('impact',{p,v:atkTier>=1?.36:.28}); return; }
   G.shake={t0:performance.now()/1000,dur:big?.12:.08,amp:smash?.05:big?.04:.024,kx:kx*(smash?.032:big?.026:.016),ky:ky*(smash?.02:big?.016:.01)};
-  if(G.mode!=='online') { const r=rawT(); HSTOP.from=r; HSTOP.to=r+(smash?.09:big?.065:power>=.5?.05:.038); }
+  if(G.mode!=='online'&&(big||power>=.65)) { const r=rawT(); HSTOP.from=r; HSTOP.to=r+(smash?.065:big?.048:.032); }
   juiceRing(p,big?1.5:1.15,hfxOf(side)); if(big) hfxWave(p,smash?0:1,hfxOf(side)); sound('impact',{p,v:smash?1:big?.8:.54});
   if(smash&&SET.fx!==false){ const q=p.clone(); setTimeout(()=>juiceRing(q,2.4,hfxOf(side)),50); sparks(q,26,0xffe08a,3.4,dir); }
 }
-function flashAt(p,perfect,dir,v=.4){flash.position.copy(p);flash.userData.t=now();flash.userData.v=v;flashMat.color.setHex(perfect?0xffd25c:0xffffff);
-  if(SET.quality!=='low') sparks(p,perfect?18:7,perfect?0xffd25c:0xfff4e0,perfect?2.6:1.6,dir); else if(perfect&&SET.fx!==false) sparks(p,8,0xffd25c,2.2,dir);
+function flashAt(p,perfect,dir,v=.4,acc=null){flash.position.copy(p);flash.userData.t=now();flash.userData.v=v;flashMat.color.setHex(perfect?0xffd25c:acc!=null&&acc>=.68?0xb8f7d6:0xffffff);
+  const spN=perfect?18:acc!=null&&acc>=.68?10:acc!=null&&acc<.32?3:7, spC=perfect?0xffd25c:acc!=null&&acc>=.68?0xb8f7d6:0xfff4e0;
+  if(SET.quality!=='low') sparks(p,spN,spC,perfect?2.6:acc!=null&&acc>=.68?2.0:1.4,dir); else if(perfect&&SET.fx!==false) sparks(p,8,0xffd25c,2.2,dir);
   if(perfect){ SPK.light.position.copy(p); SPK.lt=now(); } }
 // the player's own errors in this match, by kind (for the advice after a lost story match)
 function msRec(k){ const M=G.ms; if(!M) return; M[k]=(M[k]||0)+1; const i=G.inInfo||{};
@@ -15788,7 +15824,7 @@ function whiff(side,early,swPt,power=0,fromNet=false){
   players[side].prep=null; G.whiff=true;
   G.phase='fail';
   const remEnd=G.path?(G.pathStart+G.path.total+.42):(now()+.7);
-  G.failUntil=Math.max(now()+.58,Math.min(remEnd,now()+.9));   /* (patch_quickpt) don't stand still until the ball stops rolling */
+  G.failUntil=Math.max(now()+.42,Math.min(remEnd,now()+.65));   /* (patch_quickpt) don't stand still until the ball stops rolling */
   G.pendingPoint=1-side;
 }
 function fail(side,type,p,msg,opts){
@@ -15806,9 +15842,9 @@ function fail(side,type,p,msg,opts){
   G.whiff=false;
   G.path=failPath(type,side,p,opts); G.pathStart=now(); G.lastSeg=-1;
   G.trailPts.length=0; if(p) G.trailPts.push(p.clone());
-  G.phase='fail'; G.failUntil=now()+Math.min(G.path.total+.5,1.0); G.pendingPoint=1-side;   /* (patch_quickpt) the ball rolls on while the players react */
+  G.phase='fail'; G.failUntil=now()+Math.min(G.path.total+.35,.70); G.pendingPoint=1-side;   /* (patch_quickpt) the ball rolls on while the players react */
 }
-function miss(side){juiceWinner(side);flowBreak(side);if(side===0&&!isCPU(0))msRec('miss');if(G.mode==='online'&&side===0)netSend({t:'miss'});if(G.tut&&side===0)popup(side,'놓쳤어요','var(--p1)');if(G.tut&&side===0)tutFail('miss');players[side].prep=null;G.phase='fail';G.failUntil=Math.min(G.pathStart+G.path.total+.4,now()+.7);G.pendingPoint=1-side}
+function miss(side){juiceWinner(side);flowBreak(side);if(side===0&&!isCPU(0))msRec('miss');if(G.mode==='online'&&side===0)netSend({t:'miss'});if(G.tut&&side===0)popup(side,'놓쳤어요','var(--p1)');if(G.tut&&side===0)tutFail('miss');players[side].prep=null;G.phase='fail';G.failUntil=Math.min(G.pathStart+G.path.total+.28,now()+.52);G.pendingPoint=1-side}
 function bigScore(w){
   const el=$('s'+w); if(el){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   if(SET.scoreFx!=='big'||G.mode==='demo'||G.tut) return;
@@ -15819,7 +15855,7 @@ function bigScore(w){
   $('bsTag').textContent=over?'':deuce?'듀스':mp_?'':gp?'게임 포인트':'';
   if(over) return;                                                     // the end-of-game card says it already
   b.hidden=false; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
-  clearTimeout(bigScore.t); bigScore.t=setTimeout(()=>{ b.hidden=true; b.classList.remove('show'); },1300);
+  clearTimeout(bigScore.t); bigScore.t=setTimeout(()=>{ b.hidden=true; b.classList.remove('show'); },950);
 }
 function awardPoint(){
   if(MIND.on&&MIND.to!=null&&G.pendingPoint===1) mindBad(1); MIND.to=null; MIND.guess=null;
@@ -15853,14 +15889,14 @@ function awardPoint(){
   const[a,b]=G.score;
   const tg=G.target||11;
   if((a>=tg||b>=tg)&&Math.abs(a-b)>=2){
-    if(G.mode==='demo'){ G.score=[0,0]; G.firstServer=1-G.firstServer; G.phase='pause'; G.pauseUntil=now()+1.5; return; }
+    if(G.mode==='demo'){ G.score=[0,0]; G.firstServer=1-G.firstServer; G.phase='pause'; G.pauseUntil=now()+1.1; return; }
     // best-of matches: next game, the other player serves first
     if((G.bestOf||1)>1){ G.games[w]++; const need=Math.ceil(G.bestOf/2); if(G.mt&&G.games[1]-G.games[0]>=2) G.mt.down2=1;
       if(G.games[w]<need){ const gn=G.games[0]+G.games[1];
         popup(w,`${gn}게임 ${w===0?'승리':'패배'} · 게임 스코어 ${G.games[0]}:${G.games[1]}`,w===0?'var(--gold)':'var(--p1)');
         G.score=[0,0]; G.firstServer=1-G.firstServer; G.phase='pause'; G.pauseUntil=now()+2.2; finStart('game',w); updateBoard(); return; } }
     G.phase='over';G.winner=w;if(!finStart('match',w))showOver();return}
-  G.phase='pause'; G.pauseUntil=now()+1.15;
+  G.phase='pause'; G.pauseUntil=now()+.72;
 }
 // Opponent skill profile. hit: clean-return chance, read/rcv: reading spin in rallies / on serves, perf: share of perfect hits,
 // kill: attacking a chance ball, def: answering a smash, side: hook rate, corner: aims at corners, depthVar: varies length,
@@ -16078,12 +16114,18 @@ function saveStory(){ try{ localStorage.setItem('tt3d-story',JSON.stringify(SP))
 // v3: a national team used to be one stage with three players in a row, now each player is a stage: a cleared team = three cleared stages
 
 function storyAI(st,sub,hard){ const a={...st.ai};
-  // tuned up after play-testing (Oct 2026): unforced errors cut ~55%, receive errors ~60% (a wound-up serve is no longer a
-  // free point), misreads ~50%, chance balls and smashes defended better; the opponents keep their own characters
-  a.hit=1-(1-a.hit)*.4; a.rcv=1-(1-a.rcv)*.4; a.read=1-(1-a.read)*.5; a.def=1-(1-a.def)*.55; a.kill=1-(1-a.kill)*.6;
-  a.perf=Math.min(st.lineup?.88:.92,a.perf+.1); a.press*=.6; a.fade*=.5; a.drivePen*=.6;
-  if(st.lineup){ a.hit=Math.min(.99,a.hit+sub*.004); a.perf=Math.min(.88,a.perf+sub*.03); a.read=Math.min(.99,a.read+sub*.01); a.pace-=sub*.012; a.spin+=sub*.03; }
-  if(hard){ a.hit=1-(1-a.hit)*.7; a.rcv=1-(1-a.rcv)*.7; a.read=1-(1-a.read)*.75; a.def=1-(1-a.def)*.75; a.kill=1-(1-a.kill)*.8; a.perf=Math.min(.97,a.perf+.06); a.press*=.7; a.fade*=.8; a.drivePen*=.8; a.spin=Math.min(1.85,(a.spin||1)*1.06); a.pace=(a.pace||1)*(typeof STORY_HARD!=='undefined'?STORY_HARD.pace:.95); }
+  if(hard){
+    // Enhanced (강화) mode keeps the original tough baseline + hard boost untouched
+    a.hit=1-(1-a.hit)*.4; a.rcv=1-(1-a.rcv)*.4; a.read=1-(1-a.read)*.5; a.def=1-(1-a.def)*.55; a.kill=1-(1-a.kill)*.6;
+    a.perf=Math.min(st.lineup?.88:.92,a.perf+.1); a.press*=.6; a.fade*=.5; a.drivePen*=.6;
+    if(st.lineup){ a.hit=Math.min(.99,a.hit+sub*.004); a.perf=Math.min(.88,a.perf+sub*.03); a.read=Math.min(.99,a.read+sub*.01); a.pace-=sub*.012; a.spin+=sub*.03; }
+    a.hit=1-(1-a.hit)*.7; a.rcv=1-(1-a.rcv)*.7; a.read=1-(1-a.read)*.75; a.def=1-(1-a.def)*.75; a.kill=1-(1-a.kill)*.8; a.perf=Math.min(.97,a.perf+.06); a.press*=.7; a.fade*=.8; a.drivePen*=.8; a.spin=Math.min(1.85,(a.spin||1)*1.06); a.pace=(a.pace||1)*(typeof STORY_HARD!=='undefined'?STORY_HARD.pace:.95);
+    return a;
+  }
+  // Normal Story: toned down overall for a fairer, more enjoyable climb (especially World Championships & China Ace)
+  a.hit=1-(1-a.hit)*.62; a.rcv=1-(1-a.rcv)*.62; a.read=1-(1-a.read)*.68; a.def=1-(1-a.def)*.72; a.kill=1-(1-a.kill)*.76;
+  a.perf=Math.min(st.lineup?.78:.82,a.perf+.04); a.press*=.8; a.fade*=.75; a.drivePen*=.8;
+  if(st.lineup){ a.hit=Math.min(.985,a.hit+sub*.003); a.perf=Math.min(.78,a.perf+sub*.02); a.read=Math.min(.985,a.read+sub*.008); a.pace=Math.max(.86,(a.pace||1)+.04-sub*.008); a.spin=Math.min(1.32,(a.spin||1)*.94+sub*.02); }
   return a; }
 function storyOpp(st,sub){ return st.lineup?`${st.team} · ${st.lineup[sub]}`:st.opp; }
 // three meters for the stage card: serve variety, receive, chance-ball handling (0..1)
@@ -16628,20 +16670,25 @@ function syncCpuJump(){ if(!G.cpuPlan) return; players[G.receiver].jump=null; }
 // The upper levels play closer to their name: from club 1부 upward the computer misses less (its error rate is cut by
 // up to 45%), reads spin and serves better, finishes chance balls, attacks with held strokes more often and, when it
 // goes for a corner, aims away from where the opponent stands. Beginner levels are unchanged.
-function cpuSkill(P){ const s=clamp((P.hit-.8)/.17,0,1), pCap=G&&G.hard?.97:.94;
+function cpuSkill(P){ const s=clamp((P.hit-.8)/.17,0,1), sn=!!(G&&G.story&&!G.hard), pCap=G&&G.hard?.97:sn?.80:.94;
+  if(sn) return {s,hit:1-(1-P.hit)*(1-.25*s),read:1-(1-P.read)*(1-.30*s),rcv:1-(1-P.rcv)*(1-.30*s),perf:Math.min(pCap,P.perf+.06*s),
+    kill:1-(1-P.kill)*(1-.40*s),press:P.press*(1-.25*s),fade:P.fade*(1-.25*s),power:(P.power??.22)+.16*s,wrong:.48*s};
   return {s,hit:1-(1-P.hit)*(1-.45*s),read:1-(1-P.read)*(1-.5*s),rcv:1-(1-P.rcv)*(1-.5*s),perf:Math.min(pCap,P.perf+.12*s),
     kill:1-(1-P.kill)*(1-.6*s),press:P.press*(1-.4*s),fade:P.fade*(1-.4*s),power:(P.power??.22)+.25*s,wrong:.65*s}; }
-/* (patch_storyramp) one smooth ramp over the whole story: factor on the computer's misses by stage index (0 = first stage) */
-const STORY_RAMP={a:[[0,1],[5,.82],[13,.65],[17,.59],[18,.80],[33,.58]],t:[1, 0.96, 0.92, 0.88, 0.85, 0.82, 0.79, 0.76, 0.74, 0.72, 0.70, 0.68, 0.66, 0.65, 0.63, 0.61, 0.60, 0.59, 0.80, 0.79, 0.77, 0.76, 0.74, 0.73, 0.71, 0.70, 0.68, 0.67, 0.65, 0.64, 0.62, 0.61, 0.59, 0.58]};
+/* (patch_storyramp) toned-down Normal Story ramp; Enhanced (hard) keeps the original ramp unchanged */
+const STORY_RAMP={a:[[0,1],[5,.90],[13,.80],[17,.76],[18,.92],[33,.78]],t:[1, 0.98, 0.96, 0.94, 0.92, 0.90, 0.89, 0.88, 0.86, 0.85, 0.84, 0.83, 0.81, 0.80, 0.79, 0.78, 0.77, 0.76, 0.92, 0.91, 0.90, 0.89, 0.88, 0.87, 0.86, 0.85, 0.84, 0.83, 0.82, 0.82, 0.81, 0.80, 0.79, 0.78]};
+const STORY_RAMP_HARD={a:[[0,1],[5,.82],[13,.65],[17,.59],[18,.80],[33,.58]],t:[1, 0.96, 0.92, 0.88, 0.85, 0.82, 0.79, 0.76, 0.74, 0.72, 0.70, 0.68, 0.66, 0.65, 0.63, 0.61, 0.60, 0.59, 0.80, 0.79, 0.77, 0.76, 0.74, 0.73, 0.71, 0.70, 0.68, 0.67, 0.65, 0.64, 0.62, 0.61, 0.59, 0.58]};
 const STORY_HARD={m0:.58,m1:.34,w0:.94,w1:.85,pace:.95};   /* (patch_hardramp) smooth progressive hard mode multiplier */
-function storyMissK(){ const k=storyMissK0(); if(!G.hard) return k; const i=G.story?G.story.i:0, t=clamp(i/Math.max(1,STORY.length-1),0,1); return k*(STORY_HARD.m0+(STORY_HARD.m1-STORY_HARD.m0)*t); }
-function storyMissK0(){ if(!G.story||G.mode!=='cpu') return 1; const i=G.story.i, A=STORY_RAMP.a, Tb=STORY_RAMP.t; if(Tb&&Tb[i]!=null) return Tb[i]; if(i<=A[0][0]) return A[0][1];
+function storyRampAt(R,i){ const A=R.a, Tb=R.t; if(Tb&&Tb[i]!=null) return Tb[i]; if(i<=A[0][0]) return A[0][1];
   for(let k=1;k<A.length;k++) if(i<=A[k][0]){ const [x0,y0]=A[k-1], [x1,y1]=A[k]; return y0+(y1-y0)*(i-x0)/Math.max(1,x1-x0); } return A[A.length-1][1]; }
-const STORY_WIN={a:[[0,1],[3,.99],[13,.93],[17,.91],[33,.90]]};
-function storyWinK(){ if(!G.hard) return storyWinK0(); const i=G.story?G.story.i:0, t=clamp(i/Math.max(1,STORY.length-1),0,1); return storyWinK0()*(STORY_HARD.w0+(STORY_HARD.w1-STORY_HARD.w0)*t); }
-function storyWinK0(){ if(!G.story) return 1; const i=G.story.i, A=STORY_WIN.a; if(i<=A[0][0]) return A[0][1];
-  for(let k=1;k<A.length;k++) if(i<=A[k][0]){ const [x0,y0]=A[k-1], [x1,y1]=A[k]; return y0+(y1-y0)*(i-x0)/Math.max(1,x1-x0); } return A[A.length-1][1]; }
-const SC_CURVE={end:.28,perf:.045,pow:.03,weak:.055,fall:.60};   /* gentler Normal WC ladder & smoother pro2->WC entry */
+function storyMissK(){ if(!G.story||G.mode!=='cpu') return 1; const i=G.story.i; if(!G.hard) return storyRampAt(STORY_RAMP,i); const t=clamp(i/Math.max(1,STORY.length-1),0,1); return storyRampAt(STORY_RAMP_HARD,i)*(STORY_HARD.m0+(STORY_HARD.m1-STORY_HARD.m0)*t); }
+function storyMissK0(){ if(!G.story||G.mode!=='cpu') return 1; return storyRampAt(STORY_RAMP,G.story.i); }
+const STORY_WIN={a:[[0,1],[5,.99],[17,.96],[33,.95]]};
+const STORY_WIN_HARD={a:[[0,1],[3,.99],[13,.93],[17,.91],[33,.90]]};
+function storyWinK(){ if(!G.story) return 1; const i=G.story.i; if(!G.hard) return storyRampAt(STORY_WIN,i); const t=clamp(i/Math.max(1,STORY.length-1),0,1); return storyRampAt(STORY_WIN_HARD,i)*(STORY_HARD.w0+(STORY_HARD.w1-STORY_HARD.w0)*t); }
+function storyWinK0(){ if(!G.story) return 1; return storyRampAt(STORY_WIN,G.story.i); }
+const SC_CURVE={start:.85,end:.50,perf:.068,pow:.048,weak:.072,fall:.32};   /* toned-down Normal WC ladder; China Ace stays challenging yet fair */
+const SC_CURVE_HARD={start:.72,end:.28,perf:.045,pow:.03,weak:.055,fall:.60};   /* Enhanced WC ladder preserved as-is */
 // ---- the computer's memory of this match (free play, story and computer-filled ranked matches) ----
 // It only knows balls that have already been played: where the player sends the ball from each wing and after which ball
 // (recent ones count more), on which side the player errs, and which serves worked. From club level up it leans towards
@@ -16710,14 +16757,14 @@ function planCPU(){
   { const tr=traitAt(G.receiver,G.stroke), f=tr.win*(i.depth==='short'&&!i.chance?tr.short:1)*(i.smash?tr.block:1); if(f!==1) p=clamp(1-(1-p)/f,0,1); }
   // the national-team challenge: from the first opponent on, errors drop well below the pro stages and keep dropping up
   // the ladder (to about a fifth of their misses by the last ace): the points are won by beating them, not by waiting
-  if(G.story&&STORY[G.story.i]&&STORY[G.story.i].lineup){ const ST=STORY[G.story.i], n=clamp((G.story.i-LAST_AMATEUR-1)/Math.max(1,TEAMS.length-1),0,1);
-    p=1-(1-p)*.72*Math.pow(SC_CURVE.end/.72,n);   // smoother entry from pro2 into the 16-nation WC ladder
+  if(G.story&&STORY[G.story.i]&&STORY[G.story.i].lineup){ const ST=STORY[G.story.i], n=clamp((G.story.i-LAST_AMATEUR-1)/Math.max(1,TEAMS.length-1),0,1), SC=G.hard?SC_CURVE_HARD:SC_CURVE;
+    p=1-(1-p)*SC.start*Math.pow(SC.end/SC.start,n);   // smoother entry from pro2 into the 16-nation WC ladder
     // a good ball keeps winning points against every nation, and each play style has the weakness its hint names
     if(!i.chance&&!i.smash){ const A=ST.arch, hp=G.path&&G.path.hit, rc=players[G.receiver], dist=hp&&rc?Math.abs(hp.x-rc.pos.x):0, pw=clamp(G.path&&G.path.power||0,0,1);
-      const g=(i.perf?SC_CURVE.perf*(A==='spin'?1.4:A==='complete'?1+.08*Math.min(2,i.chain||0):1):0)+SC_CURVE.pow*pw;
+      const g=(i.perf?SC.perf*(A==='spin'?1.4:A==='complete'?1+(G.hard?.08:.16)*Math.min(G.hard?2:3,i.chain||0):1):0)+SC.pow*pw;
       const w=A==='power'?(i.depth==='short'||i.kind==='cut'?1:0):A==='speed'?(i.depth==='long'?1:0):A==='counter'?clamp((dist-.6)/.6,0,1)
-        :A==='serve'?(i.kind==='cut'&&G.server===G.receiver&&G.rally<=3?1:0):0;
-      p-=(g+SC_CURVE.weak*w)*(1-SC_CURVE.fall*n); } }
+        :A==='serve'?(i.kind==='cut'&&G.server===G.receiver&&G.rally<=3?1:0):(!G.hard&&A==='complete'?clamp((dist-.65)/.55,0,1)*.7:0);
+      p-=(g+SC.weak*w)*(1-SC.fall*n); } }
   // practice rally drill: the coach is a wall. He never misses and never attacks: every ball (a pop-up of yours too, which
   // he just pushes back instead of smashing) goes back to the middle at an even pace. His timing sits just outside the
   // perfect window, where no spin or stability risk band reaches (those only cover the outer edge) and no perfect-hit
@@ -18519,9 +18566,10 @@ var SHOP_RCOL_PREV=null;
 const CS={open:false,cat:'rec',sort:'',sel:null,orig:null,timer:0,thumbs:{}};
 const CS_CATS=[['rec','추천'],['blade','블레이드'],['rubber','러버'],['rcol','컬러 러버'],['kit','유니폼'],['shoes','신발'],['socks','양말'],['band','머리 장식'],['shorts','반바지'],['wrist','손목밴드'],['tape','테이프'],['trail','공 꼬리'],['hfx','타격 효과'],['fin','승리 세리머니'],['ent','입장 연출'],['snd','타구음'],['arena','코트 스킨'],['banner','배너']];
 const CS_COL={hfx:'#ff4632',trail:'#ff8a5c',tape:'#94a3b8',rcol:'#3b82f6',snd:'#f59e0b',fin:'#e5484d',ent:'#a78bfa',cele:'#fb923c',arena:'#2dd4bf',banner:'#eab308',socks:'#38bdf8',blade:'#ffb347',rubber:'#ff5f8f',kit:'#f472b6',shoes:'#4fd1c5',band:'#a78bfa',wrist:'#60a5fa',shorts:'#34d399'};
+function accRar(a){ if(!a) return 'common'; const r=a.rar||(a.kit&&a.kit.rar); if(r&&K2RAR[r]) return r; const p=a.price||0; if(p>=9000) return 'myth'; if(p>=5500) return 'legend'; if(p>=2200) return 'epic'; if(p>=800||a.set) return 'rare'; return 'common'; }
 function csItem(id){
   if(id.startsWith('acc:')){ const a=ACC_LIST.find(x=>accId(x)===id); if(!a) return null;
-    const kk=a.kit, own=accOwn(a); return {id,type:'acc',cat:a.key,a,name:trS(a.name),sub:trS(ACC_KEY_NAME[a.key])+(kk&&kk.rar?' · '+trS(K2RAR[kk.rar][0]):''),price:accPrice(a),base:a.price,own,isNew:false,rar:a.rar||kk&&kk.rar,soon:kk&&kk.win&&!own&&!kitWin(kk)?kitNextSale(kk):null,until:kk&&kk.win&&!own&&kitWin(kk)?kitSaleEnd(kk):null}; }
+    const kk=a.kit, own=accOwn(a), rar=accRar(a); return {id,type:'acc',cat:a.key,a,name:trS(a.name),sub:trS(ACC_KEY_NAME[a.key])+(kk&&kk.rar?' · '+trS(K2RAR[kk.rar][0]):''),price:accPrice(a),base:a.price,own,isNew:false,rar,soon:kk&&kk.win&&!own&&!kitWin(kk)?kitNextSale(kk):null,until:kk&&kk.win&&!own&&kitWin(kk)?kitSaleEnd(kk):null}; }
   const x=BY_ID[id]; if(!x) return null; const bl=BLADES.includes(x);
   return {id,type:bl?'blade':'rubber',cat:bl?'blade':'rubber',x,name:prName(x),brand:brName(x),sub:trS(TYPE_NAME[x.type]||''),price:priceOf(id),base:basePrice(id),own:bl?pingOwn(id):false,have:!bl&&rubCount(id)>0}; }
 function csAll(){ walInit(); const g=[...BLADES,...RUBBERS].filter(x=>(GEAR_PRICE[x.id]||0)>0).map(x=>csItem(x.id)); return g.concat(ACC_LIST.filter(a=>a.price&&!accOff(a)&&(!a.kit||!a.kit.win||kitWin(a.kit)||accOwn(a)||(kitNextSale(a.kit)||0)-Date.now()<45*864e5)).map(a=>csItem(accId(a)))).filter(Boolean); }
@@ -19704,7 +19752,7 @@ function poreTex(base,n){ const c=document.createElement('canvas'); c.width=c.he
 // the open face of the foam: its own colour, deep enough to survive the bench lamp, with pores that catch light on one rim
 // the loose rubber sheet as it really is, cut flush on every side: a thin smooth topsheet, a row of round pips with
 // air between them, and a thicker open-pored sponge. Materials: 0 topsheet rubber, 1 sponge edge, 2 sponge face, 3 shade.
-const RUB_BT=.0012, RUB_BS=.0008, RUB_LIP=0, RUB_R=.0018;
+const RUB_BT=.0008, RUB_BS=.00053, RUB_LIP=0, RUB_R=.0018;
 function rubberSlab(S,T0){ const h=S/2, tk=T0*.22, pp=T0*.28, y=v=>v-T0/2, G=[[],[],[],[],[]], pos=[], uv=[];
   const vert=(x,yy,z,u,v)=>{ pos.push(x,yy,z); uv.push(u,v); return pos.length/3-1; };
   const ring=inset=>{ const a=h-inset, r=Math.max(.0012,RUB_R-inset*.5), P=[];
@@ -19741,25 +19789,36 @@ function foamTex(base){ const c=document.createElement('canvas'); c.width=c.heig
   for(const [x0,y0,w,h,gx,gy,col] of [[0,0,512,22,0,1,'255,250,232'],[0,0,22,512,1,0,'255,250,232'],[0,490,512,22,0,-1,'90,52,10'],[490,0,22,512,-1,0,'90,52,10']]){
     const g=x.createLinearGradient(gx<0?512:0,gy<0?512:0,gx<0?490:gx?22:0,gy<0?490:gy?22:0); g.addColorStop(0,'rgba('+col+',.75)'); g.addColorStop(1,'rgba('+col+',0)'); x.fillStyle=g; x.fillRect(x0,y0,w,h); }
   const t=new T.CanvasTexture(c); t.anisotropy=4; return t; }
-// one glue coat: P keeps every dab, D = P cut to the face shape (mask); coverage read back at 64 x 64
+// one glue coat: P keeps every dab/spread stroke, D = P cut to the face shape (mask); coverage read back at 64 x 64
 function glueLayer(w,h,mask,maskData){ const S=256, P=document.createElement('canvas'), D=document.createElement('canvas'); P.width=P.height=D.width=D.height=S;
   const px=P.getContext('2d'), dx=D.getContext('2d'), tex=new T.CanvasTexture(D);
-  const mtl=M(0xffffff,{map:tex,transparent:true,opacity:.92,roughness:.26,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+  const mtl=M(0xf6f9ff,{map:tex,transparent:true,opacity:.84,roughness:.18,metalness:0,envMapIntensity:1.35,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
   const mesh=new T.Mesh(new T.PlaneGeometry(w,h),mtl); mesh.rotation.x=-Math.PI/2; mesh.renderOrder=3; mesh.receiveShadow=true;
   const sm=document.createElement('canvas'); sm.width=sm.height=64; const sx=sm.getContext('2d',{willReadFrequently:true});
-  const L={mesh,mtl,w,h,cov:0,thick:0,dirty:false,last:null,
-    dab(u,v,rad){ const X=u*S,Y=v*S,R=rad*S, gr=px.createRadialGradient(X,Y,0,X,Y,R); gr.addColorStop(0,'rgba(250,250,244,.24)'); gr.addColorStop(.65,'rgba(250,250,244,.18)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+  const L={mesh,mtl,w,h,cov:0,thick:0,dirty:false,last:null,mask,maskData,
+    dab(u,v,rad){ if(u<0||u>1||v<0||v>1) return; const X=u*S,Y=v*S,R=Math.max(2,rad*S), gr=px.createRadialGradient(X,Y,0,X,Y,R);
+      gr.addColorStop(0,'rgba(248,251,255,.34)'); gr.addColorStop(.55,'rgba(246,250,255,.22)'); gr.addColorStop(1,'rgba(246,250,255,0)');
       px.fillStyle=gr; px.beginPath(); px.arc(X,Y,R,0,7); px.fill(); L.dirty=true; },
-    fill(){ px.fillStyle='rgba(250,250,244,.62)'; px.fillRect(0,0,S,S); L.dirty=true; },
-    band(u0,u1,v0,v1){ const X0=u0*S,X1=u1*S,Y0=Math.round(v0*S),Y1=Math.round(v1*S); px.clearRect(0,Y0,S,Y1-Y0);
+    spread(u,v,rx,ry,ang){ const X=u*S,Y=v*S,RX=Math.max(3,rx*S),RY=Math.max(3,ry*S);
+      px.save(); px.translate(X,Y); if(ang) px.rotate(ang);
+      px.scale(RX,RY); const gr=px.createRadialGradient(0,0,0,0,0,1);
+      gr.addColorStop(0,'rgba(247,250,255,.30)'); gr.addColorStop(.58,'rgba(245,249,255,.20)'); gr.addColorStop(.86,'rgba(243,248,255,.08)'); gr.addColorStop(1,'rgba(243,248,255,0)');
+      px.fillStyle=gr; px.beginPath(); px.arc(0,0,1,0,7); px.fill();
+      // faint soft sponge micro-streaks so the wet coat reads as real brushed latex, not flat white paint
+      px.fillStyle='rgba(255,255,255,.09)';
+      for(let k=0;k<3;k++){ const sy=(Math.random()-.5)*1.1, sw=.9+Math.random()*.5; px.fillRect(-sw*.5,sy,.9,.08); }
+      px.restore(); L.dirty=true; },
+    fill(op=.65){ const g=px.createPattern(foamPat(),'repeat'); px.save(); px.globalAlpha=op; px.fillStyle=g; px.fillRect(0,0,S,S); px.restore(); L.dirty=true; },
+    band(u0,u1,v0,v1){ const X0=u0*S,X1=u1*S,Y0=Math.round(v0*S),Y1=Math.round(v1*S);
       if(X1-X0>.5){ px.fillStyle=px.createPattern(foamPat(),'repeat'); px.fillRect(X0,Y0,X1-X0,Y1-Y0); } L.dirty=true; },
     stroke(u,v,rad){ const a=L.last; if(a){ const d=Math.hypot(u-a[0],v-a[1]), n=Math.min(40,Math.ceil(d/(rad*.4))); for(let i=1;i<=n;i++) L.dab(a[0]+(u-a[0])*i/n,a[1]+(v-a[1])*i/n,rad); } else L.dab(u,v,rad); L.last=[u,v]; },
     refresh(){ if(!L.dirty) return; L.dirty=false; dx.globalCompositeOperation='source-over'; dx.clearRect(0,0,S,S); dx.drawImage(P,0,0);
-      if(mask){ dx.globalCompositeOperation='destination-in'; dx.drawImage(mask,0,0,S,S); dx.globalCompositeOperation='source-over'; } tex.needsUpdate=true;
+      if(L.mask){ dx.globalCompositeOperation='destination-in'; dx.drawImage(L.mask,0,0,S,S); dx.globalCompositeOperation='source-over'; } tex.needsUpdate=true;
       sx.clearRect(0,0,64,64); sx.drawImage(D,0,0,64,64); const d=sx.getImageData(0,0,64,64).data; L.alpha=d; let n=0,c=0,t=0;
-      for(let i=0;i<4096;i++){ if(maskData&&!maskData[i]) continue; n++; const a=d[i*4+3]; if(a>=110) c++; if(a>=244) t++; } L.cov=n?c/n:0; L.thick=n?t/n:0; } };
+      for(let i=0;i<4096;i++){ if(L.maskData&&!L.maskData[i]) continue; n++; const a=d[i*4+3]; if(a>=118) c++; if(a>=228) t++; } L.cov=n?c/n:0; L.thick=n?t/n:0; } };
   return L; }
 
+const GW_COV_TGT=.92;
 const GW={on:false,pending:null,committed:false,isNewBuild:false,snapUrl:null,parts:[]}; let R=null, ATH=null;
 let _gwDot=null; function gwDotTex(){ if(_gwDot) return _gwDot; const c=document.createElement('canvas'); c.width=c.height=32; const x=c.getContext('2d'), g=x.createRadialGradient(16,16,0,16,16,16); g.addColorStop(0,'rgba(255,255,255,.9)'); g.addColorStop(.55,'rgba(255,255,255,.55)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,32,32); return _gwDot=new T.CanvasTexture(c); }
 function gwBurst(x,y,z,col,cnt,o){ try{ if(!GW.sc) return; o=o||{}; const st=o.spark?starTex():null;
@@ -19830,10 +19889,35 @@ function gwBuild(){ const P=GW.pending, g=P?P.g:editGear(), bladeId=P?P.bladeId:
     for(let j=0;j<N;j++) for(let i=0;i<N;i++){ rc.set(new T.Vector3(hx0+(i+.5)/N*hw,faceY+.05,hz0+(j+.5)/N*hh),dn); const h=rc.intersectObject(head,false)[0];
       if(h&&h.point.y>faceY-.0008){ mk[j*N+i]=1; im.data[(j*N+i)*4+3]=255; } } mx.putImageData(im,0,0); }
   const GB=glueLayer(hw,hh,mc,mk); GW.maskCanvas=mc; GB.mesh.position.set(hx0+hw/2,faceY+.00035,hz0+hh/2); GB.mesh.renderOrder=2; sc.add(GB.mesh);
+  // exact Euclidean distance-to-edge map (meters) so squeezed glue blobs never hang over the blade edge
+  const bDist=new Float32Array(N*N), cellX=hw/N, cellZ=hh/N;
+  { const outPts=[]; for(let j=0;j<N;j++) for(let i=0;i<N;i++){ if(!mk[j*N+i]){ outPts.push([i,j]); continue; } if(i===0||j===0||i===N-1||j===N-1) outPts.push([i,j]); }
+    // fast 2-pass chamfer distance approximation refined to exact border cells
+    const INF=1e6, tmp=new Float32Array(N*N);
+    for(let j=0;j<N;j++) for(let i=0;i<N;i++) tmp[j*N+i]=(mk[j*N+i]&&i>0&&j>0&&i<N-1&&j<N-1)?INF:0;
+    const dx1=cellX, dz1=cellZ, dg=Math.hypot(dx1,dz1);
+    for(let j=0;j<N;j++) for(let i=0;i<N;i++){ let v=tmp[j*N+i]; if(!v) continue;
+      if(i>0) v=Math.min(v,tmp[j*N+i-1]+dx1); if(j>0) v=Math.min(v,tmp[(j-1)*N+i]+dz1);
+      if(i>0&&j>0) v=Math.min(v,tmp[(j-1)*N+i-1]+dg); if(i<N-1&&j>0) v=Math.min(v,tmp[(j-1)*N+i+1]+dg); tmp[j*N+i]=v; }
+    for(let j=N-1;j>=0;j--) for(let i=N-1;i>=0;i--){ let v=tmp[j*N+i]; if(!v) continue;
+      if(i<N-1) v=Math.min(v,tmp[j*N+i+1]+dx1); if(j<N-1) v=Math.min(v,tmp[(j+1)*N+i]+dz1);
+      if(i<N-1&&j<N-1) v=Math.min(v,tmp[(j+1)*N+i+1]+dg); if(i>0&&j<N-1) v=Math.min(v,tmp[(j+1)*N+i-1]+dg); bDist[j*N+i]=v; tmp[j*N+i]=v; } }
+  GW.bDist=bDist;
+  // softly inset the 256px blade coat mask (~1px) so wet latex stops crisply inside the bevelled rim
+  { const mc2=document.createElement('canvas'); mc2.width=mc2.height=256; const x2=mc2.getContext('2d');
+    x2.drawImage(mc,0,0,256,256); x2.globalCompositeOperation='destination-in';
+    for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]) x2.drawImage(mc,ox,oy,256,256);
+    x2.globalCompositeOperation='source-over'; GB.mask=mc2; }
   // the rubber sheet: topsheet on -y, sponge on +y (starts topsheet up, i.e. turned over)
-  const RS=.17, RT=.012, spCol=spongeOf(rub), spT=foamTex(spCol);   // a little thicker than life: enough to see the three layers, thin enough to be a sheet
+  const RS=.17, RT=.008, spCol=spongeOf(rub), spT=foamTex(spCol);   // a little thicker than life: enough to see the three layers, thin enough to be a sheet
   const rm=new T.Mesh(rubberSlab(RS,RT),[M(RCOL[col]||'#d2232b',{roughness:.38,side:T.DoubleSide}),M(0xe8c686,{map:spongeEdgeTex(spCol),roughness:.9,emissive:new T.Color(spCol).multiplyScalar(.3)}),M(0xdcbb80,{map:spT,bumpMap:spT,bumpScale:.0016,roughness:.97}),M(new T.Color(RCOL[col]||'#d2232b').multiplyScalar(.36),{roughness:.9,side:T.DoubleSide}),M(new T.Color(RCOL[col]||'#d2232b').lerp(new T.Color('#ffffff'),.38),{roughness:.3})]);
-  rm.castShadow=true; rm.receiveShadow=true; rm.renderOrder=5; const rg=new T.Group(); rg.add(rm); const GR=glueLayer(RS-2*(RUB_LIP+RUB_BS)-.001,RS-2*(RUB_LIP+RUB_BS)-.001,null,null); GR.mesh.position.y=RT/2+.0004; GR.mesh.renderOrder=3; rg.add(GR.mesh);
+  const grW=RS-2*(RUB_LIP+RUB_BS)-.001, rMaskC=document.createElement('canvas'); rMaskC.width=rMaskC.height=256;
+  const rMk64=new Uint8Array(64*64);
+  { const rx=rMaskC.getContext('2d'), rr=Math.max(4,.0042/grW*256), pad=2;
+    rx.fillStyle='#fff'; rx.beginPath(); rx.roundRect(pad,pad,256-pad*2,256-pad*2,rr); rx.fill();
+    const s64=document.createElement('canvas'); s64.width=s64.height=64; s64.getContext('2d').drawImage(rMaskC,0,0,64,64);
+    const sd=s64.getContext('2d').getImageData(0,0,64,64).data; for(let i=0;i<4096;i++) rMk64[i]=sd[i*4+3]>127?1:0; }
+  rm.castShadow=true; rm.receiveShadow=true; rm.renderOrder=5; const rg=new T.Group(); rg.add(rm); const GR=glueLayer(grW,grW,rMaskC,rMk64); GR.mesh.position.y=RT/2+.0004; GR.mesh.renderOrder=3; rg.add(GR.mesh);
   // the topsheet: a fine sheet of its own so trapped air can lift it. It faces -y here (the rubber starts turned over);
   // the print runs like the bat's own: logo by the handle, reading upright
   const sgeo=new T.PlaneGeometry(RS-2*RUB_BT,RS-2*RUB_BT,96,96); sgeo.rotateX(Math.PI/2); sgeo.rotateY(Math.PI); sgeo.translate(0,-RT/2-.00018,0);
@@ -19910,12 +19994,15 @@ function gwBuild(){ const P=GW.pending, g=P?P.g:editGear(), bladeId=P?P.bladeId:
     const oSpMat=M(0xffffff,{map:poreTex(oSpCol,1800),alphaMap:oMaskS,alphaTest:.5,roughness:.95,side:T.FrontSide});
     oldTop=new T.Mesh(oTopGeo,oTopMat); oldTop.castShadow=true; oldTop.receiveShadow=true; oldTop.renderOrder=4;
     oldSp=new T.Mesh(oSpGeo,oSpMat); oldSp.castShadow=true; oldSp.receiveShadow=true; oldSp.renderOrder=4;
-    oldRub=new T.Group(); oldRub.position.set(oldCX,faceY+.0062,oldCZ); oldRub.add(oldTop,oldSp); sc.add(oldRub);
+    oldRub=new T.Group(); oldRub.position.set(oldCX,faceY+.0041,oldCZ); oldRub.add(oldTop,oldSp); sc.add(oldRub);
     // not across the corner that is already lifted
-    const oRim=rubberRim(OL,HB,faceY,faceY+.0062,RCOL[oldCol]||'#d2232b',oSpCol,p=>((hx0+hw-p.x)+(hz0+hh-p.z))*Math.SQRT1_2>.064,.0002); oRim.position.set(-oldCX,-faceY-.0062,-oldCZ); oldRub.add(oRim);
+    const oRim=rubberRim(OL,HB,faceY,faceY+.0041,RCOL[oldCol]||'#d2232b',oSpCol,p=>((hx0+hw-p.x)+(hz0+hh-p.z))*Math.SQRT1_2>.064,.0002); oRim.position.set(-oldCX,-faceY-.0041,-oldCZ); oldRub.add(oRim);
   }
-  const blobGeo=new T.SphereGeometry(1,22,10,0,Math.PI*2,0,Math.PI/2), blobMat=M('#f7f4ec',{roughness:.1,transparent:true,opacity:.93});
-  Object.assign(GW,{hasOld,hasOpp,oldId,oldCol,oldT,oppId,oppCol,oppT,oldRub,oldTop,oldSp,oldTop0,oldSp0,oldHW,oldHH,oldCX,oldCZ,oldPeelA:.052,oldPeeling:false,motes,toolHalo,parts:[],tapeMesh:null,TA:null,tapeP:0,tapeS:0,tpiv:null,strip:null,tapeSkip:false,tapeEd:null,lanes:null,lane:null,cutY:null,cutG:null,sq:null,hk:null,warned:false,covA:null,piv:null,taping:false,OL,head,areaH,areaR,knife,KN_HOME,tape,TA_HOME,tapeM,blobGeo,blobMat,blobs:[],load:0,dep:{b:0,r:0},need:{b:areaH*.75,r:areaR*.75},bottle,BO_HOME:bottle.position.clone()});
+  // low, glossy water-based latex puddle geometry (rounded flat meniscus instead of a tall half-sphere)
+  const blobGeo=new T.SphereGeometry(1,24,10,0,Math.PI*2,0,Math.PI/2);
+  { const bp=blobGeo.attributes.position; for(let i=0;i<bp.count;i++){ const x=bp.getX(i), y=bp.getY(i), z=bp.getZ(i), r=Math.hypot(x,z); bp.setY(i,Math.pow(Math.max(0,y),.72)*(1-.08*r*r)); } bp.needsUpdate=true; blobGeo.computeVertexNormals(); }
+  const blobMat=M('#f7faff',{roughness:.07,metalness:0,transparent:true,opacity:.88,envMapIntensity:1.45});
+  Object.assign(GW,{hasOld,hasOpp,oldId,oldCol,oldT,oppId,oppCol,oppT,oldRub,oldTop,oldSp,oldTop0,oldSp0,oldHW,oldHH,oldCX,oldCZ,oldPeelA:.052,oldPeeling:false,motes,toolHalo,parts:[],tapeMesh:null,TA:null,tapeP:0,tapeS:0,tpiv:null,strip:null,tapeSkip:false,tapeEd:null,lanes:null,lane:null,lastSp:null,onGlueFace:false,cutY:null,cutG:null,sq:null,hk:null,warned:false,covA:null,piv:null,taping:false,OL,head,areaH,areaR,knife,KN_HOME,tape,TA_HOME,tapeM,blobGeo,blobMat,blobs:[],load:0,dep:{b:0,r:0},need:{b:areaH*.75,r:areaR*.75},bottle,BO_HOME:bottle.position.clone()});
   Object.assign(GW,{stacked,side,skin,y0,vc,film,f0,FH,peelA:.014,rub,hh,mk,r,sc,cam,b,jp,rid,col,pp,pad,bg,HB,faceY,edgeZ,GB,GR,RS,RT,rg,rm,HOME,cases,sponge,roller,SP_HOME,RO_HOME,bubbles:[],anims:[],step:0,sub:hasOld?'strip':'cases',tool:null,down:false,drag:null,flipped:false,dryT:0,ray:new T.Raycaster()});
   GW.skinDirty=true;   // shade the rubber's rounded edge from the start, not only once rolling begins
   setFilm(GW.peelA); if(GW.oldRub) setOldPeel(GW.oldPeelA); }
@@ -20035,7 +20122,7 @@ function down(e){ if(!GW.on||e.button>0) return; GW.down=true; GW.r.domElement.s
   if(GW.sub==='peel'){ const pt=onPlane(e,GW.rg.position.y); if(pt&&pt.distanceTo(filmCorner().setY(GW.rg.position.y))<.04) GW.peeling=true; return; }
   if(GW.sub==='flip'){ if(hitAny(e,[GW.rm,GW.skin])) { GW.sub='busy'; fx('flip'); flipRubber(true,()=>{ GW.flipped=true; fx('tock'); setStep(1,'squeeze'); }); } return; }
   if(GW.sub==='squeeze'){ const sf=surfAt(e); GW.sq=sf?newBlob(sf):null; return; }
-  if(GW.sub==='glue'){ laneDown(e); return; }
+  if(GW.sub==='glue'){ spreadDown(e); return; }
   if(GW.sub==='cut'){ GW.lastCut=null; cutAt(e); return; }
   if(GW.sub==='tape'){ GW.taping=true; GW.tapeE=[e.clientX,e.clientY]; el.classList.add('held'); return; }
   if(GW.sub==='place'){ if(!hitAny(e,[GW.rm,GW.skin])) return; const hoverY=GW.faceY+.038; const go=()=>{ const pt=onPlane(e,hoverY); GW.drag={off:pt?GW.rg.position.clone().sub(pt):new T.Vector3()}; GW.rg.position.y=hoverY; };
@@ -20055,69 +20142,90 @@ function move(e){ if(!GW.on) return; GW.lastE=e;
       if(A>GW.FH*2*Math.SQRT2*.62){ GW.peeling=false; GW.sub='busy'; fx('filmoff'); try{ const c=filmCorner(); gwBurst(c.x-.02,GW.rg.position.y+.01,c.z-.02,0xd8ecff,14,{spark:true,up:.1,spread:.09,size:.01,life:520}); gfRing(GW.rg.position.x,GW.rg.position.y+.006,GW.rg.position.z,.11,420,0xd6eeff); }catch(e){} const f=GW.film, A0=A, A1=GW.FH*2*Math.SQRT2+.03;
         tween(380,k=>{ setFilm(A0+(A1-A0)*k); },()=>{ const p0=f.position.clone(); tween(420,k=>{ f.position.set(p0.x-k*.05,p0.y-k*.12,p0.z+k*.04); f.material.opacity=.22*(1-k); },()=>{ f.visible=false; setStep(1,'flip'); }); }); } } }
   else if(GW.sub==='squeeze'){ const sf=surfAt(e), pt=sf?sf.pt:onPlane(e,GW.faceY); if(pt){ const y=sf?sf.y:GW.faceY; GW.bottle.rotation.set(Math.PI*.9,0,0); GW.bottle.position.set(pt.x,y+.096,pt.z-.03); GW.bottle.scale.set(GW.down?.93:1,1,GW.down?.93:1); }
-    if(GW.down){ if(!sf) GW.sq=null; else if(!GW.sq||GW.sq.s!==sf.s||Math.hypot(GW.sq.x-sf.pt.x,GW.sq.z-sf.pt.z)>.022) GW.sq=newBlob(sf); } }
+    if(GW.down){ if(!sf) GW.sq=null; else if(!GW.sq||GW.sq.s!==sf.s||Math.hypot(GW.sq.x-sf.pt.x,GW.sq.z-sf.pt.z)>.0115) GW.sq=newBlob(sf); } }
   else if(GW.sub==='cut'){ const pt=onPlane(e,GW.cutY); if(pt){ GW.knife.position.set(pt.x,GW.down?GW.cutY:GW.cutY+.006,pt.z); GW.knife.rotation.set(.55,GW.knifeYaw||0,0); } if(GW.down) cutAt(e); }
   else if(GW.sub==='tape'){ if(GW.down&&GW.taping) tapeAt(e); }
-  else if(GW.sub==='glue'){ laneMove(e); }
+  else if(GW.sub==='glue'){ spreadMove(e); }
   else if(GW.sub==='roll'){ const pt=onPlane(e,GW.faceY+GW.RT); if(pt){ GW.roller.position.set(pt.x,GW.down?GW.faceY+GW.RT:GW.faceY+GW.RT+.01,pt.z); GW.roller.rotation.y=0; } if(GW.down) roll(e); }
   else if(GW.sub==='place'&&GW.drag){ const hoverY=GW.faceY+.038, pt=onPlane(e,hoverY); if(pt){ GW.rg.position.set(pt.x+GW.drag.off.x,hoverY,pt.z+GW.drag.off.z); } }
   el.classList.toggle('grab',(GW.sub==='strip'&&(()=>{ const pt=onPlane(e,GW.faceY); return !!pt&&(pt.distanceTo(oldRubCorner().setY(GW.faceY))<.06||inHead(pt.x,pt.z)); })())||(GW.sub==='cases'&&!!hitAny(e,GW.cases.filter(c=>!c.open).map(c=>c.m)))||((GW.sub==='flip'||GW.sub==='place')&&!!hitAny(e,[GW.rm,GW.skin]))||(GW.sub==='peel'&&(()=>{ const pt=onPlane(e,GW.rg.position.y); return !!pt&&pt.distanceTo(filmCorner().setY(GW.rg.position.y))<.04; })())); }
-function up(e){ if(!GW.on) return; if(GW.sub==='squeeze'&&GW.sq){ fx('pop'); GW.bottle.scale.set(1,1,1); } GW.sq=null; GW.down=false; GW.peeling=false; GW.oldPeeling=false; GW.taping=false; GW.lane=null; el.classList.remove('held'); GW.lastRoll=null; GW.lastCut=null; GW.GB.last=GW.GR.last=null;
-  if(GW.sub==='place'&&GW.drag){ GW.drag=null; const c=GW.rg.position, tg=placeTarget(), err=Math.hypot(c.x-tg.x,c.z-tg.z), fit=err<.045;   // near enough: a hand lines it up against the throat
-    const p0=c.clone(); if(fit){ GW.placeErr=err; const p1=tg.clone().setY(GW.faceY+GW.RT/2+.0011); p1.x+=(Math.random()-.5)*.003; GW.sub='busy'; tween(300,k=>{ GW.rg.position.lerpVectors(p0,p1,k); GW.rg.rotation.x*=(1-k); GW.rg.rotation.z=Math.PI+(GW.rg.rotation.z-Math.PI)*(1-k); },()=>{ GW.rg.rotation.set(0,0,Math.PI); fx('slap'); gfLand(); setTimeout(()=>fx('tock'),160); startRoll(); }); }
+function up(e){ if(!GW.on) return; if(GW.sub==='squeeze'&&GW.sq){ fx('pop'); GW.bottle.scale.set(1,1,1); } GW.sq=null; GW.down=false; GW.peeling=false; GW.oldPeeling=false; GW.taping=false; GW.lane=null; GW.lastSp=null; GW.onGlueFace=false; el.classList.remove('held'); GW.lastRoll=null; GW.lastCut=null; GW.GB.last=GW.GR.last=null;
+  if(GW.sub==='place'&&GW.drag){ GW.drag=null; const c=GW.rg.position, tg=placeTarget(), err=Math.hypot(c.x-tg.x,c.z-tg.z), fit=err<.045;
+    const p0=c.clone(); if(fit){ GW.placeErr=err; const p1=new T.Vector3(clamp(c.x,tg.x-.007,tg.x+.007),GW.faceY+GW.RT/2+.0011,clamp(c.z,tg.z-.008,tg.z+.006)); GW.sub='busy'; tween(240,k=>{ GW.rg.position.lerpVectors(p0,p1,k); GW.rg.rotation.x*=(1-k); GW.rg.rotation.z=Math.PI+(GW.rg.rotation.z-Math.PI)*(1-k); },()=>{ GW.rg.rotation.set(0,0,Math.PI); fx('slap'); gfLand(); setTimeout(()=>fx('tock'),160); startRoll(); }); }
     else { GW.sub='busy'; tween(380,k=>{ GW.rg.position.lerpVectors(p0,GW.HOME,k); },()=>{ GW.sub='place'; hud('헤드가 러버 밖으로 나왔어요. 다시 놓아 주세요'); }); } } }
 // where the sheet goes: centred across the head, its handle-side edge just short of the throat (cork line on a Japanese
 // penhold), the extra length over the top of the head where it will be trimmed
 function placeTarget(){ const H=GW.HB, near=GW.jp?H.max.z-.24*GW.hh:H.max.z-.012; return new T.Vector3((H.min.x+H.max.x)/2,0,near-GW.RS/2); }
-// glue: blobs squeezed from the bottle, picked up by the sponge and pushed out; the sponge only spreads what it carries
-function surfAt(e){ let pt=onPlane(e,GW.faceY); if(pt&&inHead(pt.x,pt.z)) return {s:'b',pt,y:GW.faceY}; pt=onPlane(e,GW.RT+.0003); const c=GW.rg.position, h=GW.RS/2-.008;
-  if(pt&&Math.abs(pt.x-c.x)<h&&Math.abs(pt.z-c.z)<h) return {s:'r',pt,y:GW.RT+.0003}; return null; }
-function newBlob(sf){ const m=new T.Mesh(GW.blobGeo,GW.blobMat); m.position.set(sf.pt.x,sf.y,sf.pt.z); m.scale.setScalar(.0001); m.castShadow=true; GW.sc.add(m); const b={m,x:sf.pt.x,z:sf.pt.z,y:sf.y,s:sf.s,V:0}; GW.blobs.push(b); fx('squish'); try{ gfRing(sf.pt.x,sf.y+.0008,sf.pt.z,.022,320,0xeef6ff); }catch(e){} return b; }
-function blobLook(b){ const r=b.V>.00005?.003+Math.sqrt(b.V)*.075:0; b.m.scale.set(r||.0001,(r||.0001)*.42,r||.0001); b.m.visible=r>0; return r; }
+// edge-distance and clamping helpers so glue drops never protrude past the blade or rubber rim
+function bladeEdgeDist(x,z){ if(!GW.bDist||!GW.HB) return 0; const H=GW.HB, i=Math.floor((x-H.min.x)/(H.max.x-H.min.x)*64), j=Math.floor((z-H.min.z)/(H.max.z-H.min.z)*64);
+  if(i<0||j<0||i>=64||j>=64) return 0; return GW.bDist[j*64+i]; }
+function clampBladeIn(pt,pad){ let x=pt.x, z=pt.z; const H=GW.HB, cx=(H.min.x+H.max.x)/2, cz=(H.min.z+H.max.z)/2;
+  for(let step=0;step<14;step++){ if(bladeEdgeDist(x,z)>=pad) break;
+    const e=.003, gx=bladeEdgeDist(x+e,z)-bladeEdgeDist(x-e,z), gz=bladeEdgeDist(x,z+e)-bladeEdgeDist(x,z-e), gl=Math.hypot(gx,gz);
+    if(gl>1e-5){ x+=gx/gl*.0022; z+=gz/gl*.0022; } else { const dx=cx-x, dz=cz-z, dl=Math.hypot(dx,dz)||1; x+=dx/dl*.0025; z+=dz/dl*.0025; } }
+  return new T.Vector3(x,pt.y,z); }
+function maxBlobR(s,x,z){ if(s==='b') return Math.max(.0022,Math.min(.0076,bladeEdgeDist(x,z)-.0022));
+  const c=GW.rg.position, h=GW.GR.w/2-.0026; return Math.max(.0022,Math.min(.0076,Math.min(h-Math.abs(x-c.x),h-Math.abs(z-c.z)))); }
+// glue: creamy droplets squeezed from the bottle, cleanly contained inside blade/rubber edges
+function surfAt(e){ let pt=onPlane(e,GW.faceY); if(pt&&inHead(pt.x,pt.z)){ const pIn=clampBladeIn(pt,.0075); if(inHead(pIn.x,pIn.z)) return {s:'b',pt:pIn,y:GW.faceY}; }
+  pt=onPlane(e,GW.RT+.0003); const c=GW.rg.position, hOuter=GW.RS/2-.002, hIn=GW.GR.w/2-.0085;
+  if(pt&&Math.abs(pt.x-c.x)<hOuter&&Math.abs(pt.z-c.z)<hOuter){ const pIn=new T.Vector3(clamp(pt.x,c.x-hIn,c.x+hIn),GW.RT+.0003,clamp(pt.z,c.z-hIn,c.z+hIn)); return {s:'r',pt:pIn,y:GW.RT+.0003}; }
+  return null; }
+function newBlob(sf){ const m=new T.Mesh(GW.blobGeo,GW.blobMat); m.position.set(sf.pt.x,sf.y+.00015,sf.pt.z); m.scale.setScalar(.0001); m.castShadow=false; GW.sc.add(m); const b={m,x:sf.pt.x,z:sf.pt.z,y:sf.y,s:sf.s,V:0,lim:maxBlobR(sf.s,sf.pt.x,sf.pt.z)}; GW.blobs.push(b); fx('squish'); try{ gfRing(sf.pt.x,sf.y+.0008,sf.pt.z,.018,280,0xeef6ff); }catch(e){} return b; }
+function blobLook(b){ const raw=b.V>.00004?.0026+Math.sqrt(b.V)*.062:0, r=raw?Math.min(raw,b.lim!=null?b.lim:maxBlobR(b.s,b.x,b.z)):0; b.m.scale.set(r||.0001,(r||.0001)*.22,r||.0001); b.m.visible=r>0; return r; }
 function layerOf(s){ return s==='b'?[GW.GB,GW.HB.min.x,GW.HB.min.z]:[GW.GR,GW.rg.position.x-GW.GR.w/2,GW.rg.position.z-GW.GR.h/2]; }
-function pick(e){ const pt=onPlane(e,GW.faceY); if(!pt) return; for(const b of GW.blobs){ if(b.V<=0) continue; const r=.003+Math.sqrt(b.V)*.075; if(Math.hypot(b.x-pt.x,b.z-pt.z)>r+.016) continue;
+function pick(e){ const pt=onPlane(e,GW.faceY); if(!pt) return; for(const b of GW.blobs){ if(b.V<=0) continue; const r=Math.min(.0026+Math.sqrt(b.V)*.062,b.lim||.0076); if(Math.hypot(b.x-pt.x,b.z-pt.z)>r+.016) continue;
     const take=Math.min(b.V,.0032,.028-GW.load); if(take<=0) continue; b.V-=take; GW.load+=take; blobLook(b); } }
 function paint(e){ const pt=onPlane(e,GW.faceY); if(!pt) return; const rad=.0135;
   if(GW.load<.0002){ GW.GB.last=GW.GR.last=null; if(!GW.blobs.some(b=>b.V>.0002)&&!GW.warned){ GW.warned=true; hud('접착제가 모자라요. 병을 눌러 조금 더 짜 주세요'); } return; }
   for(const [L,x0,z0] of [[GW.GB,GW.HB.min.x,GW.HB.min.z],[GW.GR,GW.rg.position.x-GW.GR.w/2,GW.rg.position.z-GW.GR.h/2]]){ const u=(pt.x-x0)/L.w, v=(pt.z-z0)/L.h;
-    if(u>-.08&&u<1.08&&v>-.08&&v<1.08) L.stroke(u,v,rad/L.w); else L.last=null; } }
-// glue, the tidy way: each face is split into lanes the width of the sponge; drag along a lane and the coat goes on in
-// one even foamy band (most of the way is enough, the rest fills itself)
-function foamPat(){ if(GW.foam) return GW.foam; const c=document.createElement('canvas'); c.width=128; c.height=64; const x=c.getContext('2d'); x.fillStyle='rgba(252,252,250,.66)'; x.fillRect(0,0,128,64);
-  for(let k=0;k<260;k++){ const y=Math.random()*64, l=10+Math.random()*70, x0=Math.random()*128, a=.12+Math.random()*.3; x.strokeStyle=`rgba(255,255,255,${a})`; x.lineWidth=.6+Math.random()*1.4;
-    for(const o of [0,-128]){ x.beginPath(); x.moveTo(x0+o,y); x.lineTo(x0+o+l,y+(Math.random()-.5)*1.2); x.stroke(); } }
-  for(let k=0;k<500;k++){ x.fillStyle=`rgba(255,255,255,${.15+Math.random()*.35})`; x.beginPath(); x.arc(Math.random()*128,Math.random()*64,.4+Math.random(),0,7); x.fill(); }
+    if(u>=0&&u<=1&&v>=0&&v<=1) L.stroke(u,v,rad/L.w); else L.last=null; } }
+// soft translucent milky-white wet latex texture for drying leveling / subtle brushed sheen
+function foamPat(){ if(GW.foam) return GW.foam; const c=document.createElement('canvas'); c.width=128; c.height=128; const x=c.getContext('2d'); x.fillStyle='rgba(246,250,255,.58)'; x.fillRect(0,0,128,128);
+  for(let k=0;k<220;k++){ const y=Math.random()*128, l=14+Math.random()*46, x0=Math.random()*128, a=.05+Math.random()*.11; x.strokeStyle=`rgba(255,255,255,${a})`; x.lineWidth=.8+Math.random()*1.6;
+    for(const o of [0,-128]){ x.beginPath(); x.moveTo(x0+o,y); x.lineTo(x0+o+l,y+(Math.random()-.5)*1.4); x.stroke(); } }
+  for(let k=0;k<360;k++){ x.fillStyle=`rgba(255,255,255,${.06+Math.random()*.12})`; x.beginPath(); x.arc(Math.random()*128,Math.random()*128,.5+Math.random()*1.1,0,7); x.fill(); }
   return GW.foam=c; }
-function setupLanes(){ if(GW.lanes) return; const H=GW.HB, hw=H.max.x-H.min.x, hh=H.max.z-H.min.z, N=64, L=[], nb=Math.max(3,Math.round(hh/.04));
-  for(let k=0;k<nb;k++){ const j0=Math.floor(k/nb*N), j1=Math.ceil((k+1)/nb*N); let i0=N,i1=-1; for(let j=j0;j<j1;j++) for(let i=0;i<N;i++) if(GW.mk[j*N+i]){ if(i<i0) i0=i; if(i>i1) i1=i; }
-    if(i1>=0) L.push({s:'b',x0:H.min.x+i0/N*hw,x1:H.min.x+(i1+1)/N*hw,z0:H.min.z+k*hh/nb,z1:H.min.z+(k+1)*hh/nb,y:GW.faceY}); }
-  const c=GW.rg.position, w=GW.GR.w, nr=Math.max(3,Math.round(w/.042));
-  for(let k=0;k<nr;k++) L.push({s:'r',x0:c.x-w/2,x1:c.x+w/2,z0:c.z-w/2+k*w/nr,z1:c.z-w/2+(k+1)*w/nr,y:GW.RT+.0003});
-  L.forEach(l=>Object.assign(l,{a:null,b:null,done:false})); GW.lanes=L; }
-function laneAt(e){ for(const l of GW.lanes||[]){ if(l.done) continue; const pt=onPlane(e,l.y); if(pt&&pt.x>l.x0-.025&&pt.x<l.x1+.025&&pt.z>=l.z0&&pt.z<l.z1) return [l,pt]; } return null; }
-function drawLane(l){ const [L,x0,z0]=layerOf(l.s); L.band((l.a-x0)/L.w,(l.b-x0)/L.w,(l.z0-z0)/L.h,(l.z1-z0)/L.h); }
-function eatBlobs(l){ for(const b of GW.blobs){ if(b.s!==l.s||b.eaten||b.V<=0||b.z<l.z0||b.z>=l.z1||b.x<l.a-.012||b.x>l.b+.012) continue; b.eaten=true; const V0=b.V; tween(160,k=>{ b.V=V0*(1-k); blobLook(b); }); } }
-function shrinkBlobs(s){ const n=GW.lanes.filter(l=>l.s===s).length, left=GW.lanes.filter(l=>l.s===s&&!l.done).length;
-  for(const b of GW.blobs){ if(b.s!==s) continue; if(b.V0==null) b.V0=b.V; const V1=b.V0*left/n, Vs=b.V; tween(320,k=>{ b.V=Vs+(V1-Vs)*k; blobLook(b); }); } }
-function laneDown(e){ const h=laneAt(e); if(!h) return; const [l,pt]=h, x=clamp(pt.x,l.x0,l.x1); GW.lane=l; if(l.a==null) l.a=l.b=x; GW.lastRub=null; fx('rub',{v:.68,p:0}); laneMove(e); }
-function laneMove(e){ const l=GW.lane;
-  if(l&&GW.down){ const pt=onPlane(e,l.y); if(!pt) return; const x=clamp(pt.x,l.x0,l.x1); l.a=Math.min(l.a,x); l.b=Math.max(l.b,x); drawLane(l); eatBlobs(l);
-    GW.sponge.position.set(x,l.y+.0008,(l.z0+l.z1)/2); GW.sponge.rotation.y=Math.PI/2;
-    const prog=Math.max(0,Math.min(1,(l.b-l.a)/Math.max(.001,l.x1-l.x0)));
-    if(GW.lastRub!=null){ GW.rubAcc=(GW.rubAcc||0)+Math.abs(x-GW.lastRub); if(GW.rubAcc>.018){ GW.rubAcc=0; fx('rub',{p:prog}); try{ gwBurst(x,l.y+.004,(l.z0+l.z1)/2,0xf6fbff,4,{up:.035,spread:.03,size:.0038,life:280,grav:.22}); }catch(e){} } } GW.lastRub=x;
-    if(!l.done&&l.b-l.a>=(l.x1-l.x0)*.8){ l.done=true; GW.lane=null; const a0=l.a, b0=l.b; const dn=GW.lanes.filter(q=>q.done).length; fx('laneDone',{i:dn}); gfVib(8); try{ gfRing((l.x0+l.x1)/2,l.y+.001,(l.z0+l.z1)/2,.038,340,0x8ef5c2); }catch(e){}
-      tween(260,k=>{ l.a=a0+(l.x0-a0)*k; l.b=b0+(l.x1-b0)*k; drawLane(l); eatBlobs(l); }); } return; }
-  const h=laneAt(e), pt=h?h[1]:onPlane(e,GW.faceY); if(pt){ const L2=h&&h[0]; GW.sponge.position.set(L2?clamp(pt.x,L2.x0,L2.x1):pt.x,(L2?L2.y:GW.faceY)+.011,L2?(L2.z0+L2.z1)/2:pt.z); GW.sponge.rotation.y=Math.PI/2; } }
+// freeform sponge spreading: no lane rails, no cursor lock-in — move freely in any direction across blade or rubber
+function setupLanes(){ GW.lanes=null; GW.lane=null; GW.lastSp=null; GW.onGlueFace=false; }
+function inHeadNear(x,z){ const H=GW.HB, i=Math.floor((x-H.min.x)/(H.max.x-H.min.x)*64), j=Math.floor((z-H.min.z)/(H.max.z-H.min.z)*64);
+  for(let dj=-2;dj<=2;dj++) for(let di=-2;di<=2;di++){ const ii=i+di, jj=j+dj; if(ii>=0&&jj>=0&&ii<64&&jj<64&&maskAt(ii,jj)) return true; } return false; }
+function glueFaceAt(e){ let pt=onPlane(e,GW.faceY); if(pt&&inHeadNear(pt.x,pt.z)) return {s:'b',pt,y:GW.faceY};
+  pt=onPlane(e,GW.RT+.0003); const c=GW.rg.position, h=GW.RS/2+.008;
+  if(pt&&Math.abs(pt.x-c.x)<h&&Math.abs(pt.z-c.z)<h) return {s:'r',pt,y:GW.RT+.0003}; return null; }
+function smearBlobs(s,x,z){ for(const b of GW.blobs){ if(b.s!==s||b.V<=0) continue; const d=Math.hypot(b.x-x,b.z-z); if(d>.026) continue;
+    b.V=Math.max(0,b.V-.0026*(1-d/.032)); blobLook(b); } }
+function spreadStroke(s,a,b,ang){ const [L,x0,z0]=layerOf(s), d=Math.hypot(b.x-a.x,b.z-a.z), n=Math.max(1,Math.min(28,Math.ceil(d/.006)));
+  for(let i=0;i<=n;i++){ const t=n?i/n:1, px=a.x+(b.x-a.x)*t, pz=a.z+(b.z-a.z)*t;
+    L.spread((px-x0)/L.w,(pz-z0)/L.h,.022/L.w,.015/L.h,ang); smearBlobs(s,px,pz); } }
+function spreadDown(e){ const sf=glueFaceAt(e); GW.lastRub=null; GW.lastSp=sf?{s:sf.s,pt:sf.pt.clone()}:null; GW.onGlueFace=!!sf;
+  if(sf){ fx('rub',{v:.6,p:0}); spreadMove(e); } }
+function spreadMove(e){ const sf=glueFaceAt(e), pt=sf?sf.pt:onPlane(e,GW.faceY); if(!pt) return;
+  const y=sf?sf.y:GW.faceY, prev=GW.lastSp;
+  GW.onGlueFace=!!(GW.down&&sf);
+  // smooth natural sponge angle without locking onto a horizontal lane
+  if(prev&&GW.down&&sf&&Math.hypot(pt.x-prev.pt.x,pt.z-prev.pt.z)>.0025){
+    const tgt=Math.atan2(pt.x-prev.pt.x,pt.z-prev.pt.z)+Math.PI/2, cur=GW.sponge.rotation.y||0;
+    const d=((tgt-cur+Math.PI*3)%(Math.PI*2))-Math.PI; GW.sponge.rotation.y=cur+d*.22;
+  }
+  GW.sponge.position.set(pt.x,GW.down&&sf?y+.0008:y+.011,pt.z);
+  if(GW.down&&sf){ const a=(prev&&prev.s===sf.s)?prev.pt:pt, mv=Math.hypot(pt.x-a.x,pt.z-a.z);
+    spreadStroke(sf.s,a,pt,-(GW.sponge.rotation.y||0));
+    if(GW.lastRub!=null){ GW.rubAcc=(GW.rubAcc||0)+mv; if(GW.rubAcc>.02){ GW.rubAcc=0;
+      const p=Math.min(1,(GW.GB.cov+GW.GR.cov)/(2*GW_COV_TGT)); fx('rub',{p});
+      try{ gwBurst(pt.x,y+.004,pt.z,0xf6fbff,2,{up:.025,spread:.022,size:.0032,life:240,grav:.2}); }catch(err){} } }
+    GW.lastRub=mv; GW.lastSp={s:sf.s,pt:pt.clone()}; }
+  else { GW.lastSp=null; GW.lastRub=null; } }
 // air left under the sheet: more where the glue went on thin, never right at the rim
 // upright phone: the camera is close on the blade, so the tool waits beside it instead of out of view
 function toolNear(o){ if(!GW.cam) return; const H=GW.HB, kn=o===GW.knife, wide=GW.cam.aspect>=1; if(wide&&kn&&innerHeight>=500) return;   // the roller comes to the bat on every screen: left at home it sat outside the zoomed view
   o.position.set(H.max.x+(wide?.05:kn?-.03:-.004),GW.faceY+GW.RT+(kn?.03:.01),(H.min.z+H.max.z)/2+(kn?.035:wide?.07:.108)); }
-function startRoll(){ GW.sub='roll'; toolNear(GW.roller); if(GW.GB&&GW.GB.mesh) GW.GB.mesh.visible=false; if(GW.GR&&GW.GR.mesh) GW.GR.mesh.visible=false; const H=GW.HB, N=64, al=GW.GB.alpha, n=Math.max(5,Math.min(9,5+Math.round((1-GW.GB.cov)*25))), cand=[];
-  for(let j=4;j<N-4;j++) for(let i=4;i<N-4;i++){ if(!maskAt(i,j)||!maskAt(i-4,j)||!maskAt(i+4,j)||!maskAt(i,j-4)||!maskAt(i,j+4)) continue; const thin=al?1-al[(j*N+i)*4+3]/255:.5; cand.push([i,j,.35+thin*thin*3]); }
+function startRoll(){ GW.sub='roll'; toolNear(GW.roller); if(GW.GB&&GW.GB.mesh) GW.GB.mesh.visible=false; if(GW.GR&&GW.GR.mesh) GW.GR.mesh.visible=false; const H=GW.HB, N=64, al=GW.GB.alpha, n=Math.max(3,Math.min(5,3+Math.round((1-GW.GB.cov)*6))), cand=[];
+  for(let j=5;j<N-5;j++) for(let i=5;i<N-5;i++){ if(!maskAt(i,j)||!maskAt(i-4,j)||!maskAt(i+4,j)||!maskAt(i,j-4)||!maskAt(i,j+4)) continue; const thin=al?1-al[(j*N+i)*4+3]/255:.5; cand.push([i,j,.35+thin*thin*2.5]); }
   const pts=[]; let guard=0, tot=cand.reduce((q,c)=>q+c[2],0);
   while(pts.length<n&&guard++<800&&cand.length){ let r=Math.random()*tot, c=cand[0]; for(const k of cand){ r-=k[2]; if(r<=0){ c=k; break; } }
-    const x=H.min.x+(c[0]+.5)/N*(H.max.x-H.min.x), z=H.min.z+(c[1]+.5)/N*(H.max.z-H.min.z); if(pts.some(q=>Math.hypot(q[0]-x,q[1]-z)<.032)) continue; pts.push([x,z]); }
-  GW.bubbles=pts.map(([x,z])=>({x,z,A:.0011+Math.random()*.0006,sx:.011+Math.random()*.008,sz:.009+Math.random()*.007,rot:Math.random()*Math.PI,gone:false}));
+    const x=H.min.x+(c[0]+.5)/N*(H.max.x-H.min.x), z=H.min.z+(c[1]+.5)/N*(H.max.z-H.min.z); if(pts.some(q=>Math.hypot(q[0]-x,q[1]-z)<.028)) continue; pts.push([x,z]); }
+  GW.bubbles=pts.map(([x,z])=>{ const sx=.0034+Math.random()*.0014; return {x,z,A:.00024+Math.random()*.00009,sx,sz:sx*(.88+Math.random()*.12),rot:Math.random()*Math.PI,gone:false}; });
   GW.skinDirty=true; setStep(2,'roll'); }
 let maskAt=()=>1;
 function inHead(x,z){ const H=GW.HB, i=Math.floor((x-H.min.x)/(H.max.x-H.min.x)*64), j=Math.floor((z-H.min.z)/(H.max.z-H.min.z)*64); return i>=0&&j>=0&&i<64&&j<64&&!!maskAt(i,j); }
@@ -20129,7 +20237,7 @@ function roll(e){ const pt=onPlane(e,GW.faceY+GW.RT); if(!pt) return; const lr=G
   if(Math.abs(uz)<.25) return; const sg=Math.sign(uz);
   for(const b of GW.bubbles){ if(b.gone) continue; const dx=b.x-pt.x, dz=(b.z-pt.z)*sg; if(Math.abs(dx)>.03+b.sx*.3||dz<-b.sz-.004||dz>b.sz*.7+.009) continue;
     const nz=pt.z+sg*(b.sz*.7+.009), push=Math.abs(nz-b.z); b.z=nz; b.x+=mx*.25; b.A*=Math.exp(-push*7); b.sx*=1+push*.6; b.rot*=1-Math.min(.5,push*4); GW.skinDirty=true;
-    if(b.A<.0002||!inHead(b.x,b.z)){ b.gone=true; fx('bubblePop'); gfRing(b.x,GW.faceY+GW.RT+.0006,b.z,.016,380,0x9beeff); try{ gwBurst(b.x,GW.faceY+GW.RT+.004,b.z,0xdcf8ff,7,{spark:true,up:.07,spread:.05,size:.006,life:360}); }catch(e){} gfVib(8); const A0=b.A; tween(200,k=>{ b.A=A0*(1-k); GW.skinDirty=true; }); } }
+    if(b.A<.00008||!inHead(b.x,b.z)){ b.gone=true; fx('bubblePop'); gfRing(b.x,GW.faceY+GW.RT+.0006,b.z,.009,320,0x9beeff); try{ gwBurst(b.x,GW.faceY+GW.RT+.004,b.z,0xdcf8ff,4,{spark:true,up:.05,spread:.03,size:.0038,life:280}); }catch(e){} gfVib(6); const A0=b.A; tween(180,k=>{ b.A=A0*(1-k); GW.skinDirty=true; }); } }
   hud(); if(GW.bubbles.every(b=>b.gone)&&GW.sub==='roll'){ GW.sub='busy'; setTimeout(()=>{ fx('tock'); startCut(); },450); } }
 // cut: the knife follows the rim; a rim guide shows the blade edge and a crisp black slit marks every stretch cut
 function startCut(){ if(GW.cutG){ GW.sc.remove(GW.cutG); GW.cutG=null; } const near=placeTarget().z+GW.RS/2; GW.OL.forEach(p=>{ p.on=p.z<near-.003; p.cut=!p.on; p.seg=false; }); GW.cutY=GW.faceY+GW.RT+.0014; GW.cutG=new T.Group(); GW.sc.add(GW.cutG);
@@ -20154,7 +20262,7 @@ function cutAt(e){ const pt=onPlane(e,GW.cutY); if(!pt) return; const a=GW.lastC
   if(GW.cutAcc%2===0){ fx('cutSlice',{p:k}); try{ const shCol=GW.col==='black'?0x2a303c:GW.col==='blue'?0x2574cc:GW.col==='green'?0x2ea062:0xd93832; gwBurst(pt.x,GW.cutY+.003,pt.z,shCol,3,{up:.07,spread:.06,size:.0038,life:380,grav:.55}); gwBurst(pt.x,GW.cutY+.003,pt.z,0xfff2c2,1,{spark:true,up:.05,spread:.03,size:.006,life:200,grav:.1}); }catch(e){} }
   if(k>=.92&&GW.sub==='cut'){ GW.sub='busy'; O.forEach(p=>{ if(p.on) p.cut=true; }); for(let i=0;i<n;i++) cutSeg(i); fx('snip'); gfShake(.0028); gfVib(16); try{ gwBurst((GW.HB.min.x+GW.HB.max.x)/2,GW.cutY+.01,(GW.HB.min.z+GW.HB.max.z)/2,0xffe49c,16,{spark:true,up:.12,spread:.12,size:.01,life:580}); }catch(e){} setTimeout(()=>trim(()=>{ fx('tock'); GW.jp?lift():startTape(); }),300); } }
 // the head outline short of the neck, where the rubber is cut straight across
-const GW_LIFT=.0055;
+const GW_LIFT=.0037;
 function headArc(OL,on){ const n=OL.length, keep=OL.map(on); let s=0; for(let i=0;i<n;i++) if(keep[i]&&!keep[(i-1+n)%n]){ s=i; break; }
   const a=[]; for(let k=0;k<n&&keep[(s+k)%n];k++) a.push(OL[(s+k)%n]);
   return a.map((p,i)=>{ const q=a[Math.max(0,i-1)], r=a[Math.min(a.length-1,i+1)]; return {x:(q.x+2*p.x+r.x)/4,z:(q.z+2*p.z+r.z)/4}; }); }
@@ -20183,10 +20291,19 @@ function rimBead(face){ const par=face.parent, old=par.getObjectByName('gwBead')
   par.updateMatrixWorld(true); if(!face.userData.lift){ const w=face.getWorldPosition(new T.Vector3()); w.y+=GW_LIFT; face.position.copy(par.worldToLocal(w)); face.userData.lift=true; face.updateMatrixWorld(true); }
   const top=new T.Box3().setFromObject(face).max.y, g=rubberRim(GW.OL,GW.HB,GW.faceY,top-.0002,RCOL[GW.col]||'#d2232b',spongeOf(GW.rub),null,.0003); g.add(faceSheen(GW.OL,GW.HB,top)); g.updateMatrixWorld(true); par.updateMatrixWorld(true); par.add(g);
   g.matrix.copy(par.matrixWorld).invert(); g.matrix.decompose(g.position,g.quaternion,g.scale); }
+function ensureBackRubber(){ if(GW.jp||!GW.pp||!GW.pp.blk) return;
+  const bFace=GW.pp.blk, bothSides=!!(GW.pending&&GW.pending.sides0&&GW.pending.sides0.length>1);
+  const bId=(!bothSides&&GW.hasOpp&&GW.oppId&&BY_ID[GW.oppId])?GW.oppId:GW.rid;
+  const bRub=BY_ID[bId]||GW.rub, bCol=(!bothSides&&GW.hasOpp&&GW.oppCol)?GW.oppCol:(GW.col==='black'?'red':'black');
+  const bt=bRub&&bRub.type, bRough=bt==='anti'?.16:bt==='tacky'?.24:bt==='hybrid'?.34:(bt==='lp'||bt==='mp'||bt==='sp')?.62:.54;
+  const bBump=bt==='lp'?.0024:bt==='mp'?.0018:bt==='sp'?.0013:0;
+  const m0=bFace.material[0]; m0.map=rubberTexSH(bId,bCol); m0.color.set('#ffffff'); m0.roughness=bRough; m0.metalness=bt==='anti'?.08:0; m0.bumpMap=bBump?pipsTex(bt):null; m0.bumpScale=bBump; m0.needsUpdate=true;
+  const m1=bFace.material[1]; m1.color.set('#ffffff'); m1.map=rubberSideTex(spongeOf(bRub),RCOL[bCol]||'#1d1f26',!!(bRub&&bRub.ox)); m1.needsUpdate=true;
+  bFace.visible=true; GW.hasOpp=true; }
 // trim: the offcut comes away and the shaped rubber is left on the face
 function trim(done){ const P=GW.pp, face=GW.jp?P.jpFace:P.red; face.material[0].map=rubberTexSH(GW.rid,GW.col); face.material[0].color.set('#ffffff'); face.material[1].color.set('#ffffff'); face.material[1].map=rubberSideTex(spongeOf(GW.rub),RCOL[GW.col]||'#d2232b',!!(GW.rub&&GW.rub.ox)); face.material[0].needsUpdate=true; face.material[1].needsUpdate=true;
   const sk=GW.skin.material, rmm=GW.rm.material; sk.transparent=true; rmm.forEach(m=>{ m.transparent=true; }); GW.GB.mesh.visible=false; GW.knife.position.copy(GW.KN_HOME); GW.knife.rotation.set(Math.PI/2,0,1.25);
-  face.visible=true; rimBead(face); if(!GW.jp&&P.spF) P.spF.visible=true; const r0=GW.rg.position.clone(); GW.cutG.visible=false; fx('off');
+  face.visible=true; rimBead(face); ensureBackRubber(); if(!GW.jp&&P.spF) P.spF.visible=true; const r0=GW.rg.position.clone(); GW.cutG.visible=false; fx('off');
   // only the offcut comes away: the sheet gets a hole the shape of the head, slides off sideways and drops to the mat
   punchHole(); GW.GR.mesh.visible=false; GW.skin.castShadow=false; GW.rm.castShadow=false; const yM=GW.RT/2;
   tween(1100,k=>{ const sl=Math.min(1,k/.55), dr=Math.min(1,Math.max(0,(k-.5)/.3)), fa=Math.max(0,(k-.78)/.22);
@@ -20201,8 +20318,8 @@ function punchHole(){ const rg=GW.rg; rg.updateMatrixWorld(true); const inv=new 
       sh.fragmentShader='varying vec3 vHP;\nuniform sampler2D uHole; uniform vec2 uHMin; uniform vec2 uHSize;\n'+sh.fragmentShader.replace('void main() {','void main() {\n vec2 hu=(vHP.xz-uHMin)/uHSize; if(hu.x>0.&&hu.x<1.&&hu.y>0.&&hu.y<1.&&texture2D(uHole,hu).r>.5) discard;'); };
     m.customProgramCacheKey=()=>'gwhole'; m.needsUpdate=true; } }
 // tape: one strip round the rim from one side of the throat to the other; the roll rides at the end of the strip
-function startTape(){ try{ tpSync(); if(tpMine()&&!EDGES.some(x=>x.id!=='none'&&tpHave('e',x.id)>0)){ GW.tapeSkip=true; lift(); return; } }catch(e){} const O=GW.OL, n=O.length; let s0=O.findIndex((p,i)=>p.on&&!O[(i-1+n)%n].on); if(s0<0) s0=0; const A=[]; for(let k=0;k<n;k++){ const p=O[(s0+k)%n]; if(!p.on) break; A.push(p); }
-  const yB=(!GW.jp&&GW.hasOpp&&GW.pp.blk&&GW.pp.blk.visible)?(new T.Box3().setFromObject(GW.pp.blk).min.y-.0002):(GW.HB.min.y-.0002), yT=GW.faceY+.0046, o=.0009, pos=[], uv=[], idx=[]; let L=0; GW.tapeW=yT-yB;
+function startTape(){ ensureBackRubber(); try{ tpSync(); if(tpMine()&&!EDGES.some(x=>x.id!=='none'&&tpHave('e',x.id)>0)){ GW.tapeSkip=true; lift(); return; } }catch(e){} const O=GW.OL, n=O.length; let s0=O.findIndex((p,i)=>p.on&&!O[(i-1+n)%n].on); if(s0<0) s0=0; const A=[]; for(let k=0;k<n;k++){ const p=O[(s0+k)%n]; if(!p.on) break; A.push(p); }
+  const yB=(!GW.jp&&GW.pp.blk&&GW.pp.blk.visible)?(new T.Box3().setFromObject(GW.pp.blk).min.y-.0002):(GW.HB.min.y-.0002), yT=GW.faceY+.0046, o=.0009, pos=[], uv=[], idx=[]; let L=0; GW.tapeW=yT-yB;
   A.forEach((p,j)=>{ if(j) L+=Math.hypot(p.x-A[j-1].x,p.z-A[j-1].z); const x=p.x+p.nx*o, z=p.z+p.nz*o; pos.push(x,yB,z,x,yT,z); uv.push(L/.05,0,L/.05,1); if(j){ const a=(j-1)*2; idx.push(a,a+1,a+2,a+1,a+3,a+2); } });
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals(); g.setDrawRange(0,0);
   if(GW.tapeM.map){ GW.tapeM.map=GW.tapeM.map.clone(); GW.tapeM.map.wrapS=T.RepeatWrapping; GW.tapeM.map.needsUpdate=true; }
@@ -20274,13 +20391,7 @@ function gwCalcGrade(){ const cov=GW.GB?Math.round(Math.min(100,Math.max(82,((GW
   const lbl=grade==='S'?trS('장인 조립'):grade==='A'?trS('깔끔 조립'):trS('완성');
   return {grade,lbl,cov,errMm,tape}; }
 function lift(){ GW.sub='done'; gwCommitPending();
-  // if replacing both sides on a shakehand/CS racket, show the newly glued rubber on the underside too before the 360° spin
-  if(GW.hasOld&&!GW.jp&&GW.pending&&GW.pending.sides0&&GW.pending.sides0.length>1&&GW.pp&&GW.pp.blk){
-    const oppCol=GW.col==='black'?'red':'black', bFace=GW.pp.blk;
-    bFace.material[0].map=rubberTexSH(GW.rid,oppCol); bFace.material[0].color.set('#ffffff');
-    bFace.material[1].color.set('#ffffff'); bFace.material[1].map=rubberSideTex(spongeOf(GW.rub),RCOL[oppCol]||'#1d1f26',!!(GW.rub&&GW.rub.ox));
-    bFace.material[0].needsUpdate=true; bFace.material[1].needsUpdate=true; bFace.visible=true;
-  }
+  ensureBackRubber();
   setStep(4,'done'); el.classList.remove('tool'); const H=GW.HB, hc=new T.Vector3((H.min.x+H.max.x)/2,GW.faceY,(H.min.z+H.max.z)/2);
   const piv=new T.Group(), spin=new T.Group(); piv.position.copy(hc); piv.add(spin); GW.sc.add(piv); piv.updateMatrixWorld(true); for(const o of [GW.bg,GW.tapeMesh].filter(Boolean)) spin.attach(o);
   fx('set'); tween(900,k=>{ piv.position.y=hc.y+k*.1; piv.position.z=hc.z+k*.03; piv.rotation.x=k*.62; piv.rotation.z=k*.46; },()=>{ tween(2600,k=>{ spin.rotation.z=k*Math.PI*2; },()=>{ sparkle(spin,hc); fx('complete'); setTimeout(()=>{ GW.snapUrl=gwSnapCanvas(); showCard(); },650); }); });
@@ -20326,12 +20437,13 @@ function loop(t){ if(!GW.on) return; const _tS=performance.now(), now=_tS, dt=Ma
   const cv=GW.r.domElement, w=el.clientWidth, h=el.clientHeight; if(cv.width!==Math.round(w*GW.r.getPixelRatio())||cv.height!==Math.round(h*GW.r.getPixelRatio())){ GW.r.setSize(w,h,false); }
   const a=w/h; GW.cam.aspect=a; GW.cam.fov=a<1.5?40:34; GW.cam.updateProjectionMatrix(); const d=a<1?1.52/a:a<1.5?1.18:1; gfCam(d,dt);
   { const cur=GW.anims; GW.anims=[]; const keep=cur.filter(n=>{ const k=Math.min(1,(now-n.t0)/n.dur); n.fn(ease(k)); if(k>=1){ n.done&&n.done(); return false; } return true; }); GW.anims=keep.concat(GW.anims); }
-  if(GW.sub==='squeeze'){ const sq=GW.sq; const rdt=Math.min(.25,(now-(GW.sqP||now))/1000); GW.sqP=now; if(GW.down&&sq&&sq.V<.012){ const dV=.02*rdt; sq.V+=dV; GW.dep[sq.s]+=dV; const r=blobLook(sq), [L,x0,z0]=layerOf(sq.s); L.dab((sq.x-x0)/L.w,(sq.z-z0)/L.h,r*.9/L.w); GW.sqT=(GW.sqT||0)+dt; if(GW.sqT>.14){ GW.sqT=0; fx('squish',{hold:1}); } }
+  if(GW.sub==='squeeze'){ const sq=GW.sq; const rdt=Math.min(.25,(now-(GW.sqP||now))/1000); GW.sqP=now; if(GW.down&&sq&&sq.V<.0075){ const dV=.028*rdt; sq.V+=dV; GW.dep[sq.s]+=dV; const r=blobLook(sq), [L,x0,z0]=layerOf(sq.s); L.dab((sq.x-x0)/L.w,(sq.z-z0)/L.h,r*.78/L.w); GW.sqT=(GW.sqT||0)+dt; if(GW.sqT>.14){ GW.sqT=0; fx('squish',{hold:1}); } }
     GW.GB.refresh(); GW.GR.refresh(); if(!GW.down&&GW.dep.b>=GW.need.b&&GW.dep.r>=GW.need.r){ GW.sub='busy'; fx('tock'); const b0=GW.bottle.position.clone(); tween(420,k=>{ GW.bottle.position.lerpVectors(b0,GW.BO_HOME,k); },()=>{ GW.bottle.rotation.set(0,0,0); GW.bottle.position.copy(GW.BO_HOME); GW.covA=null; GW.warned=false; setupLanes(); setStep(1,'glue'); }); }
     else if(GW.hk!==(GW.dep.b>=GW.need.b)+'|'+(GW.dep.r>=GW.need.r)){ GW.hk=(GW.dep.b>=GW.need.b)+'|'+(GW.dep.r>=GW.need.r); hud(); } }
   if(GW.sub==='glue'||GW.sub==='dry'){ GW.GB.refresh(); GW.GR.refresh();
-    if(GW.sub==='glue'&&GW.lanes&&GW.lanes.every(l=>l.done)&&!GW.anims.length&&!GW.down){ GW.sub='dry'; GW.dryT=0; GW.dry0=now; fx('dryWhoosh'); for(const L of [GW.GB,GW.GR]) L.fill(); for(const b of GW.blobs){ const V0=b.V; tween(400,k=>{ b.V=V0*(1-k); blobLook(b); }); } tween(500,k=>{ GW.sponge.position.lerp(GW.SP_HOME,k); }); hud(); } }
-  if(GW.sub==='dry'){ GW.dryT=(now-GW.dry0)/1000; const k=Math.min(1,GW.dryT/3); for(const L of [GW.GB,GW.GR]){ L.mtl.opacity=.92-.76*k; L.mtl.roughness=.26-.19*k; L.mtl.color.setRGB(1,1-.02*k,1-.08*k); }
+    const gDone=GW.GB.cov>=GW_COV_TGT&&GW.GR.cov>=GW_COV_TGT;
+    if(GW.sub==='glue'&&gDone&&!GW.down&&!GW.anims.length){ GW.sub='dry'; GW.dryT=0; GW.dry0=now; fx('dryWhoosh'); for(const L of [GW.GB,GW.GR]) L.fill(.18); for(const b of GW.blobs){ const V0=b.V; tween(400,k=>{ b.V=V0*(1-k); blobLook(b); }); } tween(500,k=>{ GW.sponge.position.lerp(GW.SP_HOME,k); }); hud(); } }
+  if(GW.sub==='dry'){ GW.dryT=(now-GW.dry0)/1000; const k=Math.min(1,GW.dryT/3); for(const L of [GW.GB,GW.GR]){ L.mtl.opacity=.84-.70*k; L.mtl.roughness=.18-.13*k; L.mtl.color.setRGB(.96+.04*k,.98-.01*k,1-.04*k); }
     if(now-(GW.dryMistT||0)>180&&k<.96){ GW.dryMistT=now; const H=GW.HB, bx=(H.min.x+H.max.x)/2+(Math.random()-.5)*.08, bz=(H.min.z+H.max.z)/2+(Math.random()-.5)*.08;
       gwBurst(bx,GW.faceY+.006,bz,0xeaf6ff,1,{up:.055,spread:.024,size:.0055,life:680,grav:-.02});
       gwBurst(GW.rg.position.x+(Math.random()-.5)*.09,GW.RT+.006,GW.rg.position.z+(Math.random()-.5)*.09,0xeaf6ff,1,{up:.055,spread:.024,size:.0055,life:680,grav:-.02}); }
@@ -20482,7 +20594,7 @@ function gfProgress(){ const s=GW.sub;
   if(s==='cases') return GW.hasOld?(.5+.5*GW.cases.filter(c=>c.open).length/GW.cases.length):(GW.cases.filter(c=>c.open).length/GW.cases.length);
   if(s==='peel') return Math.min(1,(GW.peelA-.014)/(GW.FH*2*Math.SQRT2*.62-.014));
   if(s==='squeeze') return .5*Math.min(1,GW.dep.b/GW.need.b)+.5*Math.min(1,GW.dep.r/GW.need.r);
-  if(s==='glue'&&GW.lanes){ let k=0; for(const l of GW.lanes) k+=l.done?1:l.a!=null?Math.min(.8,(l.b-l.a)/(l.x1-l.x0))/.8*.9:0; return k/GW.lanes.length; }
+  if(s==='glue') return .5*Math.min(1,(GW.GB?GW.GB.cov:0)/GW_COV_TGT)+.5*Math.min(1,(GW.GR?GW.GR.cov:0)/GW_COV_TGT);
   if(s==='dry') return Math.min(1,GW.dryT/3);
   if(s==='roll'&&GW.bubbles.length){ if(GF.bA0==null) GF.bA0=GW.bubbles.reduce((a,b)=>a+b.A,0); const left=GW.bubbles.reduce((a,b)=>a+(b.gone?0:b.A),0); return Math.max(0,Math.min(1,1-left/GF.bA0)); }
   if(s==='cut'&&GW.OL){ const on=GW.OL.filter(p=>p.on); return Math.min(1,on.filter(p=>p.cut).length/on.length/.92); }
@@ -20494,7 +20606,7 @@ function gfDetailText(){ const s=GW.sub;
   if(s==='peel') return '보호 필름 벗기기';
   if(s==='flip') return '스펀지 면이 위로 오게 뒤집기';
   if(s==='squeeze'){ const bOk=GW.dep.b>=GW.need.b, rOk=GW.dep.r>=GW.need.r; return '블레이드 '+(bOk?'✓':'짜기')+' · 러버 '+(rOk?'✓':'짜기'); }
-  if(s==='glue'&&GW.lanes) return GW.lanes.filter(l=>l.done).length+'/'+GW.lanes.length+' 줄 도포 완료';
+  if(s==='glue'){ const bC=GW.GB?GW.GB.cov:0, rC=GW.GR?GW.GR.cov:0, bP=Math.min(100,Math.round(bC/GW_COV_TGT*100)), rP=Math.min(100,Math.round(rC/GW_COV_TGT*100)); if(bC>=GW_COV_TGT&&rC>=GW_COV_TGT&&GW.down) return '도포 완료 · 손을 떼면 건조 시작'; return '블레이드 '+bP+'% · 러버 '+rP+'%'; }
   if(s==='dry') return Math.max(0.1,3-GW.dryT).toFixed(1)+'초 건조 · 투명해지는 중';
   if(s==='place'){ if(GW.drag){ const dd=GF.placeDist||0, mm=Math.max(0.1,Math.round(dd*1000*10)/10); return GF.sweet?'★ S등급 완벽 정렬 ('+mm+'mm)':(dd<.045?'정렬 양호 · '+mm+'mm (중앙으로 조금 더)':'목 부분 맞춤 · '+mm+'mm'); } return '러버를 끌어 블레이드 윤곽에 맞추기'; }
   if(s==='roll'){ const rem=GW.bubbles?GW.bubbles.filter(b=>!b.gone).length:0; return rem>0?'남은 기포 '+rem+'개':'기포 제거 완료'; }
@@ -20515,7 +20627,7 @@ function gfHintPt(){ const s=GW.sub, V=(x,y,z)=>new T.Vector3(x,y,z);
   if(s==='peel'){ const c=filmCorner(); return V(c.x-.006,GW.rg.position.y,c.z-.006); }
   if(s==='flip') return GW.rg.position.clone();
   if(s==='squeeze'){ const H=GW.HB; if(GW.dep.b<GW.need.b) return V((H.min.x+H.max.x)/2,GW.faceY,(H.min.z+H.max.z)/2); return V(GW.rg.position.x,GW.RT,GW.rg.position.z); }
-  if(s==='glue'&&GW.lanes){ const l=GW.lanes.find(l=>!l.done); return l&&V(l.x0+.01,l.y,(l.z0+l.z1)/2); }
+  if(s==='glue'){ const b=GW.GB&&GW.GB.cov<GW_COV_TGT, H=GW.HB; return b?V((H.min.x+H.max.x)/2,GW.faceY,(H.min.z+H.max.z)/2):V(GW.rg.position.x,GW.RT,GW.rg.position.z); }
   if(s==='place') return GW.drag?null:GW.rg.position.clone();
   if(s==='roll'){ const b=GW.bubbles.find(b=>!b.gone); return b&&V(b.x,GW.faceY+GW.RT,b.z); }
   if(s==='cut'&&GW.OL){ const p=GW.OL.find(p=>p.on&&!p.cut); return p&&V(p.x,GW.cutY,p.z); }
@@ -20561,15 +20673,15 @@ function gfCam(d,dt){ const s=GW.sub, H=GW.HB; let z=GF.cz, f=null;
 function gfTick(dt){ const now=performance.now();
   for(let i=GF.fx.length-1;i>=0;i--){ const e=GF.fx[i], k=Math.min(1,(now-e.t0)/e.ms), o=1-Math.pow(1-k,3); e.m.scale.setScalar(e.R*(.25+.75*o)); e.m.material.opacity=.75*(1-k); if(k>=1){ GW.sc.remove(e.m); e.m.geometry.dispose(); e.m.material.dispose(); GF.fx.splice(i,1); } }
   // the sponge squashes under the hand while it spreads; the sheet sways as it is carried
-  if(GW.sponge){ const tg=GW.sub==='glue'&&GW.down&&GW.lane?.72:1; GW.sponge.scale.y+=(tg-GW.sponge.scale.y)*Math.min(1,dt*18); const xz=1+(1-GW.sponge.scale.y)*.25; GW.sponge.scale.x=GW.sponge.scale.z=xz; }
+  if(GW.sponge){ const tg=GW.sub==='glue'&&GW.down&&GW.onGlueFace?.72:1; GW.sponge.scale.y+=(tg-GW.sponge.scale.y)*Math.min(1,dt*18); const xz=1+(1-GW.sponge.scale.y)*.25; GW.sponge.scale.x=GW.sponge.scale.z=xz; }
   if(GW.sub==='place'){ const p=GW.rg.position, l=GF.lastRG||p.clone(), t=placeTarget(), dd=Math.hypot(p.x-t.x,p.z-t.z), fit=GW.drag&&dd<.045, sweet=GW.drag&&dd<.012;
     GF.placeDist=dd; GF.sweet=sweet;
-    if(GW.drag&&dt>0){ if(fit){ GF.sway.multiplyScalar(Math.exp(-dt*14)); } else { GF.sway.x+=(Math.max(-.14,Math.min(.14,(p.z-l.z)/dt*.55))-GF.sway.x)*Math.min(1,dt*10); GF.sway.y+=(Math.max(-.14,Math.min(.14,-(p.x-l.x)/dt*.55))-GF.sway.y)*Math.min(1,dt*10); } }
+    if(GW.drag&&dt>0){ GF.sway.x+=(Math.max(-.14,Math.min(.14,(p.z-l.z)/dt*.55))-GF.sway.x)*Math.min(1,dt*10); GF.sway.y+=(Math.max(-.14,Math.min(.14,-(p.x-l.x)/dt*.55))-GF.sway.y)*Math.min(1,dt*10); }
     else GF.sway.multiplyScalar(Math.exp(-dt*12)); GW.rg.rotation.x=GF.sway.x; GW.rg.rotation.z=(GW.flipped?0:Math.PI)+GF.sway.y; GF.lastRG=p.clone();
     if(GF.guide){ const col=sweet?0xf6d365:fit?0x7fe0a8:0xffffff;
-      if(GF.guideOuter){ GF.guideOuter.material.color.set(col); GF.guideOuter.material.opacity=sweet?1:fit?.9:.30+.10*Math.sin(now/260); }
-      if(GF.guideBlade){ GF.guideBlade.material.color.set(sweet||fit?col:0xffc93a); GF.guideBlade.material.opacity=sweet?1:fit?.95:.82+.18*Math.sin(now/260); }
-      if(fit&&GW.drag){ GW.rg.position.x+=(t.x-p.x)*Math.min(1,dt*6); GW.rg.position.z+=(t.z-p.z)*Math.min(1,dt*6); if(!GF.snapT){ GF.snapT=1; fx('tock',{v:.5}); gfVib(8); } } else if(dd>.06) GF.snapT=0;
+      if(GF.guideOuter){ GF.guideOuter.material.color.set(col); GF.guideOuter.material.opacity=sweet?1:fit?.85:.30+.10*Math.sin(now/260); }
+      if(GF.guideBlade){ GF.guideBlade.material.color.set(sweet||fit?col:0xffc93a); GF.guideBlade.material.opacity=sweet?1:fit?.92:.82+.18*Math.sin(now/260); }
+      if(fit&&GW.drag){ if(!GF.snapT){ GF.snapT=1; fx('tock',{v:.45}); gfVib(6); } } else if(dd>.06) GF.snapT=0;
       if(sweet){ if(!GF.sweetT){ GF.sweetT=1; fx('alignTick'); gfVib(10); } } else if(dd>.02) GF.sweetT=0; } }
   else if(GF.lastRG||GF.sweet){ GF.lastRG=null; GF.sweet=false; GF.sway.set(0,0); }
   gfBar();
@@ -20606,14 +20718,12 @@ const _loop=loop; loop=function(t){ const now=performance.now(), dt=Math.min(.05
 // any real input resets the idle timer
 const _down=down, _move=move, _up=up; down=function(e){ GF.act=performance.now(); return _down(e); }; move=function(e){ if(GW.down) GF.act=performance.now(); return _move(e); }; up=function(e){ GF.act=performance.now(); return _up(e); };
 const _open=gwOpen; gwOpen=function(job){ Object.assign(GF,{prog:-1,full:false,cz:0,shk:0,act:performance.now(),bA0:null,guide:null,guideOuter:null,guideBlade:null,lastRG:null,snapT:0,sweetT:0,sweet:false,placeDist:0,tp:0,bk:0,cs:null,nz:1}); GF.cf.copy(CAM0); GF.fx.length=0; if(GF.hint){ GF.hint.remove(); GF.hint=null; } if(GF.tapeHint){ GF.tapeHint.remove(); GF.tapeHint=null; } return _open(job); };
-// trapped air (user 2026-12-14: blisters should look real): a dome with a soft rim instead of a glowing blob. The height is the
-// real ~1 mm; the shading normals come from the same height field drawn steeper, so the light and the reflections roll over it
-// like a lifted sheet. The top goes a touch paler (the sheet is not pressed onto the glue there), a faint crease rings the foot.
-const SKN={E:2.2,H:null};
-updateSkin=function(){ const g=GW.skin.geometry, p=g.attributes.position, y0=GW.y0, vc=GW.vc, rx=GW.rg.position.x, rz=GW.rg.position.z, B=GW.bubbles.filter(b=>b.A>1e-6).map(b=>({lx:rx-b.x,lz:b.z-rz,A:b.A,sx:b.sx,sz:b.sz,c:Math.cos(b.rot),s:Math.sin(b.rot)}));
+// trapped air: tiny realistic domed pockets lit subtly by the workshop lamp (no oversized blisters or mold spots)
+const SKN={E:3.0,H:null};
+updateSkin=function(){ const g=GW.skin.geometry, p=g.attributes.position, y0=GW.y0, vc=GW.vc, rx=GW.rg.position.x, rz=GW.rg.position.z, B=GW.bubbles.filter(b=>b.A>1e-6).map(b=>({lx:rx-b.x,lz:b.z-rz,A:b.A,sx:b.sx,sz:b.sz,rm:Math.max(b.sx,b.sz),c:Math.cos(b.rot),s:Math.sin(b.rot)}));
   const n=p.count, H=SKN.H&&SKN.H.length===n?SKN.H:(SKN.H=new Float32Array(n)), side=Math.round(Math.sqrt(n));
-  for(let i=0;i<n;i++){ const x=y0[i*3], z=y0[i*3+2]; let h=0; for(const b of B){ const dx=x-b.lx, dz=z-b.lz; if(Math.abs(dx)>b.sx*2||Math.abs(dz)>b.sz*2) continue; const u=(dx*b.c+dz*b.s)/b.sx, w=(-dx*b.s+dz*b.c)/b.sz, q=u*u+w*w;
-      if(q<2.4){ const f=1-q/2.4; h+=b.A*1.15*f*f*(1+.35*q/2.4); } } H[i]=h; p.setY(i,y0[i*3+1]-h); }
+  for(let i=0;i<n;i++){ const x=y0[i*3], z=y0[i*3+2]; let h=0; for(const b of B){ const dx=x-b.lx, dz=z-b.lz; if(Math.abs(dx)>b.rm||Math.abs(dz)>b.rm) continue; const u=(dx*b.c+dz*b.s)/b.sx, w=(-dx*b.s+dz*b.c)/b.sz, q=u*u+w*w;
+      if(q<1.0){ const f=1-q; h+=b.A*f*f; } } H[i]=h; p.setY(i,y0[i*3+1]-h); }
   const nr=g.attributes.normal, E=SKN.E;
   for(let i=0;i<n;i++){ const r=Math.floor(i/side), c=i%side, il=c>0?i-1:i, ir=c<side-1?i+1:i, iu=r>0?i-side:i, id=r<side-1?i+side:i;
     const ax=y0[ir*3]-y0[il*3], az=y0[ir*3+2]-y0[il*3+2], bx=y0[id*3]-y0[iu*3], bz=y0[id*3+2]-y0[iu*3+2], dA=H[ir]-H[il], dB=H[id]-H[iu];
@@ -20621,16 +20731,16 @@ updateSkin=function(){ const g=GW.skin.geometry, p=g.attributes.position, y0=GW.
     const det=ax*bz-az*bx; let hx=0, hz=0; if(Math.abs(det)>1e-12){ hx=(dA*bz-dB*az)/det; hz=(ax*dB-bx*dA)/det; }
     let nx=-E*hx, ny=-1, nz=-E*hz; const l=Math.hypot(nx,ny,nz); nr.setXYZ(i,nx/l,ny/l,nz/l);
     const ex=GW.RS/2-RUB_BT-Math.abs(y0[i*3]), ez=GW.RS/2-RUB_BT-Math.abs(y0[i*3+2]), edge=Math.min(ex,ez), lit=(ez<ex?y0[i*3+2]<0:y0[i*3]>0), rk=Math.min(1,Math.max(0,edge)/.0022), rim=1+(1-rk)*(lit?.2:-.1);   // a crisp cut edge catching the lamp
-    const t=Math.min(1,H[i]/.0005), cr=(t<.4?1-1.4*(t/.4)*(1-t/.4):1)*rim;   // a shaded skirt round each dot, so it reads as trapped air
-    vc[i*3]=(1+.45*t)*cr; vc[i*3+1]=vc[i*3+2]=(1+9*t*t)*cr; }   // the small dots have to be seen on a phone
+    const t=Math.min(1,H[i]/.00028), sheen=rim*(1+.05*t);
+    vc[i*3]=vc[i*3+1]=vc[i*3+2]=sheen; }
   p.needsUpdate=true; nr.needsUpdate=true; g.attributes.color.needsUpdate=true; };
-// air left under the sheet is a few small dots (user 2026-12-14: "작은 점 정도"), not 2 cm blisters: 5-8 mm across, under half a millimetre high
-const _startRoll=startRoll; startRoll=function(){ _startRoll(); for(const b of GW.bubbles){ b.A=.00032+Math.random()*.00016; b.sx=.0019+Math.random()*.001; b.sz=b.sx*(.75+Math.random()*.3); } GF.bA0=null; GW.skinDirty=true; };
+// tiny realistic trapped air pockets (~3.4-4.8 mm outer radius, ~0.24-0.33 mm high, soft domed core ~3-4 mm across)
+const _startRoll=startRoll; startRoll=function(){ _startRoll(); for(const b of GW.bubbles){ b.A=.00024+Math.random()*.00009; b.sx=.0034+Math.random()*.0014; b.sz=b.sx*(.88+Math.random()*.12); } GF.bA0=null; GW.skinDirty=true; };
 const _cases=openCase; openCase=function(c){ gfVib(10); gfShake(.0012); return _cases(c); };
 // mask lookup for bubbles (kept with the build)
 window.__glue={open:job=>gwOpen(job),close:toMy=>gwClose(toMy),flyPreview:(bid,isNew)=>gwFlyToMyRackets(bid||GEAR[0].blade,!!isNew),tour:()=>gwTourStart(),texSheet:()=>({e:EDGES.filter(x=>!x.brand).map(x=>[x.id,tapeTex(x.id).image.toDataURL()]),g:(typeof GRIPS!=='undefined'?GRIPS:[]).map(x=>[x.id,gripTex(x.id).image.toDataURL()])}),spark:()=>{ if(GW.spin) sparkle(GW.spin,GW.hc); },
   jump:st=>{ if(!GW.on) return; if(st==='dry'||st==='place'||st==='roll'||st==='cut'||st==='tape'||st==='done'){ GW.cases.forEach(c=>{ c.open=true; c.m.visible=false; if(c.wrap) c.wrap.visible=false; if(c.strip) c.strip.visible=false; if(c.tray) c.tray.visible=false; }); if(GW.oldRub) GW.oldRub.visible=false; GW.bg.visible=true; GW.rg.visible=true; if(GW.film) GW.film.visible=false; }
-    if(st==='dry'){ GW.rg.rotation.set(0,0,0); GW.rg.position.copy(GW.HOME); GW.flipped=true; GW.GB.mesh.visible=true; GW.GR.mesh.visible=true; GW.GB.fill(); GW.GR.fill(); GW.GB.refresh(); GW.GR.refresh(); GW.sub='dry'; GW.dryT=0; GW.dry0=performance.now(); GW.dryMistT=0; hud(); }
+    if(st==='dry'){ GW.rg.rotation.set(0,0,0); GW.rg.position.copy(GW.HOME); GW.flipped=true; GW.GB.mesh.visible=true; GW.GR.mesh.visible=true; GW.GB.fill(.75); GW.GR.fill(.75); GW.GB.refresh(); GW.GR.refresh(); GW.sub='dry'; GW.dryT=0; GW.dry0=performance.now(); GW.dryMistT=0; hud(); }
     else if(st==='place'){ GW.rg.rotation.set(0,0,0); GW.rg.position.copy(GW.HOME); GW.flipped=true; GW.GB.mesh.visible=true; GW.GR.mesh.visible=true; setStep(2,'place'); }
     else if(st==='roll'){ GW.rg.rotation.set(0,0,Math.PI); const tg=placeTarget(); GW.rg.position.set(tg.x,GW.faceY+GW.RT/2+.0011,tg.z); GW.GB.mesh.visible=false; GW.GR.mesh.visible=false; startRoll(); }
     else if(st==='cut'||st==='tape'||st==='done'){ GW.rg.rotation.set(0,0,Math.PI); const tg=placeTarget(); GW.rg.position.set(tg.x,GW.faceY+GW.RT/2+.0011,tg.z); GW.GB.mesh.visible=false; GW.GR.mesh.visible=false;
@@ -21218,20 +21328,63 @@ function kitPreview(k){
   x.restore(); x.strokeStyle='rgba(0,0,0,.35)'; x.lineWidth=1.5; shirt(); x.stroke();
   return kitPrevs[k.id]=c.toDataURL();
 }
+function styleDefThumb(key,isRand,subId){
+  if(isRand) return `<svg viewBox="0 0 80 80" width="66" height="66" aria-hidden="true"><defs><linearGradient id="sdR" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><rect x="14" y="14" width="52" height="52" rx="14" fill="url(#sdR)" stroke="rgba(255,255,255,.55)" stroke-width="2.5"/><circle cx="29" cy="29" r="4.5" fill="#fff"/><circle cx="51" cy="29" r="4.5" fill="#fff"/><circle cx="40" cy="40" r="4.5" fill="#fff"/><circle cx="29" cy="51" r="4.5" fill="#fff"/><circle cx="51" cy="51" r="4.5" fill="#fff"/></svg>`;
+  if(key==='ent') return `<svg viewBox="0 0 80 80" width="66" height="66" aria-hidden="true"><path d="M18 66V20a6 6 0 0 1 6-6h32a6 6 0 0 1 6 6v46" fill="rgba(255,255,255,.08)" stroke="#94a3b8" stroke-width="3"/><path d="M28 66V26h24v40" fill="rgba(96,165,250,.18)" stroke="#cbd5e1" stroke-width="2"/><circle cx="40" cy="40" r="6" fill="#e2e8f0"/><path d="M31 62c1-9 5-13 9-13s8 4 9 13" fill="#cbd5e1"/></svg>`;
+  if(key==='fin'||key==='cele') return `<svg viewBox="0 0 80 80" width="66" height="66" aria-hidden="true"><path d="M26 20h28v16c0 10-6 17-14 19-8-2-14-9-14-19V20z" fill="rgba(245,197,66,.22)" stroke="#f5c542" stroke-width="3" stroke-linejoin="round"/><path d="M26 25h-8c0 9 4 14 10 15M54 25h8c0 9-4 14-10 15" fill="none" stroke="#f5c542" stroke-width="3" stroke-linecap="round"/><path d="M40 55v10M29 65h22" stroke="#f5c542" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+  const col=subId==='ready'?'#93c5fd':subId==='serve'?'#34d399':subId==='smash'?'#fb923c':'#c084fc';
+  return `<svg viewBox="0 0 80 80" width="66" height="66" aria-hidden="true"><circle cx="40" cy="21" r="8" fill="${col}"/><path d="M27 42c2-8 7-12 13-12s11 4 13 12l5 10-6 3-5-8v19h-5V52h-4v14h-5V47l-5 8-6-3z" fill="${col}" opacity=".9"/><ellipse cx="59" cy="34" rx="7" ry="8" fill="#ef4444" stroke="#fff" stroke-width="1.8"/></svg>`;
+}
+function styleCosThumb(key,id,obj){
+  if(!id||id==='random') return '';
+  if(key==='ent') return `kits/ent-${id}-s.webp?v=2`;
+  try{
+    const it=csItem('acc:'+key+':'+id);
+    if(it) return csThumb(it);
+    if(key==='kit'&&obj&&obj.kit) return obj.kit.v2?kitThumb2(obj.kit,320,320,!!obj.set):kitPreview(obj.kit);
+    return csThumb({id:'loc:'+key+':'+id,type:'acc',cat:key,a:{key,id,...(obj||{})}});
+  }catch(e){ return ''; }
+}
+function styleCard({cat,rar,name,sub,img,svg,on,locked,title,attrs,kitId}){
+  const r=K2RAR[rar]?rar:'common', rc=K2RAR[r][1], fx=kitId&&KFX_KIT[kitId];
+  const st=`${fx&&fx.op?`--ka:${fx.a};--kb:${fx.b};--kfin:url(kits/fx-${fx.aura}-fin.webp?v=6);`:''}--cc:${CS_COL[cat]||'#60a5fa'};--rc:${rc}`;
+  return `<button class="item scard${on?' on sel':''}${locked?' locked':''} r-${r}${fx?' kfx':''}${fx&&fx.op?' kfs':''}" ${attrs||''} aria-pressed="${!!on}" ${locked?`disabled title="${title||''}"`:''} style="${st}">`+
+    `<span class="csrar">${trS(K2RAR[r][0])}</span>`+
+    `<span class="csimg"><span class="gcw">${svg?svg:`<img src="${img}" alt="">`}</span></span>`+
+    `${on?`<span class="scuse">${trS('장착 중')}</span>`:''}`+
+    `<span class="csname"><b>${locked?'🔒 ':''}${name}</b>${sub?`<em>${sub}</em>`:''}</span></button>`;
+}
 function renderPoseTab(g){
   try{ if(PV.ath&&!PV.ath.react){ const pz=g.pose&&poseOpen(g.pose)?g.pose:null; PV.ath.vpose=pz&&POSES[pz]||null; } PV.cele=g.cele&&CELE[g.cele]?g.cele:null; }catch(e){}
   const poses=POSE_LIST.filter(x=>poseOpen(x.id));
   const ownSnd=Object.keys(SND_PACKS).filter(id=>id==='std'||accOwn({key:'snd',id,price:SND_PACKS[id].price}));
   const ownArn=Object.keys(ARENA_SKINS).filter(id=>id==='std'||accOwn({key:'arena',id,price:ARENA_SKINS[id].price}));
   const ownBan=Object.keys(BANNERS).filter(id=>id==='std'||accOwn({key:'banner',id,price:BANNERS[id].price}));
-  $('gearItems').innerHTML=(poses.length?`<h4 class="itemhead">등장 포즈 <small class="posenote">VS 화면</small></h4><div class="ofbox"><div class="ofopts poseopts">${poses.map(x=>{ const ok=poseOpen(x.id), on=(g.pose&&poseOpen(g.pose)?g.pose:'ready')===x.id;
-      return `<button class="chip ofchip posechip${ok?'':' locked'}" data-pose="${x.id}" aria-pressed="${on}" ${ok?'':`disabled title="${trS(x.how)}"`}>${ok?'':'🔒 '}${trS(x.name)}</button>`; }).join('')}</div></div>`+`<p class="typenote">${trS('VS 화면에 이 포즈로 등장해요. 미리 보기에서 확인할 수 있어요.')}</p>`:'')+
-    (CELE_ON?`<h4 class="itemhead">${trS('득점 세리머니')} <small class="posenote">${trS('점수를 땄을 때')}</small></h4><div class="ofbox"><div class="ofopts poseopts">${[['',trS('기본 (주먹 펌프)')],...Object.keys(CELE).filter(id=>accOwn({key:'cele',id,price:CELE[id].price})).map(id=>[id,trS(CELE[id].name)])].map(([id,n])=>`<button class="chip ofchip" data-cele="${id}" aria-pressed="${(g.cele||'')===id}">${n}</button>`).join('')}</div></div>`:'')+
-    (()=>{ const ownE=ownedCosIds('ent'); const optsE=[['',trS('기본')],...(ownE.length>=2?[['random','🎲 '+trS('보유 연출 랜덤')]]:[]),...ownE.map(id=>[id,trS(ENT_SHOP[id].name)])]; return `<h4 class="itemhead">${trS('입장 연출')} <small class="posenote">${trS('경기를 시작할 때')}</small></h4><div class="ofbox"><div class="ofopts poseopts">${optsE.map(([id,n])=>`<button class="chip ofchip" data-ent="${id}" aria-pressed="${(ENT_SHOP[g.ent]||g.ent==='random'?g.ent:'')===id}">${n}</button>`).join('')}</div></div>`; })()+
-    (()=>{ const ownF=ownedCosIds('fin'); const optsF=[['',trS('기본')],...(ownF.length>=2?[['random','🎲 '+trS('보유 연출 랜덤')]]:[]),...ownF.map(id=>[id,trS(FIN_SHOP[id].name)])]; return `<h4 class="itemhead">${trS('승리 세리머니')} <small class="posenote">${trS('경기를 이겼을 때')}</small></h4><div class="ofbox"><div class="ofopts poseopts">${optsF.map(([id,n])=>`<button class="chip ofchip" data-fin="${id}" aria-pressed="${(g.fin||'')===id}">${n}</button>`).join('')}</div></div>`; })()+
-    `<h4 class="itemhead">${trS('타구음')} <small class="posenote">${trS('내 라켓 소리')}</small></h4><div class="ofbox"><div class="ofopts poseopts">${ownSnd.map(id=>`<button class="chip ofchip" data-snd="${id}" aria-pressed="${(g.snd||'std')===id}"><i class="ofsw" style="--c:${SND_PACKS[id].col}"></i>${trS(SND_PACKS[id].name)}</button>`).join('')}</div></div>`+
-    `<h4 class="itemhead">${trS('코트 스킨')} <small class="posenote">${trS('테이블 · 프레임')}</small></h4><div class="ofbox"><div class="ofopts poseopts">${ownArn.map(id=>`<button class="chip ofchip" data-arena="${id}" aria-pressed="${(g.arena||'std')===id}"><i class="ofsw" style="--c:${ARENA_SKINS[id].sw[0]}"></i>${trS(ARENA_SKINS[id].name)}</button>`).join('')}</div></div>`+
-    `<h4 class="itemhead">${trS('매치 배너')} <small class="posenote">${trS('스코어보드 · 프로필')}</small></h4><div class="ofbox"><div class="ofopts poseopts">${ownBan.map(id=>`<button class="chip ofchip" data-banner="${id}" aria-pressed="${(g.banner||'std')===id}"><i class="ofsw" style="--c:${BANNERS[id].sw[0]}"></i>${trS(BANNERS[id].name)}</button>`).join('')}</div></div>`+
+  const ownE=ownedCosIds('ent'), ownF=ownedCosIds('fin');
+  const poseCards=poses.map(x=>{ const ok=poseOpen(x.id), on=(g.pose&&poseOpen(g.pose)?g.pose:'ready')===x.id;
+    return styleCard({cat:'ent',rar:x.id==='ready'?'common':'rare',name:trS(x.name),sub:trS('VS 화면'),svg:styleDefThumb('pose',false,x.id),on,locked:!ok,title:trS(x.how),attrs:`data-pose="${x.id}"`}); }).join('');
+  const entCards=[
+    styleCard({cat:'ent',rar:'common',name:trS('기본'),sub:trS('입장 연출 없음'),svg:styleDefThumb('ent',false),on:!(g.ent),attrs:'data-ent=""'}),
+    ...(ownE.length>=2?[styleCard({cat:'ent',rar:'epic',name:trS('보유 연출 랜덤'),sub:trS('매 경기 무작위'),svg:styleDefThumb('ent',true),on:g.ent==='random',attrs:'data-ent="random"'})]:[]),
+    ...ownE.map(id=>styleCard({cat:'ent',rar:accRar(ENT_SHOP[id]),name:trS(ENT_SHOP[id].name),sub:trS('입장 연출'),img:styleCosThumb('ent',id,ENT_SHOP[id]),on:g.ent===id,attrs:`data-ent="${id}"`}))
+  ].join('');
+  const finCards=[
+    styleCard({cat:'fin',rar:'common',name:trS('기본'),sub:trS('간단한 승리 동작'),svg:styleDefThumb('fin',false),on:!(g.fin),attrs:'data-fin=""'}),
+    ...(ownF.length>=2?[styleCard({cat:'fin',rar:'epic',name:trS('보유 연출 랜덤'),sub:trS('매 경기 무작위'),svg:styleDefThumb('fin',true),on:g.fin==='random',attrs:'data-fin="random"'})]:[]),
+    ...ownF.map(id=>styleCard({cat:'fin',rar:accRar(FIN_SHOP[id]),name:trS(FIN_SHOP[id].name),sub:trS('승리 세리머니'),img:styleCosThumb('fin',id,FIN_SHOP[id]),on:g.fin===id,attrs:`data-fin="${id}"`}))
+  ].join('');
+  const sndCards=ownSnd.map(id=>styleCard({cat:'snd',rar:id==='std'?'common':accRar(SND_PACKS[id]),name:trS(SND_PACKS[id].name),sub:trS('타구음'),img:styleCosThumb('snd',id,SND_PACKS[id]),on:(g.snd||'std')===id,attrs:`data-snd="${id}"`})).join('');
+  const arnCards=ownArn.map(id=>styleCard({cat:'arena',rar:id==='std'?'common':accRar(ARENA_SKINS[id]),name:trS(ARENA_SKINS[id].name),sub:trS('코트 스킨'),img:styleCosThumb('arena',id,ARENA_SKINS[id]),on:(g.arena||'std')===id,attrs:`data-arena="${id}"`})).join('');
+  const banCards=ownBan.map(id=>styleCard({cat:'banner',rar:id==='std'?'common':accRar(BANNERS[id]),name:trS(BANNERS[id].name),sub:trS('매치 배너'),img:styleCosThumb('banner',id,BANNERS[id]),on:(g.banner||'std')===id,attrs:`data-banner="${id}"`})).join('');
+  $('gearItems').innerHTML=(poses.length?`<h4 class="itemhead">${trS('등장 포즈')} <small class="posenote">${trS('VS 화면')}</small></h4><div class="scgrid">${poseCards}</div>`:'')+
+    (CELE_ON?`<h4 class="itemhead">${trS('득점 세리머니')} <small class="posenote">${trS('점수를 땄을 때')}</small></h4><div class="scgrid">${[styleCard({cat:'cele',rar:'common',name:trS('기본 (주먹 펌프)'),svg:styleDefThumb('cele',false),on:!(g.cele),attrs:'data-cele=""'}),...Object.keys(CELE).filter(id=>accOwn({key:'cele',id,price:CELE[id].price})).map(id=>styleCard({cat:'cele',rar:accRar(CELE[id]),name:trS(CELE[id].name),img:styleCosThumb('cele',id,CELE[id]),on:g.cele===id,attrs:`data-cele="${id}"`}))].join('')}</div>`:'')+
+    `<h4 class="itemhead">${trS('입장 연출')} <small class="posenote">${trS('경기를 시작할 때')}</small></h4><div class="scgrid">${entCards}</div>`+
+    (ownE.length<Object.keys(ENT_SHOP).length?`<button class="k2more" data-shop="ent">🛍 ${trS('입장 연출 더 보기')} <small>${trS('핑 상점')}</small></button>`:'')+
+    `<h4 class="itemhead">${trS('승리 세리머니')} <small class="posenote">${trS('경기를 이겼을 때')}</small></h4><div class="scgrid">${finCards}</div>`+
+    (ownF.length<Object.keys(FIN_SHOP).length?`<button class="k2more" data-shop="fin">🛍 ${trS('승리 세리머니 더 보기')} <small>${trS('핑 상점')}</small></button>`:'')+
+    `<h4 class="itemhead">${trS('타구음')} <small class="posenote">${trS('내 라켓 소리')}</small></h4><div class="scgrid">${sndCards}</div>`+
+    `<h4 class="itemhead">${trS('코트 스킨')} <small class="posenote">${trS('테이블 · 프레임')}</small></h4><div class="scgrid">${arnCards}</div>`+
+    `<h4 class="itemhead">${trS('매치 배너')} <small class="posenote">${trS('스코어보드 · 프로필')}</small></h4><div class="scgrid">${banCards}</div>`+
     `<p class="typenote">${trS('입장 연출·승리 세리머니·타구음·코트 스킨·배너는 상점에서 더 살 수 있어요.')}</p>`;
 }
 
@@ -21252,24 +21405,22 @@ function ofWristSvg(n,c){ const one=`<rect x="0" y="0" width="22" height="16" rx
   return `<svg viewBox="0 0 60 64" width="64" height="68" aria-hidden="true">${n==='both'?`<g transform="translate(6,16)">${one}</g><g transform="translate(32,34)">${one}</g>`:`<g transform="translate(19,24)">${one}</g>`}</svg>`; }
 function renderOutfitTab(g){
   try{ if(PV.ath) PV.ath.vpose=null; }catch(e){}
-  const k=KIT_BY[g.kit]||KITS[0], o=outfitOf(g,k), acc=kitAcc(k), kc=k.base||(k.sl&&k.sl[0])||'#c9d0de';
-  const shoeImg=x=>{ const key=k.id+'|'+x.id; if(OFP[key]===undefined){ try{ OFP[key]=portraitOf({g:{...g,shoes:x.id},style:null,look:null,kit:k,num:KIT_NUM[gearWho],name:'',side:0,shoes:true}); }catch(e){ OFP[key]=null; } } return OFP[key]; };
-  const partImg=(part,key,x)=>{ const ck=part+'|'+k.id+'|'+g.body+'|'+(g.hair||'')+'|'+x.id; if(OFP[ck]===undefined){ try{ OFP[ck]=portraitOf({g:{...g,[key]:x.id},style:null,look:null,kit:k,num:KIT_NUM[gearWho],name:'',side:0,part}); }catch(e){ OFP[ck]=null; } } return OFP[ck]; };
-  const pimg=(part,key,x)=>{ const u=partImg(part,key,x); return u?`<img src="${u}" alt="" width="136" height="82" style="object-fit:cover">`:null; };
-  const vis=(key,x)=>{ if(key==='collar') return ofShirtSvg(x.id,kc);
-    if(key==='band'){ const r=pimg('head','band',x); if(r) return r; }
-    if(key==='shorts'){ const r=pimg('shorts','shorts',x); if(r) return r; }
-    if(key==='socks'){ const r=pimg('socks','socks',x); if(r) return r; }
+  const k=KIT_BY[g.kit]||KITS[0], o=outfitOf(g,k), kc=k.base||(k.sl&&k.sl[0])||'#c9d0de';
+  const freeSvg=(key,x)=>{
+    if(key==='collar') return ofShirtSvg(x.id,kc);
     if(key==='shorts') return ofShortsSvg(x.id==='kit'?k.shorts:(x.c||x.id));
     if(key==='socks') return ofSockSvg(x.id==='kit'?k.band:x.id==='kitcol'?kc:(x.c||'#f3f4f7'),x.len||o.sockLen);
-    if(key==='shoes'){ const u=shoeImg(x); return u?`<img src="${u}" alt="" width="104" height="62" style="object-fit:contain">`:`<i class="ofsw" style="--c:${x.up};--c2:${x.flash==='kit'?acc:x.flash};width:34px;height:34px"></i>`; }
     if(key==='band'){ if(x.id==='none') return `<svg viewBox="0 0 60 64" width="64" height="68" aria-hidden="true"><path d="M6,22 Q30,14 54,22 L54,40 Q30,32 6,40 Z" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="4 4"/></svg>`;
       let img=null; try{ if(x.pat){ const t=bandTex(x); img=t&&t.image&&t.image.toDataURL?t.image.toDataURL('image/png'):null; } }catch(e){}
       return ofBandSvg(x.id==='kit'?k.band:x.id==='white'?'#f4f5f8':x.id==='black'?'#17181d':(x.c||k.band),img); }
     if(key==='wrist'){ if(x.id==='none') return `<svg viewBox="0 0 60 64" width="64" height="68" aria-hidden="true"><rect x="19" y="24" width="22" height="16" rx="4" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="4 4"/></svg>`; return ofWristSvg(x.id,k.band); }
-    return ''; };
-  const card=(key,x)=>`<button class="item ballitem kititem ofitem" data-of="${key}" data-v="${x.id}" aria-pressed="${o[key]===x.id}"><span class="ofvis${key==='shoes'||key==='band'||key==='shorts'||key==='socks'?' wide':''}">${vis(key,x)}</span><b>${x.name}</b></button>`;
-  const sec=(label,key,show)=>show===false?'':`<h4 class="itemhead">${label}</h4><div class="ballgrid ofgrid">${OUTFIT[key].filter(x=>accOwn(x)).map(x=>card(key,x)).join('')}</div>`;
+    return '';
+  };
+  const card=(key,x)=>{
+    const useShop=(key==='shoes'||x.price>0), url=useShop?styleCosThumb(key,x.id,x):'';
+    return styleCard({cat:key==='collar'?'kit':key,rar:accRar(x),name:trS(x.name),img:url||undefined,svg:url?undefined:freeSvg(key,x),on:o[key]===x.id,attrs:`data-of="${key}" data-v="${x.id}"`});
+  };
+  const sec=(label,key,show)=>show===false?'':`<h4 class="itemhead">${trS(label)}</h4><div class="scgrid">${OUTFIT[key].filter(x=>accOwn(x)).map(x=>card(key,x)).join('')}</div>`;
   $('gearItems').innerHTML=sec('헤어밴드','band')+sec('깃 모양','collar')+sec('반바지','shorts')+sec('양말','socks',OUTFIT.socks.some(x=>x.price&&accOwn(x)))+sec('신발','shoes')+sec('손목밴드','wrist',OUTFIT.wrist.some(x=>x.price&&accOwn(x)))
     +`<p class="typenote">${trS('신발·헤어밴드·손목밴드·반바지 색은 상점에서 더 살 수 있어요.')}</p>`;
 }
@@ -21584,7 +21735,7 @@ function renderGear(){
   $('bodyRow').innerHTML='캐릭터'+[['M','남자'],['F','여자']].map(([v,l])=>`<button class="chip" data-body="${v}" aria-pressed="${v===bd}">${l}</button>`).join('');
   { const hg=handGear(), hs=OUTFIT.hair.some(x=>x.id===hg.hair)?hg.hair:(bd==='F'?'pony':'short');
     const kk=KIT_BY[editGear().kit]||KITS[gearWho], hairImg=x=>{ const ck='hair2|'+kk.id+'|'+bd+'|'+x.id; if(OFP[ck]===undefined){ try{ OFP[ck]=portraitOf({g:{...editGear(),hair:x.id,body:bd},style:null,look:null,kit:kk,num:KIT_NUM[gearWho],name:'',side:0,part:'hair'}); }catch(e){ OFP[ck]=null; } } return OFP[ck]; };
-    $('hairRow').innerHTML='<div class="hrTitle">머리 모양</div><div class="ofgrid">'+OUTFIT.hair.map(x=>{ const im=hairImg(x); return `<button class="item ofitem" data-hair="${x.id}" aria-pressed="${x.id===hs}"><span class="ofvis wide">${im?`<img src="${im}" alt="">`:''}</span><b>${x.name}</b></button>`; }).join('')+'</div>'; }
+    $('hairRow').innerHTML='<div class="hrTitle">머리 모양</div><div class="scgrid">'+OUTFIT.hair.map(x=>{ const im=hairImg(x); return styleCard({cat:'band',rar:accRar(x),name:trS(x.name),img:im||undefined,svg:im?undefined:styleDefThumb('pose',false,'ready'),on:x.id===hs,attrs:`data-hair="${x.id}"`}); }).join('')+'</div>'; }
   $('handRow').innerHTML='주로 쓰는 손'+[['R','오른손'],['L','왼손']].map(([v,l])=>`<button class="chip" data-hand="${v}" aria-pressed="${v===hd}">${l}</button>`).join('');
   { const sp=bladeSpec(b), cur=handleOf(g); $('hdlRow').hidden=b.grip!=='sh';
     $('hdlRow').innerHTML='핸들'+['FL','ST','AN'].map(v=>{ const off=!sp.hd.includes(v); return `<button class="chip" data-hdl="${v}" aria-pressed="${v===cur}" ${off?'disabled title="이 블레이드는 이 핸들로 나오지 않아요"':''}>${HANDLE_NAME[v]}</button>`; }).join(''); }
@@ -21647,7 +21798,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gear').hidden){e.
 document.querySelectorAll('#gearWho .opt').forEach(o=>o.addEventListener('click',()=>{gearWho=+o.dataset.who;renderGear()}));
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{PV.sw=null;tryOff();SHOP.pend=null;gearTab=t.dataset.tab==='fh'?(rubSide==='bh'?'bh':'fh'):t.dataset.tab;gearBrand='전체';renderGear()}));
 $('gearBrands').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){gearBrand=c.dataset.brand;renderGear()}});
-$('gearItems').addEventListener('click',e=>{ const ks=e.target.closest('[data-shop]'); if(ks){ closeGear(); CS.cat='kit'; CS.sort=''; openShop(); return; } const ac=e.target.closest('[data-acc]'); if(ac){ accTry(ac.dataset.acc); return; } const ce=e.target.closest('[data-cele]'); if(ce){ PV.sw=null; const g=editGear(); if(ce.dataset.cele){ g.cele=ce.dataset.cele; PV.cele=ce.dataset.cele; if(PV.ath){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:performance.now()/1000}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } } else { delete g.cele; PV.cele=null; if(PV.ath){ PV.ath.vpose=null; PV.ath.react={kind:'win',style:'cho',t0:performance.now()/1000,dir:1}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } } saveGear(); renderGear(); return; }
+$('gearItems').addEventListener('click',e=>{ const ks=e.target.closest('[data-shop]'); if(ks){ closeGear(); CS.cat=ks.dataset.shop||'kit'; CS.sort=''; openShop(); return; } const ac=e.target.closest('[data-acc]'); if(ac){ accTry(ac.dataset.acc); return; } const ce=e.target.closest('[data-cele]'); if(ce){ PV.sw=null; const g=editGear(); if(ce.dataset.cele){ g.cele=ce.dataset.cele; PV.cele=ce.dataset.cele; if(PV.ath){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:performance.now()/1000}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } } else { delete g.cele; PV.cele=null; if(PV.ath){ PV.ath.vpose=null; PV.ath.react={kind:'win',style:'cho',t0:performance.now()/1000,dir:1}; PV.th=Math.PI-.32; PV.ph=1.38; PV.last=performance.now(); } } saveGear(); renderGear(); return; }
     const en=e.target.closest('[data-ent]'); if(en){ PV.sw=null; PV.cele=null; const g=editGear(), v=en.dataset.ent; if(v) g.ent=v; else delete g.ent; saveGear(); renderGear(); if(v==='random'){ const p=pickRandomOwned('ent',ownedCosIds('ent'),LAST_PICK.ent); pvFin(p,'ent'); } else pvFin(v||null); return; }
     const fi=e.target.closest('[data-fin]'); if(fi){ PV.sw=null; PV.cele=null; const g=editGear(), v=fi.dataset.fin; if(v) g.fin=v; else delete g.fin; saveGear(); renderGear(); if(v==='random'){ const p=pickRandomOwned('fin',ownedCosIds('fin'),LAST_PICK.fin); pvFin(p,'fin'); } else pvFin(v||null); return; }
     const sn=e.target.closest('[data-snd]'); if(sn){ const g=editGear(); g.snd=sn.dataset.snd; saveGear(); try{ sPackPreview(g.snd); }catch(err){} renderGear(); return; }
@@ -24027,7 +24178,7 @@ $('unlockFx').addEventListener('pointerdown',e=>{ e.preventDefault(); closeUnloc
 $('secretFx').addEventListener('pointerdown',e=>{ e.preventDefault(); closeSecret(); });
 window.addEventListener('keydown',e=>{ if(!VS.on||VS.slim) return; e.preventDefault(); e.stopImmediatePropagation(); if(!e.repeat) closeVS(); },true);
 $('vs').addEventListener('pointerdown',e=>{ e.preventDefault(); closeVS(); });
-(function(){ const body=document.querySelector('#settings .setbody'); if(!body) return; try{ Object.assign(I18N.en.t,{"일반": "General", "소리": "Sound", "화면": "Display", "플레이": "Play", "타이밍 막대": "Timing Bar", "기본은 연습·튜토리얼에서만 보여 실전 화면을 깔끔하게 유지해요": "Practice & tutorial only by default to keep live matches clean", "연습만": "Practice", "항상": "Always", "끔": "Off"});Object.assign(I18N.ja.t,{"일반": "一般", "소리": "サウンド", "화면": "画面", "플레이": "プレイ", "타이밍 막대": "タイミングバー", "기본은 연습·튜토리얼에서만 보여 실전 화면을 깔끔하게 유지해요": "通常は練習・チュートリアルのみ表示し、実戦画面をすっきり保ちます", "연습만": "練習のみ", "항상": "常に表示", "끔": "オフ"});Object.assign(I18N.zh.t,{"일반": "通用", "소리": "声音", "화면": "画面", "플레이": "游戏", "타이밍 막대": "时机条", "기본은 연습·튜토리얼에서만 보여 실전 화면을 깔끔하게 유지해요": "默认仅在练习和教程中显示，保持实战画面简洁", "연습만": "仅练习", "항상": "始终显示", "끔": "关闭"});Object.assign(I18N.zht.t,{"일반": "一般", "소리": "聲音", "화면": "畫面", "플레이": "遊戲", "타이밍 막대": "時機條", "기본은 연습·튜토리얼에서만 보여 실전 화면을 깔끔하게 유지해요": "預設僅在練習與教學中顯示，保持實戰畫面簡潔", "연습만": "僅練習", "항상": "始終顯示", "끔": "關閉"}); }catch(e){}
+(function(){ const body=document.querySelector('#settings .setbody'); if(!body) return; try{ Object.assign(I18N.en.t,{"일반": "General", "소리": "Sound", "화면": "Display", "플레이": "Play", "타이밍 막대": "Timing Bar", "공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요": "Shows early, perfect, or late timing at the bottom on every hit", "연습만": "Practice", "항상": "Always", "끔": "Off"});Object.assign(I18N.ja.t,{"일반": "一般", "소리": "サウンド", "화면": "画面", "플레이": "プレイ", "타이밍 막대": "タイミングバー", "공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요": "打つたびに早い・パーフェクト・遅いのタイミングを画面下に表示します", "연습만": "練習のみ", "항상": "常に表示", "끔": "オフ"});Object.assign(I18N.zh.t,{"일반": "通用", "소리": "声音", "화면": "画面", "플레이": "游戏", "타이밍 막대": "时机条", "공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요": "每次击球在屏幕下方显示偏早、完美或偏晚的时机", "연습만": "仅练习", "항상": "始终显示", "끔": "关闭"});Object.assign(I18N.zht.t,{"일반": "一般", "소리": "聲音", "화면": "畫面", "플레이": "遊戲", "타이밍 막대": "時機條", "공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요": "每次擊球在畫面下方顯示偏早、完美或偏晚的時機", "연습만": "僅練習", "항상": "始終顯示", "끔": "關閉"}); }catch(e){}
   const row=q=>{ const e=body.querySelector(q); return e&&e.closest('.setrow'); };
   for(const [h,qs] of [['일반',['[data-set="lang"]']],['소리',['#setVol','#setBgmVol','[data-set="bgmTrack"]']],['화면',['[data-set="quality"]','[data-set="venue"]','[data-set="cam"]','[data-set="fx"]']],['플레이',['[data-set="ring"]','[data-set="spin"]','[data-set="cvd"]','[data-set="tmBar"]','[data-set="vib"]','#keysOpen','#set_pad','[data-set="pads"]']]]){
     const rs=qs.map(row).filter(Boolean); if(!rs.length) continue; const t=document.createElement('h3'); t.className='setgrp'; t.textContent=h; body.appendChild(t); rs.forEach(r=>body.appendChild(r)); }
@@ -24491,13 +24642,13 @@ Object.assign(I18N.ja.t,{"오늘 우승 보너스 받음":"本日のボーナス
 Object.assign(I18N.zh.t,{"오늘 우승 보너스 받음":"今日奖金已领取","오늘 우승 보너스는 이미 받았어요":"今天的夺冠奖金已经领取"});
 Object.assign(I18N.zht.t,{"오늘 우승 보너스 받음":"今日獎金已領取","오늘 우승 보너스는 이미 받았어요":"今天的奪冠獎金已經領取"});
 Object.assign(I18N.en.t,{"한 줄기 조명": "A Single Lamp", "불 꺼진 연습장에 전등 하나가 크게 흔들려요. 그 아래로 걸어 나와 라켓으로 전등을 멈춰 세우는 순간, 벽에 적힌 내 이름이 환해져요. 온라인에서는 상대 화면에도 나와요.": "A lone lamp swings wide through a dark practice hall. You walk in under it and stop it with your racket, and your name on the wall lights up. Online your opponent sees it too.", "선수 통로": "Players' Tunnel", "어두운 통로를 등 뒤에서 따라가다가 환한 경기장으로 한 번에 나가요. 관중 앞에서 라켓을 높이 들고, 내 이름이 큰 화면에 떠요. 온라인에서는 상대 화면에도 나와요.": "The camera follows you down the dark tunnel and out into the bright hall in one shot. You raise your racket to the crowd and your name comes up on the big screen. Online your opponent sees it too.", "빛으로 그린 탁구대": "Table of Light", "어두운 코트로 걸어 들어와 발을 힘껏 굴러요. 바닥에 퍼진 빛이 탁구대를 그려 내고, 그 탁구대가 내 이름과 함께 일어서요. 온라인에서는 상대 화면에도 나와요.": "You walk onto a dark court and stamp hard. The light that spreads draws a table on the floor, and it rises with your name on it. Online your opponent sees it too."});
-Object.assign(I18N.ja.t,{"한 줄기 조명": "一筋の明かり", "불 꺼진 연습장에 전등 하나가 크게 흔들려요. 그 아래로 걸어 나와 라켓으로 전등을 멈춰 세우는 순간, 벽에 적힌 내 이름이 환해져요. 온라인에서는 상대 화면에도 나와요.": "明かりの消えた練習場で、電灯が一つだけ大きく揺れています。その下へ歩み出てラケットで電灯を止めた瞬間、壁に書かれた自分の名前が明るく照らされます。オンラインでは相手の画面にも流れます。", "선수 통로": "選手通路", "어두운 통로를 등 뒤에서 따라가다가 환한 경기장으로 한 번에 나가요. 관중 앞에서 라켓을 높이 들고, 내 이름이 큰 화면에 떠요. 온라인에서는 상대 화면에도 나와요.": "暗い通路を背中から追いかけ、明るい会場へひと続きで抜けます。観客の前でラケットを高く掲げると、大画面に自分の名前が映ります。オンラインでは相手の画面にも流れます。", "빛으로 그린 탁구대": "光で描く卓球台", "어두운 코트로 걸어 들어와 발을 힘껏 굴러요. 바닥에 퍼진 빛이 탁구대를 그려 내고, 그 탁구대가 내 이름과 함께 일어서요. 온라인에서는 상대 화면에도 나와요.": "暗いコートへ歩いて入り、力いっぱい足を踏み鳴らします。床に広がった光が卓球台を描き、自分の名前とともに立ち上がります。オンラインでは相手の画面にも流れます。"});
-Object.assign(I18N.zh.t,{"한 줄기 조명": "一束灯光", "불 꺼진 연습장에 전등 하나가 크게 흔들려요. 그 아래로 걸어 나와 라켓으로 전등을 멈춰 세우는 순간, 벽에 적힌 내 이름이 환해져요. 온라인에서는 상대 화면에도 나와요.": "熄灯的训练馆里，一盏吊灯大幅摇晃。你走到灯下，用球拍把灯停住的瞬间，墙上你的名字随之亮起。在线对战时对手也能看到。", "선수 통로": "球员通道", "어두운 통로를 등 뒤에서 따라가다가 환한 경기장으로 한 번에 나가요. 관중 앞에서 라켓을 높이 들고, 내 이름이 큰 화면에 떠요. 온라인에서는 상대 화면에도 나와요.": "镜头从身后跟随你穿过昏暗的通道，一口气走进明亮的赛场。你在观众面前高举球拍，名字出现在大屏幕上。在线对战时对手也能看到。", "빛으로 그린 탁구대": "光绘球台", "어두운 코트로 걸어 들어와 발을 힘껏 굴러요. 바닥에 퍼진 빛이 탁구대를 그려 내고, 그 탁구대가 내 이름과 함께 일어서요. 온라인에서는 상대 화면에도 나와요.": "你走进昏暗的球场，用力跺脚。在地面铺开的光画出一张球台，带着你的名字一起升起。在线对战时对手也能看到。"});
-Object.assign(I18N.zht.t,{"한 줄기 조명": "一束燈光", "불 꺼진 연습장에 전등 하나가 크게 흔들려요. 그 아래로 걸어 나와 라켓으로 전등을 멈춰 세우는 순간, 벽에 적힌 내 이름이 환해져요. 온라인에서는 상대 화면에도 나와요.": "熄燈的訓練館裡，一盞吊燈大幅搖晃。你走到燈下，用球拍把燈停住的瞬間，牆上你的名字隨之亮起。線上對戰時對手也能看到。", "선수 통로": "球員通道", "어두운 통로를 등 뒤에서 따라가다가 환한 경기장으로 한 번에 나가요. 관중 앞에서 라켓을 높이 들고, 내 이름이 큰 화면에 떠요. 온라인에서는 상대 화면에도 나와요.": "鏡頭從身後跟隨你穿過昏暗的通道，一口氣走進明亮的賽場。你在觀眾面前高舉球拍，名字出現在大螢幕上。線上對戰時對手也能看到。", "빛으로 그린 탁구대": "光繪球桌", "어두운 코트로 걸어 들어와 발을 힘껏 굴러요. 바닥에 퍼진 빛이 탁구대를 그려 내고, 그 탁구대가 내 이름과 함께 일어서요. 온라인에서는 상대 화면에도 나와요.": "你走進昏暗的球場，用力跺腳。在地面鋪開的光畫出一張球桌，帶著你的名字一起升起。線上對戰時對手也能看到。"});
-Object.assign(I18N.en.t,{"입장 연출": "Entrances", "빛 속에서 걸어 나오기": "Out of the Light", "문이 열리면 빛을 등지고 걸어 나와, 높이 뜬 공을 포핸드 스매시로 꽂고 주먹을 불끈 쥐어요. 내 이름이 전광판에 켜지고, 온라인에서는 상대 화면에도 나와요.": "The doors open and you walk out of the light, smash a high ball with your forehand and clench your fist. Your name lights up on the board, and online your opponent sees it too.", "담담한 등장": "Calm Arrival", "문이 열리면 조용히 걸어 나와 멈춰 서서 팔짱을 껴요. 폭죽도 스매시도 없는 가장 기본 입장이에요. 온라인에서는 상대 화면에도 나와요.": "The doors open, you walk out quietly, stop and fold your arms. The plainest entrance of all, with no fireworks and no smash. Online your opponent sees it too.", "보유 연출 랜덤": "Random Owned", "연출 미리보기 재생 중": "Playing cinematic preview", "실제 매치 미리보기 재생 중": "Playing match preview", "소리 켜기": "Sound On", "소리 끄기": "Sound Off", "다른 연출": "Shuffle", "경기를 시작할 때": "When a match starts", "상대가 입장 장면을 보고 있어요": "Your opponent is watching the entrance"});
-Object.assign(I18N.ja.t,{"입장 연출": "入場演出", "빛 속에서 걸어 나오기": "光の中から登場", "문이 열리면 빛을 등지고 걸어 나와, 높이 뜬 공을 포핸드 스매시로 꽂고 주먹을 불끈 쥐어요. 내 이름이 전광판에 켜지고, 온라인에서는 상대 화면에도 나와요.": "扉が開くと光を背に歩み出て、高く弾んだ球をフォアハンドスマッシュで決め、拳を握りしめます。電光掲示板に名前が灯り、オンラインでは相手の画面にも流れます。", "담담한 등장": "静かな登場", "문이 열리면 조용히 걸어 나와 멈춰 서서 팔짱을 껴요. 폭죽도 스매시도 없는 가장 기본 입장이에요. 온라인에서는 상대 화면에도 나와요.": "扉が開くと静かに歩み出て、立ち止まって腕を組みます。花火もスマッシュもない、いちばん基本の入場です。オンラインでは相手の画面にも流れます。", "보유 연출 랜덤": "所持演出ランダム", "연출 미리보기 재생 중": "演出プレビュー再生中", "실제 매치 미리보기 재생 중": "試合プレビュー再生中", "소리 켜기": "音声オン", "소리 끄기": "音声オフ", "다른 연출": "別の演出", "경기를 시작할 때": "試合が始まるとき", "상대가 입장 장면을 보고 있어요": "相手が入場シーンを見ています"});
-Object.assign(I18N.zh.t,{"입장 연출": "入场演出", "빛 속에서 걸어 나오기": "从光中走来", "문이 열리면 빛을 등지고 걸어 나와, 높이 뜬 공을 포핸드 스매시로 꽂고 주먹을 불끈 쥐어요. 내 이름이 전광판에 켜지고, 온라인에서는 상대 화면에도 나와요.": "大门打开，背对光芒走出，用正手扣杀打下高高弹起的球，再握紧拳头。你的名字会在电子屏亮起，在线对战时对手也能看到。", "담담한 등장": "从容登场", "문이 열리면 조용히 걸어 나와 멈춰 서서 팔짱을 껴요. 폭죽도 스매시도 없는 가장 기본 입장이에요. 온라인에서는 상대 화면에도 나와요.": "大门打开，安静地走出来，停下脚步，双臂交叉。没有烟花也没有扣杀，是最基本的入场。在线对战时对手也能看到。", "보유 연출 랜덤": "已拥有随机", "연출 미리보기 재생 중": "正在播放演出预览", "실제 매치 미리보기 재생 중": "正在播放实战预览", "소리 켜기": "开启声音", "소리 끄기": "关闭声音", "다른 연출": "换一个", "경기를 시작할 때": "比赛开始时", "상대가 입장 장면을 보고 있어요": "对手正在观看入场画面"});
-Object.assign(I18N.zht.t,{"입장 연출": "入場演出", "빛 속에서 걸어 나오기": "從光中走來", "문이 열리면 빛을 등지고 걸어 나와, 높이 뜬 공을 포핸드 스매시로 꽂고 주먹을 불끈 쥐어요. 내 이름이 전광판에 켜지고, 온라인에서는 상대 화면에도 나와요.": "大門打開，背對光芒走出，用正手扣殺打下高高彈起的球，再握緊拳頭。你的名字會在電子看板亮起，線上對戰時對手也能看到。", "담담한 등장": "從容登場", "문이 열리면 조용히 걸어 나와 멈춰 서서 팔짱을 껴요. 폭죽도 스매시도 없는 가장 기본 입장이에요. 온라인에서는 상대 화면에도 나와요.": "大門打開，安靜地走出來，停下腳步，雙臂交叉。沒有煙火也沒有扣殺，是最基本的入場。線上對戰時對手也能看到。", "보유 연출 랜덤": "已擁有隨機", "연출 미리보기 재생 중": "正在播放演出預覽", "실제 매치 미리보기 재생 중": "正在播放實戰預覽", "소리 켜기": "開啟聲音", "소리 끄기": "關閉聲音", "다른 연출": "換一個", "경기를 시작할 때": "比賽開始時", "상대가 입장 장면을 보고 있어요": "對手正在觀看入場畫面"});
+if(I18N.en) Object.assign(I18N.en.t,{"보유 연출 랜덤": "Random Owned", "연출 미리보기 재생 중": "Playing cinematic preview", "실제 매치 미리보기 재생 중": "Playing match preview", "소리 켜기": "Sound On", "소리 끄기": "Sound Off", "다른 연출": "Shuffle"});
+if(I18N.ja) Object.assign(I18N.ja.t,{"보유 연출 랜덤": "所持演出ランダム", "연출 미리보기 재생 중": "演出プレビュー再生中", "실제 매치 미리보기 재생 중": "試合プレビュー再生中", "소리 켜기": "音声オン", "소리 끄기": "音声オフ", "다른 연출": "別の演出"});
+if(I18N.zh) Object.assign(I18N.zh.t,{"보유 연출 랜덤": "已拥有随机", "연출 미리보기 재생 중": "正在播放演出预览", "실제 매치 미리보기 재생 중": "正在播放实战预览", "소리 켜기": "开启声音", "소리 끄기": "关闭声音", "다른 연출": "换一个"});
+if(I18N.zht) Object.assign(I18N.zht.t,{"보유 연출 랜덤": "已擁有隨機", "연출 미리보기 재생 중": "正在播放演出預覽", "실제 매치 미리보기 재생 중": "正在播放實戰預覽", "소리 켜기": "開啟聲音", "소리 끄기": "關閉聲音", "다른 연출": "換一個"});
+Object.assign(I18N.ja.t,{"입장 연출": "入場演出", "빛 속에서 걸어 나오기": "光の中から登場", "문이 열리면 빛을 등지고 걸어 나와 정석 포핸드 스매시를 꽂고, 라켓으로 상대를 겨눠요. 내 이름이 전광판에 켜지고, 온라인에서는 상대 화면에도 나와요.": "扉が開くと光を背に歩み出て正統派フォアハンドスマッシュを決め、ラケットを相手に突きつけます。電光掲示板に名前が灯り、オンラインでは相手の画面にも流れます。", "황금 챔피언 터널": "黄金チャンピオントンネル", "황금 아치 문이 열리고 레드카펫 위를 당당히 걸어 나와 관중에게 두 팔을 들어 경례한 뒤, 허리에 손을 얹고 라켓을 치켜드는 챔피언 포즈로 등장해요. 온라인에서는 상대 화면에도 나와요.": "黄金アーチからレッドカーペットを堂々と歩み出て両手を掲げて観客に応え、腰に手を当ててラケットを掲げる王者ポーズで登場します。", "네온 레이저 게이트": "ネオンレーザーゲート", "레이저 게이트를 전속력으로 질주해 슬라이딩 브레이크로 멈춘 뒤, 백핸드 플릭 스매시와 공중 라켓 2회전 캐치로 네온 듀얼리스트 포즈를 완성해요. 온라인에서는 상대 화면에도 나와요.": "レーザーゲートを全速力で駆け抜けスライディングで急停止、バックハンドスマッシュとラケット2回転キャッチでデュエリスト構えを決めます。", "붉은 개기일식 입장": "紅蓮の皆既日食", "개기일식 코로나 속에서 공중 부양으로 등장해 상공에서 메테오 점프 스매시를 내리꽂고, 한쪽 무릎으로 충격파 착지 후 천천히 기립하는 신화 오라 포즈를 펼쳐요. 온라인에서는 상대 화면에도 나와요.": "皆既日食のコロナから空中浮遊で現れ、上空からのメテオスマッシュと片膝の衝撃波着地からゆっくり立ち上がる神話ポーズを披露します。", "보유 연출 랜덤": "所持演出ランダム", "연출 미리보기 재생 중": "演出プレビュー再生中", "실제 매치 미리보기 재생 중": "試合プレビュー再生中", "소리 켜기": "音声オン", "소리 끄기": "音声オフ", "다른 연출": "別の演出", "경기를 시작할 때": "試合が始まるとき", "상대가 입장 장면을 보고 있어요": "相手が入場シーンを見ています"});
+Object.assign(I18N.zh.t,{"입장 연출": "入场演出", "빛 속에서 걸어 나오기": "从光中走来", "문이 열리면 빛을 등지고 걸어 나와 정석 포핸드 스매시를 꽂고, 라켓으로 상대를 겨눠요. 내 이름이 전광판에 켜지고, 온라인에서는 상대 화면에도 나와요.": "大门打开，背对光芒走出并轰出正手扣杀，再用球拍指向对手。你的名字会在电子屏亮起，在线对战时对手也能看到。", "황금 챔피언 터널": "黄金冠军通道", "황금 아치 문이 열리고 레드카펫 위를 당당히 걸어 나와 관중에게 두 팔을 들어 경례한 뒤, 허리에 손을 얹고 라켓을 치켜드는 챔피언 포즈로 등장해요. 온라인에서는 상대 화면에도 나와요.": "走过黄金王冠红毯，双臂高举向观众致意，随后叉腰举拍定格王者冠军姿势。", "네온 레이저 게이트": "霓虹激光之门", "레이저 게이트를 전속력으로 질주해 슬라이딩 브레이크로 멈춘 뒤, 백핸드 플릭 스매시와 공중 라켓 2회전 캐치로 네온 듀얼리스트 포즈를 완성해요. 온라인에서는 상대 화면에도 나와요.": "全速冲出激光门并侧身滑步急停，反手抽杀接空中球拍两周翻转，稳稳落入霓虹决斗架势。", "붉은 개기일식 입장": "绯红日全食入场", "개기일식 코로나 속에서 공중 부양으로 등장해 상공에서 메테오 점프 스매시를 내리꽂고, 한쪽 무릎으로 충격파 착지 후 천천히 기립하는 신화 오라 포즈를 펼쳐요. 온라인에서는 상대 화면에도 나와요.": "自日全食日冕中悬空降临，高空陨石扣杀后单膝震地着陆，缓缓起身绽放神话王者气场。", "보유 연출 랜덤": "已拥有随机", "연출 미리보기 재생 중": "正在播放演出预览", "실제 매치 미리보기 재생 중": "正在播放实战预览", "소리 켜기": "开启声音", "소리 끄기": "关闭声音", "다른 연출": "换一个", "경기를 시작할 때": "比赛开始时", "상대가 입장 장면을 보고 있어요": "对手正在观看入场画面"});
+Object.assign(I18N.zht.t,{"입장 연출": "入場演出", "빛 속에서 걸어 나오기": "從光中走來", "문이 열리면 빛을 등지고 걸어 나와 정석 포핸드 스매시를 꽂고, 라켓으로 상대를 겨눠요. 내 이름이 전광판에 켜지고, 온라인에서는 상대 화면에도 나와요.": "大門打開，背對光芒走出並轟出正手扣殺，再用球拍指向對手。你的名字會在電子看板亮起，線上對戰時對手也能看到。", "황금 챔피언 터널": "黃金冠軍通道", "황금 아치 문이 열리고 레드카펫 위를 당당히 걸어 나와 관중에게 두 팔을 들어 경례한 뒤, 허리에 손을 얹고 라켓을 치켜드는 챔피언 포즈로 등장해요. 온라인에서는 상대 화면에도 나와요.": "走過黃金王冠紅毯，雙臂高舉向觀眾致意，隨後叉腰舉拍定格王者冠軍姿勢。", "네온 레이저 게이트": "霓虹雷射之門", "레이저 게이트를 전속력으로 질주해 슬라이딩 브레이크로 멈춘 뒤, 백핸드 플릭 스매시와 공중 라켓 2회전 캐치로 네온 듀얼리스트 포즈를 완성해요. 온라인에서는 상대 화면에도 나와요.": "全速衝出雷射門並側身滑步急停，反手抽殺接空中球拍兩周翻轉，穩穩落入霓虹決鬥架勢。", "붉은 개기일식 입장": "緋紅日全食入場", "개기일식 코로나 속에서 공중 부양으로 등장해 상공에서 메테오 점프 스매시를 내리꽂고, 한쪽 무릎으로 충격파 착지 후 천천히 기립하는 신화 오라 포즈를 펼쳐요. 온라인에서는 상대 화면에도 나와요.": "自日全食日冕中懸空降臨，高空隕石扣殺後單膝震地著陸，緩緩起身綻放神話王者氣場。", "보유 연출 랜덤": "已擁有隨機", "연출 미리보기 재생 중": "正在播放演出預覽", "실제 매치 미리보기 재생 중": "正在播放實戰預覽", "소리 켜기": "開啟聲音", "소리 끄기": "關閉聲音", "다른 연출": "換一個", "경기를 시작할 때": "比賽開始時", "상대가 입장 장면을 보고 있어요": "對手正在觀看入場畫面"});
 Object.assign(I18N.en.t,{"승리 세리머니": "Win Celebrations", "라켓 던지고 공중제비": "Racket Toss Backflip", "라켓을 던져 올리고 뒤로 한 바퀴 돌아 받아 내요. 유니폼 색 깃발에 내 이름이 걸려요.": "Toss your racket up, land a backflip and catch it. A flag in your kit's color drops with your name on it.", "경기를 이겼을 때": "When you win a match", "입장 연출·승리 세리머니·타구음·코트 스킨·배너는 상점에서 더 살 수 있어요.": "Buy more entrances, win celebrations, hit sounds, court skins and banners in the Shop."});
 Object.assign(I18N.ja.t,{"승리 세리머니": "勝利セレモニー", "라켓 던지고 공중제비": "ラケットトスからのバク宙", "라켓을 던져 올리고 뒤로 한 바퀴 돌아 받아 내요. 유니폼 색 깃발에 내 이름이 걸려요.": "ラケットを放り上げ、バク宙してキャッチ。ユニフォームの色の旗に自分の名前が掲げられます。", "경기를 이겼을 때": "試合に勝ったとき", "입장 연출·승리 세리머니·타구음·코트 스킨·배너는 상점에서 더 살 수 있어요.": "入場演出・勝利セレモニー・打球音・コートスキン・バナーはショップで購入できます。"});
 Object.assign(I18N.zh.t,{"승리 세리머니": "胜利庆祝", "라켓 던지고 공중제비": "抛拍后空翻", "라켓을 던져 올리고 뒤로 한 바퀴 돌아 받아 내요. 유니폼 색 깃발에 내 이름이 걸려요.": "把球拍抛向空中，后空翻落地再接住。球衣颜色的旗帜上会挂出你的名字。", "경기를 이겼을 때": "赢得比赛时", "입장 연출·승리 세리머니·타구음·코트 스킨·배너는 상점에서 더 살 수 있어요.": "更多入场演出、胜利庆祝、击球音、球场皮肤和横幅可在商店购买。"});
@@ -24602,7 +24753,7 @@ tourMenuSub();
 const FEEL={hist:[],stat:null,best0:0,pbDone:false,last:null,hide:0,ms:0};
 function tmBarShouldShow(o){
   if(!o||o.side!==0||o.mode==='demo'||o.mode==='2p'||o.mode==='online'||o.isCpu0||o.pops===false) return false;
-  const st=o.setting||'prac';
+  const st=o.setting||'all';
   if(st==='off') return false;
   if(st==='all') return true;
   return !!(o.isTut||o.isPrac);
@@ -24870,8 +25021,8 @@ try{ const K=['밸런스 · 오버드라이브 설명',...TACT_STEPS.flatMap(x=>
   for(const l in L) if(I18N[l]) K.forEach((k,i)=>{ if(!I18N[l].t[k]) I18N[l].t[k]=L[l][i]; }); trS.fresh(); }catch(e){}
 if($('tourOpen')) $('tourOpen').addEventListener('click',()=>{ mtourMaybe(true); });
 
-// ---- story pace ramp (1.4.238, patch_storypace): 6부 = today's speed, the last World Championships stage -25% flight time ----
-function storyPace(i,srv){ const p=clamp((i-2)/Math.max(1,STORY.length-3),0,1); return (1-(srv?.12:.25)*p)*(G&&G.hard&&typeof STORY_HARD!=='undefined'?STORY_HARD.pace:1); }
+// ---- story pace ramp (1.4.238, patch_storypace): balanced on top of crisper base speed ----
+function storyPace(i,srv){ const p=clamp((i-2)/Math.max(1,STORY.length-3),0,1), hd=!!(G&&G.hard); return hd?(1-(srv?.10:.18)*p)*(typeof STORY_HARD!=='undefined'?STORY_HARD.pace:.95):(1-(srv?.07:.12)*p); }
 
 // ---- hit feel (1.4.238, patch_juice) ----
 var SLO; function slowLoss(real){ if(!SLO) return 0; if(SLO.b&&real>=SLO.b){ SLO.tot+=(SLO.b-SLO.a)*(1-SLO.k); SLO.a=SLO.b=0; } return SLO.tot+(SLO.b?(real-SLO.a)*(1-SLO.k):0); }
@@ -24937,7 +25088,6 @@ function svImpact(tt,b,q,pw){
   if(SET.fx===false||G.mode==='demo'||q==='poor') return;
   const big=perfect?1:hum?.62:.45;
   juiceRing(b,perfect?1.15:.62,hfxOf(side));
-  if(G.mode!=='online'&&!HSTOP.to){ const r=rawT(); HSTOP.from=r; HSTOP.to=r+(perfect?(hum?.038:.03):hum?.024:.014); }
   if(hum){ const kx=(tt.curl||0)*(side?-1:1); G.shake={t0:performance.now()/1000,dur:perfect?.11:.06,amp:perfect?.024:.01,kx:kx*(perfect?.012:.005),ky:-(perfect?.01:.004)}; }
   // spin swirl: a bright arc spinning round the ball the way the ball spins
   const R=SVI.sw.reduce((a,c)=>a.t0<=c.t0?a:c), m=R.m, f=FWD[side];
@@ -24969,7 +25119,7 @@ function tzTip(side,z){ try{ if(G.tut||G.mode==='demo') return; const k='tt3d-tz
 // The words are painted on one canvas (finDraw), not in HTML.
 const FIN={on:false,kind:'',w:0,ph:'',t0:0,rp:null,rec:[],pool:[],ev:[],why:null,parts:null,geos:null,shot:null,swallow:0,cv:null,wipe:null,tag:null};
 const ENT={q:[],W:null,t0:0,then:null,peer:false,mine:false,lock:false,off:false,until:0,warm:0,note:false};   // the entrances before the first serve (EN, further down)
-const FIN_T={win:2.15,lose:1.9,game:1.95,wipe:.46};
+const FIN_T={win:1.15,lose:1.50,game:1.50,wipe:.40};
 const finClk=()=>CLOCK!=null?CLOCK:rawT();
 const finCalm=()=>SET.fx===false||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
 { const L={en:['Replay','Tap to skip','Press any key to skip','Game score','wins','Serve','opponent missed it','opponent hit the net','opponent hit it out','Victory','off the edge of the bat','clipped the net and out','opponent mishit it'],
@@ -25031,20 +25181,19 @@ function finClip(){ const R=FIN.rec, w=FIN.w; if(!FIN.armed||R.length<20||!FIN.w
   return {a,b,cap,why:FIN.why.t,at2:FIN.why.at!=null?FIN.why.at:FIN.why.k==='miss'&&Math.abs((players[FIN.why.side].missAt||0)-cap)<.4?players[FIN.why.side].missAt:null,p2:FIN.why.p,hit:h.t,t:a,i:0,ev:FIN.ev.filter(e=>e.t>=a&&e.t<=b),serve:hits.length<2,hb:(R.find(f=>f.t>=h.t-1e-3)||R[0]).b.clone()}; }
 const finRate=(c,t)=>{ const x=t-c.hit, d=x<0?clamp(-x/.22,0,1):clamp((x-.05)/.13,0,1), e=c.at2==null?1:clamp(.3+Math.abs(t-c.at2)/.24,0,1); return (.24+(x<0?.50:.72)*smooth(Math.min(d,e)))*Math.max(1,(c.b-c.a)/2.25); };
 
-// ---- the celebration of a won match: the whole body, not only the fist ----
-// coil down, burst up off the floor with both arms, drop into a big pump toward the camera, and stay there with the fist up
-const FIN_POSE=(()=>{ const P=(Rrel,pR,Lrel,pL,yaw,lean,h,headP,st)=>({Rrel,pR,Lrel,pL,yaw,lean,h,headP,st});   // st: half the width between the feet, and how far the left one stands in front
-  const low=P([.18,-.42,.02],[.42,-.24,-.20],[-.12,-.42,.04],[-.42,-.26,-.18],.05,.42,-.24,-.26,[.21,.06]), rest=P([.14,-.44,.10],[.30,-.30,-.12],[-.12,-.42,.10],[-.30,-.30,-.12],0,.06,0,0,[.21,.09]);
-  const wide=P([.40,-.02,.16],[.50,-.10,-.16],[-.30,.06,.24],[-.46,-.10,-.10],.15,.02,.02,.12,[.21,.06]), top=P([.30,.40,.10],[.46,.10,-.10],[-.22,.52,.10],[-.44,.16,-.06],.30,-.16,.05,.34,[.21,.06]),
-    land=P([.30,-.10,.22],[.50,-.16,-.20],[-.24,-.16,.24],[-.45,-.22,-.16],.40,.34,-.25,-.06,[.24,.10]), load=P([.46,.20,.10],[.52,-.04,-.14],[-.34,.14,.20],[-.46,-.04,-.12],.05,-.14,.03,.20,[.22,.08]),
-    drive=P([.26,-.16,.24],[.48,-.24,-.20],[-.10,-.34,.16],[-.40,-.30,-.24],.74,.36,-.20,-.02,[.24,.25]), hold=P([.27,-.04,.26],[.48,-.18,-.20],[-.10,-.24,.18],[-.40,-.28,-.24],.66,.18,-.10,.12,[.24,.25]),
-    roar=P([.44,.30,.02],[.50,.02,-.16],[-.40,.34,.04],[-.48,.04,-.12],.30,-.24,.04,.36,[.31,.05]), roar2=P([.46,.22,.04],[.50,.0,-.16],[-.42,.25,.06],[-.48,.0,-.12],.34,-.15,-.03,.26,[.31,.05]);
-  return {a:[[0,rest],[.18,low],[.31,wide],[.42,top],[.68,top],[.84,land],[1.06,load],[1.12,load],[1.26,drive],[1.36,drive],[1.62,roar],[1.80,roar],[1.98,roar2],[2.20,roar]],   // leap, land deep, step into one big pump, then stand tall with both arms open
-    b:[[0,rest],[.16,low],[.36,load],[.42,load],[.56,drive],[.66,drive],[.86,low],[.98,low],[1.12,wide],[1.23,top],[1.48,top],[1.64,land],[1.90,roar],[2.06,roar],[2.22,roar2],[2.40,roar]]}; })();   // the same three beats, the pump first
+// ---- default celebration of a won match: concise, grounded fist-pump (bought custom celebrations remain in WC) ----
+const FIN_POSE=(()=>{ const P=(Rrel,pR,Lrel,pL,yaw,lean,h,headP,st)=>({Rrel,pR,Lrel,pL,yaw,lean,h,headP,st});
+  const rest=P([.16,-.38,.12],[.32,-.26,-.12],[-.14,-.38,.12],[-.30,-.26,-.12],0,.05,0,0,[.19,.08]),
+    coil=P([.22,-.30,.14],[.38,-.22,-.16],[-.16,-.32,.14],[-.34,-.24,-.16],.12,.14,-.07,-.04,[.20,.08]),
+    pump=P([.28,.10,.18],[.44,-.06,-.14],[-.18,-.06,.22],[-.36,-.16,-.16],.22,-.04,.01,.08,[.21,.10]),
+    hold=P([.26,.04,.16],[.42,-.10,-.14],[-.16,-.16,.18],[-.34,-.20,-.14],.16,-.01,0,.04,[.20,.09]),
+    salute=P([.28,.16,.14],[.44,-.02,-.12],[-.20,-.12,.18],[-.36,-.18,-.14],.14,-.03,.01,.06,[.20,.08]);
+  return {a:[[0,rest],[.16,coil],[.42,pump],[.78,hold],[1.25,hold]],
+    b:[[0,rest],[.18,coil],[.46,salute],[.82,hold],[1.25,hold]]}; })();
 function finPose(R,age){ const K=FIN_POSE[R.style]||FIN_POSE.a, at=a=>{ a=Math.max(0,a); let i=0; while(i<K.length-1&&K[i+1][0]<=a) i++; return [K[i][1],(K[i+1]||K[i])[1],K[i+1]?smooth(clamp((a-K[i][0])/(K[i+1][0]-K[i][0]),0,1)):0]; }, m=(q,f)=>f(q[0])+(f(q[1])-f(q[0]))*q[2], v=(q,k)=>[0,1,2].map(j=>m(q,x=>x[k][j]));
-  const B=at(age+.07), H=at(age+.03), A=at(age), hd=at(age-.03), br=Math.sin(age*9)*smooth(clamp((age-.5)/.3,0,1));   // legs and hips start each move, then the trunk, the arms, and the head last; a held pose still breathes hard
-  const L=v(A,'Lrel'), Rr=v(A,'Rrel'); L[1]+=.018*br; Rr[1]+=.014*br; const y=m(H,x=>x.yaw)*1.3*(R.dir||1);
-  return {Rrel:Rr,pR:v(A,'pR'),Lrel:L,pL:v(A,'pL'),yaw:y,hip:m(B,x=>x.yaw)*1.3*(R.dir||1)*.85,lean:m(H,x=>x.lean)+.015*br,h:m(B,x=>x.h)+.008*br,headP:m(hd,x=>x.headP),headY:y*.35,st:at(age+.10)[1].st,tip:[.12,Math.max(.35,.45+.65*clamp(Rr[1]*1.8,-.7,.9)),.68],face:[-.92,-.04,.38],jump:R.style==='b'?age>1.03&&age<1.16:age>.22&&age<.38}; }
+  const B=at(age+.04), H=at(age+.02), A=at(age), hd=at(age-.02), br=Math.sin(age*6.5)*smooth(clamp((age-.45)/.3,0,1));
+  const L=v(A,'Lrel'), Rr=v(A,'Rrel'); L[1]+=.008*br; Rr[1]+=.007*br; const y=m(H,x=>x.yaw)*1.1*(R.dir||1);
+  return {Rrel:Rr,pR:v(A,'pR'),Lrel:L,pL:v(A,'pL'),yaw:y,hip:m(B,x=>x.yaw)*1.1*(R.dir||1)*.8,lean:m(H,x=>x.lean)+.008*br,h:m(B,x=>x.h)+.004*br,headP:m(hd,x=>x.headP),headY:y*.32,st:at(age+.06)[1].st,tip:[.12,Math.max(.35,.45+.65*clamp(Rr[1]*1.8,-.7,.9)),.68],face:[-.92,-.04,.38],jump:false}; }
 
 // ---- bought win celebrations ----
 // A celebration is a recorded human motion (MOC) staged with its own cameras, lights and paper. The figure is posed in the
@@ -25734,7 +25883,7 @@ function finStart(kind,w){
   if(G.mode==='demo'||G.tut||finCalm()&&kind!=='match') return false;
   const mine=w===0||G.mode==='2p';
   FIN.on=true; FIN.still=null; FIN.kind=kind; FIN.w=w; FIN.mine=mine; FIN.calm=finCalm(); FIN.t0=finClk(); FIN.ph='win'; FIN.rp=null; FIN.shot=null; FIN.wipe=null; FIN.beat=0;
-  if(kind==='match'&&!FIN.calm){ const pl=players[w], q=pl.react; if(!q||q.kind!=='cele') pl.react={kind:'final',style:Math.random()<.5?'a':'b',t0:now(),dur:2.9,dir:-1}; else FIN.beat=-1; }
+  if(kind==='match'&&!FIN.calm){ const pl=players[w], q=pl.react; if(!q||q.kind!=='cele') pl.react={kind:'final',style:Math.random()<.5?'a':'b',t0:now(),dur:1.35,dir:-1}; else FIN.beat=-1; }
   wcEnd(FIN.wc); { const id=kind==='match'&&!FIN.calm?wcOf(w):null; FIN.wc=id?wcStart(id,w):null; }
   FIN.clip=kind==='match'&&mine&&!FIN.calm?finClip():null; FIN.score=G.score.slice(); FIN.games=(G.games||[0,0]).slice();
   FIN.name=(($('n'+w)||{}).textContent||'').trim(); FIN.info=G.path&&G.path.info;
@@ -25752,7 +25901,7 @@ function finStep(t){
   if(FIN.calm){ if(a>1.5) finEnd(); return; }
   if(FIN.ph==='win'){
     const pl=players[FIN.w];                                             // one celebration is 1.25 s: a second one carries the shot
-    if(FIN.wc) FIN.beat=9; else if(FIN.beat<0&&a>1.15){ FIN.beat=1; pl.react={kind:'final',style:'a',t0:t-.80,dur:2.9,dir:FIN.dir||-1}; }
+    if(FIN.wc) FIN.beat=9; else if(FIN.beat<0&&a>.55){ FIN.beat=1; pl.react={kind:'final',style:'a',t0:t-.20,dur:1.35,dir:FIN.dir||-1}; }
     if(!FIN.beat&&FIN.kind!=='match'&&a>1.12){ FIN.beat=1; if(!pl.react||t-pl.react.t0>1.0) pl.react={kind:'win',style:pl.react&&pl.react.style==='cho'?'fistUp':'cho',t0:t,dir:-(pl.react&&pl.react.dir||1)}; }
     if(FIN.wc) wcStep(FIN.wc,a);
     const D=FIN.wc?FIN.wc.K.dur:FIN.kind==='game'?FIN_T.game:FIN.mine?FIN_T.win:FIN_T.lose;
@@ -26411,6 +26560,33 @@ html:root body #gear button.chip[aria-pressed="true"],html:root body #gear butto
 html:root body #gear select{border-radius:10px!important;border:1px solid rgba(255,255,255,.14)!important;background-color:rgba(255,255,255,.06)!important;color:#eef1fa!important;padding:5px 10px!important}
 html:root body #gear button.item{border-radius:14px!important;border:1px solid rgba(255,255,255,.09)!important;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025))!important;box-shadow:0 2px 8px rgba(0,0,0,.2)!important}
 html:root body #gear button.item[aria-pressed="true"],html:root body #gear button.item.on,html:root body #gear button.item.sel{border-color:rgba(235,198,107,.65)!important;background:linear-gradient(180deg,rgba(235,198,107,.14),rgba(235,198,107,.05))!important}
+html:root body #gear .scgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin:4px 0 14px}
+html:root body #gear button.item.scard{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:0!important;border-radius:12px!important;background:linear-gradient(180deg,#1b2546,#141c36)!important;color:#eef2fb!important;text-align:left;overflow:hidden;border:1.5px solid rgba(255,255,255,.12)!important;box-shadow:0 4px 12px rgba(0,0,0,.28)!important;transition:transform .12s,border-color .12s,box-shadow .12s}
+html:root body #gear button.item.scard:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--rc,var(--cc,#60a5fa)) 75%,#fff)!important}
+html:root body #gear button.item.scard .csimg{position:relative;display:grid;place-items:center;aspect-ratio:1/.82;background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--rc,var(--cc,#60a5fa)) 55%,#1a2142) 0%,color-mix(in srgb,var(--rc,var(--cc,#60a5fa)) 22%,#141a33) 46%,#10152b 100%)!important;border-bottom:2px solid color-mix(in srgb,var(--rc,var(--cc,#60a5fa)) 75%,transparent)!important;overflow:hidden}
+html:root body #gear button.item.scard .csimg::before{content:'';position:absolute;inset:-30%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.09) 0 7deg,rgba(255,255,255,0) 7deg 22deg);-webkit-mask:radial-gradient(circle at 50% 50%,#000 0,#000 30%,transparent 62%);mask:radial-gradient(circle at 50% 50%,#000 0,#000 30%,transparent 62%);pointer-events:none}
+html:root body #gear button.item.scard.r-legend .csimg,html:root body #gear button.item.scard.r-myth .csimg{background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--rc) 62%,#2a2140) 0%,color-mix(in srgb,var(--rc) 25%,#141a33) 50%,#10152b 100%)!important}
+html:root body #gear button.item.scard.r-myth .csimg::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,79,160,.18),rgba(176,124,255,.12) 40%,rgba(63,215,255,.16) 70%,rgba(255,255,255,0));pointer-events:none;mix-blend-mode:screen}
+html:root body #gear button.item.scard.kfx.r-epic .csimg::after{content:'';position:absolute;inset:0;z-index:2;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.38) 50%,transparent 60%) 120% 0/260% 100% no-repeat;animation:kfxSheen 3.4s linear infinite;pointer-events:none}
+html:root body #gear button.item.scard.kfx.r-legend{border-color:#ffb43a!important;box-shadow:0 0 0 1px #ff7a1a,0 8px 22px rgba(255,120,20,.28)!important}
+html:root body #gear button.item.scard.kfx.r-legend .csimg::before{animation:kfxTurn 26s linear infinite;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,196,90,.34) 0 7deg,rgba(255,255,255,0) 7deg 22deg)}
+html:root body #gear button.item.scard.kfx.r-myth{border:2px solid transparent!important;background:linear-gradient(180deg,#1b1444,#0d0a28) padding-box,linear-gradient(120deg,#ff5fb0,#b79bff 35%,#58d6ff 65%,#ff5fb0) 0 0/300% 100% border-box!important;box-shadow:0 0 18px rgba(150,110,255,.48)!important;animation:kfxEdge 6s linear infinite}
+html:root body #gear button.item.scard.kfx.r-myth .csimg{background:radial-gradient(circle at 18% 24%,#fff 0 1px,transparent 1.8px) 0 0/73px 61px,radial-gradient(circle at 70% 62%,#cfe6ff 0 1px,transparent 2px) 0 0/101px 87px,radial-gradient(circle at 78% 28%,rgba(88,214,255,.55),transparent 46%),radial-gradient(circle at 22% 76%,rgba(255,95,176,.55),transparent 48%),radial-gradient(circle at 50% 50%,#7a45dc,#2a1a78 60%,#0b0a28)!important;animation:kfxSky 40s linear infinite}
+html:root body #gear button.item.scard.kfx.kfs.r-myth{background:linear-gradient(180deg,color-mix(in srgb,var(--kb) 26%,#0c1024),#0b0e20) padding-box,linear-gradient(120deg,var(--ka),var(--kb) 40%,#fff 55%,var(--ka)) 0 0/300% 100% border-box!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--kb) 50%,transparent),0 8px 22px color-mix(in srgb,var(--kb) 38%,transparent)!important}
+html:root body #gear button.item.scard.kfx.kfs.r-myth .csimg{background:var(--kfin) 50% 50%/auto 104% no-repeat,radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--kb) 55%,#10152b),#0b0e20 85%)!important}
+html:root body #gear button.item.scard[aria-pressed="true"],html:root body #gear button.item.scard.on{border-color:#f5c542!important;box-shadow:0 0 0 2px rgba(245,197,66,.65),0 6px 18px rgba(0,0,0,.38)!important}
+html:root body #gear button.item.scard.kfx.r-myth[aria-pressed="true"],html:root body #gear button.item.scard.kfx.r-myth.on{border-color:transparent!important;box-shadow:0 0 0 2px #f5c542,0 0 20px rgba(150,110,255,.55)!important}
+html:root body #gear button.item.scard .gcw{position:relative;display:grid;place-items:center;width:78%;height:78%;z-index:1}
+html:root body #gear button.item.scard .gcw>img,html:root body #gear button.item.scard .gcw>svg{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.42))}
+html:root body #gear button.item.scard .csrar{position:absolute;right:7px;top:7px;z-index:3;padding:3px 7px;border-radius:7px;background:var(--rc);color:#fff;font-size:10px;font-weight:900;letter-spacing:.03em;box-shadow:0 2px 6px rgba(0,0,0,.35);text-shadow:0 1px 1px rgba(0,0,0,.3)}
+html:root body #gear button.item.scard.r-myth .csrar{background:linear-gradient(90deg,#ff4fa0,#b07cff,#3fd7ff)}
+html:root body #gear button.item.scard.r-legend .csrar{background:linear-gradient(90deg,#ffb43a,#ff7a1a)}
+html:root body #gear button.item.scard .scuse{position:absolute;left:7px;top:7px;z-index:3;padding:3px 7px;border-radius:7px;background:linear-gradient(180deg,#f5c542,#d4921f);color:#231302;font-size:10px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.32)}
+html:root body #gear button.item.scard .csname{display:flex;flex-direction:column;gap:2px;padding:8px 10px 10px;min-width:0;min-height:0}
+html:root body #gear button.item.scard .csname b{font-size:13px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root body #gear button.item.scard .csname em{font-style:normal;font-size:11px;color:#9aa7ca;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){html:root body #gear button.item.scard.kfx,html:root body #gear button.item.scard.kfx .csimg,html:root body #gear button.item.scard.kfx .csimg::before,html:root body #gear button.item.scard.kfx .csimg::after{animation:none!important}}
+@media (max-width:560px){html:root body #gear .scgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 html:root body #gear #pv.pv,html:root body #gear .trbox{border-radius:16px!important;border:1px solid rgba(255,255,255,.1)!important}
 html:root body #gear .toshop{border-radius:12px!important;border:1px solid rgba(235,198,107,.45)!important;background:rgba(235,198,107,.08)!important}
 html:root body #gear .shopsw,html:root body #gear #gearShopSw{border:1px solid rgba(255,255,255,.14)!important;background:rgba(255,255,255,.06)!important}

@@ -19,24 +19,18 @@ test('all inline <script> blocks in public/index.html parse cleanly', () => {
   assert.ok(count >= 1, 'Expected at least one inline script block');
 });
 
-test('ENT_SHOP and EN hold the same entrances, and the three removed ones are gone', () => {
+test('ENT_SHOP and EN define all 5 merged live 1.4.283 baked entrances and local webp thumbnails', () => {
   const entBlock = html.match(/const ENT_SHOP=\{[\s\S]*?\n\};/);
   assert.ok(entBlock, 'ENT_SHOP object should exist');
-  const enBlock = html.match(/const EN=\{[\s\S]*?\n\};/);
-  assert.ok(enBlock, 'EN object should exist');
-  const keys = (b) => [...b.matchAll(/^  (\w+):\{/gm)].map((m) => m[1]);
-  assert.deepEqual(keys(entBlock[0]), ['walk', 'calm', 'lamp', 'tunnel', 'floor']);
-  assert.deepEqual(keys(enBlock[0]), keys(entBlock[0]));
-  for (const name of ['황금 챔피언 터널', '네온 레이저 게이트', '붉은 개기일식 입장']) assert.ok(!html.includes(name), `${name} was taken out of the game`);
-  const enStageMatch = html.match(/function enStage\([\s\S]*?return S; \}/);
-  assert.ok(enStageMatch, 'enStage should exist');
-  const glslBodies = [...enStageMatch[0].matchAll(/void main\(\)\{[^`'"]*?\}/g)].map((m) => m[0]);
-  assert.ok(glslBodies.length >= 6, 'Expected GLSL shader bodies inside enStage');
-  for (const body of glslBodies) {
-    assert.ok(!/(?<!\$\{)EN_GZ\b/.test(body), `Uninterpolated EN_GZ found in GLSL body: ${body.slice(0, 120)}`);
+  for (const id of ['walk', 'calm', 'lamp', 'tunnel', 'floor']) {
+    hasRe(entBlock[0], new RegExp(`\\b${id}\\s*:\\s*\\{`), `ENT_SHOP should define entrance '${id}'`);
+    assert.ok(fs.existsSync(new URL(`../public/kits/ent-${id}.webp`, import.meta.url)), `public/kits/ent-${id}.webp must exist`);
+    assert.ok(fs.existsSync(new URL(`../public/kits/ent-${id}-s.webp`, import.meta.url)), `public/kits/ent-${id}-s.webp must exist`);
   }
-  assert.ok(html.includes('kits/ent-${it.a.id}-s.webp?v=2'), 'entrances with recorded motion should keep a static thumbnail');
-  for (const id of ['walk', 'calm', 'lamp', 'tunnel', 'floor']) assert.ok(fs.existsSync(new URL(`../public/kits/ent-${id}-s.webp`, import.meta.url)), `${id} thumbnail file`);
+  assert.ok(html.includes('const ENS={'), 'ENS scene-based entrance renderer must exist');
+  assert.ok(html.includes("if(key==='ent') return `kits/ent-${id}-s.webp?v=2`;"), 'styleCosThumb must use live entrance webp thumbnails');
+  assert.ok(html.includes("it.cat==='ent'){ url=`kits/ent-${it.a.id}-s.webp?v=2`; }"), 'Shop cards must use live entrance webp thumbnails');
+  assert.ok(html.includes('const APP_VERSION=\'1.4.283\';'), 'APP_VERSION must match live 1.4.283');
 });
 
 test('pickRandomOwned never repeats immediately and gearForNet resolves random IDs', () => {
@@ -46,7 +40,7 @@ test('pickRandomOwned never repeats immediately and gearForNet resolves random I
   assert.ok(netMatch, 'gearForNet should exist in index.html');
 
   const LAST_PICK = { ent: null, fin: null };
-  const ownedMap = { ent: ['walk', 'calm', 'tunnel', 'floor'], fin: ['flip', 'kick', 'moon'] };
+  const ownedMap = { ent: ['walk', 'crown', 'neon', 'eclipse'], fin: ['flip', 'kick', 'moon'] };
   const sandbox = {
     LAST_PICK,
     Math,
@@ -71,8 +65,8 @@ test('pickRandomOwned never repeats immediately and gearForNet resolves random I
   const resolved = sandbox.gearForNet({ blade: 'b1', ent: 'random', fin: 'random' });
   assert.ok(ownedMap.ent.includes(resolved.ent), 'gearForNet must resolve random ent to a concrete owned ID');
   assert.ok(ownedMap.fin.includes(resolved.fin), 'gearForNet must resolve random fin to a concrete owned ID');
-  const concrete = sandbox.gearForNet({ blade: 'b1', ent: 'calm', fin: 'moon' });
-  assert.equal(concrete.ent, 'calm');
+  const concrete = sandbox.gearForNet({ blade: 'b1', ent: 'crown', fin: 'moon' });
+  assert.equal(concrete.ent, 'crown');
   assert.equal(concrete.fin, 'moon');
 });
 
@@ -106,10 +100,75 @@ test('workshop sweet spot, drum rotation, and knife tangential yaw math behave a
   assert.ok(next > Math.PI - 0.1, 'Yaw should wrap across +/-pi via shortest arc');
 });
 
-test('entrances play their recorded arms: nothing is posed on top', () => {
-  hasRe(html, /if\(!\(a\.mc&&a\.mc\.enId\)\)\{\s*if\(!lf0\) armFree\(/, 'gripHand must skip armFree during entrance cinematics');
-  hasRe(html, /if\(!\(MC&&MC\.enId\)\)\{\s*armFree\(/, 'pose() must skip armFree during entrance cinematics');
-  hasRe(html, /MC\?\.44:this\.celeO&&poseCalm\?\.42:/, 'Entrance and victory wrist cock MAXW must be capped at <= 0.44 rad (~25 deg)');
+test('all 5 merged live 1.4.283 entrances have baked MOC data and valid preview/match scene hooks', () => {
+  const enBaseMatch = html.match(/const EN_BASE=\{[^\n]+\};/);
+  const enMatch = html.match(/const EN=\{[\s\S]*?\n\};/);
+  assert.ok(enBaseMatch && enMatch, 'EN_BASE and EN must exist');
+  for (const mocKey of ['smash', 'calm', 'lamp', 'tunnel', 'floor']) {
+    assert.ok(html.includes(`MOC.${mocKey}=`), `Baked motion MOC.${mocKey} must exist`);
+  }
+  for (const fn of ['ensStage', 'ensHide', 'ensBegin', 'ensStep', 'ensCam', 'ensLight', 'ensDraw', 'enRestore', 'enBallTable', 'enBallSet']) {
+    assert.ok(html.includes(`function ${fn}(`), `Entrance scene helper ${fn} must exist`);
+  }
+  const sandbox = { Math };
+  vm.runInNewContext(`${enBaseMatch[0]}\n${enMatch[0]}\nthis.EN=EN;`, sandbox);
+  for (const id of ['walk', 'calm', 'lamp', 'tunnel', 'floor']) {
+    assert.ok(sandbox.EN[id], `EN.${id} must exist`);
+    assert.equal(sandbox.EN[id].baked, true, `EN.${id} should use live baked motion`);
+    assert.ok(sandbox.EN[id].dur > 0 && sandbox.EN[id].dur <= 4.5, `EN.${id} duration must be valid`);
+  }
+  for (const id of ['lamp', 'tunnel', 'floor']) {
+    assert.equal(sandbox.EN[id].scene, true, `EN.${id} should use dedicated ENS scene`);
+  }
+  assert.ok(html.includes('if(K.scene){ ensLight(W,PV.hemi,PV.sun,PV.rim);'), 'Fitting-room preview must render ENS scenes');
+});
+
+test('default match-win celebration is concise and grounded while keeping bought celebrations intact', () => {
+  const finTMatch = html.match(/const FIN_T=\{[^\n]+\};/);
+  const finPoseTable = html.match(/const FIN_POSE=\([\s\S]*?\)\(\);/);
+  const finPoseFn = html.match(/function finPose\(R,age\)\{[\s\S]*?jump:false\}; \}/);
+  assert.ok(finTMatch && finPoseTable && finPoseFn, 'FIN_T, FIN_POSE, and finPose must exist');
+
+  const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+  const smooth = (x) => x * x * (3 - 2 * x);
+  const sandbox = { Math, clamp, smooth };
+  vm.runInNewContext(`${finTMatch[0]}\n${finPoseTable[0]}\n${finPoseFn[0]}\nthis.OUT={FIN_T,FIN_POSE,finPose};`, sandbox);
+  const { FIN_T, FIN_POSE, finPose } = sandbox.OUT;
+
+  assert.ok(FIN_T.win <= 1.25, `Default match-win FIN_T.win (${FIN_T.win}s) should be concise (<= 1.25s)`);
+  for (const style of ['a', 'b']) {
+    const seq = FIN_POSE[style];
+    assert.ok(seq[seq.length - 1][0] <= 1.35, `FIN_POSE.${style} timeline should be brief`);
+    for (let t = 0; t <= 1.25; t += 0.1) {
+      const p = finPose({ style, dir: -1 }, t);
+      assert.equal(p.jump, false, `Default win celebration (${style}@${t.toFixed(1)}s) must stay grounded (jump:false)`);
+    }
+  }
+  assert.ok(html.includes('FIN.wc=id?wcStart(id,w):null'), 'Bought custom win celebrations must stay wired');
+});
+
+test('Character/Uniform locker tabs render Shop-style icon cards with rarity badges and preserve click bindings', () => {
+  hasRe(html, /function accRar\(a\)\{/, 'Shared accRar helper must exist');
+  hasRe(html, /function styleCard\(/, 'Shared styleCard renderer must exist');
+  hasRe(html, /function styleCosThumb\(/, 'Shared styleCosThumb helper must exist');
+  hasRe(html, /html:root body #gear \.scgrid\{/, 'Locker .scgrid CSS must exist');
+  hasRe(html, /html:root body #gear button\.item\.scard \.csrar\{/, 'Locker .scard .csrar rarity badge CSS must exist');
+  hasRe(html, /html:root body #gear button\.item\.scard \.scuse\{/, 'Locker .scard .scuse equipped badge CSS must exist');
+
+  const kitFn = html.match(/function kitGrid2\(g\)\{[\s\S]*?\n\}/);
+  const poseFn = html.match(/function renderPoseTab\(g\)\{[\s\S]*?\n\}/);
+  const outfitFn = html.match(/function renderOutfitTab\(g\)\{[\s\S]*?\n\}/);
+  assert.ok(kitFn && poseFn && outfitFn, 'kitGrid2, renderPoseTab, and renderOutfitTab must exist');
+
+  for (const [name, body] of [['kitGrid2', kitFn[0]], ['renderPoseTab', poseFn[0]], ['renderOutfitTab', outfitFn[0]]]) {
+    assert.ok(body.includes('styleCard('), `${name} must render Shop-style styleCard cards`);
+    assert.ok(body.includes('class="scgrid"'), `${name} must lay cards out in .scgrid`);
+  }
+  assert.ok(kitFn[0].includes('data-kit='), 'kitGrid2 must preserve data-kit attribute');
+  assert.ok(outfitFn[0].includes('data-of='), 'renderOutfitTab must preserve data-of attribute');
+  for (const attr of ['data-pose=', 'data-ent=', 'data-fin=', 'data-snd=', 'data-arena=', 'data-banner=']) {
+    assert.ok(poseFn[0].includes(attr), `renderPoseTab must preserve ${attr} attribute`);
+  }
 });
 
 test('victory celebrations support empty-handed poses and cap wrist bend naturally', () => {
