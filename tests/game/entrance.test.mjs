@@ -44,7 +44,7 @@ for (const id of ['walk', 'calm', 'lamp', 'tunnel', 'floor']) test('the feet sta
 });
 
 // a steady walk: the body goes forward evenly, hardly rises, and the knees bend straight ahead between hip and foot
-for (const id of ['walk', 'calm', 'crown', 'neon', 'lamp', 'tunnel', 'floor']) test('walks out without wobbling: ' + id, async () => {
+for (const id of ['walk', 'calm', 'lamp', 'tunnel', 'floor']) test('walks out without wobbling: ' + id, async () => {
   const r = await g.run(id => { W.own.push('acc:ent:' + id); GEAR[0].ent = id; players[0].setGearHand(false); __go(); const p = players[0], M = p.mc, K = EN[id], z = [], y = []; let knee = 0, sway = 0;
     for (let t = .2; t < K.cut - .03; t += .05) { M.t = t; p.pose(CLOCK, 0, 0); z.push(M.P.z); y.push(M.P.y); sway = Math.max(sway, Math.abs(M.P.x));
       for (const i of [0, 1]) { const a = M.an[i], k = M.kn[i], h = (i ? -1 : 1) * .12; knee = Math.max(knee, Math.abs(k.x - (a.x + h) / 2)); } }
@@ -68,4 +68,12 @@ test('sold for ping, worn, translated, and shown to an opponent only if it is a 
   assert.deepEqual(r, { price: 7500, paid: true, ok: true, again: false, x: ['walk', 'flip'], y: [undefined, undefined] });
   for (const l of ['en', 'ja', 'zh', 'zht']) assert.equal(await g.run(l => ['입장 연출', '경기를 시작할 때', '상대가 입장 장면을 보고 있어요', ...Object.values(ENT_SHOP).flatMap(f => [f.name, f.desc])].every(t => I18N[l].t[t]), l), true, l);
   assert.deepEqual(g.errors, []);
+});
+
+test('an entrance taken out of the game does no harm to someone who owns or wears it', async () => {
+  const r = await g.run(() => { const own = W.own; W.own = ['acc:ent:crown', 'acc:ent:neon', 'acc:ent:eclipse']; const o = [];
+    for (const id of ['crown', 'neon', 'eclipse', 'random']) { GEAR[0].ent = id; __go(); o.push(FIN.on, enOf(0)); }
+    GEAR[0].ent = 'crown'; takeOppGear({ ...GEAR[0] }); o.push('ent' in GEAR[1], ownedCosIds('ent').length); openGear(); gearTab = 'kit'; renderGear(); o.push([...document.querySelectorAll('[data-ent][aria-pressed="true"]')].map(b => b.dataset.ent).join()); closeGear(); W.own = own; delete GEAR[0].ent; return o; });
+  assert.deepEqual(r, [false, null, false, null, false, null, false, null, false, 0, '']);
+  await g.page.waitForTimeout(300); assert.deepEqual(g.errors, []);
 });
