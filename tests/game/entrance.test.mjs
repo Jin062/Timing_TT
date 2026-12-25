@@ -77,3 +77,28 @@ test('an entrance taken out of the game does no harm to someone who owns or wear
   assert.deepEqual(r, [false, null, false, null, false, null, false, null, false, 0, '']);
   await g.page.waitForTimeout(300); assert.deepEqual(g.errors, []);
 });
+
+test('the character window shows owned entrances, celebrations and skins as the shop does: picture and rarity', async () => {
+  const r = await g.run(async () => { const own = W.own; W.own = ACC_LIST.map(accId); delete GEAR[0].ent; openGear(false, 'style'); gearTab = 'pose'; renderGear(); for (let i = 0; i < 100 && document.querySelector('#gearItems img[data-lk]'); i++) await new Promise(r => setTimeout(r, 30));
+    const q = s => [...document.querySelectorAll('#gearItems ' + s)], o = { bare: q('.lkc').filter(b => { const i = b.querySelector('img'); return !i || i.src === CS_BLANK; }).map(b => b.textContent) };
+    o.rar = ['ent', 'fin'].every(k => q(`[data-${k}]`).filter(b => (k === 'ent' ? ENT_SHOP : FIN_SHOP)[b.dataset[k]]).every(b => b.querySelector('.k2rar').textContent === trS(K2RAR[(k === 'ent' ? ENT_SHOP : FIN_SHOP)[b.dataset[k]].rar][0])));
+    o.n = ['ent', 'fin', 'snd', 'arena', 'banner'].map(k => q(`[data-${k}]`).length > 1); q('[data-ent="tunnel"] img')[0].click(); o.worn = [GEAR[0].ent, q('[data-ent="tunnel"]')[0].getAttribute('aria-pressed')]; closeGear(); W.own = own; delete GEAR[0].ent; return o; });
+  assert.deepEqual(r, { bare: [], rar: true, n: [true, true, true, true, true], worn: ['tunnel', 'true'] }); assert.deepEqual(g.errors, []);
+});
+
+test('hair and outfit pictures are fixed files, and there is one for every item', async () => {
+  const r = await g.run(async () => { const bare = [], load = {}; for (const k of ['hair', 'band', 'shorts', 'socks', 'shoes']) { for (const x of OUTFIT[k]) if (!OF_SHEET[k] || !OF_SHEET[k].includes(x.id)) bare.push(k + ':' + x.id);
+      load[k] = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i.naturalWidth === 8 * 272 && i.naturalHeight >= 163 * Math.ceil(OF_SHEET[k].length / 8)); i.onerror = () => ok(false); i.src = `kits/of-${k}.webp?${OF_V}`; }); }
+    const pic = kit => { GEAR[0].kit = kit; openGear(false, 'style'); gearTab = 'outfit'; renderGear(); const h = [...document.querySelectorAll('#gearItems .ofvis')].map(e => e.innerHTML).join(); closeGear(); return h; }, was = GEAR[0].kit, [a, b] = KITS.filter(k => k.v2), same = pic(a.id) === pic(b.id); GEAR[0].kit = was; return { bare, load, same }; });
+  assert.deepEqual(r, { bare: [], load: { hair: true, band: true, shorts: true, socks: true, shoes: true }, same: true }); assert.deepEqual(g.errors, []);
+});
+
+test('balls, trails and hit effects are one list each, and tapes you have come before tapes to buy', async () => {
+  const r = await g.run(() => { const o = {}, ach = REC.ach, q = s => [...document.querySelectorAll('#gear ' + s)]; REC.ach = Object.fromEntries(Object.keys(ACH_BY).map(k => [k, 1])); openGear(false, 'main'); gearTab = 'ball'; renderGear();
+    for (const [sub, key, L] of [['ball', 'ball', BALLS], ['trail', 'trail', TRAILS]]) { q(`[data-ballsub="${sub}"]`)[0].click(); const ids = q(`#gearItems [data-${key}]`).map(b => b.dataset[key]); const want = L.filter(x => achGot(x.reward) && (sub === 'ball' ? ballOpen(x) : !x.price || trailOwn(x))).map(x => x.id); o[sub] = [ids.length > 1, ids.slice().sort().join() === want.sort().join(), ids.some(id => L.find(x => x.id === id).reward)].join(); }
+    o.reward = $('gearItems').textContent.includes('보상 아이템'); gearTab = 'deco'; renderGear(); o.tape = [];
+    for (const k of ['edge', 'grip']) { q(`[data-tapesub="${k}"]`)[0].click(); o.tape.push([$('edgeRow').hidden, $('gripRow').hidden].join()); const kk = k === 'edge' ? 'e' : 'g', have = q(`#${k}Row [data-deco]`).map(b => b.dataset.v === 'none' || b.getAttribute('aria-pressed') === 'true' || tpHave(kk, b.dataset.v) > 0); o.tape.push(have.lastIndexOf(true) < (have.indexOf(false) < 0 ? 1e9 : have.indexOf(false))); }
+    closeGear(); REC.ach = ach; return o; });
+  assert.deepEqual(r, { ball: 'true,true,true', trail: 'true,true,true', reward: false, tape: ['false,true', true, 'true,false', true] }); assert.deepEqual(g.errors, []);
+  for (const l of ['en', 'ja', 'zh', 'zht']) assert.deepEqual(await g.run(l => ['보유 중', '사서 감기', '1개 써서 감기', '테이프 떼기', '꼬리 효과', '타격 효과', ...EDGES.concat(GRIPS).filter(x => !x.brand).map(x => x.name)].filter(t => !I18N[l].t[t]), l), [], l);
+});
