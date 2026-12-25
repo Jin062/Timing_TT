@@ -37,7 +37,7 @@ test('ENT_SHOP and EN define all 5 entrance cinematics with unique theme IDs', (
     assert.ok(!/(?<!\$\{)EN_GZ\b/.test(body), `Uninterpolated EN_GZ found in GLSL body: ${body.slice(0, 120)}`);
   }
   assert.ok(html.includes('kits/ent-${it.a.id}-s.webp?v=2'), 'entrances with recorded motion should keep a static thumbnail');
-  for (const id of ['walk', 'calm', 'photo', 'lamp', 'tunnel', 'floor']) assert.ok(fs.existsSync(new URL(`../public/kits/ent-${id}-s.webp`, import.meta.url)), `${id} thumbnail file`);
+  for (const id of ['walk', 'calm', 'lamp', 'tunnel', 'floor']) assert.ok(fs.existsSync(new URL(`../public/kits/ent-${id}-s.webp`, import.meta.url)), `${id} thumbnail file`);
 });
 
 test('pickRandomOwned never repeats immediately and gearForNet resolves random IDs', () => {

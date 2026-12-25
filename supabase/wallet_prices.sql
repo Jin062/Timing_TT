@@ -244,7 +244,6 @@ insert into public.tt_price(id,kind,price,free_tape) values
   ('acc:fin:wall','acc',9000,false),
   ('acc:ent:walk','acc',7500,false),
   ('acc:ent:calm','acc',2500,false),
-  ('acc:ent:photo','acc',9500,false),
   ('acc:ent:lamp','acc',7500,false),
   ('acc:ent:tunnel','acc',7500,false),
   ('acc:ent:floor','acc',7500,false),
