@@ -43,6 +43,16 @@ for (const id of ['walk', 'calm']) test('the feet stay where they are put and ne
   for (const k of ['R', 'L']) { assert.ok(r[k].slip <= .03, k + ' feet ' + r[k].slip); assert.ok(r[k].low >= -.02, k + ' floor ' + r[k].low); }
 });
 
+// a steady walk: the body goes forward evenly, hardly rises, and the knees bend straight ahead between hip and foot
+for (const id of ['walk', 'calm', 'crown', 'neon']) test('walks out without wobbling: ' + id, async () => {
+  const r = await g.run(id => { W.own.push('acc:ent:' + id); GEAR[0].ent = id; players[0].setGearHand(false); __go(); const p = players[0], M = p.mc, K = EN[id], z = [], y = []; let knee = 0, sway = 0;
+    for (let t = .2; t < K.cut - .03; t += .05) { M.t = t; p.pose(CLOCK, 0, 0); z.push(M.P.z); y.push(M.P.y); sway = Math.max(sway, Math.abs(M.P.x));
+      for (const i of [0, 1]) { const a = M.an[i], k = M.kn[i], h = (i ? -1 : 1) * .12; knee = Math.max(knee, Math.abs(k.x - (a.x + h) / 2)); } }
+    finEnd(); const v = z.slice(1).map((q, i) => (q - z[i]) / .05); return { v: [Math.min(...v), Math.max(...v)], y: Math.max(...y) - Math.min(...y), sway, knee }; }, id);
+  console.log(JSON.stringify(r));
+  assert.ok(r.v[0] > .8 && r.v[1] < 1.35 * r.v[0], 'speed ' + r.v); assert.ok(r.y < .04, 'rises ' + r.y); assert.ok(r.sway < .03, 'sways ' + r.sway); assert.ok(r.knee < .09, 'knee ' + r.knee);
+});
+
 test('sold for ping, worn, translated, and shown to an opponent only if it is a real one', async () => {
   const r = await g.run(() => { __own(false); delete GEAR[0].ent; W.bal = 20000; const a = ACC_LIST.find(x => x.key === 'ent'), pr = accPrice(a), ok = accBuy(a), again = accBuy(a), paid = 20000 - W.bal === pr; const base = { blade: GEAR[0].blade, fh: GEAR[0].fh, bh: GEAR[0].bh, fhCol: 'red', bhCol: 'black', ball: 'white', trail: 'none', kit: 'white' };
     takeOppGear({ ...base, ent: 'walk', fin: 'flip' }); const x = [GEAR[1].ent, GEAR[1].fin]; takeOppGear({ ...base, ent: '<b>', fin: 'constructor' }); return { price: a.price, paid, ok, again, x, y: [GEAR[1].ent, GEAR[1].fin] }; });

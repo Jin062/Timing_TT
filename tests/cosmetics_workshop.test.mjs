@@ -113,7 +113,7 @@ test('all 4 entrance cinematics pass strict full-body anatomy, leg kinematics, a
   const choreoMatch = html.match(/const EN_CHOREO=\{[\s\S]*?\n\};/);
   const lerpMatch = html.match(/function enLerpV\([^\n]+\}/);
   const sampleMatch = html.match(/function enChoreoSample\([\s\S]*?\n\}/);
-  const gaitMatch = html.match(/function enWalkGait\([\s\S]*?\n\}/);
+  const gaitMatch = html.match(/const EN_GAIT=[^\n]+\nfunction enWalkGait\([\s\S]*?\n\}/);
   const fbMatch = html.match(/function enFullBodySample\([\s\S]*?\n\}/);
   const walkMatch = html.match(/MOC\.walk=\{fps:40,cut:\[40, 65, 103\],n:160,w:49,d:'([^']+)'\};/);
   assert.ok(

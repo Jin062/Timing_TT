@@ -1,5 +1,5 @@
 # two entrances from recorded motion (CMU): 'smash' (a table tennis forehand smash) and 'calm' (walk out, stop, fold the arms)
-import sys; sys.path.insert(0,'/tmp/w'); from ent import *
+import sys; sys.path.insert(0,'/tmp/w'); from ent import *; from gait import walkout, walkstop, knees
 from scipy.interpolate import PchipInterpolator, CubicSpline
 def track(ts,keys):          # keys: [(t,[..])]; passes through every key without stopping at it
     k=np.array([a for a,_ in keys]); v=np.array([b for _,b in keys],float); return PchipInterpolator(k,v,axis=0)(np.clip(ts,k[0],k[-1]))
@@ -22,16 +22,11 @@ def racket(d,ts,y,z,world=False):
 def lookat(d,ts,pts,k=1.):   # the head turned to points in the room, never further than a neck goes
     B=q2m(d['body']); H=d['P']+B[:,:,1]*.56; T_=track(ts,pts); v=nrm(T_-H); by=np.arctan2(B[:,0,2],B[:,2,2]); y=np.arctan2(v[:,0],v[:,2]); sy=yaw_(d['sl']); dy=(y-sy+np.pi)%(2*np.pi)-np.pi; dy=np.clip(dy,-1.25,1.25); p=np.clip(np.arcsin(v[:,1]),-.5,.5)
     d['head']=m2q(np.stack([yawM(a)@rot(-b,0,0) for a,b in zip(soft_(sy+dy,2),soft_(p,2))]))
-def walkA(name,s0,n,rate,z1,wide=.05,arms=1.2,ln=1.25):
-    s=s0+np.arange(n)/FPS*rate; A=clip(name,s,s[len(s)//2]); face(A,heading(A)); shift(A,-A['P'][0]*[1,0,1])
-    for k in ('P','knR','knL','anR','anL','baR','baL'): A[k][:,2]*=ln
-    x=A['P'][:,0].mean(); shift(A,np.array([-x,0,z1-A['P'][-1][2]])); A['anR'][:,0]-=wide; A['anL'][:,0]+=wide
-    f=min(ballof(A,q)[:,1].min() for q in 'RL'); shift(A,np.array([0,-f,0])); c=ground(A,{'R':0,'L':0})
-    for q in ('uR','uL','fR','fL'): z=A[q][:,2]; A[q][:,2]=z+(arms-1)*(z-z.mean()); A[q]=nrm(A[q])
-    y=nrm(A['fR']+np.array([-.10,-.10,.40])); A['hand']=aim(y,np.array([-.80,.15,.55])); reach(A); return A,c
+def carry(A):                # the racket carried low, blade along the hand
+    y=nrm(A['fR']+np.array([-.10,-.10,.40])); A['hand']=aim(y,np.array([-.80,.15,.55])); return A
 S_=dict(T0=1.0,s0=1.90,hit=2.10,sh=2.87,hold=.05,T1=2.60,dur=4.0,wide=.80,at=[.06,2.72])
 def smash(c=S_):
-    A,cA=walkA('105_23-coolwalk.glb',4.2,40,1.1,1.75)
+    A,cA=walkout(40,1.48,Tc=1.04,k=1.08,ph0=.62); carry(A)
     n=int(round((c['dur']-c['T0'])*FPS)); t=c['T0']+np.arange(n)/FPS
     # film time -> recorded time: the stance taken, the swing at its own speed, a breath at the hit, then the way back to standing
     s=PchipInterpolator([c['T0'],1.70,c['hit'],c['hit']+c['hold'],2.40,2.90,c['dur']],[2.02,2.50,c['sh'],c['sh']+.012,3.20,3.72,4.26])(t)
@@ -47,6 +42,7 @@ def smash(c=S_):
     # feet: the recorded steps, drawn a little closer together, then the back foot comes up as the player straightens
     m=(C['anR'][n//4]+C['anL'][n//4])/2
     for k in ('P','anR','anL','knR','knL','baR','baL'): C[k][:,2]=m[2]+(C[k][:,2]-m[2])*c['wide']
+    y=C['anL'][:,1]; b=y.min(); hi=np.maximum(0,y-b-.03); C['anL'][:,1]=y-.72*hi; C['knL'][:,1]-=.5*hi      # a batter lifts the front knee high; here it is only a low step in
     st=sm((t-2.38)/.56); up_=np.sin(np.pi*np.clip((t-2.38)/.56,0,1)); f=min(ballof(C,q)[:,1].min() for q in 'RL'); shift(C,np.array([0,-f,0])); C['P'][:,1]-=track(t,[(1.0,[.05]),(1.45,[.12]),(1.80,[.19]),(1.92,[.205]),(2.12,[.10]),(2.40,[.10]),(3.05,[.02]),(4.0,[.02])])[:,0]; STEP=(st,up_); cC=ground(C,{'R':0,'L':0})
     shift(C,np.array([c['at'][0]-C['P'][-1][0],0,c['at'][1]-C['P'][-1][2]])); 
     st,up_=STEP; r0=C['anR'][int((2.38-c['T0'])*FPS)].copy(); tgt=np.array([C['anL'][-1][0]-.44,.0,C['anL'][-1][2]-.20]); toe=np.array([0,-.07,.12])
@@ -83,10 +79,9 @@ def stepsof(parts):
     return sorted(st)[:6]
 def calm(dur=4.0,T0=1.05):
     """walks out at an easy pace, stops, folds the arms; the racket stands against the shoulder"""
-    A,cA=walkA('105_23-coolwalk.glb',4.2,42,.98,1.25,wide=.03,arms=1.15,ln=1.05)
-    n=int(round((dur-T0)*FPS)); t=T0+np.arange(n)/FPS; s=PchipInterpolator([T0,1.92,3.1,dur],[.98,2.14,2.60,2.86])(t)
-    C=clip('16_34-slow-walk-stop.glb',s,1.0); face(C,heading(C)); shift(C,-C['P'][-1]*[1,0,1]+np.array([0,0,2.75])); f=min(ballof(C,q)[:,1].min() for q in 'RL'); shift(C,np.array([0,-f,0]))
-    w=.100*sm((t-T0)/1.1)+.02; C['anR'][:,0]-=w; C['anL'][:,0]+=w; tn=sm((t-1.45)/.45); C['fRq']=m2q(np.einsum('nij,njk->nik',np.stack([yawM(-.12*k) for k in tn]),q2m(C['fRq']))); C['fLq']=m2q(np.einsum('nij,njk->nik',np.stack([yawM(.16*k) for k in tn]),q2m(C['fLq']))); cC=ground(C,{'R':0,'L':0}); kk_=.115*sm((t-1.75)/.45); C['knR'][:,0]-=kk_; C['knL'][:,0]+=kk_
+    n=int(round((dur-T0)*FPS)); t=T0+np.arange(n)/FPS; n0=int(round(T0*FPS))
+    D,_=walkstop(np.arange(n0+n)/FPS,1.42,2.75); A={k:v[:n0].copy() for k,v in D.items()}; C={k:v[n0:].copy() for k,v in D.items()}; carry(A); shift(A,np.array([0,0,-.60]))
+    cA={q:contacts(ballof(A,q),0) for q in 'RL'}; cC={q:contacts(ballof(C,q),0) for q in 'RL'}
     tw=sm((t-2.15)/.8); C['sl']=np.einsum('nij,nj->ni',np.stack([yawM(-.17*k) for k in tw]),C['sl']); C['hl']=np.einsum('nij,nj->ni',np.stack([yawM(-.07*k) for k in tw]),C['hl']); C['body']=m2q(np.einsum('nij,njk->nik',np.stack([yawM(-.12*k) for k in tw]),q2m(C['body'])))
     y=nrm(C['fR']+np.array([-.10,-.10,.40])); C['hand']=aim(y,np.array([-.80,.15,.55]))
     q0={k:C[k].copy() for k in ('uR','fR','uL','fL','hand')}
@@ -102,9 +97,9 @@ def calm(dur=4.0,T0=1.05):
     a=track(t,[(1.90,[.05,.70,-.70]),(2.16,[-.24,.92,.0]),(2.38,[-.84,.50,-.10]),(2.60,[-.93,.14,-.34]),(4.0,[-.93,.14,-.34])]); b=track(t,[(1.90,[-.90,.10,.30]),(2.16,[-.94,-.26,.10]),(2.38,[-.52,-.84,.10]),(2.60,[-.02,-.99,.05]),(4.0,[-.02,-.99,.05])])      # the blade goes in on edge, under the other arm
     tp=sum(np.exp(-((t-q)/.055)**2) for q in (3.30,3.56)); a=a+tp[:,None]*np.array([-.02,.0,.16])      # two light taps of the racket on the arm: nobody holds perfectly still
     Y=nrm(R*a[:,:1]+F*a[:,1:2]+U*a[:,2:3]); Z=R*b[:,:1]+F*b[:,1:2]+U*b[:,2:3]; Z=nrm(Z-Y*np.sum(Y*Z,1,keepdims=True)); C['hand']=slerp(q0['hand'],m2q(np.stack([np.cross(Y,Z),Y,Z],2)),k)
-    C['P'][:,1]+=.008*br; ws=sm((t-2.55)/.75); C['P'][:,0]+=.10*ws; C['P'][:,1]-=.022*ws+.045*np.exp(-((t-1.88)/.11)**2); C['hl']=nrm(C['hl']+ws[:,None]*[0,.13,0]); C['sl']=nrm(C['sl']-ws[:,None]*[0,.05,0]); C['body']=m2q(np.einsum('nij,njk->nik',np.stack([rot(-.03*w,0,-.055*w) for w in ws]),q2m(C['body'])))      # the weight settles on one leg
+    C['P'][:,1]+=.008*br; ws=sm((t-2.55)/.75); C['P'][:,0]+=.10*ws; C['P'][:,1]-=.004*ws; C['hl']=nrm(C['hl']+ws[:,None]*[0,.13,0]); C['sl']=nrm(C['sl']-ws[:,None]*[0,.05,0]); C['body']=m2q(np.einsum('nij,njk->nik',np.stack([rot(-.03*w,0,-.055*w) for w in ws]),q2m(C['body'])))      # the weight settles on one leg
     lookat(C,t,[(T0,[0,1.25,8]),(2.3,[0,1.25,8]),(2.62,[0,1.0,6]),(3.0,[0,.80,7]),(3.45,[.1,1.62,7]),(4.0,[.1,1.60,7])])
-    reach(A); reach(C); return A,C,cA,cC
+    knees(C); reach(C); return A,C,cA,cC
 if __name__=='__main__':
     A,C,t,s,cA,cC=smash(); print(cC)
     for i in range(0,len(t),6): print(round(t[i],2),round(s[i],2),'P',C['P'][i].round(2),'R',C['anR'][i].round(2),'L',C['anL'][i].round(2),'sh',round(np.degrees(yaw_(C['sl'])[i])),'hp',round(np.degrees(yaw_(C['hl'])[i])))
