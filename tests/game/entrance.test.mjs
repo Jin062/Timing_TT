@@ -77,3 +77,11 @@ test('an entrance taken out of the game does no harm to someone who owns or wear
   assert.deepEqual(r, [false, null, false, null, false, null, false, null, false, 0, '']);
   await g.page.waitForTimeout(300); assert.deepEqual(g.errors, []);
 });
+
+test('the character window shows owned entrances, celebrations and skins as the shop does: picture and rarity', async () => {
+  const r = await g.run(async () => { const own = W.own; W.own = ACC_LIST.map(accId); delete GEAR[0].ent; openGear(false, 'style'); gearTab = 'pose'; renderGear(); for (let i = 0; i < 100 && document.querySelector('#gearItems img[data-lk]'); i++) await new Promise(r => setTimeout(r, 30));
+    const q = s => [...document.querySelectorAll('#gearItems ' + s)], o = { bare: q('.lkc').filter(b => { const i = b.querySelector('img'); return !i || i.src === CS_BLANK; }).map(b => b.textContent) };
+    o.rar = ['ent', 'fin'].every(k => q(`[data-${k}]`).filter(b => (k === 'ent' ? ENT_SHOP : FIN_SHOP)[b.dataset[k]]).every(b => b.querySelector('.k2rar').textContent === trS(K2RAR[(k === 'ent' ? ENT_SHOP : FIN_SHOP)[b.dataset[k]].rar][0])));
+    o.n = ['ent', 'fin', 'snd', 'arena', 'banner'].map(k => q(`[data-${k}]`).length > 1); q('[data-ent="tunnel"] img')[0].click(); o.worn = [GEAR[0].ent, q('[data-ent="tunnel"]')[0].getAttribute('aria-pressed')]; closeGear(); W.own = own; delete GEAR[0].ent; return o; });
+  assert.deepEqual(r, { bare: [], rar: true, n: [true, true, true, true, true], worn: ['tunnel', 'true'] }); assert.deepEqual(g.errors, []);
+});
