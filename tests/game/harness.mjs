@@ -1,4 +1,4 @@
-// Runs the real game file (public/index.html) in a headless browser. The page is served unchanged except for two hooks
+// Runs the real game file (public/index.html, or the split copy that goes live) in a headless browser. The page is served unchanged except for two hooks
 // added on the way out: window.__ev(code) runs code inside the game script, and window.__stop halts the drawing loop so
 // that a test can step the clock itself (thousands of frames a minute instead of real time).
 import http from 'node:http';
@@ -23,19 +23,22 @@ export function hook(html) {
   return html.replace(boot, () => 'window.__ev=s=>eval(s);' + boot).replace(loop, () => loop + '  if(window.__stop) return;\n');
 }
 
-export async function start() {
+// root: another folder to serve, such as the split copy, where the game script is js/app.<hash>.js. missing collects files it lacks
+export async function start(root = ROOT) {
+  const missing = [];
   const server = http.createServer(async (q, r) => {
-    const name = decodeURIComponent(new URL(q.url, 'http://x').pathname), file = path.join(ROOT, name === '/' ? 'index.html' : name);
-    if (!file.startsWith(ROOT)) { r.writeHead(403).end(); return; }
+    const name = decodeURIComponent(new URL(q.url, 'http://x').pathname), file = path.join(root, name === '/' ? 'index.html' : name);
+    if (!file.startsWith(root)) { r.writeHead(403).end(); return; }
     try {
-      let body = await readFile(file); if (file.endsWith('index.html')) body = hook(body.toString('utf8'));
+      let body = await readFile(file); if (root === ROOT ? file.endsWith('index.html') : /^\/js\/app\./.test(name)) body = hook(body.toString('utf8'));
       r.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(body);
-    } catch { r.writeHead(404).end(); }
+    } catch { missing.push(name); r.writeHead(404).end(); }
   });
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-  const browser = await playwright().chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  // nothing outside this machine can be reached: a test must never join a room or write a record on the real game server
+  const browser = await playwright().chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const url = `http://127.0.0.1:${server.address().port}/index.html`;
-  return { browser, url, close: async () => { await browser.close(); server.closeAllConnections(); server.close(); } };
+  return { browser, url, missing, close: async () => { await browser.close(); server.closeAllConnections(); server.close(); } };
 }
 
 // a page with the game past its loading screen; errors collects every uncaught script error
@@ -63,7 +66,7 @@ export async function open(app, { context, before, width = 640, height = 360 } =
       }
       return bad;
     };
-    window.__begin = p => { window.__stop = true; pick = p; startGame(1); if (VS.on) closeVS(true); PAUSE.at = 0; CLOCK = 1000; lastT = CLOCK; setupServe(); };
+    window.__begin = p => { window.__stop = true; pick = p; startGame(1); if (VS.on) closeVS(true); PAUSE.at = 0; CLOCK = window.__t0 = Math.max(window.__t0 || 900, CLOCK || 0) + 100; /* never back in time: the game remembers when things last happened */ lastT = CLOCK; setupServe(); };
   });
   return { page, run, errors, requests };
 }
