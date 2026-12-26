@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<!-- build 1.4.292 2026-12-26T05:00:00Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
+<!-- build 1.4.293 2026-12-26T05:00:00Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
 <meta name="description" content="타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요. 설치 없이 브라우저에서 바로.">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:type" content="website">
@@ -13,8 +13,8 @@
 <meta property="og:url" content="https://timing-tabletennis.pages.dev/">
 <link rel="canonical" href="https://timing-tabletennis.pages.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='28' fill='%23161d44'/%3E%3Cg transform='rotate(-38 50 70)'%3E%3Crect x='44' y='80' width='13' height='30' rx='4' fill='%23d6b07a'/%3E%3Cellipse cx='50' cy='58' rx='27' ry='29' fill='%23ef4b3f'/%3E%3C/g%3E%3Ccircle cx='86' cy='34' r='18' fill='none' stroke='%23ffd25c' stroke-width='4'/%3E%3Ccircle cx='86' cy='34' r='9' fill='%23ff9b3d'/%3E%3C/svg%3E">
-<link id="fontsCss" rel="stylesheet" href="fonts/fonts.css?v=1.4.292">
-<link id="goroundCss" rel="stylesheet" href="fonts/goround.css?v=1.4.292">
+<link id="fontsCss" rel="stylesheet" href="fonts/fonts.css?v=1.4.293">
+<link id="goroundCss" rel="stylesheet" href="fonts/goround.css?v=1.4.293">
 <style>#csPv{position:relative}
 #csPv>.p3c{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:2;display:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #csPv.case>.p3c{display:block}
@@ -3218,6 +3218,8 @@ body.finale header,body.finale .board,body.finale .pads,body.finale #stage>*:not
   </div>
 </div>
 
+<div class="gear" id="saveAsk" hidden role="dialog" aria-modal="true" aria-labelledby="saTitle" aria-describedby="saText"><div class="gearcard"><h2 id="saTitle"></h2><p id="saText"></p><button type="button" class="accbtn" id="saIn"></button><button type="button" id="saNo"></button></div></div>
+
 <div id="boot" role="dialog" aria-label="불러오는 중">
   <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
       <defs><linearGradient id="lgBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#232c63"/><stop offset="1" stop-color="#0b1020"/></linearGradient>
@@ -3293,7 +3295,7 @@ body.finale header,body.finale .board,body.finale .pads,body.finale #stage>*:not
 
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.292 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.4.293 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -3584,7 +3586,7 @@ SOFTWARE.</pre>
   const signedIn=()=>{ try{ for(let i=0;i<LS.length;i++){ const k=LS.key(i); if(/^sb-.+-auth-token$/.test(k)&&g0.call(LS,k)) return true; } }catch(e){} return false; };
   G.start=()=>{ if(G.on) return; try{ if(!g0.call(SS,'tt3d-guest')){ for(const k of GK){ const v=g0.call(LS,k); if(v!=null) s0.call(SS,k,v); else r0.call(SS,k); } s0.call(SS,'tt3d-guest','1'); } G.on=true; }catch(e){} };
   G.keep=()=>{ if(!G.on) return; G.on=false; try{ for(const k of GK){ const v=g0.call(SS,k); if(v!=null) s0.call(LS,k,v); r0.call(SS,k); } r0.call(SS,'tt3d-guest'); }catch(e){} };   // signed in, or no sign-in here: back on the device
-  G.drop=()=>{ G.on=false; try{ for(const k of GK){ r0.call(LS,k); r0.call(SS,k); } r0.call(SS,'tt3d-guest'); }catch(e){} };   // signed out: the account has it
+  G.drop=()=>{ G.on=false; try{ for(const k of GK){ r0.call(LS,k); r0.call(SS,k); } r0.call(LS,'tt3d-ping-sync'); r0.call(SS,'tt3d-guest'); }catch(e){} };   // signed out: the account has it
   const mine=(st,k)=>G.on&&st===LS&&GK.includes(k);
   P.getItem=function(k){ return mine(this,k)?g0.call(SS,k):g0.call(this,k); };
   P.setItem=function(k,v){ return mine(this,k)?s0.call(SS,k,v):s0.call(this,k,v); };
@@ -3601,7 +3603,7 @@ SOFTWARE.</pre>
   function fail(why){ if(shown) return; var b=document.getElementById('boot'); if(!b||/\bready\b/.test(b.className)) return; shown=true;
     var st=document.getElementById('bootStep'); if(st) st.textContent='불러오지 못했어요 ('+why+') · 페이지를 새로고침해 보세요'; try{ console.error('boot failed:',why); }catch(e){} }
   function retryFontsCss(lnk){ if(!lnk||lnk.dataset.retried==='2') return; var n=(+lnk.dataset.retried||0)+1; lnk.dataset.retried=String(n);
-    setTimeout(function(){ try{ var base=String(lnk.getAttribute('href')||'fonts/fonts.css').split('?')[0]; lnk.href=base+'?v=1.4.292&r='+n; }catch(e){} }, 350*n); }
+    setTimeout(function(){ try{ var base=String(lnk.getAttribute('href')||'fonts/fonts.css').split('?')[0]; lnk.href=base+'?v=1.4.293&r='+n; }catch(e){} }, 350*n); }
   window.addEventListener('error',function(e){ var t=e.target;
     if(t&&t!==window){
       var tag=String(t.tagName||'').toUpperCase();
@@ -5539,7 +5541,7 @@ function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))
 try{ if(!localStorage.getItem('tt3d-mig-hud1')){ if(!COARSE&&SET.pads==='on'){ SET.pads='auto'; saveSet(); } localStorage.setItem('tt3d-mig-hud1','1'); } }catch(e){}
 try{ if(!localStorage.getItem('tt3d-mig-tmbar1')){ if(SET.tmBar==='prac'){ SET.tmBar='all'; saveSet(); } localStorage.setItem('tt3d-mig-tmbar1','1'); } }catch(e){}
 SET.lang=LANG;
-const APP_VERSION='1.4.292';
+const APP_VERSION='1.4.293';
 // saves: settings, gear, story progress, best rally, tutorial flag (all localStorage 'tt3d-*'). A patch that changes
 // their shape adds a step here keyed on the version that wrote them; never drop or rename a key without migrating.
 (()=>{ let from=null; try{ from=localStorage.getItem('tt3d-ver'); localStorage.setItem('tt3d-ver',APP_VERSION); }catch(e){} })();
@@ -18358,7 +18360,7 @@ function renderMe(){
 // builds never load this (no OAuth redirects there). The publishable key below is public by design.
 const SUPA={url:'https://ooekmmxsdmofkupmrgyr.supabase.co',key:'sb_publishable_IPJ87BfTQ6OmyYvlPiWHBA_EstE0AI9',lib:'vendor/supabase-2.116.0.min.js'};
 const ACC_KEYS=['tt3d-story','tt3d-story-gear','tt3d-gear','tt3d-settings','tt3d-tut','tt3d-guide','tt3d-guideSeen','tt3d-best','tt3d-welcome','tt3d-rec','tt3d-prof','tt3d-ping','tt3d-prog','tt3d-tour','tt3d-season'];
-const ACC={on:false,sb:null,user:null,google:null,timer:0,quiet:false,pulled:null,err:''};
+const ACC={on:false,sb:null,user:null,google:null,timer:0,quiet:false,pulled:null,read:null,err:''};
 // 1.4.160: the portal this page runs on ('' = none): ?portal= wins (crazygames|poki|gd, anything else = none); otherwise the
 // portal's domain in the referrer, frame ancestors or host, never on our own site.
 function portalKind(){ if(portalKind.v!==undefined) return portalKind.v; let k='';
@@ -18380,7 +18382,7 @@ function accRender(){
     if(!ACC.err&&RK.uid&&ME.games>0) $('homeTier').innerHTML=`${tierBadge(ME.rating)}${Math.round(ME.rating)}점 · ${ME.wins}승 ${ME.losses}패`; else $('homeTier').textContent=ACC.err||'구글 계정 · 기록이 계정에 저장돼요'; }
   else { b.className='accbtn'; b.innerHTML=ICON_G+'<span></span>'; b.querySelector('span').textContent=ACC.google===false?'구글 로그인 준비 중':'구글로 로그인'; b.disabled=ACC.google===false;
     if(ACC.google!==false){ $('homeTier').textContent=trS('이 기기에 저장 중 · 로그인하면 어디서든 이어서'); b.classList.add('guest');   /* (patch_weak5) */
-      if(!accRender.told){ accRender.told=1; let seen=true; try{ seen=localStorage.getItem('tt3d-guest-told2')==='1'||!(typeof REC!=='undefined'&&REC.games>=1); if(!seen) localStorage.setItem('tt3d-guest-told2','1'); }catch(e){}
+      if(!accRender.told){ accRender.told=1; let seen=true; try{ seen=localStorage.getItem('tt3d-guest-told2')==='1'||!(typeof REC!=='undefined'&&REC.games>=1&&!REC.wins); if(!seen) localStorage.setItem('tt3d-guest-told2','1'); }catch(e){}
         if(!seen){ const tell=()=>{ const w=$('welcome'); if((w&&!w.hidden)||G.tut||(typeof MT!=='undefined'&&MT.on)||!document.body.classList.contains('home')) return setTimeout(tell,1500); toast2(trS('진행은 이 기기에 저장돼요. 구글로 로그인하면 다른 기기에서도 이어서 할 수 있어요.')); }; setTimeout(tell,1800); }   /* (patch_tutfit) not over the welcome dialog */ } } }
   if(!u&&ACC.google===false) b.classList.remove('guest');
 }
@@ -18415,11 +18417,15 @@ function accMerge(local,cloud){
   try{ const lw=accJ(local['tt3d-ping']), cw=accJ(cloud['tt3d-ping']), sy=walSync();   /* patch_cloudmerge */
     if(lw&&cw&&sy&&ACC.user&&sy.u===ACC.user.id&&(+lw.ts||0)>(+sy.ts||0)){
       if((+cw.ts||0)>(+sy.ts||0)&&sy.bal!=null) m['tt3d-ping']=JSON.stringify(walMerge(lw,cw,sy));   /* both changed: keep both */
-      else if((+lw.ts||0)>(+cw.ts||0)) m['tt3d-ping']=local['tt3d-ping']; } }catch(e){}
+      else if((+lw.ts||0)>(+cw.ts||0)) m['tt3d-ping']=local['tt3d-ping']; }
+    else if(lw&&cw&&!sy) m['tt3d-ping']=JSON.stringify(walGuest(lw,cw)); }catch(e){}   /* a guest signs in to an account that already has a save */
   return m;
 }
 function walSync(v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem('tt3d-ping-sync')||'null'); localStorage.setItem('tt3d-ping-sync',JSON.stringify(v)); }catch(e){ return null; } }
 function walSynced(save){ try{ const w=accJ(save&&save['tt3d-ping']); if(ACC.user&&w) walSync({u:ACC.user.id,ts:+w.ts||0,bal:Math.max(0,+w.bal||0)}); }catch(e){} }
+// what a guest won from boxes joins the account's collection; Ping and shards stay the account's own
+function walGuest(lw,cw){ const o=Object.assign({},cw), A=v=>Array.isArray(v)?v:[]; for(const k of ['ballOwn','limOwn','tpSeen','bxFoil']) o[k]=[...new Set([...A(cw[k]),...A(lw[k])])];
+  o.tp=Object.assign({},cw.tp); for(const [k,n] of Object.entries(lw.tp||{})) o.tp[k]=Math.max(+n||0,+o.tp[k]||0); return o; }
 // both wallets changed since the last sync: the later one is the base; Ping = local + cloud - Ping at the sync, items = both
 function walMerge(lw,cw,sy){ const L=(+lw.ts||0)>=(+cw.ts||0), b=L?lw:cw, o=Object.assign({},b);
   o.bal=Math.max(0,Math.round((+lw.bal||0)+(+cw.bal||0)-(+sy.bal||0)));
@@ -18458,6 +18464,7 @@ function wsStop(){ WS.on=false; WS.uid=null; WS.q=[]; WS.last=null; clearTimeout
 addEventListener('online',()=>{ if(WS.on) wsFlush(); });
 async function accPush(){
   clearTimeout(ACC.timer); ACC.timer=0; if(!ACC.user||!ACC.sb) return;
+  if(ACC.read!==ACC.user.id){ if(!ACC.pulled) await accPull(); else accSchedule(); return; }   // the account's save has not been read yet: writing now would replace it
   try{ const sy=walSync(), uid=ACC.user.id; if(!WS.on&&sy&&sy.u===uid&&sy.bal!=null){   /* patch_cloudmerge: never overwrite newer Ping */
     const {data}=await ACC.sb.from('tt_saves').select('save').eq('user_id',uid).maybeSingle(); if(!ACC.user||ACC.user.id!==uid) return;
     const cw=accJ(data&&data.save&&data.save['tt3d-ping']), lw=accJ(localStorage.getItem('tt3d-ping'));
@@ -18470,7 +18477,8 @@ function accSchedule(){ if(!ACC.user||ACC.quiet) return; clearTimeout(ACC.timer)
 async function accPull(){
   if(!ACC.user||ACC.pulled===ACC.user.id) return; ACC.pulled=ACC.user.id;
   const {data,error}=await ACC.sb.from('tt_saves').select('save').eq('user_id',ACC.user.id).maybeSingle();
-  if(error){ ACC.err='계정 기록을 불러오지 못했어요'; console.warn('[acc] load',error.message); accRender(); return; }
+  if(error){ ACC.pulled=null; ACC.err='계정 기록을 불러오지 못했어요'; console.warn('[acc] load',error.message); accRender(); return; }
+  if(!ACC.user||ACC.user.id!==ACC.pulled) return; ACC.read=ACC.user.id; ACC.err='';
   if(!data||!data.save){ await accPush(); return; }                 // first sign-in: this device's progress becomes the account's
   const local=accLocal(), m=accMerge(local,data.save); let changed=false;
   ACC.quiet=true; for(const k of ACC_KEYS){ if(m[k]!=null&&m[k]!==local[k]){ try{ localStorage.setItem(k,m[k]); changed=true; }catch(e){} } } ACC.quiet=false; walSynced(m);
@@ -18609,23 +18617,62 @@ async function accInit(){
   ACC.on=true; accRender(); rkProbe();
   // is Google sign-in switched on in the project? (otherwise the button says it is not ready yet, rather than failing)
   fetch(SUPA.url+'/auth/v1/settings',{headers:{apikey:SUPA.key}}).then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.external) ACC.google=!!j.external.google; if(!j||ACC.google===false) GUEST.keep(); accRender(); }).catch(()=>{ GUEST.keep(); accRender(); });
-  const setUser=sess=>{ const u=sess&&sess.user||null; const was=ACC.user&&ACC.user.id; if(u) GUEST.keep(); else if(!was&&ACC.google!==false) GUEST.start(); ACC.user=u; if(!u) ACC.pulled=null; accRender(); if(u&&u.id!==was){ setTimeout(()=>{ Promise.resolve(accPull()).catch(()=>{}).then(()=>wsStart(u.id)); },0); setTimeout(rkLoad,0); } if(!u&&was){ rkSignedOut(); wsStop(); } };
+  const setUser=sess=>{ const u=sess&&sess.user||null; const was=ACC.user&&ACC.user.id; if(u) GUEST.keep(); else if(!was&&ACC.google!==false) GUEST.start(); ACC.user=u; if(!u) ACC.pulled=ACC.read=null; accRender(); if(u&&u.id!==was){ setTimeout(()=>{ Promise.resolve(accPull()).catch(()=>{}).then(()=>{ saveAskDone(); wsStart(u.id); }); },0); setTimeout(rkLoad,0); } if(!u&&was){ rkSignedOut(); wsStop(); } };
   ACC.sb.auth.onAuthStateChange((ev,sess)=>setUser(sess));
   const {data}=await ACC.sb.auth.getSession(); setUser(data&&data.session);
   if(/[?&](code|error)=/.test(location.search)||/access_token=/.test(location.hash)) history.replaceState(null,'',location.pathname);
   try{ if(sessionStorage.getItem('tt3d-acc-push')){ sessionStorage.removeItem('tt3d-acc-push'); } }catch(e){}
 }
 { const set0=Storage.prototype.setItem; Storage.prototype.setItem=function(k,v){ set0.call(this,k,v); if(ACC.user&&!ACC.quiet&&ACC_KEYS.includes(k)) accSchedule(); }; }
-function accPushLeave(){ if(!ACC.timer||!ACC.user) return; let tok=''; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(/^sb-.*-auth-token$/.test(k)){ const j=JSON.parse(localStorage.getItem(k)||'null'); tok=j&&(j.access_token||(j.currentSession&&j.currentSession.access_token))||''; } } }catch(e){}
+function accPushLeave(){ if(!ACC.timer||!ACC.user||ACC.read!==ACC.user.id) return; let tok=''; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(/^sb-.*-auth-token$/.test(k)){ const j=JSON.parse(localStorage.getItem(k)||'null'); tok=j&&(j.access_token||(j.currentSession&&j.currentSession.access_token))||''; } } }catch(e){}
   const sv=accLocal(), body=JSON.stringify({user_id:ACC.user.id,save:sv,updated_at:new Date().toISOString()});
   if(!tok||body.length>60000){ accPush(); return; } clearTimeout(ACC.timer); ACC.timer=0;
   try{ fetch(SUPA.url+'/rest/v1/tt_saves?on_conflict=user_id',{method:'POST',keepalive:true,headers:{apikey:SUPA.key,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body}).then(r=>{ if(r.ok) walSynced(sv); }).catch(()=>{}); }catch(e){ accPush(); } }
 addEventListener('pagehide',accPushLeave); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') accPushLeave(); });
 $('accBtn').addEventListener('click',async e=>{ e.stopPropagation(); if(!ACC.sb) return;
-  if(ACC.user){ if(ACC.timer) await accPush(); const ok=!ACC.err; await ACC.sb.auth.signOut(); ACC.user=null; ACC.pulled=null; ACC.err=''; rkSignedOut();
+  if(ACC.user){ if(ACC.timer) await accPush(); const ok=!ACC.err; await ACC.sb.auth.signOut(); ACC.user=null; ACC.pulled=ACC.read=null; ACC.err=''; rkSignedOut();
     if(ok){ GUEST.drop(); try{ sessionStorage.removeItem('tt3d-acc-rl'); }catch(e){} location.reload(); } return; }
+  accSignIn(); });
+async function accSignIn(){
   const {error}=await ACC.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});   // always show Google's account picker: after logging out you can come back as someone else
-  if(error){ ACC.err=''; alertBox('구글 로그인을 시작하지 못했어요. 잠시 뒤 다시 해 주세요.'); console.warn('[acc]',error.message); } });
+  if(error){ ACC.err=''; alertBox('구글 로그인을 시작하지 못했어요. 잠시 뒤 다시 해 주세요.'); console.warn('[acc]',error.message); } return !error; }
+// ---- guests: offer to sign in when there is something worth keeping (first win, a good box). A browser on an iPhone may erase what
+// a site has saved after 7 days without a visit; once signed in, the record comes back from the account ----
+const SAVE_ASK_K='tt3d-saveask', SAVE_ASK_MAX=4;
+function eraseSoon(){ const u=navigator.userAgent, t=navigator.maxTouchPoints||0; if(navigator.standalone===true) return false;   // on the home screen the 7 days do not run out the same way
+  return /iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&(t>1||/Version\/[\d.]+ .*Safari/.test(u)); }
+const inAppView=()=>/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|\bLine\//i.test(navigator.userAgent);   // Google refuses to sign in inside these
+// what: the first win and every ten after it ('win'), or something epic or better from a box ('box'); rare = legendary or secret, asked even on the same day
+const SAVE_ASK={won:false,rare:false,t:0,back:null};
+function saveAskDue(kind,rare){ if(!ACC.on||ACC.user||ACC.google===false||inAppView()) return false;
+  const a=accJ(localStorage.getItem(SAVE_ASK_K))||{}; if((+a.n||0)>=SAVE_ASK_MAX) return false;
+  if(kind==='win'&&!(REC.wins>=1&&(!a.win||REC.wins>=a.win+10))) return false;
+  return !!rare||kind==='win'&&!a.win||Date.now()-(+a.t||0)>=864e5; }
+function saveAskOpen(kind){ const a=accJ(localStorage.getItem(SAVE_ASK_K))||{}; a.n=(+a.n||0)+1; a.t=Date.now(); if(kind==='win') a.win=REC.wins;
+  try{ localStorage.setItem(SAVE_ASK_K,JSON.stringify(a)); localStorage.setItem('tt3d-guest-told2','1'); }catch(e){}
+  $('saTitle').textContent=trS(kind==='box'?'이 아이템을 지켜 두세요':REC.wins>1?'기록을 지켜 두세요':'첫 승리를 지켜 두세요');
+  $('saText').textContent=trS(eraseSoon()?'7일 동안 들어오지 않으면 브라우저가 기록을 지울 수 있어요. 로그인해 두면 다시 불러올 수 있어요.':'지금은 이 브라우저에만 저장돼 있어요. 로그인해 두면 지워져도 다시 불러올 수 있어요.');
+  $('saIn').innerHTML=ICON_G+'<span></span>'; $('saIn').lastChild.textContent=trS('구글로 로그인'); $('saIn').disabled=false; $('saNo').textContent=trS('나중에');
+  SAVE_ASK.back=document.activeElement; $('saveAsk').hidden=false; $('saIn').focus(); }
+function saveAskClose(){ $('saveAsk').hidden=true; const b=SAVE_ASK.back; SAVE_ASK.back=null; if(b&&b.isConnected) try{ b.focus(); }catch(e){} }
+// on the main menu, once nothing else is being shown there
+function saveAskHome(){ clearTimeout(SAVE_ASK.t); if(!document.body.classList.contains('home')||!saveAskDue('win')) return;
+  if(HOME.screen!=='main'||G.tut||UNL.on||SK.on||MT.on||padDialog()){ SAVE_ASK.t=setTimeout(saveAskHome,1200); return; } saveAskOpen('win'); }
+// after the box is closed, so the reveal itself is left alone
+function saveAskBox(){ const w=SAVE_ASK.won, r=SAVE_ASK.rare; SAVE_ASK.won=SAVE_ASK.rare=false; if(w&&saveAskDue('box',r)) saveAskOpen('box'); }
+$('saNo').addEventListener('click',saveAskClose); $('saveAsk').addEventListener('click',e=>{ if(e.target===$('saveAsk')) saveAskClose(); });
+$('saIn').addEventListener('click',async()=>{ $('saIn').disabled=true; try{ sessionStorage.setItem('tt3d-saveask-go','1'); }catch(e){} let ok=false; try{ ok=await accSignIn(); }catch(e){}
+  if(!ok){ $('saIn').disabled=false; try{ sessionStorage.removeItem('tt3d-saveask-go'); }catch(e){} toast2(trS('구글 로그인을 시작하지 못했어요. 잠시 뒤 다시 해 주세요.')); } });
+addEventListener('pageshow',e=>{ if(e.persisted) $('saIn').disabled=false; });   // came back with the browser's back button
+addEventListener('keydown',e=>{ if($('saveAsk').hidden) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); saveAskClose(); }
+  else if(e.key==='Tab'){ e.preventDefault(); (document.activeElement===$('saIn')?$('saNo'):$('saIn')).focus(); } },true);
+// back from Google with the record safely in the account: say so once
+function saveAskDone(){ let go=false; try{ go=!!sessionStorage.getItem('tt3d-saveask-go'); }catch(e){} if(!go||ACC.err||!ACC.user) return;
+  const tell=()=>{ if(!document.body.classList.contains('home')||document.body.classList.contains('boot')) return setTimeout(tell,800); try{ sessionStorage.removeItem('tt3d-saveask-go'); }catch(e){} toast2(trS('기록을 계정에 저장했어요.')); }; setTimeout(tell,1500); }
+Object.assign(I18N.en.t,{"첫 승리를 지켜 두세요":"Keep your first win","기록을 지켜 두세요":"Keep your progress","이 아이템을 지켜 두세요":"Keep this item","7일 동안 들어오지 않으면 브라우저가 기록을 지울 수 있어요. 로그인해 두면 다시 불러올 수 있어요.":"Your browser may erase your progress after 7 days away. Sign in and you can always load it again.","지금은 이 브라우저에만 저장돼 있어요. 로그인해 두면 지워져도 다시 불러올 수 있어요.":"It is saved only in this browser. Sign in and you can load it again even if it gets erased.","기록을 계정에 저장했어요.":"Your progress is saved to your account."});
+Object.assign(I18N.ja.t,{"첫 승리를 지켜 두세요":"初勝利を残しておこう","기록을 지켜 두세요":"記録を残しておこう","이 아이템을 지켜 두세요":"このアイテムを残しておこう","7일 동안 들어오지 않으면 브라우저가 기록을 지울 수 있어요. 로그인해 두면 다시 불러올 수 있어요.":"7日間遊ばないと、ブラウザが記録を消すことがあります。ログインしておけば、また読み込めます。","지금은 이 브라우저에만 저장돼 있어요. 로그인해 두면 지워져도 다시 불러올 수 있어요.":"今はこのブラウザにだけ保存されています。ログインしておけば、消えてもまた読み込めます。","기록을 계정에 저장했어요.":"記録をアカウントに保存しました。"});
+Object.assign(I18N.zh.t,{"첫 승리를 지켜 두세요":"保住你的首胜","기록을 지켜 두세요":"保住你的记录","이 아이템을 지켜 두세요":"保住这件物品","7일 동안 들어오지 않으면 브라우저가 기록을 지울 수 있어요. 로그인해 두면 다시 불러올 수 있어요.":"超过7天没有进入，浏览器可能会清除记录。登录后随时可以重新载入。","지금은 이 브라우저에만 저장돼 있어요. 로그인해 두면 지워져도 다시 불러올 수 있어요.":"目前只保存在这个浏览器里。登录后即使被清除也能重新载入。","기록을 계정에 저장했어요.":"记录已保存到账号。"});
+Object.assign(I18N.zht.t,{"첫 승리를 지켜 두세요":"保住你的首勝","기록을 지켜 두세요":"保住你的紀錄","이 아이템을 지켜 두세요":"保住這件物品","7일 동안 들어오지 않으면 브라우저가 기록을 지울 수 있어요. 로그인해 두면 다시 불러올 수 있어요.":"超過7天沒有進入，瀏覽器可能會清除紀錄。登入後隨時可以重新載入。","지금은 이 브라우저에만 저장돼 있어요. 로그인해 두면 지워져도 다시 불러올 수 있어요.":"目前只儲存在這個瀏覽器裡。登入後即使被清除也能重新載入。","기록을 계정에 저장했어요.":"紀錄已儲存到帳號。"});
 function alertBox(t){ const h=$('homeTier'); if(h) h.textContent=t; }
 accInit();
 // 1.4.184: online modes are always shown as modes; when the server is not reachable the click says so (no "coming soon")
@@ -21362,6 +21409,7 @@ function tpBoxStageClose(){
   TPBX.open=false; TPBX.skip=null; TPBX.cascading=false; TPBX.mode='idle'; TPBX.parts=[]; TPBX.rings=[];
   if(TPBX.el){ TPBX.el.hidden=true; TPBX.el.className='tpbx'; }
   try{ csRender(); }catch(e){}
+  try{ saveAskBox(); }catch(e){ console.warn(e); }
 }
 function tpBoxFlash(col,strong){
   if(!TPBX.el) return;
@@ -21695,7 +21743,8 @@ function mbRoll(count){ tpSync(); const n=count===5?5:1, free=mbFree(); let paid
     picks.push({it,rar,isNew,scrap:dup?BX_DUP[rar]:0,foil}); }
   W.bxPity={m:pity}; walSave();
   if(paid) try{ wsOp('spend',{p_reason:'tpbox:m x'+n,p_amt:paid}); }catch(e){}   // a box is not in the server's price list (a 'buy' is refused and the Ping comes back), so it is paid like a tour retry
-  try{ updPing&&updPing(); }catch(e){} pingUI(); return {n,usedFree:paid?0:n,paid,picks}; }
+  try{ updPing&&updPing(); }catch(e){} pingUI(); for(const p of picks) if(!p.scrap){ if(mbHi(p.rar)) SAVE_ASK.won=SAVE_ASK.rare=true; else if(p.rar==='epic') SAVE_ASK.won=true; }
+  return {n,usedFree:paid?0:n,paid,picks}; }
 function mbSwap(key){ tpSync(); const it=mbOf(key); if(!it||mbOwned(it)||bxScrap()<BX_SWAP[it.rar]) return null; const isNew=!mbSeen(it);
   W.scrap=bxScrap()-BX_SWAP[it.rar]; mbAdd(it); walSave(); return {n:1,paid:0,usedFree:0,swap:true,picks:[{it,rar:it.rar,isNew,scrap:0,foil:false}]}; }
 // a run of the challenge that was here before (1.4.287 to 1.4.290) and was left open: its prize is handed over
@@ -26196,7 +26245,7 @@ function openHome(screen){
   try{ ADS.gameplay(false); }catch(e){} try{ metaHome(); setTimeout(loginOffer,900); tourMenuSub(); }catch(e){}
   renderMe(); renderGearSummary(); try{ recHome(); clearTimeout(AFX.t); AFX.t=setTimeout(achRevealMaybe,650); }catch(e){} $('homeBest').textContent=G.best?`최고 랠리 ${G.best}번`:'';
   showScreen(screen||'main');
-  try{ mtourMaybe(); }catch(e){}
+  try{ mtourMaybe(); }catch(e){} SAVE_ASK.t=setTimeout(saveAskHome,1600);
 }
 function closeHome(){ document.body.classList.remove('home'); requestAnimationFrame(hudVars); $('home').hidden=true; $('demoTag').hidden=true; }
 // ---------- canvas menu (first screen). The menu is drawn here, on a canvas; the old markup stays hidden and serves only as the
@@ -26457,7 +26506,7 @@ const CUI=(()=>{
   cv.addEventListener('wheel',e=>{ if(maxScroll){ scroll+=e.deltaY; dirty=true; e.preventDefault(); } },{passive:false});
   // keyboard: arrows or Tab move the ring, Enter or Space presses. Only while nothing else (a dialog) has the focus.
   window.addEventListener('keydown',e=>{ if(!on||!hits.length) return; const a=document.activeElement; if(a&&a!==document.body&&a!==cv) return;
-    if([...document.querySelectorAll('#welcome,#settings,#gear,#recs,#guide,#profEd,#fbDlg,#keysDlg,#rank,#boot,#techDlg,#cshop,#loginFx')].some(shown)) return;
+    if([...document.querySelectorAll('#welcome,#settings,#gear,#recs,#guide,#profEd,#fbDlg,#keysDlg,#rank,#boot,#techDlg,#cshop,#loginFx,#saveAsk')].some(shown)) return;
     const step=e.key==='Tab'?(e.shiftKey?-1:1):e.key==='ArrowDown'||e.key==='ArrowRight'?1:e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:0;
     if(step){ e.preventDefault(); focus=focus<0?(step>0?0:hits.length-1):(focus+step+hits.length)%hits.length; const h=hits[focus]; if(maxScroll){ if(h.y<0) scroll+=h.y-10; else if(h.y+h.h>H) scroll+=h.y+h.h-H+10; } dirty=true; }
     else if((e.key==='Enter'||e.key===' ')&&focus>=0&&hits[focus]){ e.preventDefault(); press(hits[focus].el); } });
@@ -30304,6 +30353,15 @@ html:root body #gear#gear .gnote{
   html:root body #menu.isover .rping{display:block} html:root body #menu.isover .rping span{display:block;text-align:left;font-size:10px;line-height:1.3}
   html:root body #menu.isover .rlv{gap:6px} html:root body #menu.isover .xpnum,html:root body #menu.isover .xpnum *{font-size:10px!important;white-space:nowrap}
 }</style><style id="result-card">
+/* guests: the offer to sign in, over the menu or the shop */
+html:root body #saveAsk{z-index:2147483000}
+html:root body #saveAsk .gearcard{width:min(360px,100%);max-width:360px;display:flex;flex-direction:column;align-items:stretch;text-align:center;padding:24px 22px 12px;box-sizing:border-box;overflow-y:auto}
+#saveAsk h2{margin:0;font-family:var(--hd);font-weight:400;font-size:24px;line-height:1.25;color:#fff}
+#saveAsk p{margin:10px 0 18px;font-size:15px;line-height:1.55;color:#c9d2ec;word-break:keep-all}
+html:lang(ja) #saveAsk p,html:lang(zh) #saveAsk p{word-break:normal}
+#saveAsk .accbtn{justify-content:center;min-height:48px;font-size:16px;font-weight:700}
+#saveAsk .accbtn svg{width:18px;height:18px}
+#saNo{font:inherit;font-size:15px;min-height:44px;margin-top:4px;border:0;background:none;color:#aab3cf;cursor:pointer}
 /* the result card says one thing at a time: who won, one highlight, what you earned, the nearest goal. The rest is behind "자세히". */
 html:root body #menu.isover{align-items:center!important}
 html:root body #menu.isover>.card{width:min(440px,100%)!important;max-width:440px!important}
