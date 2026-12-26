@@ -45,7 +45,7 @@ test('gear that is not owned comes off, and merging two saves keeps the winnings
 test('the star heats up in a rally, bursts on its owner\'s point and leaves an ordinary ball alone', async () => {
   const r = await g.run(() => {
     W.ballOwn = ['lx-nova']; GEAR[0].ball = 'lx-nova'; __begin({ mode: 'cpu', lv: 1 }); const first = ball.material.__sec || null, server = G.server; let hot = 0, bursts = 0, bad = 0, plain = 0;
-    for (let i = 0; i < 400 && (hot < .5 || !bursts); i++) { bad += __play(.25, () => SECX.boom.visible); hot = Math.max(hot, SECX.H.value); if (SECX.boom.visible) { bursts++; if (ball.material.__sec !== 'nova') bad++; } if (!ball.material.__sec) plain++; }
+    for (let i = 0; i < 400 && (hot < .5 || !bursts); i++) { bad += __play(.25, () => SECX.boom.visible); hot = Math.max(hot, SECX.H.value); if (SECX.boom.visible) { bursts++; if (ball.material.__sec !== 'nova') bad++; bad += __play(1.3); } if (!ball.material.__sec) plain++; }
     return { ok: hot >= .5 && bursts > 0 && plain > 0, first: server === 0 ? first === 'nova' : first === null, bad };
   });
   assert.deepEqual(r, { ok: true, first: true, bad: 0 }); assert.deepEqual(g.errors, []);
