@@ -21007,7 +21007,7 @@ const TP_BOX_PRICE=220, TP_BOX_PRICE5=1000;
 const BALL_BOX_PRICE=280, BALL_BOX_PRICE5=1250;
 const TP_BOX_ODDS_E=[['common',.50,'일반','#9fb0cf'],['rare',.30,'희귀','#5ba4ff'],['epic',.14,'에픽','#c084fc'],['leg',.06,'전설','#e6cc86']];
 const TP_BOX_ODDS_G=[['common',.55,'일반','#9fb0cf'],['rare',.32,'희귀','#5ba4ff'],['epic',.13,'에픽','#c084fc']];
-const TP_BOX_ODDS_B=[['common',.46,'일반','#9fb0cf'],['rare',.32,'희귀','#5ba4ff'],['epic',.15,'에픽','#c084fc'],['leg',.07,'전설','#e6cc86']];
+const TP_BOX_ODDS_B=[['common',.47,'일반','#9fb0cf'],['rare',.34,'희귀','#5ba4ff'],['epic',.16,'에픽','#c084fc'],['leg',.03,'전설','#e6cc86']];
 const tpBoxOdds=k=>k==='b'?TP_BOX_ODDS_B:k==='e'?TP_BOX_ODDS_E:TP_BOX_ODDS_G;
 const tpBoxPrice=(k,n)=>k==='b'?(n===5?BALL_BOX_PRICE5:BALL_BOX_PRICE):(n===5?TP_BOX_PRICE5:TP_BOX_PRICE);
 const TP_BOX_RAR_INFO=Object.fromEntries(TP_BOX_ODDS_E.map(([k,p,l,c])=>[k,{p,l,c}]));
@@ -21016,7 +21016,7 @@ const TP_SCRAP_VAL={common:8,rare:20,epic:55,leg:150};
 const BL_SCRAP_VAL={common:25,rare:60,epic:150,leg:400};
 const BX_CRAFT_COST={common:90,rare:220,epic:550,leg:1400};
 const BX_UP_NEXT={common:'rare',rare:'epic',epic:'leg'};
-const BX_PITY_EPIC=10, BX_PITY_LEG=25;
+const BX_PITY_EPIC=10, BX_PITY_LEG={e:25,b:40};   // a legendary for certain at this many boxes (grip tapes have none)
 // Only major milestone achievements (plus the 2 tape weekly challenges) grant free Mystery Box tickets
 const ACH_BOX_REWARD={
   amateur:{e:1,g:1}, first_nat:{e:1}, nat_8:{g:1}, nat_12:{e:1,g:1,b:1}, chall_done:{e:2,g:2,b:2},
@@ -21042,7 +21042,7 @@ function bxPityNextText(k){
   const cur=bxPityOf(k);
   const toE=BX_PITY_EPIC-(cur%BX_PITY_EPIC);
   if(k==='g') return rkFmt('에픽 확정까지 {a}회',{a:toE});
-  const toL=Math.max(1,BX_PITY_LEG-cur);
+  const toL=Math.max(1,BX_PITY_LEG[k]-cur);
   return toL<=toE?rkFmt('전설 확정까지 {a}회',{a:toL}):rkFmt('에픽+ {a}회 · 전설 {b}회',{a:toE,b:toL});
 }
 function bxBoxTitle(k){ return k==='b'?'공 스킨 미스터리 박스':k==='e'?'엣지 테이프 미스터리 박스':'그립 테이프 미스터리 박스'; }
@@ -21280,7 +21280,7 @@ function tpBoxRoll(k,count){
   for(let i=0;i<n;i++){
     const nextPity=Math.max(0,Math.floor(+W.bxPity[k]||0))+1;
     let rar='common';
-    if(k!=='g'&&nextPity>=BX_PITY_LEG){
+    if(k!=='g'&&nextPity>=BX_PITY_LEG[k]){
       rar='leg';
     } else {
       const r=Math.random(); let acc=0;
@@ -21392,7 +21392,7 @@ function tpBoxShopHtml(){
     const oddsLine=[...odds].reverse().map(([rk,p,l,c])=>`<span style="--rc:${c}">${trS(l)} <b>${Math.round(p*100)}%</b></span>`).join('<i class="tpbsep" aria-hidden="true">·</i>');
     const can1=free>=1||W.bal>=TP_BOX_PRICE, can5=free>=5||W.bal>=TP_BOX_PRICE5;
     const open=CS.tpPool===k;
-    const pityMax=isE?BX_PITY_LEG:BX_PITY_EPIC, pityPct=Math.min(100,Math.round(bxPityOf(k)/pityMax*100));
+    const pityMax=isE?BX_PITY_LEG.e:BX_PITY_EPIC, pityPct=Math.min(100,Math.round(bxPityOf(k)/pityMax*100));
     let poolHtml='';
     if(open){
       const byRar=['leg','epic','rare','common'].map(rk=>{
@@ -21442,7 +21442,7 @@ function ballBoxShopHtml(){
   const odds=tpBoxOdds('b'), oddsMap=Object.fromEntries(odds.map(([rk,p,l,c])=>[rk,{p,l,c}]));
   const oddsLine=[...odds].reverse().map(([rk,p,l,c])=>`<span style="--rc:${c}">${trS(l)} <b>${Math.round(p*100)}%</b></span>`).join('<i class="tpbsep" aria-hidden="true">·</i>');
   const can1=free>=1||W.bal>=BALL_BOX_PRICE, can5=free>=5||W.bal>=BALL_BOX_PRICE5;
-  const pityPct=Math.min(100,Math.round(bxPityOf('b')/BX_PITY_LEG*100));
+  const pityPct=Math.min(100,Math.round(bxPityOf('b')/BX_PITY_LEG.b*100));
   const open=CS.tpPool==='b';
   let poolHtml='';
   if(open){

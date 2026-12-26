@@ -50,3 +50,12 @@ test('the star heats up in a rally, bursts on its owner\'s point and leaves an o
   });
   assert.deepEqual(r, { ok: true, first: true, bad: 0 }); assert.deepEqual(g.errors, []);
 });
+
+test('a ball box gives a legendary about once in 23, and always by the 40th', async () => {
+  const r = await g.run(() => {
+    const save = walSave; walSave = () => {}; let n = 0, leg = 0, gap = 0, max = 0; W.bxPity = { e: 0, g: 0, b: 0 };
+    try { for (; n < 40000; n++) { W.bal = 9999; gap++; if (tpBoxRoll('b', 1).picks[0].rar === 'leg') { leg++; max = Math.max(max, gap); gap = 0; } } } finally { walSave = save; }
+    return { every: n / leg, max, sum: TP_BOX_ODDS_B.reduce((a, x) => a + x[1], 0) };
+  });
+  assert.ok(r.every > 21.5 && r.every < 25.5, String(r.every)); assert.equal(r.max, 40); assert.ok(Math.abs(r.sum - 1) < 1e-9);
+});
