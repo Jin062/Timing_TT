@@ -65,6 +65,47 @@ test('the star heats up in a rally, bursts on its owner\'s point and leaves an o
   assert.deepEqual(r, { ok: true, first: true, bad: 0 }); assert.deepEqual(g.errors, []);
 });
 
+test('a secret stays ??? in the shop and in the reel until it is won', async () => {
+  const r = await g.run(async () => {
+    W.bal = 5000; W.ballOwn = []; W.limOwn = []; W.scrap = 9000; W.bxPity = { m: 0 }; W.ballBox = 0; W.tpBox = { e: 0, g: 0 }; GEAR[0].ball = 'orange'; openShop(); const names = mbPool().filter(x => x.rar === 'sec').map(mbName), shown = () => names.filter(n => document.getElementById('csList').textContent.includes(n) || document.getElementById('csDetail').textContent.includes(n));
+    const out = {}; for (const c of ['rec', 'mbox', 'swap', 'trail', 'hfx']) { CS.cat = c; csRender(); const e = document.querySelector('[data-mb="b:lx-nova"]'); if (e) e.click(); out[c] = shown().length; } const worn = GEAR[0].ball; CS.cat = 'mbox';
+    __luck(.0001, () => tpBoxOpenUI(1)); await new Promise(z => setTimeout(z, 1500)); const reel = document.querySelector('.tpbx-rcard.win .tpbx-rnm').textContent; tpBoxStageClose(); csRender(); const after = shown(); closeShop(false); return { out, worn, reel, after };
+  });
+  assert.deepEqual(r, { out: { rec: 0, mbox: 0, swap: 0, trail: 0, hfx: 0 }, worn: 'orange', reel: '???', after: ['초신성'] });
+});
+
+test('five boxes run the reel too, and it stops on the best of the five', async () => {
+  const r = await g.run(async () => {
+    W.bal = 5000; W.bxPity = { m: 37 }; W.ballBox = 0; W.tpBox = { e: 0, g: 0 }; openShop(); tpBoxOpenUI(5); const res = TPBX.res, rank = ['common', 'rare', 'epic', 'leg', 'sec'], top = Math.max(...res.picks.map(p => rank.indexOf(p.rar)));
+    for (let i = 0; i < 40 && !document.querySelector('.tpbx-rcard.win'); i++) await new Promise(z => setTimeout(z, 100)); const win = document.querySelector('.tpbx-rcard.win').className; document.querySelector('#tpbxSkip').click(); for (let i = 0; i < 60 && !TPBX.flipped.every(Boolean); i++) await new Promise(z => setTimeout(z, 100));
+    const o = { best: win.includes('r-' + rank[top]), high: top >= 3, cards: document.querySelectorAll('.tpbx-pack.open').length }; tpBoxStageClose(); closeShop(false); return o;
+  });
+  assert.deepEqual(r, { best: true, high: true, cards: 5 });
+});
+
+test('the ring of a ball lies on the line of the ball, in the shop and in flight', async () => {
+  const r = await g.run(() => {
+    const Y = o => new THREE.Vector3(0, 1, 0).applyQuaternion(o.quaternion), out = { shop: 1, flight: 1, axis: 1, seen: 0 };
+    openShop(); CS.cat = 'mbox'; csRender(); mbTry(mbOf('b:bx-blackhole')); for (let i = 0; i < 30; i++) { PV.spin = i; pvFrame(performance.now() + i * 16); out.shop = Math.min(out.shop, Y(PV.ball).dot(Y(PV.ballFx.root))); } csPreview(null); closeShop(false);
+    W.ballOwn = ['bx-blackhole']; GEAR[0].ball = 'bx-blackhole'; __begin({ mode: 'cpu', lv: 1 }); GEAR[1].ball = 'bx-blackhole'; let n = 0, was = null; for (let i = 0; i < 60 * 40 && out.seen < 200; i++) { __play(1 / 60); if (G.phase !== 'flight' || !G.spinAxis || ballSkin !== 'bx-blackhole') { n = 0; continue; } if (was !== G.path) { was = G.path; n = 0; } if (++n < 20) continue; out.seen++; out.flight = Math.min(out.flight, Y(ball).dot(Y(BFX.rig.root))); if ((G.spinRate || 0) > .1) out.axis = Math.min(out.axis, Math.abs(Y(ball).dot(G.spinAxis.clone().normalize()))); }
+    return out;
+  });
+  assert.ok(r.seen > 50 && r.shop > .9999 && r.flight > .9999 && r.axis > .98, JSON.stringify(r));
+});
+
+test('a trail stays short, and is gone once the other player has hit the ball', async () => {
+  const r = await g.run(() => {
+    const out = {}; let t = now() + 5;
+    for (const id of ['v-fire-blue', 'v-bolt-black', 'r-comet']) {
+      if (TFX_M) TFX_M.clear(); G.trailPts.length = 0; const fly = (style, n) => { for (let i = 0; i < n; i++) { t += 1 / 60; const p = new THREE.Vector3(0, 1, t * 5 % 100); ball.position.copy(p); G.trailPts.push(p); trailFx(style, 0xff6a3d, t, true); } };
+      fly(id, 60); const H = TFX_M.H, shown = TFX_M.rib.visible, long = H[H.length - 1].t - H[0].t; fly('basic', 40);
+      out[id] = [shown, long < .27, TFX_M.rib.visible, TFX_M.live];
+    }
+    G.trailPts.length = 0; __begin({ mode: 'cpu', lv: 1 }); let most = 0, seen = 0; for (let i = 0; i < 60 * 40 && seen < 60; i++) { __play(1 / 60); const q = G.trailPts; if (G.phase === 'flight' && q.length > 3 && q[1].at) seen++, most = Math.max(most, q[q.length - 1].at - q[1].at); } out.plain = most > .1 && most <= .24 ? 'short' : [most, seen]; return out;
+  });
+  assert.deepEqual(r, { 'v-fire-blue': [true, true, false, 0], 'v-bolt-black': [true, true, false, 0], 'r-comet': [true, true, false, 0], plain: 'short' });
+});
+
 test('one tab: open, exchange and wear; the reel shows what was already saved', async () => {
   const r = await g.run(async () => {
     W.bal = 5000; W.limOwn = []; W.ballOwn = []; W.tp = {}; W.tpSeen = []; W.scrap = 1500; W.bxPity = { m: 0 }; W.ballBox = 0; W.tpBox = { e: 0, g: 0 }; GEAR[0].ball = 'orange'; openShop(); const q = x => document.querySelector(x), sfx = tpBoxSfx, heard = []; tpBoxSfx = k => heard.push(k);
@@ -74,5 +115,5 @@ test('one tab: open, exchange and wear; the reel shows what was already saved', 
     const got = [W.limOwn.slice(), W.scrap]; tpBoxStageClose(); CS.cat = 'hfx'; csRender(); const colors = document.querySelectorAll('[data-mb]').length; tpBoxSfx = sfx; closeShop(false);
     return { gone: ['lim', 'ball', 'tape'].some(k => tabs.includes(k)), views, saved, win, worn, all: all === mbPool().length, trails, dear, got, colors, ticks: heard.includes('tick') };
   });
-  assert.deepEqual(r, { gone: false, views: ['mbox', 'swap', 'ball'], saved: ['lx-nova'], win: '초신성', worn: 'lx-nova', all: true, trails: 10, dear: true, got: [['trail:v-fire-black'], 100], colors: 10, ticks: true }); assert.deepEqual(g.errors, []);
+  assert.deepEqual(r, { gone: false, views: ['mbox', 'swap'], saved: ['lx-nova'], win: '???', worn: 'lx-nova', all: true, trails: 10, dear: true, got: [['trail:v-fire-black'], 100], colors: 10, ticks: true }); assert.deepEqual(g.errors, []);
 });
