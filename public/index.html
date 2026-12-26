@@ -17195,7 +17195,7 @@ function flowDraw(pop,broke){
   const b=$('flowBadge'), st=$('stage'); if(!b||!st) return;
   const live=flowOn()&&G.phase!=='menu'&&G.phase!=='over', n=live?flowNow():0, k=flowTier(n);
   st.classList.remove('flow1','flow2','flow3'); if(k&&SET.fx!==false) st.classList.add('flow'+k);
-  if(n>=2){ clearTimeout(flowDraw.t); b.className='flowb t'+k; b.innerHTML='<b>FLOW</b><i>×'+n+'</i>'; b.hidden=false; if(pop){ void b.offsetWidth; b.classList.add('fpop'); } b.classList.toggle('mark',!!pop&&(n%5===0||k>flowTier(n-1))); }   // in a rally only these marks show
+  if(n>=2){ clearTimeout(flowDraw.t); b.className='flowb t'+k; b.innerHTML='<b>FLOW</b><i>×'+n+'</i>'; b.hidden=false; if(pop){ void b.offsetWidth; b.classList.add('fpop'); } }
   else if(broke&&live){ clearTimeout(flowDraw.t); b.hidden=false; void b.offsetWidth; b.className='flowb broke'; flowDraw.t=setTimeout(()=>{ b.hidden=true; b.className='flowb'; },750); }
   else if(!b.classList.contains('broke')||!live) b.hidden=true;
 }
@@ -17236,11 +17236,7 @@ function shotMeter(side,path){
   if(G.stat){ G.stat.topK=Math.max(G.stat.topK||0,r.kmh); G.stat.topR=Math.max(G.stat.topR||0,r.rpm); }
   if(typeof recShot==='function') recShot(r);
   if(G.mode==='2p'||!SET.pops) return;
-  if(!G.rallyShot||r.kmh>G.rallyShot.kmh) G.rallyShot=r; }
-// the reading waits for the end of the rally, and shows my fastest ball of it
-function shotMeterShow(){
-  const r=G.rallyShot; G.rallyShot=null; const el=$('shotMeter'); if(!r||!el||G.phase!=='fail') return;
-  el.innerHTML=`<span>${trS('가장 빠른 공')}</span><b>${r.kmh.toFixed(1)}</b> km/h<i>·</i><b>${r.rpm.toLocaleString()}</b> rpm`;
+  const el=$('shotMeter'); if(!el) return; el.innerHTML=`<b>${r.kmh.toFixed(1)}</b> km/h<i>·</i><b>${r.rpm.toLocaleString()}</b> rpm`;
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); el.hidden=false; }
 // Pressure: a badge over the table while a game point, a match point or deuce is on, and a red edge on the screen when
 // the match itself hangs on the point (a match point, or deuce in the deciding game). A short low drum when it starts.
@@ -19132,12 +19128,8 @@ Object.assign(I18N.zht.t,{"초대 링크 보내기":"傳送邀請連結","친구
 const pops=[];
 function popup(side,text,color,y){
   if(!SET.pops||G.mode==='demo') return;
-  // during a rally one message a player: a routine PERFECT gives way to a named shot, and a newer message takes the place of the last
-  const rank=/^(PERFECT|GREAT|FLOW)$/.test(text)?0:/BREAK!/.test(text)?2:1;
-  if(!y&&G._hudRally){ if(pops.some(p=>p.side===side&&!p.y&&p.rank>rank&&now()-p.t<.7)) return;
-    for(let i=pops.length-1;i>=0;i--) if(pops[i].side===side&&!pops[i].y){ pops[i].el.remove(); pops.splice(i,1); } }
   const el=document.createElement('div'); el.className='pop'; el.textContent=text; el.style.color=color; $('pops').appendChild(el);
-  if(y){ el.classList.add('shout'); } pops.push({el,side,t:now(),y,rank}); if(pops.length>6) pops.shift().el.remove();
+  if(y){ el.classList.add('shout'); } pops.push({el,side,t:now(),y}); if(pops.length>6) pops.shift().el.remove();
 }
 function updateServePads(){document.querySelectorAll('.pad.knuckle,.pad.pos').forEach(b=>b.classList.toggle('serveonly',!(G.phase==='serveWait'&&+(b.dataset.side||0)===G.server&&!isCPU(G.server))));
   const bt=$('svMot'); if(!bt) return; const human=G.phase==='serveWait'&&!isCPU(G.server)&&svFree()&&G.mode!=='demo'&&(G.server===0||G.mode==='2p');
@@ -19595,7 +19587,7 @@ function tickAt(t){
 
   // sync subtle live-rally HUD quiet state only on phase changes
   { const ir=(G.phase==='flight'||G.phase==='toss')&&G.mode!=='demo'&&!G.tut;
-    if(G._hudRally!==ir){ G._hudRally=ir; document.body.classList.toggle('in-rally',ir); if(!ir) shotMeterShow(); } }
+    if(G._hudRally!==ir){ G._hudRally=ir; document.body.classList.toggle('in-rally',ir); } }
   // ball position
   let bp=null;
   if(G.phase==='serveWait'){ const pl=players[G.server]; pl.ballInHand=null; bp=(pl.palmBall||pl.palm).clone(); }
@@ -30491,27 +30483,5 @@ html:root body #menu.isover.plain.more #menuText{display:none!important}   /* th
   html:root body:not(.home):not(.boot) .pads.touch .pserve .pad{min-height:40px;font-size:12px}
   html body:not(.tutmode) #tmBar,html body:not(.tutmode):has(#tactHud:not([hidden])) #tmBar{left:calc(var(--pl-l) + 118px)}
 }
-</style>
-<style id="calmCss">
-/* a rally shows the ball, its ring, the score and the two balance bars; the tools, readings and explanations wait for the end of the point */
-.shotmeter span{margin-right:7px;opacity:.8}
-html:root body:not(.home):not(.boot).in-rally .cuebar{opacity:0}
-html:root body:not(.home):not(.boot).in-rally .cuebar:is(:hover,:has(:focus-visible)){opacity:1}
-html:root body:not(.home):not(.boot).in-rally :is(#muteBtn,#fsBtn){opacity:0;transition:opacity .22s}
-html:root body:not(.home):not(.boot).in-rally .hdr-r:hover :is(#muteBtn,#fsBtn){opacity:1}
-html:root body.in-rally .condchip,html:root body.in-rally .shotmeter{opacity:0;animation:none;transition:opacity .22s}
-html:root body.in-rally .flowb:not(.mark):not(.broke){opacity:0;transition:opacity .35s .7s}
-@media not all and (pointer:coarse) and (orientation:landscape) and (max-height:500px){
-html:root body.in-rally .tacthud{background:none;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-html:root body.in-rally .tact-bar{background:rgba(8,12,24,.62)}
-html:root body.in-rally .tact-side:not(.low):not(.crit):not(.brk) .tact-lbl,html:root body.in-rally .tact-side .tact-lbl span,html:root body.in-rally .tact-od:not(.ready) .tod-top,html:root body.in-rally .todq{opacity:0}
-html:root body.in-rally .tact-od:not(.ready){background:none;border-color:transparent} html:root body.in-rally .todq{pointer-events:none}
-}
-@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){html:root body.in-rally .tact-side:not(.low):not(.crit):not(.brk) .tact-lbl b,html:root body.in-rally .todq{opacity:0;pointer-events:none}}
-html:root body.in-rally .tact-lbl b{text-shadow:0 1px 3px #000}
-html:root body.in-rally #tmBar{background:none;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none} html:root body.in-rally #tmBar .tmends{opacity:0} html:root body.in-rally #tmBar .tmlbl{text-shadow:0 1px 4px rgba(0,0,0,.95),0 0 2px #000}
-html:root body.in-rally #tmBar .tmtrack{box-shadow:0 0 0 1px rgba(6,9,18,.5)}
-html:root body:not(.home):not(.boot).in-rally #pads .pad.serveonly{opacity:0!important;pointer-events:none}
-@media (pointer:coarse){html:root body:not(.home):not(.boot).in-rally :is(.cuebar,#muteBtn,#fsBtn){pointer-events:none}html:root body:not(.home):not(.boot).in-rally .cuebar:is(:hover,:has(:focus-visible)),html:root body:not(.home):not(.boot).in-rally .hdr-r:hover :is(#muteBtn,#fsBtn){opacity:0}}
 </style>
 </body></html>
