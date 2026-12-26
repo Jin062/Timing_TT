@@ -30684,5 +30684,20 @@ html:root body #menu.isover.plain.more #menuText{display:none!important}   /* th
   html body.tutmode #tmBar{left:calc(var(--pl-l) + 240px);width:min(200px,calc(100vw - 480px))}
 }
 @media (pointer:coarse) and (orientation:landscape) and (max-height:500px) and (min-width:540px) and (max-width:639px){html body #tmBar .tmends{display:none}}
+/* phones: smaller match buttons, so more of the court shows; upright the serve-only button sits beside the two strokes */
+@media (pointer:coarse) and (orientation:portrait) and (max-width:560px){
+  html:root body:not(.home):not(.boot) .pads.touch .pshot{grid-template-columns:repeat(3,clamp(78px,23vw,92px))}
+  html:root body:not(.home):not(.boot) .pads.touch .pshot .pad{min-height:46px;font-size:13px}
+  html:root body:not(.home):not(.boot) .pads.touch .pshot .pad.knuckle{order:-1}
+  html:root body:not(.home):not(.boot) .pads.touch .pserve .pad.focus{width:112px}
+  html:root body:not(.home):not(.boot) .pads.touch .pserve .pad.pos{width:48px}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px) and (min-width:540px){
+  html:root body:not(.home):not(.boot) .pads.touch .pshot{grid-template-columns:repeat(2,clamp(78px,10vw,88px))}
+  html:root body:not(.home):not(.boot) .pads.touch .pshot .pad{min-height:52px;font-size:13px}
+  html:root body:not(.home):not(.boot):not(.tutmode) .pads.touch .pserve{grid-template-columns:108px}
+  html:root body:not(.home):not(.boot) .pads.touch .pserve .pad{min-height:40px;font-size:12px}
+  html body:not(.tutmode) #tmBar,html body:not(.tutmode):has(#tactHud:not([hidden])) #tmBar{left:calc(var(--pl-l) + 118px)}
+}
 </style>
 </body></html>
