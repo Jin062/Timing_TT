@@ -3351,7 +3351,7 @@ SOFTWARE.</pre>
         <h3>효과음</h3>
         <p>라켓과 테이블 타구음 일부는 Pixabay의 "ping pong sample"(freesound_community)에서, 대회장 박수 소리는 Pixabay의 "applause"(383901)에서 잘라 썼어요. Pixabay Content License. 나머지 효과음은 게임 안에서 직접 합성해요.</p>
         <p>관중 소리는 Freesound의 CC0 녹음이에요: SpliceSound, eguobyte, Adam_N, phmiller42, jayfrosting, jentlemen, FoolBoyMedia, Sandermotions.</p>
-        <p>박스 슬롯 소리는 CC0 음원을 섞어 만들었어요: Kenney, OpenGameArt, Freesound, SFX Kit by Wyzowl. 뚜껑과 결과 소리는 Google Gemini로 만들었어요.</p>
+        <p>박스 슬롯 소리는 CC0 음원을 섞어 만들었어요: Kenney, OpenGameArt, Freesound, SFX Kit by Wyzowl.</p>
       </section>
     </div>
 
@@ -3888,7 +3888,7 @@ Object.assign(I18N.en.t,{
 // ---- English: overrides and patterns ({n} = a value, translated in turn) ----
 Object.assign(I18N.en.t,{
 // limit challenge (한계 도전) and its prizes
-'박스 슬롯 소리는 CC0 음원을 섞어 만들었어요: Kenney, OpenGameArt, Freesound, SFX Kit by Wyzowl. 뚜껑과 결과 소리는 Google Gemini로 만들었어요.':'The box reel sound is mixed from CC0 sounds: Kenney, OpenGameArt, Freesound, SFX Kit by Wyzowl. The lid and reveal sounds were made with Google Gemini.','한계 도전에서 얻는 색':'Colors from the Limit Challenge','멈출까, 더 갈까? 끝까지 가면 시크릿이 나와요.':'Stop, or go on? Go all the way for a secret.','공 박스':'Ball Box','테이프 박스':'Tape Box','시크릿까지 노리기':'Go for the secret','40번째 전설 확정':'Sure legendary by the 40th','엣지 · 그립':'Edge · Grip','도전 중':'In progress','이번 성공 확률 {a}':'Chance this time: {a}','다시 도전':'Try again','실패':'Miss','이미 있어서 조각 {a}개로 받았어요.':'Already owned, so you got {a} fragments.',
+'박스 슬롯 소리는 CC0 음원을 섞어 만들었어요: Kenney, OpenGameArt, Freesound, SFX Kit by Wyzowl.':'The box reel sound is mixed from CC0 sounds: Kenney, OpenGameArt, Freesound, SFX Kit by Wyzowl.','한계 도전에서 얻는 색':'Colors from the Limit Challenge','멈출까, 더 갈까? 끝까지 가면 시크릿이 나와요.':'Stop, or go on? Go all the way for a secret.','공 박스':'Ball Box','테이프 박스':'Tape Box','시크릿까지 노리기':'Go for the secret','40번째 전설 확정':'Sure legendary by the 40th','엣지 · 그립':'Edge · Grip','도전 중':'In progress','이번 성공 확률 {a}':'Chance this time: {a}','다시 도전':'Try again','실패':'Miss','이미 있어서 조각 {a}개로 받았어요.':'Already owned, so you got {a} fragments.',
 '한계 도전':'Limit Challenge','시크릿':'Secret','초신성':'Supernova','나전칠기':'Mother-of-pearl','화이트 오팔':'White Opal','비단잉어':'Koi',
 '청염':'Blue Flame','도깨비불':'Ghost Fire','자염':'Violet Flame','흑염':'Black Flame','오로라 불꽃':'Aurora Flame','청뢰':'Blue Bolt','녹뢰':'Green Bolt','자뢰':'Violet Bolt','흑뢰':'Black Bolt','오로라 번개':'Aurora Bolt',
 '푸른 불길 한 줄기만 남아요.':'Leaves a single streak of blue flame.','초록 도깨비불이 꼬리를 물어요.':'Green ghost fire chases the ball.','보랏빛 불길이 타올라요.':'Burns violet.','검은 불길 끝이 붉게 타요.':'Black flame with a burning red edge.','색이 불길을 따라 흘러요.':'Colors flow along the flame.',
@@ -21540,24 +21540,87 @@ function tpForgeBarHtml(){
 // ---- Mystery Box Theater Stage: heartbeat crate charge, tension roulette (1x), interactive pack flips (5x) ----
 const TPBX={el:null,cv:null,ctx:null,raf:0,timers:[],parts:[],rings:[],mode:'idle',rc:'#ffb84d',phase:0,skip:null,res:null,flipped:null,open:false,rot:0,nbuf:null,nctx:null,lastTickAt:0};
 const TPBX_RANK={common:0,rare:1,epic:2,leg:3};
-// box sounds (see the credits): one file made by tools/boxsound/make.py. A marker click near its start tells
+// the reel's ticks (CC0, see the credits): one file made by tools/boxsound/make.py. A marker click near its start tells
 // where the decoder really put it, so the ticks stay in step. at: [start after the marker, length] in seconds
-const BXS={buf:null,loading:false,zero:0,last:-1,at:{tick0:[0.3,0.36],tick1:[0.78,0.36],tick2:[1.26,0.36],tick3:[1.74,0.36],tick4:[2.22,0.36],tick5:[2.7,0.36],tick6:[3.18,0.36],tick7:[3.66,0.36],open:[4.14,0.98],lid:[5.24,0.56],common:[5.92,1.05],rare:[7.09,1.632],epic:[8.8422,1.78],leg:[10.7422,1.78],sec:[12.6422,2.376],miss:[15.1383,0.706]}};
+const BXS={buf:null,loading:false,zero:0,last:-1,at:{tick0:[0.3,0.36],tick1:[0.78,0.36],tick2:[1.26,0.36],tick3:[1.74,0.36],tick4:[2.22,0.36],tick5:[2.7,0.36],tick6:[3.18,0.36],tick7:[3.66,0.36]}};
 function bxsLoad(){ if(BXS.buf||BXS.loading||typeof ac==='undefined'||!ac) return; BXS.loading=true;
-  fetch('audio/box.mp3?v=4').then(r=>{ if(!r.ok) throw new Error('box '+r.status); return r.arrayBuffer(); }).then(b=>new Promise((ok,no)=>{ const q=ac.decodeAudioData(b,ok,no); if(q&&q.catch) q.catch(no); }))
+  fetch('audio/box.mp3?v=5').then(r=>{ if(!r.ok) throw new Error('box '+r.status); return r.arrayBuffer(); }).then(b=>new Promise((ok,no)=>{ const q=ac.decodeAudioData(b,ok,no); if(q&&q.catch) q.catch(no); }))
     .then(b=>{ const d=b.getChannelData(0), n=Math.min(d.length,b.sampleRate*.45); let i=0; while(i<n&&Math.abs(d[i])<.4) i++; BXS.zero=(i<n?i/b.sampleRate:.2)-.002; BXS.buf=b; }).catch(()=>{ BXS.loading=false; }); }
 function bxsPlay(name,vol,rate){ const c=BXS.at[name], src=ac.createBufferSource(), g=ac.createGain(); src.buffer=BXS.buf; src.playbackRate.value=rate||1; g.gain.value=vol; src.connect(g); g.connect((typeof AU!=='undefined'&&AU&&(AU.master||AU.bus))||ac.destination); src.start(ac.currentTime+.002,Math.max(0,BXS.zero+c[0]),c[1]); }
+function tpBoxNoiseBuf(ctx){
+  if(TPBX.nbuf&&TPBX.nctx===ctx) return TPBX.nbuf;
+  const len=Math.floor(ctx.sampleRate*0.35), buf=ctx.createBuffer(1,len,ctx.sampleRate), ch=buf.getChannelData(0);
+  for(let i=0;i<len;i++) ch[i]=Math.random()*2-1;
+  TPBX.nbuf=buf; TPBX.nctx=ctx;
+  return buf;
+}
 function tpBoxSfx(kind,arg){
   try{
     if(typeof SET!=='undefined'&&SET.sound===false) return;
     if(typeof sAudio==='function') sAudio();
-    if(typeof ac==='undefined'||!ac) return;
-    if(ac.state!=='running'&&ac.resume) try{ ac.resume().catch(()=>{}); }catch(e){}
-    if(!BXS.buf){ bxsLoad(); return; }
-    if(kind==='tick'){ let k; do k=Math.random()*8|0; while(k===BXS.last); BXS.last=k; bxsPlay('tick'+k,.5,.99+Math.random()*.02); }
-    else if(kind==='thump') bxsPlay('lid',.6+.1*(+arg||0),1+.06*(+arg||0));
-    else if(kind==='burst'||kind==='flip') bxsPlay(BXS.at[arg]&&/^(rare|epic|leg|sec)$/.test(arg)?arg:'common',kind==='flip'?.55:.8);
-    else if(BXS.at[kind]) bxsPlay(kind,.8);
+    const ctx=(typeof ac!=='undefined'&&ac)||(typeof AU!=='undefined'&&AU&&AU.ctx);
+    if(!ctx) return;
+    if(ctx.state!=='running'&&ctx.resume) try{ ctx.resume().catch(()=>{}); }catch(e){}
+    if(kind==='tick'){ if(!BXS.buf){ bxsLoad(); return; } let k; do k=Math.random()*8|0; while(k===BXS.last); BXS.last=k; bxsPlay('tick'+k,.5,.99+Math.random()*.02); return; }   // the reel: recorded pawl clicks
+    const dst=(typeof AU!=='undefined'&&AU&&(AU.master||AU.bus))||ctx.destination;
+    const t=ctx.currentTime+0.002;
+    const nbuf=(typeof AU!=='undefined'&&AU&&AU.noise)||tpBoxNoiseBuf(ctx);
+    const tone=(type,f0,f1,dur,vol,del,atk)=>{
+      const t0=t+(del||0), o=ctx.createOscillator(), g=ctx.createGain();
+      o.type=type; o.frequency.setValueAtTime(f0,t0);
+      if(f1&&f1!==f0) o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t0+dur);
+      g.gain.setValueAtTime(0.0001,t0);
+      g.gain.linearRampToValueAtTime(vol,t0+(atk!=null?atk:Math.min(.012,dur*.25)));
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+      o.connect(g); g.connect(dst); o.start(t0); o.stop(t0+dur+.02);
+    };
+    const noise=(fType,freq,q,dur,vol,del,fEnd)=>{
+      const t0=t+(del||0), src=ctx.createBufferSource(), flt=ctx.createBiquadFilter(), g=ctx.createGain();
+      src.buffer=nbuf;
+      flt.type=fType; flt.frequency.setValueAtTime(freq,t0);
+      if(fEnd&&fEnd!==freq) flt.frequency.exponentialRampToValueAtTime(Math.max(40,fEnd),t0+dur);
+      if(q!=null) flt.Q.setValueAtTime(q,t0);
+      g.gain.setValueAtTime(0.0001,t0);
+      g.gain.linearRampToValueAtTime(vol,t0+Math.min(0.0018,dur*0.18));
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+      src.connect(flt); flt.connect(g); g.connect(dst);
+      src.start(t0,Math.random()*Math.max(0.01,(nbuf.duration||0.3)-dur-0.02),dur+0.02);
+    };
+    if(kind==='thump'){
+      const lv=Math.min(3,Math.max(0,+arg||0));
+      // Heavy damped hardcase lock pulse + crisp latch snap
+      tone('sine',94+lv*14,38,0.18,0.28+lv*0.04,0,0.004);
+      noise('bandpass',1850+lv*220,2.2,0.016,0.18+lv*0.03,0.002);
+      tone('triangle',240+lv*70,95,0.05,0.10+lv*0.02,0.006,0.002);
+    } else if(kind==='open'){
+      // Metallic hardcase double-latch clack + sliding lid whoosh into reel spin
+      noise('bandpass',2550,2.4,0.020,0.34,0);
+      tone('triangle',1480,920,0.032,0.11,0,0.001);
+      noise('bandpass',3850,3.0,0.014,0.22,0.052);
+      tone('sine',148,54,0.13,0.26,0.058,0.003);
+      noise('lowpass',560,0.9,0.075,0.22,0.06);
+      noise('bandpass',920,1.6,0.19,0.18,0.09,2650);
+    } else if(kind==='burst'||kind==='flip'){
+      const r=arg||'common';
+      if(r==='leg'||r==='sec'){
+        tone('sine',108,36,0.38,0.36,0,0.004);
+        noise('bandpass',3400,1.4,0.12,0.18,0,6200);
+        [[523.25,0],[659.25,.05],[783.99,.10],[1046.5,.16],[1318.5,.22],[1567.98,.29]].forEach(([f,d],i)=>{
+          tone('triangle',f,f*1.004,0.56-i*0.03,0.16,d);
+          tone('sine',f*2,f*2,0.36,0.06,d+0.02);
+        });
+      } else if(r==='epic'){
+        tone('sine',126,46,0.26,0.28,0,0.004);
+        noise('bandpass',2800,1.6,0.08,0.14,0,4600);
+        [[440,0],[554.37,.055],[659.25,.11],[880,.17],[1108.73,.23]].forEach(([f,d])=>tone('triangle',f,f,0.40,0.14,d));
+      } else if(r==='rare'){
+        tone('sine',140,68,0.15,0.17,0,0.003);
+        [[587.33,0],[739.99,.065],[880,.13]].forEach(([f,d])=>tone('triangle',f,f,0.30,0.12,d));
+      } else {
+        tone('sine',160,82,0.11,0.14,0,0.003);
+        [[523.25,0],[659.25,.06]].forEach(([f,d])=>tone('sine',f,f,0.22,0.10,d));
+      }
+    }
   }catch(e){}
 }
 function tpBoxClearTimers(){ TPBX.timers.forEach(id=>clearTimeout(id)); TPBX.timers=[]; }
@@ -22005,13 +22068,14 @@ function tpBoxOpenUI(k,n){
   const crate=$('tpbxCrate');
   if(res.picks.length===1){
     TPBX.skip=()=>tpBoxShowSingleReveal(res);
-    // the lid sound grinds first and gives at .46 s, when the crate pops
-    tpBoxLater(()=>{ tpBoxSfx('open'); crate&&crate.classList.add('beat1'); },calm?20:130); tpBoxLater(()=>crate&&crate.classList.add('beat2'),calm?120:380);
+    tpBoxLater(()=>{ tpBoxSfx('thump',0); crate&&crate.classList.add('beat1'); },calm?40:120);
+    tpBoxLater(()=>{ tpBoxSfx('thump',2); crate&&crate.classList.add('beat2'); },calm?120:380);
     tpBoxLater(()=>{
+      tpBoxSfx('open');
       crate&&crate.classList.add('pop');
       tpBoxBurst(window.innerWidth/2,window.innerHeight*0.46,TPBX.rc,28,false);
     },calm?200:590);
-    tpBoxLater(()=>tpBoxStartReel(res),calm?280:1140);
+    tpBoxLater(()=>tpBoxStartReel(res),calm?280:780);
   } else {
     TPBX.skip=()=>tpBoxShowMultiPacks(res,false);
     // Escalating rarity-tier heartbeat charge up to the highest rarity hidden in the 5-pull!
@@ -22031,7 +22095,7 @@ function tpBoxOpenUI(k,n){
     });
     const popAt=80+ladder.length*stepMs+(calm?60:140);
     tpBoxLater(()=>{
-      tpBoxSfx('lid');
+      tpBoxSfx('open');
       if(crate) crate.classList.add('pop');
       tpBoxFlash(bestRi.c,best.rar==='leg');
       tpBoxBurst(window.innerWidth/2,window.innerHeight*0.46,bestRi.c,best.rar==='leg'?72:40,bestRank>=2);
@@ -22118,8 +22182,8 @@ function limPress(go){ if(LIM.busy) return; try{ sAudio(); }catch(e){} const s=l
   $('tpbxMeta').textContent=rkFmt('이번 성공 확률 {a}',{a:limPct(LIM_P[out.i])}); TPBX.mode='charge'; TPBX.bestRar='common'; TPBX.rc='#ff8fdc'; TPBX.el.style.setProperty('--rc',TPBX.rc); TPBX.skip=show;
   if(from){ limReel(out,calm,show); return; }
   $('tpbxMain').innerHTML=limTint(tpBoxCrateStageHtml('l')); const crate=$('tpbxCrate');
-  tpBoxLater(()=>{ tpBoxSfx('open'); crate.classList.add('beat1'); },calm?20:130); tpBoxLater(()=>crate.classList.add('beat2'),calm?120:380);
-  tpBoxLater(()=>{ crate.classList.add('pop'); tpBoxBurst(innerWidth/2,innerHeight*.46,TPBX.rc,28,false); },calm?200:590); tpBoxLater(()=>limReel(out,calm,show),calm?280:1140); }
+  tpBoxLater(()=>{ tpBoxSfx('thump',0); crate.classList.add('beat1'); },calm?40:120); tpBoxLater(()=>{ tpBoxSfx('thump',2); crate.classList.add('beat2'); },calm?120:380);
+  tpBoxLater(()=>{ tpBoxSfx('open'); crate.classList.add('pop'); tpBoxBurst(innerWidth/2,innerHeight*.46,TPBX.rc,28,false); },calm?200:590); tpBoxLater(()=>limReel(out,calm,show),calm?280:780); }
 function limReel(out,calm,show){ const i=out.i, rar=LIM_RAR[i], info=limInfo(rar), pool=i?limPool(out.tg,rar):[], WIN=30+i*3, N=WIN+7, STEP=150, W0=140, won=out.k!=='miss';
   const card=(hit,it,win)=>hit?`<div class="tpbx-rcard${rar==='leg'||rar==='epic'?' r-'+rar:''}${win?' win':''}" style="--rc:${info.c}"><span class="tpbx-rbar"></span><div class="tpbx-rimg${out.tg==='ball'?' ball':''}">${it?`<img src="${limImg(it)}" alt="">`:'<b class="limsh">◆</b>'}</div><span class="tpbx-rnm">${it?limName(it):rkFmt('조각 {a}개',{a:LIM_SCRAP})}</span><em class="tpbx-rrar">${i?trS(info.l):trS('첫 단계')}</em></div>`
     :`<div class="tpbx-rcard limno${win?' win':''}" style="--rc:#6b7690"><span class="tpbx-rbar"></span><div class="tpbx-rimg">${LIM_X}</div><span class="tpbx-rnm">${trS('실패')}</span><em class="tpbx-rrar">${rkFmt('조각 {a}개',{a:LIM_MISS})}</em></div>`;
@@ -22133,7 +22197,7 @@ function limReel(out,calm,show){ const i=out.i, rar=LIM_RAR[i], info=limInfo(rar
   TPBX.reelRaf=requestAnimationFrame(step); }
 function limReveal(out){ tpBoxClearTimers(); if(TPBX.reelRaf){ cancelAnimationFrame(TPBX.reelRaf); TPBX.reelRaf=0; } LIM.busy=false; LIM.seen=''; TPBX.skip=null; TPBX.mode='reveal'; const el=TPBX.el, s=limRun(), it=out.it, miss=out.k==='miss', top=out.k==='top', info=miss?{l:'',c:'#7b86a3'}:limInfo(it?it.rar:''), col=info.c, big=!!it&&it.rar!=='rare';
   TPBX.rc=col; TPBX.bestRar=!it?'common':it.rar==='sec'?'leg':it.rar; el.style.setProperty('--rc',col); el.classList.remove('shake'); if(big||miss&&out.lost){ void el.offsetWidth; el.classList.add('shake'); }
-  if(miss) tpBoxSfx('miss'); else { tpBoxFlash(col,top||!!it&&it.rar==='leg'); tpBoxBurst(innerWidth/2,innerHeight*.46,col,top?130:it?(it.rar==='leg'?90:it.rar==='epic'?60:36):18,big); tpBoxSfx('burst',it?it.rar:'common'); }
+  if(!miss){ tpBoxFlash(col,top||!!it&&it.rar==='leg'); tpBoxBurst(innerWidth/2,innerHeight*.46,col,top?130:it?(it.rar==='leg'?90:it.rar==='epic'?60:36):18,big); tpBoxSfx('burst',it?it.rar:'common'); }
   const pic=miss?out.lost:it, sub=miss?(out.lost?rkFmt('걸려 있던 것을 잃었어요: {a}.',{a:limName(out.lost)})+' ':'')+rkFmt('조각 {a}개를 받았어요.',{a:out.scrap}):top?(out.dup?rkFmt('이미 있어서 조각 {a}개로 받았어요.',{a:out.scrap}):trS('받았어요')):rkFmt('지금 멈추면 받아요. 더 가다가 실패하면 잃고 조각 {a}개만 남아요.',{a:LIM_MISS});
   $('tpbxMain').innerHTML=`<div class="limrev">${limPips(miss?0:out.i+1,miss?-1:out.i)}<div class="tpbx-hero${it&&it.rar==='leg'?' r-leg':''}${miss?' limlost':''}" style="--rc:${col}"><div class="tpbx-hcard" id="tpbxHCard"><div class="tpbx-sheen"></div><div class="tpbx-hrar"><b>${miss?trS('실패'):top?trS('시크릿 성공!'):it?trS(info.l):trS('첫 단계')}</b></div><div class="tpbx-hvis${pic&&pic.t==='b'?' ball':''}">${pic?`<img src="${limImg(pic)}" alt="">`:(miss?LIM_X:'<b class="limsh">◆</b>')}</div><h2 class="tpbx-hname">${pic?limName(pic):rkFmt('조각 {a}개',{a:miss?LIM_MISS:LIM_SCRAP})}</h2><p class="tpbx-hsub">${sub}</p></div></div></div>`;
   tpBoxBindTilt($('tpbxHCard')); $('tpbxSkip').textContent=trS('닫기'); limStageTop();

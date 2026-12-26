@@ -1,5 +1,4 @@
-"""Builds public/audio/box.mp3, the sounds of opening a box. The reel ticks are mixed from CC0 recordings; the lid and
-the reveals are cut from gemini-case.m4a, which Gemini Omni 1.2 Flash made around those ticks.
+"""Builds public/audio/box.mp3, the ticks of the box reel, from CC0 recordings.
 
   npm pack game-sound-effects@0.2.6   (Kenney, OpenGameArt, Freesound; CC0)   -> <src>/gse
   npm pack @fastmotion/sfx@0.7.0      (SFX Kit by Wyzowl; CC0)                -> <src>/fm
@@ -91,28 +90,6 @@ for k in range(8):
     x = cue(.36, [(fade(pitch(latch, 2 + p), .02), 0, .28), (pitch(s1, 1 + p), .028, .9), (fade(pitch(latch, p), .04), .029, .6), (ring(4320 * v, .075, .16), .040, 1.), (ring(2710 * v, .03, .12), .030, 1.),
                   (fade(pitch(s2, p), .03), .075, .95, .2), (fade(pitch(s2, -5 + p), .03), .165, .75, -.2), (fade(pitch(s1, -6 + p), .03), .255, .55, .1)], .07, BOOTH)
     C[f'tick{k}'] = level(tone5(x, (-46, -34, -9, -1.5, -8)), .55)
-# the lid and the reveals, at the level they had against the ticks in Gemini's mix
-import os
-G = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gemini-case.m4a'), '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).T.astype(float) * .875
-def clip(a, b, semi=0, short=None, gain=1.):  # one piece: shifted, shortened, with soft ends
-    x = np.stack([pitch(c[int(a * SR):int(b * SR)], semi) for c in G]) * gain; n = x.shape[1]
-    if short: x = x * np.exp(-6.9 * np.maximum(0, np.arange(n) / SR - .15) / short); x = x[:, :min(n, int((short + .15) * SR))]
-    e = min(int(.12 * SR), x.shape[1] // 4); x[:, :88] *= np.linspace(0, 1, 88); x[:, -e:] *= np.linspace(1, 0, e); return x
-def stack(*xs):
-    y = np.zeros((2, max(x.shape[1] for x in xs)))
-    for x in xs: y[:, :x.shape[1]] += x
-    return y
-def cap(x, peak=.97): m = np.abs(x).max(); return x if m <= peak else np.tanh(x / peak) / np.tanh(m / peak) * peak
-C['open'] = clip(2.02, 3.0); C['lid'] = clip(2.44, 3.0)
-def loud(x, peak, mid=.5):                  # nearly all of it is under 150 Hz: drive it, and add its overtones so small speakers play it too
-    x = x / np.abs(x).max(); body = np.tanh(2.6 * x) / np.tanh(2.6); d = 5 * x + .6 * np.abs(x)
-    over = np.stack([band(np.tanh(c) - np.tanh(.35 * c), 220, 2600) for c in d]); over *= mid / np.abs(over).max()
-    y = body + over; e = min(int(.1 * SR), y.shape[1] // 4); y[:, :88] *= np.linspace(0, 1, 88); y[:, -e:] *= np.linspace(1, 0, e); return y / np.abs(y).max() * peak
-C['common'] = loud(clip(8.22, 10, 3, .9), .62); C['rare'] = loud(clip(8.22, 10, 1.5, 1.5), .74); C['epic'] = loud(clip(8.22, 10, 0, 2.4), .85)
-C['leg'] = loud(clip(8.22, 10), .95, .6)
-C['sec'] = loud(stack(clip(8.22, 10), clip(8.22, 10, -5, None, .8)), .98, .75)
-C['miss'] = loud(stack(clip(2.44, 3.0, -4, None, 4.), clip(8.22, 10, -3, .45, .55)), .7, .3)
-
 gap, at, t = .12, {}, .5
 mark = np.zeros((2, int(.5 * SR))); mark[:, int(.2 * SR):int(.2 * SR) + 40] = .95
 buf = [mark]
