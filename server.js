@@ -14,7 +14,7 @@ app.use(
   express.static(publicDir, {
     setHeaders(res, filePath) {
       const rel = path.relative(publicDir, filePath).replace(/\\/g, '/');
-      if (rel === 'index.html' || rel === 'version.json') {
+      if (rel === 'index.html' || rel === 'version.json' || rel === 'sw.js') {
         res.setHeader('Cache-Control', 'no-cache');
       } else if (rel.startsWith('vendor/')) {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');

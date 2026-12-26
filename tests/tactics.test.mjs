@@ -44,9 +44,9 @@ export function calcBalanceDelta({
   if (thirdBall) dmg += 10;
   if (lpRev) dmg += 12;
   if (courseHit) dmg += 18;
-  if (overdrive) dmg += 34;
+  if (overdrive) dmg += 46;
   if (smash) dmg += 28;
-  return clamp(dmg, 4, 85);
+  return clamp(dmg, 4, 95);
 }
 
 export function calcOverdriveGain({ perfect = false, courseHit = false, thirdBall = false, broke = false, counter = false }) {
@@ -86,7 +86,7 @@ test('calcBalanceDelta rewards wide pulls, course hits, and overdrive shots with
   const odCrush = calcBalanceDelta({ dist: 0.9, perfect: true, courseHit: true, overdrive: true });
   assert.ok(wideCourse > plain * 3);
   assert.ok(odCrush > wideCourse);
-  assert.ok(odCrush <= 85);
+  assert.ok(odCrush <= 95);
 });
 
 test('calcOverdriveGain and calcStyleBonusPing stay balanced and capped', () => {
@@ -95,3 +95,35 @@ test('calcOverdriveGain and calcStyleBonusPing stay balanced and capped', () => 
   assert.equal(calcStyleBonusPing({ courseHits: 4, breaks: 2, odWins: 1 }), 30);
   assert.equal(calcStyleBonusPing({ courseHits: 50, breaks: 20, odWins: 10 }), 80);
 });
+
+test('Overdrive and Balance wire real 3D motion, floor auras, golden comet trail, audio, and CPU penalties', async () => {
+  const fs = await import('node:fs');
+  const html = fs.readFileSync('public/index.html', 'utf8');
+
+  // Character motions
+  assert.ok(html.includes('this._balStumT'), 'balance break stumble animation hook');
+  assert.ok(html.includes('this._balLow'), 'low-balance fatigue sway hook');
+  assert.ok(html.includes('this._odSwingT'), 'overdrive explosive swing motion hook');
+  assert.ok(html.includes('this._clutchT'), 'clutch super-save lunge motion hook');
+
+  // 3D court rings + golden aura + screen vignettes
+  assert.ok(html.includes('const odAuraG='), 'Overdrive MAX golden floor aura');
+  assert.ok(html.includes('const balRingG='), 'Per-player low/break floor ring');
+  assert.ok(html.includes('id="odVignette"'), 'OD screen edge vignette');
+  assert.ok(html.includes('id="saveVignette"'), 'Super Save screen edge vignette');
+  assert.ok(html.includes('id="brkVignette"'), 'Guard Break screen edge vignette');
+
+  // Audio synthesis cues
+  for (const cue of ["type==='odReady'", "type==='odFire'", "type==='guardBreak'", "type==='clutchSave'"]) {
+    assert.ok(html.includes(cue), `missing audio cue ${cue}`);
+  }
+
+  // Gameplay payoff: golden comet ball aura/trail + CPU reply penalty for OD & low balance
+  assert.ok(html.includes('scalePath(path,.82)'), 'OD shot speeds up flight significantly (0.82x)');
+  assert.ok(html.includes('if(o.overdrive) drain+=46;'), 'OD shot deals heavy 46 guard drain');
+  assert.ok(html.includes('const odFly=(G.phase===\'flight\'||G.phase===\'contact\')&&!!(G.inInfo&&G.inInfo.overdrive);'), 'OD golden ball aura override');
+  assert.ok(html.includes('const odTrail=(G.phase===\'flight\'||G.phase===\'contact\')&&!!(G.inInfo&&G.inInfo.overdrive);'), 'OD golden ball trail override');
+  assert.ok(html.includes('if(i.overdrive&&!P.demo) p=clamp(p-.18,.22,.92);'), 'OD lowers CPU return rate');
+  assert.ok(html.includes('if(tactOn()&&G.bal&&G.bal[G.receiver]<45&&!P.demo)'), 'low balance weakens CPU return rate');
+});
+
