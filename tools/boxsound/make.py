@@ -69,28 +69,49 @@ def swell(hz, sec, soft=1100):              # chord run backwards into the hit
     for h in hz: x = note(h, 1.6, soft)[:n]; y[:len(x)] += x
     return fftconvolve(y, HALL[0])[:n][::-1] * np.linspace(0, 1, n) ** 1.5
 
+def tone5(x, want):                         # shift the balance of five broad bands (dB of the whole) towards `want`
+    edges = (30, 150, 600, 2500, 8000, 18000); f = np.fft.rfftfreq(x.shape[1], 1 / SR); X = np.fft.rfft(x, axis=1); P = (np.abs(X) ** 2).sum(0); g = np.zeros(5)
+    for k in range(5): m = (f >= edges[k]) & (f < edges[k + 1]); g[k] = np.clip(want[k] - 10 * np.log10(P[m].sum() / P.sum() + 1e-12), -24, 18)
+    mid = np.log([67, 300, 1225, 4470, 12000]); X *= 10 ** (np.interp(np.log(np.maximum(f, 1)), mid, g) / 20); y = np.fft.irfft(X, x.shape[1], axis=1)
+    n = int(.004 * SR); y[:, :n] *= np.linspace(0, 1, n); return y
+def level(x, peak): x = np.tanh(x / np.abs(x).max() * 1.6); return x / np.abs(x).max() * peak
+def hold(x, sec, shape):                    # give a rumble its own outline: [(time, level), ...]
+    x = np.resize(x, int(sec * SR)); t, v = zip(*shape); return x / np.sqrt((x ** 2).mean()) * .3 * np.interp(np.arange(len(x)) / SR, t, v)
+wood, wood2, soft = load('impact-sounds/impactWood_heavy_001.mp3'), load('impact-sounds/impactWood_heavy_003.mp3'), load('impact-sounds/impactSoft_heavy_002.mp3')
+rumble, storm, air = load('booms-and-bass/bass-rumble-medium.flac'), load('opengameart/thunder-1.mp3'), load('whooshes/whoosh-slow-hard.flac')
+chain, creak, small = trim(load('opengameart/chain-2.mp3')), trim(load('rpg-audio/creak2.mp3')), trim(load('opengameart/typewriter-3.mp3'))
+
 C = {}
-C['latch1'] = cue(.55, [(latch, 0, .9, -.35), (band(mclick, 500), .012, .35, -.35), (fade(plate2, .12), .004, .4, -.3), (thud, .004, .35)], .10, BOOTH)
-C['latch2'] = cue(.60, [(pitch(latch, -2), 0, .9, .35), (pitch(reload3, -1), .014, .6, .35), (fade(plate, .14), .006, .5, .3), (thud, .006, .5)], .12, BOOTH)
-C['open'] = cue(1.9, [(bolt[:int(.4 * SR)], 0, .45), (pitch(unlock, -3), .02, .6), (fade(pitch(plate, -4), .5), .27, .9, -.2), (fade(pitch(metalH, -5), .6), .275, .8, .2), (thud, .27, .7), (deep, .275, .25),
-                      (band(whoosh, 250, 5200), .20, .42), (band(slide, 200), .30, .4), (fade(pitch(steel, 3), 1.), .28, .3)], .32, HALL, wetlo=250)
-# the reel: a dry, short pawl. Eight takes, so no two neighbours are the same recording
-sw = [trim(load(f'ui-audio/switch{k}.mp3')) for k in (28, 8, 26, 9)]; lf = trim(load('interface/click-latch-firm.flac')); rk = trim(load('interface/click-rocker-firm.flac')); stop = trim(load('time/time-stopwatch.flac'))[:int(.03 * SR)]
+# the case drops in, knocks twice and settles
+C['drop'] = level(tone5(cue(1.7, [(thud, 0, .8), (wood, 0, .6), (fade(chain, .5), .0, .3, .2), (deep, .40, 1.3), (fade(pitch(plate, -5), .35), .40, 1.1, -.2), (wood2, .405, 1.1), (fade(pitch(metalH, -6), .5), .41, .7, .2), (soft, .85, .8), (pitch(wood, -3), .85, .5), (fade(chain, .3), .86, .16, -.2), (hold(storm, 1.5, [(0, .6), (.45, 1), (.9, .5), (1.5, 0)]), .02, .8)], .30, HALL), (-1.5, -11, -11, -12, -20)), .85)
+# a key going in and turning: low friction with small dry clicks on top
+C['key'] = level(tone5(cue(.95, [(hold(rumble, .8, [(0, 0), (.25, 1), (.5, .7), (.8, 0)]), 0, 1.), (small[:int(.2 * SR)], .06, .5), (pitch(latch, 3), .30, .6, .2), (fade(reload3, .05), .52, .8, .2), (pitch(mclick, 2), .56, .5, .2)], .10, BOOTH), (-3, -14, -12, -8, -14)), .42)
+C['latch1'] = level(tone5(cue(.6, [(thud, .004, .9), (latch, 0, .9, -.3), (fade(plate2, .12), .004, .5, -.3), (wood2, .01, .5)], .14, BOOTH), (-3.5, -8, -10, -7.5, -13)), .62)
+C['latch2'] = level(tone5(cue(.6, [(thud, .004, 1.), (pitch(latch, -2), 0, .9, .3), (pitch(reload3, -1), .014, .5, .3), (fade(plate, .14), .006, .6, .3), (wood, .01, .5)], .14, BOOTH), (-3.5, -8, -10, -7.5, -13)), .70)
+C['open'] = level(tone5(cue(1.3, [(thud, 0, .8), (pitch(latch, -3), 0, .7), (fade(pitch(creak, 2), .3), .02, .25), (deep, .15, 1.), (wood, .15, .8), (fade(pitch(plate, -6), .3), .155, .6), (band(whoosh, 200, 4000), .02, .35)], .26, HALL), (-3, -10, -11, -9, -17)), .80)
+# the reel: thin and bright, almost nothing low. One pawl is a small rattle of its own: a tap, the snap, a short ring, two soft answers
+sw = [trim(load(f'ui-audio/switch{k}.mp3')) for k in (28, 8, 26, 9)]
+def ring(hz, sec, g): t = np.arange(int(.12 * SR)) / SR; return g * np.sin(2 * np.pi * hz * t) * np.exp(-6.9 * t / sec) * np.minimum(1, t / .004)
 for k in range(8):
-    p = rng.uniform(-.7, .7)
-    C[f'tick{k}'] = cue(.13, [(fade(pitch(sw[k % 4], -3 + p), .05), 0, .8), (pitch(lf, -2 - p), 0, .5), (pitch(rk, -1 + p), .001, .75), (fade(pitch(reload3, -4 + p), .03), .001, .22), (fade(pitch(thud, 5 + p), .035), .001, .35)], .10, BOOTH, .8)
-C['lock'] = cue(.75, [(trim(load('rpg-audio/doorClose_4.mp3')), 0, .5), (pitch(reload4, -2), .0, .6, .15), (fade(pitch(plate2, -5), .16), .07, .6, -.1), (thud, .07, .5), (pitch(latch, -4), .07, .9), (band(mclick, 700), .075, .4)], .16, BOOTH)
-C['heart'] = cue(.75, [(band(deep, None, 160), 0, 1.), (band(deep, None, 130), .24, .7)], 0, peak=.85)
-A = 110.
-C['common'] = cue(1.2, [(thud, 0, .6), (pitch(latch, -3), 0, .45), (fade(pitch(plate, -2), .25), 0, .5), (band(whoosh, 300, 4500), 0, .22), (trim(load('rpg-audio/bookPlace1.mp3')), .01, .4)] + struck([A * 3], 0, .22, .7), .30, HALL, .62, 220)
-C['rare'] = cue(2.0, [(thud, 0, .6), (deep, 0, .3), (fade(pitch(metalM, -4), .4), 0, .5), (fade(pitch(plate, -3), .3), 0, .4), (band(whoosh, 300, 6000), 0, .22)] + struck([A * 2, A * 3], 0, .34, 1.3) + [(shS, .1, .05, .2)], .45, HALL, .74, 200)
-C['epic'] = cue(2.8, [(deep, 0, .5), (drum, 0, .2), (band(fade(steel, 1.5), 90), 0, .32), (fade(pitch(metalH, -4), .7), 0, .6), (band(whoosh, 300, 7000), 0, .25)] + struck([A, A * 1.5, A * 2, A * 3], 0, .36, 2., .012) + chord([A * 4, A * 6], .03, .08, .03, 2600) + [(shL, .16, .10, .3), (shS, .25, .06, -.3)], .55, HALL, .84, 170)
-C['leg'] = cue(3.8, [(swell([A * 2, A * 3, A * 5.04], .5), 0, .22), (band(rev[-int(.5 * SR):], 200), 0, .25), (sub, .5, .34), (drum, .5, .26), (band(fade(pitch(steel, -2), 2), 90), .5, .3), (fade(pitch(bell, -10), 2.2), .5, .42, -.15), (fade(pitch(bell, -3), 2), .505, .24, .2)]
-               + chord([A, A * 2, A * 3, A * 4, A * 5.04, A * 6], .5, .30, .03, 2400) + [(shL, .58, .2, .35), (shS, .72, .09, -.4)], .60, HALL, .92, 160)
-C['sec'] = cue(5.4, [(swell([A * 1.5, A * 3, A * 4.5], 1.05), 0, .34), (band(rev[-int(1.05 * SR):], 180), max(0, 1.05 - len(rev) / SR), .4), (sub, 1.05, .42), (drum, 1.05, .34), (band(steel, 90), 1.05, .34), (fade(pitch(bell, -12), 3), 1.05, .5, -.15), (fade(pitch(bell, -5), 3), 1.055, .32, .2)]
-               + chord([A * .75, A * 1.5, A * 2.25, A * 3, A * 4.5, A * 6], 1.05, .32, .04, 3000) + chord([A * 6, A * 7.56, A * 9, A * 12], 1.75, .16, .13, 5000) + [(shL, 1.12, .26, .4), (shS, 1.3, .14, -.4), (shL, 2.1, .16, -.3)], .72, HALL, .95, 150)
-# a miss is a lid shut in your face and an empty room, no tune
-C['miss'] = cue(1.7, [(door, 0, .8), (fade(pitch(metalH, -7), .5), .02, .9, .1), (fade(pitch(plate, -7), .4), .02, .8, -.1), (thud, .02, .7), (deep, .025, .4), (pitch(latch, -5), .17, .35, .2)], .34, HALL, .86, 200)
+    p = rng.uniform(-.35, .35); v = 2 ** (p / 12); s1, s2 = sw[k % 4], sw[(k + 1) % 4]
+    x = cue(.36, [(fade(pitch(latch, 2 + p), .02), 0, .28), (pitch(s1, 1 + p), .028, .9), (fade(pitch(latch, p), .04), .029, .6), (ring(4320 * v, .075, .16), .040, 1.), (ring(2710 * v, .03, .12), .030, 1.),
+                  (fade(pitch(s2, p), .03), .075, .95, .2), (fade(pitch(s2, -5 + p), .03), .165, .75, -.2), (fade(pitch(s1, -6 + p), .03), .255, .55, .1)], .07, BOOTH)
+    C[f'tick{k}'] = level(tone5(x, (-46, -34, -9, -1.5, -8)), .55)
+# the reveal: a soft heavy hit that stays up for a second like a gust, then a faint hum. No tune.
+def reveal(sec, up, parts, want, peak, pad, pg, wet=.22, lead=0.):
+    gust = hold(band(storm, 120), up + .5, [(0, .25), (.06, 1), (up * .6, .85), (up, .6), (up + .5, 0)]); low = hold(rumble, up + .5, [(0, .3), (.08, 1), (up, .7), (up + .5, 0)]); wind = hold(band(air, 300, 9000), up + .2, [(0, .2), (.05, 1), (up * .7, .45), (up + .2, 0)])
+    x = level(tone5(cue(sec, [(deep, lead + .05, .8), (thud, lead + .05, .7), (soft, lead + .05, .6), (latch, lead + .02, 1.1), (fade(plate2, .2), lead + .03, .9, .2), (door, lead + .03, .9), (fade(reload3, .1), lead + .16, .6, -.2), (gust, lead + .03, .6), (low, lead + .03, .6), (wind, lead + .03, .3)] + parts, wet, HALL, wetlo=120), want), peak)
+    n = x.shape[1]; h = np.zeros(n); t = np.arange(n) / SR - lead
+    for hz in pad: q = fftconvolve(note(hz, 1.7, 1800), HALL[0])[:n]; i = int((lead + .1) * SR); q = (q / np.abs(q).max())[:n - i]; h[i:i + len(q)] += q
+    h *= np.clip(t / (up * .8), 0, 1) * np.clip((n / SR - lead - t) / .8, 0, 1); return np.clip(x + pg * h / np.abs(h).max(), -.98, .98)
+W = (-2.5, -7, -11, -14, -24)
+C['common'] = reveal(2.2, .55, [], W, .62, [546, 698], .012)
+C['rare'] = reveal(2.9, .95, [], W, .74, [546, 698], .03)
+C['epic'] = reveal(3.5, 1.15, [(drum, .05, .3), (fade(pitch(metalH, -7), .8), .05, .35)], (-3, -6, -10, -13, -22), .84, [364, 546, 698], .06)
+C['leg'] = reveal(4.5, 1.5, [(drum, .55, .6), (band(steel, 60), .55, .5), (fade(pitch(bell, -10), 2.4), .555, .4, -.15), (band(rev[-int(.55 * SR):], 150), 0, .5)], (-3, -5.5, -9, -12, -20), .92, [273, 364, 546, 698, 819], .19, .5, .5)
+C['sec'] = reveal(6., 2., [(drum, 1.1, .8), (sub, 1.1, .6), (steel, 1.1, .6), (fade(pitch(bell, -12), 3), 1.105, .45, -.15), (fade(pitch(bell, -5), 3), 1.11, .28, .2), (band(rev[-int(1.1 * SR):], 150), max(0, 1.1 - len(rev) / SR), .7), (swell([273, 364, 546], 1.05), .02, .5)], (-3.2, -5, -8.5, -11, -18), .96, [182, 273, 364, 546, 698, 1092], .28, .6, 1.05)
+# a miss: the lid falls shut and the room goes quiet
+C['miss'] = level(tone5(cue(1.6, [(door, 0, .6), (deep, .02, .9), (wood, .02, .8), (fade(pitch(metalH, -7), .4), .02, .7, .1), (fade(pitch(plate, -7), .35), .02, .7, -.1), (soft, .24, .6), (pitch(latch, -5), .25, .4, .2)], .26, HALL), (-2, -8, -11, -13, -21)), .82)
 
 gap, at, t = .12, {}, .5
 mark = np.zeros((2, int(.5 * SR))); mark[:, int(.2 * SR):int(.2 * SR) + 40] = .95

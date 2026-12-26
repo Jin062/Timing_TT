@@ -21542,9 +21542,9 @@ const TPBX={el:null,cv:null,ctx:null,raf:0,timers:[],parts:[],rings:[],mode:'idl
 const TPBX_RANK={common:0,rare:1,epic:2,leg:3};
 // recorded box sounds (CC0, see the credits): one file made by tools/boxsound/make.py. A marker click near its start tells
 // where the decoder really put it, so the ticks stay in step. at: [start after the marker, length] in seconds
-const BXS={buf:null,loading:false,zero:0,last:-1,at:{latch1:[0.3,0.55],latch2:[0.97,0.6],open:[1.69,1.9],tick0:[3.71,0.13],tick1:[3.96,0.13],tick2:[4.21,0.13],tick3:[4.46,0.13],tick4:[4.71,0.13],tick5:[4.96,0.13],tick6:[5.21,0.13],tick7:[5.46,0.13],lock:[5.71,0.75],heart:[6.58,0.75],common:[7.45,1.2],rare:[8.77,2.0],epic:[10.89,2.8],leg:[13.81,3.8],sec:[17.73,5.4],miss:[23.25,1.7]}};
+const BXS={buf:null,loading:false,zero:0,last:-1,at:{drop:[0.3,1.7],key:[2.12,0.95],latch1:[3.19,0.6],latch2:[3.91,0.6],open:[4.63,1.3],tick0:[6.05,0.36],tick1:[6.53,0.36],tick2:[7.01,0.36],tick3:[7.49,0.36],tick4:[7.97,0.36],tick5:[8.45,0.36],tick6:[8.93,0.36],tick7:[9.41,0.36],common:[9.89,2.2],rare:[12.21,2.9],epic:[15.23,3.5],leg:[18.85,4.5],sec:[23.47,6.0],miss:[29.59,1.6]}};
 function bxsLoad(){ if(BXS.buf||BXS.loading||typeof ac==='undefined'||!ac) return; BXS.loading=true;
-  fetch('audio/box.mp3?v=1').then(r=>{ if(!r.ok) throw new Error('box '+r.status); return r.arrayBuffer(); }).then(b=>new Promise((ok,no)=>{ const q=ac.decodeAudioData(b,ok,no); if(q&&q.catch) q.catch(no); }))
+  fetch('audio/box.mp3?v=2').then(r=>{ if(!r.ok) throw new Error('box '+r.status); return r.arrayBuffer(); }).then(b=>new Promise((ok,no)=>{ const q=ac.decodeAudioData(b,ok,no); if(q&&q.catch) q.catch(no); }))
     .then(b=>{ const d=b.getChannelData(0), n=Math.min(d.length,b.sampleRate*.45); let i=0; while(i<n&&Math.abs(d[i])<.4) i++; BXS.zero=(i<n?i/b.sampleRate:.2)-.002; BXS.buf=b; }).catch(()=>{ BXS.loading=false; }); }
 function bxsPlay(name,vol,rate){ const c=BXS.at[name], src=ac.createBufferSource(), g=ac.createGain(); src.buffer=BXS.buf; src.playbackRate.value=rate||1; g.gain.value=vol; src.connect(g); g.connect((typeof AU!=='undefined'&&AU&&(AU.master||AU.bus))||ac.destination); src.start(ac.currentTime+.002,Math.max(0,BXS.zero+c[0]),c[1]); }
 function tpBoxSfx(kind,arg){
@@ -21554,11 +21554,10 @@ function tpBoxSfx(kind,arg){
     if(typeof ac==='undefined'||!ac) return;
     if(ac.state!=='running'&&ac.resume) try{ ac.resume().catch(()=>{}); }catch(e){}
     if(!BXS.buf){ bxsLoad(); return; }
-    if(kind==='tick'){ let k; do k=Math.random()*8|0; while(k===BXS.last); BXS.last=k; const u=clamp(+arg||0,0,1); bxsPlay('tick'+k,.42+u*.3,1.05-u*.09+Math.random()*.03); }   // fast ticks lighter, the last ones heavier
+    if(kind==='tick'){ let k; do k=Math.random()*8|0; while(k===BXS.last); BXS.last=k; bxsPlay('tick'+k,.5,.99+Math.random()*.02); }
     else if(kind==='thump') bxsPlay(+arg>0?'latch2':'latch1',.62);
-    else if(kind==='heart') bxsPlay('heart',.34+.12*(+arg||0));
     else if(kind==='burst'||kind==='flip') bxsPlay(BXS.at[arg]&&/^(rare|epic|leg|sec)$/.test(arg)?arg:'common',kind==='flip'?.55:.8);
-    else if(BXS.at[kind]) bxsPlay(kind,kind==='lock'?.75:.8);
+    else if(BXS.at[kind]) bxsPlay(kind,.8);
   }catch(e){}
 }
 function tpBoxClearTimers(){ TPBX.timers.forEach(id=>clearTimeout(id)); TPBX.timers=[]; }
@@ -21859,14 +21858,14 @@ function tpBoxStartReel(res){
   const startX=vw/2-(2*STEP+CARD_W/2);
   const endX=vw/2-(WIN_IDX*STEP+CARD_W/2+jitter);
   const calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
-  const DUR=calm?1050:4650;
+  const DUR=calm?1050:5000;
   const t0=performance.now();
   let lastIdx=Math.floor((vw/2-startX)/STEP), lastTickMs=0;
   const step=now=>{
     if(!TPBX.open||TPBX.mode!=='reel'){ TPBX.reelRaf=0; return; }
     const u=Math.min(1,(now-t0)/DUR);
     // CS:GO-style rapid burst into long agonizing slow-down across final cards
-    const ease=1-Math.pow(1-u,4.7);
+    const ease=1-Math.pow(1-u,3.4);
     const x=startX+(endX-startX)*ease;
     strip.style.transform=`translate3d(${x.toFixed(2)}px,0,0)`;
     const curIdx=Math.floor((vw/2-x)/STEP);
@@ -21884,7 +21883,6 @@ function tpBoxStartReel(res){
     const winCard=strip.querySelector('.tpbx-rcard.win');
     const winRi=TP_BOX_RAR_INFO[p.rar]||TP_BOX_RAR_INFO.common;
     if(winCard) winCard.classList.add('locked');
-    tpBoxSfx('lock');
     TPBX.el.style.setProperty('--rc',winRi.c);
     tpBoxLater(()=>tpBoxShowSingleReveal(res),calm?120:360);
   };
@@ -22007,14 +22005,15 @@ function tpBoxOpenUI(k,n){
   const crate=$('tpbxCrate');
   if(res.picks.length===1){
     TPBX.skip=()=>tpBoxShowSingleReveal(res);
-    tpBoxLater(()=>{ tpBoxSfx('thump',0); crate&&crate.classList.add('beat1'); },calm?40:120);
-    tpBoxLater(()=>{ tpBoxSfx('thump',2); crate&&crate.classList.add('beat2'); },calm?120:380);
+    // the case lands, a key turns, two latches give, the lid lifts
+    tpBoxLater(()=>tpBoxSfx('drop'),calm?20:130); if(!calm) tpBoxLater(()=>{ tpBoxSfx('key'); crate&&crate.classList.add('beat1'); },620);
+    tpBoxLater(()=>tpBoxSfx('thump',0),calm?60:1150); tpBoxLater(()=>{ tpBoxSfx('thump',2); crate&&crate.classList.add('beat2'); },calm?120:1320);
     tpBoxLater(()=>{
       tpBoxSfx('open');
       crate&&crate.classList.add('pop');
       tpBoxBurst(window.innerWidth/2,window.innerHeight*0.46,TPBX.rc,28,false);
-    },calm?200:590);
-    tpBoxLater(()=>tpBoxStartReel(res),calm?280:780);
+    },calm?200:1560);
+    tpBoxLater(()=>tpBoxStartReel(res),calm?280:1760);
   } else {
     TPBX.skip=()=>tpBoxShowMultiPacks(res,false);
     // Escalating rarity-tier heartbeat charge up to the highest rarity hidden in the 5-pull!
@@ -22109,7 +22108,7 @@ function limDetail(){ const s=limRun(), tg=s?s.tg:LIM.tg, o=LIM.out, it=!LIM.bus
 const LIM_X='<svg class="limx" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg>';
 // the challenge's case is violet all over, so it stands apart from the ball and tape cases
 const limTint=h=>h.replace(/#(2b375c|36446f|3c4c7a|222e52)/g,'#8a2f9c').replace(/#(18213c|1d2746|1f2a4b)/g,'#4a1c6e').replace(/#(121930|121a33|0d1326|0c1226)/g,'#23103f').replace(/#(3f507d|4c6094|425484|536596)/g,'#d987e6');
-const LIM_SPIN=[2300,2800,3500,4300,5400];
+const LIM_SPIN=[2600,3200,3900,4600,5200];
 function limPips(n,cur){ return `<ol class="limpips">${LIM_RAR.map((r,i)=>{ const c=limInfo(r); return `<li class="${i<n?'done':''}${i===cur?' cur':''}" style="--rc:${c.c}"><b>${i?trS(c.l):'◆'}</b><small>${limPct(LIM_P[i])}</small></li>`; }).join('')}</ol>`; }
 function limStageTop(){ const s=limRun(); $('tpbxTitle').textContent=trS('한계 도전'); $('tpbxMeta').textContent=`${s?trS('도전 중')+' · ':''}${trS('조각')} ${bxScrap().toLocaleString()} · ${fmtP(W.bal)}`; }
 function limStageOpen(){ tpBoxStageEnsure(); tpBoxClearTimers(); if(TPBX.reelRaf){ cancelAnimationFrame(TPBX.reelRaf); TPBX.reelRaf=0; }
@@ -22121,19 +22120,19 @@ function limPress(go){ if(LIM.busy) return; try{ sAudio(); }catch(e){} const s=l
   $('tpbxMeta').textContent=rkFmt('이번 성공 확률 {a}',{a:limPct(LIM_P[out.i])}); TPBX.mode='charge'; TPBX.bestRar='common'; TPBX.rc='#ff8fdc'; TPBX.el.style.setProperty('--rc',TPBX.rc); TPBX.skip=show;
   if(from){ limReel(out,calm,show); return; }
   $('tpbxMain').innerHTML=limTint(tpBoxCrateStageHtml('l')); const crate=$('tpbxCrate');
-  tpBoxLater(()=>{ tpBoxSfx('thump',0); crate.classList.add('beat1'); },calm?40:120); tpBoxLater(()=>{ tpBoxSfx('thump',2); crate.classList.add('beat2'); },calm?120:380);
-  tpBoxLater(()=>{ tpBoxSfx('open'); crate.classList.add('pop'); tpBoxBurst(innerWidth/2,innerHeight*.46,TPBX.rc,28,false); },calm?200:590); tpBoxLater(()=>limReel(out,calm,show),calm?280:780); }
+  tpBoxLater(()=>tpBoxSfx('drop'),calm?20:130); if(!calm) tpBoxLater(()=>{ tpBoxSfx('key'); crate.classList.add('beat1'); },620);
+  tpBoxLater(()=>tpBoxSfx('thump',0),calm?60:1150); tpBoxLater(()=>{ tpBoxSfx('thump',2); crate.classList.add('beat2'); },calm?120:1320);
+  tpBoxLater(()=>{ tpBoxSfx('open'); crate.classList.add('pop'); tpBoxBurst(innerWidth/2,innerHeight*.46,TPBX.rc,28,false); },calm?200:1560); tpBoxLater(()=>limReel(out,calm,show),calm?280:1760); }
 function limReel(out,calm,show){ const i=out.i, rar=LIM_RAR[i], info=limInfo(rar), pool=i?limPool(out.tg,rar):[], WIN=30+i*3, N=WIN+7, STEP=150, W0=140, won=out.k!=='miss';
   const card=(hit,it,win)=>hit?`<div class="tpbx-rcard${rar==='leg'||rar==='epic'?' r-'+rar:''}${win?' win':''}" style="--rc:${info.c}"><span class="tpbx-rbar"></span><div class="tpbx-rimg${out.tg==='ball'?' ball':''}">${it?`<img src="${limImg(it)}" alt="">`:'<b class="limsh">◆</b>'}</div><span class="tpbx-rnm">${it?limName(it):rkFmt('조각 {a}개',{a:LIM_SCRAP})}</span><em class="tpbx-rrar">${i?trS(info.l):trS('첫 단계')}</em></div>`
     :`<div class="tpbx-rcard limno${win?' win':''}" style="--rc:#6b7690"><span class="tpbx-rbar"></span><div class="tpbx-rimg">${LIM_X}</div><span class="tpbx-rnm">${trS('실패')}</span><em class="tpbx-rrar">${rkFmt('조각 {a}개',{a:LIM_MISS})}</em></div>`;
   let h=''; for(let j=0;j<N;j++) h+=j===WIN?card(won,out.it,true):card(Math.random()<LIM_P[i],pool[Math.random()*pool.length|0],false);
   TPBX.mode='reel'; TPBX.rc=info.c; TPBX.el.style.setProperty('--rc',info.c);
   $('tpbxMain').innerHTML=`<div class="tpbx-reelwrap">${limPips(i,i)}<div class="tpbx-reelvp" id="tpbxReelVp"><div class="tpbx-needle top" id="tpbxNeed"></div><div class="tpbx-needle bot"></div><div class="tpbx-beam"></div><div class="tpbx-strip" id="tpbxStrip">${h}</div></div><p class="tpbx-hint">${trS('두근두근…')}</p></div>`;
-  const strip=$('tpbxStrip'), need=$('tpbxNeed'), vw=$('tpbxReelVp').clientWidth||720, x0=vw/2-(2*STEP+W0/2), x1=vw/2-(WIN*STEP+W0/2+(Math.random()*2-1)*W0*.36), D=calm?700:LIM_SPIN[i], t0=performance.now(); let last=2, tick=0, beat=0;
-  const step=now=>{ if(!TPBX.open||TPBX.mode!=='reel'){ TPBX.reelRaf=0; return; } const u=clamp((now-t0)/D,0,1), x=x0+(x1-x0)*(1-Math.pow(1-u,4.2)); strip.style.transform=`translate3d(${x.toFixed(2)}px,0,0)`; const c=Math.floor((vw/2-x+5)/STEP);
+  const strip=$('tpbxStrip'), need=$('tpbxNeed'), vw=$('tpbxReelVp').clientWidth||720, x0=vw/2-(2*STEP+W0/2), x1=vw/2-(WIN*STEP+W0/2+(Math.random()*2-1)*W0*.36), D=calm?700:LIM_SPIN[i], t0=performance.now(); let last=2, tick=0;
+  const step=now=>{ if(!TPBX.open||TPBX.mode!=='reel'){ TPBX.reelRaf=0; return; } const u=clamp((now-t0)/D,0,1), x=x0+(x1-x0)*(1-Math.pow(1-u,3.4)); strip.style.transform=`translate3d(${x.toFixed(2)}px,0,0)`; const c=Math.floor((vw/2-x+5)/STEP);
     if(c>last){ last=c; if(now-tick>=24){ tick=now; tpBoxSfx('tick',u); } need.classList.remove('kick'); void need.offsetWidth; need.classList.add('kick'); }
-    if(i>1&&!calm&&u>.5&&u<.95&&now-beat>620-i*50){ beat=now; tpBoxSfx('heart',i-2); }   // a heartbeat while the rare ones slow down
-    if(u<1){ TPBX.reelRaf=requestAnimationFrame(step); return; } TPBX.reelRaf=0; tpBoxSfx('lock'); strip.querySelector('.win').classList.add('locked'); tpBoxLater(show,calm?120:won?420:560); };
+    if(u<1){ TPBX.reelRaf=requestAnimationFrame(step); return; } TPBX.reelRaf=0; strip.querySelector('.win').classList.add('locked'); tpBoxLater(show,calm?120:won?420:560); };
   TPBX.reelRaf=requestAnimationFrame(step); }
 function limReveal(out){ tpBoxClearTimers(); if(TPBX.reelRaf){ cancelAnimationFrame(TPBX.reelRaf); TPBX.reelRaf=0; } LIM.busy=false; LIM.seen=''; TPBX.skip=null; TPBX.mode='reveal'; const el=TPBX.el, s=limRun(), it=out.it, miss=out.k==='miss', top=out.k==='top', info=miss?{l:'',c:'#7b86a3'}:limInfo(it?it.rar:''), col=info.c, big=!!it&&it.rar!=='rare';
   TPBX.rc=col; TPBX.bestRar=!it?'common':it.rar==='sec'?'leg':it.rar; el.style.setProperty('--rc',col); el.classList.remove('shake'); if(big||miss&&out.lost){ void el.offsetWidth; el.classList.add('shake'); }
