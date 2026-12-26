@@ -7,13 +7,13 @@ let app, g;
 before(async () => { app = await start(); g = await open(app); await g.run(() => { walInit(); wsOp = (...a) => { (window.__ops = window.__ops || []).push(a); }; window.__luck = (v, f) => { const r = Math.random; Math.random = () => v; try { return f(); } finally { Math.random = r; } }; }); });
 after(async () => { await app?.close(); });
 
-test('a run costs 280 once; every step is saved, and a miss leaves only shards', async () => {
+test('a run costs its price once; every step is saved, and a miss leaves only shards', async () => {
   const r = await g.run(() => {
     W.bal = 1000; W.scrap = 0; W.lim = null; LIM.tg = 'ball'; window.__ops = []; const saved = () => JSON.parse(localStorage.getItem('tt3d-ping'));
     __luck(.01, limGo); const one = { bal: W.bal, n: saved().lim.n }; __luck(.01, limGo); const two = { bal: W.bal, n: saved().lim.n, rar: W.lim.it.rar };
     const out = __luck(.99, limGo); return { one, two, miss: out.k, lim: saved().lim, scrap: saved().scrap, ops: __ops.length, amt: __ops[0][1].p_amt };
   });
-  assert.deepEqual(r, { one: { bal: 720, n: 1 }, two: { bal: 720, n: 2, rar: 'rare' }, miss: 'miss', lim: null, scrap: 20, ops: 1, amt: 280 });
+  assert.deepEqual(r, { one: { bal: 760, n: 1 }, two: { bal: 760, n: 2, rar: 'rare' }, miss: 'miss', lim: null, scrap: 20, ops: 1, amt: 240 });
 });
 
 test('stopping keeps the item, a repeat turns into shards, and too little ping starts nothing', async () => {
@@ -58,4 +58,16 @@ test('a ball box gives a legendary about once in 23, and always by the 40th', as
     return { every: n / leg, max, sum: TP_BOX_ODDS_B.reduce((a, x) => a + x[1], 0) };
   });
   assert.ok(r.every > 21.5 && r.every < 25.5, String(r.every)); assert.equal(r.max, 40); assert.ok(Math.abs(r.sum - 1) < 1e-9);
+});
+
+test('one Mystery Box tab holds the challenge and both boxes, and the reel shows what was already saved', async () => {
+  const r = await g.run(async () => {
+    W.bal = 5000; W.lim = null; W.limOwn = []; W.ballOwn = []; LIM.tg = 'tf'; LIM.out = null; openShop(); const tabs = CS_CATS.map(c => c[0]), sfx = tpBoxSfx, heard = []; tpBoxSfx = k => heard.push(k);
+    document.querySelector('[data-cat=box]').click(); const views = [...document.querySelectorAll('[data-boxview]')].map(b => b.dataset.boxview), first = CS.cat;
+    __luck(.01, () => limPress(true)); const during = { saved: JSON.parse(localStorage.getItem('tt3d-ping')).lim.n, busy: LIM.busy }; limPress(true); const twice = W.lim.n; $('tpbxSkip').click(); const after = !!document.querySelector('[data-bx=limstop]');
+    __luck(.99, () => limPress(true)); await new Promise(z => setTimeout(z, 700)); const no = document.querySelector('.tpbx-rcard.win')?.classList.contains('limno'); tpBoxStageClose(); const end = [LIM.busy, W.lim]; tpBoxSfx = sfx;
+    CS.cat = 'trail'; csRender(); const colors = document.querySelectorAll('[data-limcolor]').length; document.querySelector('[data-limcolor="trail:v-bolt-blue"]').click(); document.querySelector('[data-golim]').click(); const go = [CS.cat, LIM.tg]; closeShop(false);
+    return { gone: ['lim', 'ball', 'tape'].some(k => tabs.includes(k)), views, first, during, twice, after, no, end, colors, go, ticks: heard.includes('tick'), known: heard.every(k => k === 'thump' || k === 'tick' || k === 'burst' || BXS.at[k]) };
+  });
+  assert.deepEqual(r, { gone: false, views: ['lim', 'ball', 'tape'], first: 'lim', during: { saved: 1, busy: true }, twice: 1, after: true, no: true, end: [false, null], colors: 10, go: ['lim', 'tb'], ticks: true, known: true });
 });
