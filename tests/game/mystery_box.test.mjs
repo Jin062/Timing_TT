@@ -58,7 +58,7 @@ test('gear that is not owned comes off, and merging two saves keeps the winnings
 
 test('the star heats up in a rally, bursts on its owner\'s point and leaves an ordinary ball alone', async () => {
   const r = await g.run(() => {
-    W.ballOwn = ['lx-nova']; GEAR[0].ball = 'lx-nova'; __begin({ mode: 'cpu', lv: 1 }); const first = ball.material.__sec || null, server = G.server; let hot = 0, bursts = 0, bad = 0, plain = 0;
+    W.ballOwn = ['lx-nova']; GEAR[0].ball = 'lx-nova'; __begin({ mode: 'cpu', lv: 1 }); GEAR[1].ball = 'orange'; setupServe(); /* the computer's ball is drawn at random, and some have a skin of their own */ const first = ball.material.__sec || null, server = G.server; let hot = 0, bursts = 0, bad = 0, plain = 0;
     for (let i = 0; i < 400 && (hot < .5 || !bursts); i++) { bad += __play(.25, () => SECX.boom.visible); hot = Math.max(hot, SECX.H.value); if (SECX.boom.visible) { bursts++; if (ball.material.__sec !== 'nova') bad++; bad += __play(1.3); } if (!ball.material.__sec) plain++; }
     return { ok: hot >= .5 && bursts > 0 && plain > 0, first: server === 0 ? first === 'nova' : first === null, bad };
   });
@@ -87,7 +87,7 @@ test('the ring of a ball lies on the line of the ball, in the shop and in flight
   const r = await g.run(() => {
     const Y = o => new THREE.Vector3(0, 1, 0).applyQuaternion(o.quaternion), out = { shop: 1, flight: 1, axis: 1, seen: 0 };
     openShop(); CS.cat = 'mbox'; csRender(); mbTry(mbOf('b:bx-blackhole')); for (let i = 0; i < 30; i++) { PV.spin = i; pvFrame(performance.now() + i * 16); out.shop = Math.min(out.shop, Y(PV.ball).dot(Y(PV.ballFx.root))); } csPreview(null); closeShop(false);
-    W.ballOwn = ['bx-blackhole']; GEAR[0].ball = 'bx-blackhole'; __begin({ mode: 'cpu', lv: 1 }); GEAR[1].ball = 'bx-blackhole'; let n = 0, was = null; for (let i = 0; i < 60 * 40 && out.seen < 200; i++) { __play(1 / 60); if (G.phase !== 'flight' || !G.spinAxis || ballSkin !== 'bx-blackhole') { n = 0; continue; } if (was !== G.path) { was = G.path; n = 0; } if (++n < 20) continue; out.seen++; out.flight = Math.min(out.flight, Y(ball).dot(Y(BFX.rig.root))); if ((G.spinRate || 0) > .1) out.axis = Math.min(out.axis, Math.abs(Y(ball).dot(G.spinAxis.clone().normalize()))); }
+    W.ballOwn = ['bx-blackhole']; GEAR[0].ball = 'bx-blackhole'; __begin({ mode: 'cpu', lv: 1 }); GEAR[1].ball = 'bx-blackhole'; setupServe(); let n = 0, was = null; for (let i = 0; i < 60 * 40 && out.seen < 200; i++) { __play(1 / 60); if (G.phase !== 'flight' || !G.spinAxis || ballSkin !== 'bx-blackhole') { n = 0; continue; } if (was !== G.path) { was = G.path; n = 0; } if (++n < 20) continue; out.seen++; out.flight = Math.min(out.flight, Y(ball).dot(Y(BFX.rig.root))); if ((G.spinRate || 0) > .1) out.axis = Math.min(out.axis, Math.abs(Y(ball).dot(G.spinAxis.clone().normalize()))); }
     return out;
   });
   assert.ok(r.seen > 50 && r.shop > .9999 && r.flight > .9999 && r.axis > .98, JSON.stringify(r));
