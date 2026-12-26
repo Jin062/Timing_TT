@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<!-- build 1.4.286 2026-12-26T02:30:00Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
+<!-- build 1.4.287 2026-12-26T05:00:00Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
 <meta name="description" content="타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요. 설치 없이 브라우저에서 바로.">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:type" content="website">
@@ -13,8 +13,8 @@
 <meta property="og:url" content="https://timing-tabletennis.pages.dev/">
 <link rel="canonical" href="https://timing-tabletennis.pages.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='28' fill='%23161d44'/%3E%3Cg transform='rotate(-38 50 70)'%3E%3Crect x='44' y='80' width='13' height='30' rx='4' fill='%23d6b07a'/%3E%3Cellipse cx='50' cy='58' rx='27' ry='29' fill='%23ef4b3f'/%3E%3C/g%3E%3Ccircle cx='86' cy='34' r='18' fill='none' stroke='%23ffd25c' stroke-width='4'/%3E%3Ccircle cx='86' cy='34' r='9' fill='%23ff9b3d'/%3E%3C/svg%3E">
-<link id="fontsCss" rel="stylesheet" href="fonts/fonts.css?v=1.4.286">
-<link id="goroundCss" rel="stylesheet" href="fonts/goround.css?v=1.4.286">
+<link id="fontsCss" rel="stylesheet" href="fonts/fonts.css?v=1.4.287">
+<link id="goroundCss" rel="stylesheet" href="fonts/goround.css?v=1.4.287">
 <style>#csPv{position:relative}
 #csPv>.p3c{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:2;display:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #csPv.case>.p3c{display:block}
@@ -3290,7 +3290,7 @@ body.finale header,body.finale .board,body.finale .pads,body.finale #stage>*:not
 
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.286 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.4.287 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -3596,7 +3596,7 @@ SOFTWARE.</pre>
   function fail(why){ if(shown) return; var b=document.getElementById('boot'); if(!b||/\bready\b/.test(b.className)) return; shown=true;
     var st=document.getElementById('bootStep'); if(st) st.textContent='불러오지 못했어요 ('+why+') · 페이지를 새로고침해 보세요'; try{ console.error('boot failed:',why); }catch(e){} }
   function retryFontsCss(lnk){ if(!lnk||lnk.dataset.retried==='2') return; var n=(+lnk.dataset.retried||0)+1; lnk.dataset.retried=String(n);
-    setTimeout(function(){ try{ var base=String(lnk.getAttribute('href')||'fonts/fonts.css').split('?')[0]; lnk.href=base+'?v=1.4.286&r='+n; }catch(e){} }, 350*n); }
+    setTimeout(function(){ try{ var base=String(lnk.getAttribute('href')||'fonts/fonts.css').split('?')[0]; lnk.href=base+'?v=1.4.287&r='+n; }catch(e){} }, 350*n); }
   window.addEventListener('error',function(e){ var t=e.target;
     if(t&&t!==window){
       var tag=String(t.tagName||'').toUpperCase();
@@ -3886,6 +3886,17 @@ Object.assign(I18N.en.t,{
 
 // ---- English: overrides and patterns ({n} = a value, translated in turn) ----
 Object.assign(I18N.en.t,{
+// limit challenge (한계 도전) and its prizes
+'한계 도전':'Limit Challenge','시크릿':'Secret','초신성':'Supernova','나전칠기':'Mother-of-pearl','화이트 오팔':'White Opal','비단잉어':'Koi',
+'청염':'Blue Flame','도깨비불':'Ghost Fire','자염':'Violet Flame','흑염':'Black Flame','오로라 불꽃':'Aurora Flame','청뢰':'Blue Bolt','녹뢰':'Green Bolt','자뢰':'Violet Bolt','흑뢰':'Black Bolt','오로라 번개':'Aurora Bolt',
+'푸른 불길 한 줄기만 남아요.':'Leaves a single streak of blue flame.','초록 도깨비불이 꼬리를 물어요.':'Green ghost fire chases the ball.','보랏빛 불길이 타올라요.':'Burns violet.','검은 불길 끝이 붉게 타요.':'Black flame with a burning red edge.','색이 불길을 따라 흘러요.':'Colors flow along the flame.',
+'푸른 번개 한 줄기만 남아요.':'Leaves a single blue bolt.','초록 번개가 갈라져요.':'Green lightning splits the air.','보랏빛 번개가 내리쳐요.':'Violet lightning strikes.','검은 번개 속이 붉게 빛나요.':'Black lightning with a red core.','색이 번개를 따라 흘러요.':'Colors flow along the bolt.','치는 순간 같은 색으로 번쩍여요.':'Flashes in the same color as you hit.',
+'검은 옻칠에 자개 꽃을 박아 넣었어요. 돌면 자개 색이 바뀌어요.':'Shell flowers inlaid in black lacquer. The colors shift as it turns.','우윳빛 속에서 색 조각이 켜졌다 꺼지는 보석이에요.':'A milky gem with flecks of color that light up and fade.','진줏빛 비늘에 주홍 무늬, 금빛이 비늘을 타고 흘러요.':'Pearl scales with vermilion patches and a drifting gold glint.','랠리가 이어질수록 하얗게 달아오르고, 득점하면 터지는 별이에요.':'A star that heats up as the rally goes on and bursts when you score.',
+'랠리가 이어질수록 라켓 테두리가 차오르며 달아올라요.':'The racket rim fills and heats up as the rally goes on.','공과 같은 무늬로 엣지와 그립을 한 벌로 맞췄어요.':'Edge and grip tapes that match the ball.',
+'불꽃 꼬리':'Flame trail','번개 꼬리':'Lightning trail','불꽃 타격':'Flame hit','번개 타격':'Lightning hit','타격':'hit','첫 단계':'First step','희귀 테이프 세트':'Rare tape set','에픽 테이프 세트':'Epic tape set','{a} 테이프 세트':'{a} tape set','{a} 공 {b}종 중 하나':'One of {b} {a} balls','조각 {a}개':'{a} fragments','{a} 중 하나':'One of: {a}',
+'처음부터 {a}번에 하나':'1 in {a} from the start','처음부터 {a}':'{a} from the start','두근두근…':'Here goes…','{a} 걸림':'On the table: {a}','지금 멈추면 받아요. 더 가다가 실패하면 잃고 조각 {a}개만 남아요.':'Stop now to keep it. Go on and miss, and you are left with {a} fragments.','걸려 있던 것을 잃었어요: {a}.':'You lost {a}.','조각 {a}개를 받았어요.':'You got {a} fragments.','시크릿 성공!':'Secret unlocked!','받았어요':'It is yours','{a}: 이미 있어서 조각 {b}개로 받았어요.':'{a}: already owned, so you got {b} fragments.',
+'이 시크릿은 이미 가지고 있어요':'You already own this secret','어디까지 가 볼까요?':'How far will you go?','성공할 때마다 더 희귀한 것이 걸려요. 멈추면 받고, 더 가다가 실패하면 잃어요.':'Each success puts something rarer on the table. Stop to keep it, or go on and lose it on a miss.','도전할 것':'Prize type','더 도전하기 {a}':'Go on ({a})','도전하기':'Challenge','멈추고 받기':'Stop and keep it',
+'시크릿은 도전으로만 얻을 수 있어요. 전설과 시크릿 테이프 세트는 갈아 끼워도 없어지지 않아요.':'Secrets come only from this challenge. Legendary and secret tape sets are never used up.','한계 도전에서 획득':'From the Limit Challenge','한계 도전에서만 얻을 수 있어요':'Only from the Limit Challenge','도전하러 가기':'Go to the challenge','도전 전용':'Challenge only','랠리마다 달아오르는 공 · 득점 폭발':'Heats up in rallies · bursts when you score','빛에 따라 변하는 특수 표면':'A surface that shifts with the light','한계 도전에서 얻은 꼬리는 컴퓨터 대전에서도 자기 색 그대로 보여요.':'Trails from the Limit Challenge keep their own color against the computer too.',
 '컴퓨터':'Computer','횡회전 섞인 공':'With sidespin','한국어':'한국어','위로 밀면 드라이브':'Swipe up to loop','아래로 밀면 커트':'swipe down to push','좌우로 코스':'sideways to aim',
 '코스 좌우':'Aim left/right','서브 때만':'serves only','너클 서브(서브 때만)':'No-spin serve (serves only)','강한 서브 회전/스피드':'Power serve spin/speed',
 '빠를수록 공이 빨리 날아가고, 회전이 셀수록 상대 판정이 좁아져요.':'The faster it is, the quicker the ball flies; the more spin, the tighter your opponent\'s timing.',
@@ -5521,7 +5532,7 @@ function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))
 try{ if(!localStorage.getItem('tt3d-mig-hud1')){ if(!COARSE&&SET.pads==='on'){ SET.pads='auto'; saveSet(); } localStorage.setItem('tt3d-mig-hud1','1'); } }catch(e){}
 try{ if(!localStorage.getItem('tt3d-mig-tmbar1')){ if(SET.tmBar==='prac'){ SET.tmBar='all'; saveSet(); } localStorage.setItem('tt3d-mig-tmbar1','1'); } }catch(e){}
 SET.lang=LANG;
-const APP_VERSION='1.4.286';
+const APP_VERSION='1.4.287';
 // saves: settings, gear, story progress, best rally, tutorial flag (all localStorage 'tt3d-*'). A patch that changes
 // their shape adds a step here keyed on the version that wrote them; never drop or rename a key without migrating.
 (()=>{ let from=null; try{ from=localStorage.getItem('tt3d-ver'); localStorage.setItem('tt3d-ver',APP_VERSION); }catch(e){} })();
@@ -7493,6 +7504,11 @@ BALLS.push(
   // Legendary (2)
   {id:'bx-blackhole',box:1,rar:'leg',name:'사건의 지평선',desc:'칠흑의 특이점을 감싸는 정밀 이중 광자 고리와 앰버 강착 원반.',style:'blackhole',em:0x421e04,rgh:.14,met:.45},
   {id:'bx-imperial',box:1,rar:'leg',name:'크라운 로열',desc:'새틴 옵시디언 에나멜 위 정밀 기요셰 골드와 루비·에메랄드 인레이.',style:'imperial',em:0x422d08,rgh:.16,met:.78});
+BALLS.push({id:'bx-najeon',box:1,rar:'leg',sec:'najeon',name:'나전칠기',desc:'검은 옻칠에 자개 꽃을 박아 넣었어요. 돌면 자개 색이 바뀌어요.',rgh:.18,met:0},
+  {id:'bx-opal',box:1,rar:'leg',sec:'opal',name:'화이트 오팔',desc:'우윳빛 속에서 색 조각이 켜졌다 꺼지는 보석이에요.',rgh:.22,met:0},
+  {id:'bx-koi',box:1,rar:'leg',sec:'koi',name:'비단잉어',desc:'진줏빛 비늘에 주홍 무늬, 금빛이 비늘을 타고 흘러요.',rgh:.25,met:0},
+  // challenge only (한계 도전): never in a box
+  {id:'lx-nova',box:1,lim:1,rar:'sec',sec:'nova',name:'초신성',desc:'랠리가 이어질수록 하얗게 달아오르고, 득점하면 터지는 별이에요.',rgh:.4,met:0});
 BALLS.push(...ssItems('ball'));
 const BALL_BY=Object.fromEntries(BALLS.map(b=>[b.id,b]));
 function ballOwn(b){
@@ -7520,11 +7536,26 @@ TRAILS.push(
   {id:'r-leaf',reward:'wood_nat',name:'나뭇잎',desc:'초록 잎사귀가 팔랑이며 떨어져요.',pvp:0x6fd36a,css:'#6fd36a'},
   {id:'r-bubble',reward:'long_game',name:'비눗방울',desc:'동글동글한 비눗방울이 떠올라요.',pvp:0xa8d8ff,css:'#a8d8ff'});
 TRAILS.push({id:'r-pulse',price:1800,rar:'rare',name:'맥박',desc:'심전도 선이 뛸 때마다 고리와 하트가 퍼져요.',pvp:0xff5a6a,css:'#ff5a6a'},{id:'r-meteor',price:3000,rar:'epic',name:'유성우',desc:'여러 갈래 별똥별이 나란히 날고 별이 떨어져요.',pvp:0xffe9a8,css:'#ffe9a8'},{id:'r-confetti',reward:'tour_all',name:'색종이',desc:'우승 파티처럼 색종이가 흩날려요.',pvp:0xff8ad8,css:'#ff8ad8'},{id:'r-ink',price:1800,rar:'rare',name:'먹물',desc:'붓으로 한 번에 그은 획이 갈라지고 먹이 튀어요.',pvp:0x9aa0b4,css:'#9aa0b4'});
+// challenge only (한계 도전)
+TRAILS.push(
+  {id:'v-fire-blue',lim:1,rar:'rare',name:'청염',desc:'푸른 불길 한 줄기만 남아요.',pvp:0x2f8dff,css:'#2f8dff'},
+  {id:'v-fire-green',lim:1,rar:'rare',name:'도깨비불',desc:'초록 도깨비불이 꼬리를 물어요.',pvp:0x22c765,css:'#22c765'},
+  {id:'v-fire-violet',lim:1,rar:'epic',name:'자염',desc:'보랏빛 불길이 타올라요.',pvp:0xb050ff,css:'#b050ff'},
+  {id:'v-fire-black',lim:1,rar:'legend',name:'흑염',desc:'검은 불길 끝이 붉게 타요.',pvp:0xc0142c,css:'#c0142c'},
+  {id:'v-fire-aurora',lim:1,rar:'sec',name:'오로라 불꽃',desc:'색이 불길을 따라 흘러요.',pvp:0x8a7cff,css:'#8a7cff'},
+  {id:'v-bolt-blue',lim:1,rar:'rare',name:'청뢰',desc:'푸른 번개 한 줄기만 남아요.',pvp:0x2f8dff,css:'#2f8dff'},
+  {id:'v-bolt-green',lim:1,rar:'rare',name:'녹뢰',desc:'초록 번개가 갈라져요.',pvp:0x22c765,css:'#22c765'},
+  {id:'v-bolt-violet',lim:1,rar:'epic',name:'자뢰',desc:'보랏빛 번개가 내리쳐요.',pvp:0xb050ff,css:'#b050ff'},
+  {id:'v-bolt-black',lim:1,rar:'legend',name:'흑뢰',desc:'검은 번개 속이 붉게 빛나요.',pvp:0xc0142c,css:'#c0142c'},
+  {id:'v-bolt-aurora',lim:1,rar:'sec',name:'오로라 번개',desc:'색이 번개를 따라 흘러요.',pvp:0x8a7cff,css:'#8a7cff'});
 const TRAIL_BY=Object.fromEntries(TRAILS.map(b=>[b.id,b]));
 // a trail with a price is sold in the shop; the others are achievement rewards
-function trailOwn(t){ return PREVIEW_UNLOCK_ALL||(t.price?accOwn({key:'trail',id:t.id,price:t.price}):achGot(t.reward)); }
+// what the challenge gave, kept apart from W.own (the server's list of bought items replaces that one)
+function limHas(k){ if(PREVIEW_UNLOCK_ALL) return true; walInit(); return Array.isArray(W.limOwn)&&W.limOwn.includes(k); }
+function trailOwn(t){ return PREVIEW_UNLOCK_ALL||(t.lim?limHas('trail:'+t.id):t.price?accOwn({key:'trail',id:t.id,price:t.price}):achGot(t.reward)); }
 BALLS.forEach(b=>{ BALL_BY[b.id]=b; });
 function drawBall(c,b){
+  if(b.sec){ c.getContext('2d').drawImage(SECX.flat(b.sec,'ball',.25),0,0,c.width,c.height); return; }
   const x=c.getContext('2d'), W=c.width, H=c.height, S=W/512;
   const rng=(seed)=>{ let q=seed||97; return ()=>(q=(q*16807)%2147483647)/2147483647; };
   const clamp01=v=>v<0?0:v>1?1:v;
@@ -8384,11 +8415,122 @@ const ball=new T.Mesh(new T.SphereGeometry(BALL_R*1.6,24,18),ballMat);
 const ballEdge=new T.Mesh(ball.geometry,new T.MeshBasicMaterial({color:0x14182a,side:T.BackSide})); ballEdge.scale.setScalar(1.2); ball.add(ballEdge);
 { const xr=new T.Mesh(new T.SphereGeometry(BALL_R*1.6*1.08,16,12),new T.MeshBasicMaterial({color:0xfff6e2,transparent:true,opacity:.95,depthWrite:false,depthFunc:T.GreaterDepth})); xr.renderOrder=5; xr.raycast=()=>{}; xr.castShadow=false; ball.add(xr);
   const xo=new T.Mesh(new T.SphereGeometry(BALL_R*1.6*1.42,16,12),new T.MeshBasicMaterial({color:0x14161c,transparent:true,opacity:.75,depthWrite:false,depthFunc:T.GreaterDepth})); xo.renderOrder=4.5; xo.raycast=()=>{}; xr.add(xo); ball.userData.xray=xr; xr.material.map=ballTex; xr.material.color.setHex(0xffffff); xr.scale.setScalar(1/1.08); xo.scale.setScalar(1.12/1.42); }   /* (patch_xrayball) ball seen through your own player */
+// ---- surfaces that a plain picture cannot show: the secret star (초신성) and three legendary ones (나전칠기, 화이트 오팔, 비단잉어) ----
+// Each is a colour picture plus a data picture: red = where the special light lives, green = its own phase, blue = where it glows.
+const SECX=(()=>{
+const SEC={nova:{k:3,name:'초신성',rgh:.4},najeon:{k:0,name:'나전칠기',rgh:.18},opal:{k:1,name:'화이트 오팔',rgh:.22},koi:{k:2,name:'비단잉어',rgh:.25}};
+const T_={value:0}, H_={value:0};   // time; how hot the star is, 0..1
+const secRnd=n=>()=>(n=(n*16807)%2147483647)/2147483647;
+let K=1;
+function secPic(W,H){ const mk=()=>{ const c=document.createElement('canvas'); c.width=Math.max(8,Math.round(W*K)); c.height=Math.max(8,Math.round(H*K)); const x=c.getContext('2d'); x.scale(c.width/W,c.height/H); return [c,x]; }; const [c,x]=mk(),[d,y]=mk(); y.fillStyle='#000'; y.fillRect(0,0,W,H); return {c,x,d,y,W,H}; }
+// a piece of shell: drawn once in the colour picture (its resting pearl colour) and once in the data picture
+const PEARL=['#cfe6df','#d9d2ea','#bfe0e8','#e8dcd8','#c6ead2'];
+function shell(P,R,path,ph){ const i=ph!=null?ph:R(); P.x.beginPath(); path(P.x); P.x.fillStyle=PEARL[R()*5|0]; P.x.fill(); P.y.beginPath(); path(P.y); P.y.fillStyle=`rgb(255,${i*255|0},0)`; P.y.fill(); }
+const petal=(cx,cy,a,r0,r1,w)=>x=>{ const c=Math.cos(a),s=Math.sin(a),p=(r,q)=>[cx+c*r-s*q,cy+s*r+c*q], m=r0+(r1-r0)*.62; x.moveTo(...p(r0,0)); x.quadraticCurveTo(...p(m,w*1.25),...p(r1,0)); x.quadraticCurveTo(...p(m,-w*1.25),...p(r0,0)); };
+function flower(P,R,cx,cy,r){ for(const [n,a,b,w,o] of [[14,.56,1,.17,0],[10,.30,.60,.13,.2]]) for(let i=0;i<n;i++) shell(P,R,petal(cx,cy,(i+o)*Math.PI*2/n,r*a,r*b,r*w)); shell(P,R,x=>x.arc(cx,cy,r*.19,0,7)); for(let i=0;i<8;i++){ const a=i*Math.PI/4; shell(P,R,x=>x.arc(cx+Math.cos(a)*r*.265,cy+Math.sin(a)*r*.265,r*.035,0,7)); } }
+function vine(P,R,pts,w,leaf){ for(const x of [P.x,P.y]){ x.lineWidth=w; x.lineCap='round'; x.strokeStyle=x===P.x?'#d8c48a':'#000'; x.beginPath(); pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](...p)); x.stroke(); }
+  for(let i=6;i<pts.length-3;i+=leaf[0]){ const a=Math.atan2(pts[i+1][1]-pts[i-1][1],pts[i+1][0]-pts[i-1][0]); for(const s of [-1,1]) shell(P,R,petal(pts[i][0],pts[i][1],a+s*.95,w,leaf[1],leaf[1]*.22)); } }
+const wave=(x0,x1,y,h,n,o=0)=>Array.from({length:n+1},(_,i)=>[x0+(x1-x0)*i/n,y+h*Math.sin(o+i/n*Math.PI*2)]);
+function hexes(P,R,x0,y0,x1,y1,s,inner){ let r=0; for(let y=y0;y<=y1;y+=s*1.5,r++) for(let x=x0+(r&1?s*.866:0);x<=x1;x+=s*1.732){ const hx=(k)=>q=>{ for(let i=0;i<6;i++){ const a=i*Math.PI/3+Math.PI/6; q[i?'lineTo':'moveTo'](x+Math.cos(a)*s*k,y+Math.sin(a)*s*k); } q.closePath(); };
+    const ph=R(); shell(P,R,hx(.93),ph); for(const c of [P.x,P.y]){ c.beginPath(); hx(.74)(c); c.fillStyle=c===P.x?'#0b0a0d':'#000'; c.fill(); } if(inner) for(let i=0;i<6;i++) shell(P,R,petal(x,y,i*Math.PI/3,s*.08,s*.56,s*.17)); } }
+const lacquer=P=>{ const g=P.x.createLinearGradient(0,0,0,P.H); g.addColorStop(0,'#17080a'); g.addColorStop(.5,'#0a090c'); g.addColorStop(1,'#17080a'); P.x.fillStyle=g; P.x.fillRect(0,0,P.W,P.H); };
+const gold=(P,x,y,w,h)=>{ P.x.fillStyle='#caa85a'; P.x.fillRect(x,y,w,h); P.y.fillStyle='#000'; P.y.fillRect(x,y,w,h); };
+// noise on the sphere (no seam, no pinched poles)
+const h3=(a,b,c)=>{ let h=Math.imul(a,374761393)+Math.imul(b,668265263)+Math.imul(c,1440662683); h=Math.imul(h^(h>>>13),1274126177); return ((h^(h>>>16))>>>0)/4294967296; }, sm=t=>t*t*(3-2*t);
+const n3=(x,y,z)=>{ const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),a=sm(x-i),b=sm(y-j),c=sm(z-k),L=(p,q,t)=>p+(q-p)*t; return L(L(L(h3(i,j,k),h3(i+1,j,k),a),L(h3(i,j+1,k),h3(i+1,j+1,k),a),b),L(L(h3(i,j,k+1),h3(i+1,j,k+1),a),L(h3(i,j+1,k+1),h3(i+1,j+1,k+1),a),b),c); };
+const fb=(x,y,z,o=5)=>{ let v=0,a=.5; for(;o--;){ v+=a*n3(x,y,z); x*=2.03; y*=2.03; z*=2.03; a*=.5; } return v; };
+function cells(x,y,z){ let a=9,b=9,id=0; const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z); for(let p=-1;p<2;p++) for(let q=-1;q<2;q++) for(let r=-1;r<2;r++){ const X=i+p,Y=j+q,Z=k+r,d=(X+h3(X,Y,Z)-x)**2+(Y+h3(Y,Z,X)-y)**2+(Z+h3(Z,X,Y)-z)**2; if(d<a){ b=a; a=d; id=h3(X+7,Y+3,Z+1); } else if(d<b) b=d; } return [Math.sqrt(b)-Math.sqrt(a),id]; }
+function perPixel(P,at,f){ const W=P.c.width, H=P.c.height, A=P.x.createImageData(W,H), B=P.y.createImageData(W,H);
+  for(let j=0,o=0;j<H;j++) for(let i=0;i<W;i++,o+=4){ const [c,d]=f(...at(i/W,j/H)); for(let k=0;k<3;k++){ A.data[o+k]=c[k]; B.data[o+k]=d[k]*255; } A.data[o+3]=B.data[o+3]=255; }
+  P.x.putImageData(A,0,0); P.y.putImageData(B,0,0); }
+const onBall=(u,v)=>{ const a=u*Math.PI*2,p=v*Math.PI,s=Math.sin(p); return [s*Math.sin(a),Math.cos(p),s*Math.cos(a)]; };
+const opalAt=k=>(x,y,z)=>{ const w=.35*(fb(x*k*.5+9,y*k*.5,z*k*.5,3)-.5), [e,id]=cells(x*k+w,y*k+w,z*k), [e2,id2]=cells(x*k*2.3+5,y*k*2.3,z*k*2.3+w), m=fb(x*2.2+3,y*2.2,z*2.2,4), q=Math.min(1,e*7), t=Math.min(1,e2*6);
+  const b=232+22*m; return [[b,b*.985,b*.955],[Math.min(1,(.45+.55*q)*(.25+.75*sm(Math.max(0,Math.min(1,(m-.36)*6))))*(.7+.3*t)),(id*.8+id2*.2)%1,0]]; };
+// fish scales: rows that overlap like roof tiles. x along the row, y down the rows (both in scale widths); n = scales in a row
+function scale(xOf,y){ const r=Math.floor(y); for(let q=r-1;q<=r+1;q++){ const [x,n]=xOf(q), o=(q&1)*.5, c=Math.round(x-o), dx=x-o-c, dy=y-q, d=Math.hypot(dx,dy*.92)/.62; if(d<1&&dy>-.62) return [d,h3(((c%n)+n)%n,q,4),dy]; } return [1,.5,0]; }
+const KOI=[[250,246,238],[226,58,24],[30,26,32]];
+function koiPix(p,sc){ const [d,id,dy]=sc, w=.5*(fb(p[0]*3+2,p[1]*3,p[2]*3,3)-.5), m=fb(p[0]*1.25+5.3,p[1]*1.25+1.1,p[2]*1.25+w,3)+w*.12, k=fb(p[0]*1.9+31,p[1]*1.9+7,p[2]*1.9,2), red=sm(Math.max(0,Math.min(1,(m-.485)*38))), ink=sm(Math.max(0,Math.min(1,(k-.665)*45)));
+  const e=sm(Math.max(0,Math.min(1,(d-.80)*6))), sh=1-.20*e-.07*(1-Math.min(1,d)); return [[0,1,2].map(i=>{ let c=KOI[0][i]+(KOI[1][i]-KOI[0][i])*red; c+=(KOI[2][i]-c)*ink; return c*sh; }),[(1-e)*(1-.6*ink),id,e]]; }
+// the star: red = seams between the plates of the crust, green = slow boiling noise, blue = fine sparkle
+const novaAt=k=>(x,y,z)=>{ const w=.5*(fb(x*k+3,y*k,z*k,3)-.5), [e]=cells(x*k+w,y*k+w,z*k+w), n=fb(x*k*1.3+8,y*k*1.3,z*k*1.3,5), b=14+26*n; return [[b,b*.95,b*1.7],[1-Math.min(1,e*2.2),n,h3(Math.floor(x*k*14),Math.floor(y*k*14),Math.floor(z*k*14))>.985?1:0]]; };
+const DRAW={
+ nova:{ball(){ const P=secPic(1024,512); perPixel(P,onBall,novaAt(2.1)); return P; },
+  edge(){ const P=secPic(2048,77); perPixel(P,(u,v)=>[Math.cos(u*6.2832)*2.2,Math.sin(u*6.2832)*2.2,v*.5],novaAt(2.4)); return P; },
+  grip(){ const P=secPic(480,614); perPixel(P,(u,v)=>[Math.cos(u*6.2832)*.5,v*3,Math.sin(u*6.2832)*.5],novaAt(1.9)); return P; }},
+ najeon:{ball(){ const P=secPic(2048,1024),R=secRnd(11),W=2048; lacquer(P);
+   for(const y of [150,874]){ gold(P,0,y-30,W,6); gold(P,0,y+24,W,6); } hexes(P,R,18,150,W,152,24,false); hexes(P,R,18,874,W,876,24,false);
+   for(const y of [66,958]) for(let i=0;i<16;i++) shell(P,R,petal(i*W/16+20,y,y<500?Math.PI/2:-Math.PI/2,-34,44,30));
+   for(let s=0;s<4;s++){ const cx=(s+.5)*W/4; vine(P,R,wave(cx-256,cx+256,512,-190,60,0),8,[4,74]); vine(P,R,wave(cx-256,cx+256,512,190,60,0),8,[4,74]); }
+   for(let s=0;s<4;s++) flower(P,R,(s+.5)*W/4,512,s&1?168:236);
+   return P; },
+  edge(){ const P=secPic(2560,96),R=secRnd(5); lacquer(P); gold(P,0,5,2560,4); gold(P,0,87,2560,4); vine(P,R,Array.from({length:401},(_,i)=>[i*6.4,48+17*Math.sin(i/400*Math.PI*2*10)]),3,[6,24]); for(let i=0;i<20;i++) flower(P,R,(i+.5)*128,48,i&1?21:34); return P; },
+  grip(){ const P=secPic(800,1024),R=secRnd(23); lacquer(P); for(const c of [0,400,800]){ P.x.save(); P.y.save(); for(const x of [P.x,P.y]){ x.beginPath(); x.rect(c-122,70,244,884); x.clip(); } const R2=secRnd(23); hexes(P,R2,c-46*1.732*2,24,c+170,1024,46,true); P.x.restore(); P.y.restore(); for(const q of [c-128,c+122]) gold(P,q,64,6,896); gold(P,c-128,64,256,6); gold(P,c-128,954,256,6); } return P; }},
+ opal:{ball(){ const P=secPic(1024,512); perPixel(P,onBall,opalAt(3.1)); return P; },
+  edge(){ const P=secPic(2048,77); perPixel(P,(u,v)=>[Math.cos(u*6.2832)*1.9,Math.sin(u*6.2832)*1.9,v*.45],opalAt(3.1)); return P; },
+  grip(){ const P=secPic(480,614); perPixel(P,(u,v)=>[Math.cos(u*6.2832)*.42,v*3.4,Math.sin(u*6.2832)*.42],opalAt(2.6)); return P; }},
+ koi:{ball(){ const P=secPic(1024,512), R=15; perPixel(P,(u,v)=>[u,v],(u,v)=>{ const y=v*R; return koiPix(onBall(u,v),scale(q=>{ const n=Math.max(3,Math.round(2*R*Math.sin(Math.PI*Math.max(.03,Math.min(.97,q/R))))); return [u*n,n]; },y)); }); return P; },
+  edge(){ const P=secPic(2560,96); perPixel(P,(u,v)=>[u,v],(u,v)=>koiPix([Math.cos(u*6.2832)*3.4+.6,Math.sin(u*6.2832)*3.4,v*.5],scale(()=>[u*64,64],v*2.4+.3))); return P; },
+  grip(){ const P=secPic(600,768); perPixel(P,(u,v)=>[u,v],(u,v)=>koiPix([Math.cos(u*6.2832)*.55,v*2.6,Math.sin(u*6.2832)*.55],scale(()=>[u*9,9],v*11.5))); return P; }}};
+const SECTEX={}, SMALL=COARSE||LOW_HW;
+function secTex(id,part){ const k=id+part; if(SECTEX[k]) return SECTEX[k]; K=SMALL?.5:1; const P=DRAW[id][part](), f=c=>{ const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=8; if(part==='edge') t.repeat.set(1/1.6113,1); return t; }; K=1; return SECTEX[k]={map:f(P.c),data:f(P.d)}; }
+// the same surface as a still picture, for shop cards, the tape roll and the ball seen through a player
+const FLAT={}, sst=(a,b,v)=>sm(Math.max(0,Math.min(1,(v-a)/(b-a)))), pal=h=>[0,.33,.67].map(o=>.5+.5*Math.cos(6.2832*(h+o)));
+function flat(id,part,k){ const key=id+part+k; if(FLAT[key]) return FLAT[key]; K=k; const P=DRAW[id][part](); K=1; const W=P.c.width, H=P.c.height, A=P.x.getImageData(0,0,W,H), a=A.data, d=P.y.getImageData(0,0,W,H).data;
+  const mixIn=(o,q,m)=>{ for(let i=0;i<3;i++) a[o+i]+=(q[i]*255-a[o+i])*m; };
+  for(let o=0;o<a.length;o+=4){ const r=d[o]/255, g=d[o+1]/255;
+    if(id==='najeon') mixIn(o,pal(g*.34+.35).map((v,i)=>[.80,.95,.90][i]*.4+v*.6),r);
+    else if(id==='opal') mixIn(o,pal(g*.55+.45).map((v,i)=>[.62,.80,.98][i]*.28+v*.72),r*Math.pow(.5+.5*Math.cos(6.2832*g*3),1.6)*.92);
+    else if(id==='nova'){ const e=sst(.10,.62,r+.16*g), t=sst(0,1,r); mixIn(o,[[.70,.14,1],[1,.24,.68],[.86,.93,1]].reduce((c,q,i)=>c.map((v,n)=>v+q[n]*[Math.max(0,1-2*t),1-Math.abs(2*t-1),Math.max(0,2*t-1)][i]),[0,0,0]),e); } }
+  P.x.putImageData(A,0,0); return FLAT[key]=P.c; }
+const SEC_GLSL=`uniform sampler2D uSD; uniform float uST,uSH; uniform int uSK,uSP;
+ vec3 iri(float h){ return .5+.5*cos(6.2832*(h+vec3(0.,.33,.67))); }
+ // cold indigo, violet, hot magenta, then white-blue (never yellow: that colour means a chance ball)
+ vec3 heat(float h){ return h<.4?mix(vec3(.16,.22,.95),vec3(.58,.16,1.),h/.4):h<.72?mix(vec3(.58,.16,1.),vec3(1.,.22,.62),(h-.4)/.32):mix(vec3(1.,.22,.62),vec3(.72,.93,1.),(h-.72)/.28); }
+ vec3 secret(vec3 c,vec3 N,vec3 V,vec2 uv,vec3 base){ vec4 d=texture2D(uSD,uv); float nv=clamp(dot(N,V),0.,1.), rim=pow(1.-nv,3.);
+  float key=max(0.,dot(N,normalize(vec3(-.35,.55,.75)))), soft=smoothstep(.90,1.,key)*smoothstep(.90,1.,key), lit=.42+.75*key;
+  if(uSK==0){ float a=dot(N,vec3(1.1,.8,.2)), h=d.g*.34+a*1.1+uST*.06; vec3 p=mix(vec3(.80,.95,.90),iri(h),.60)*(.80+.55*pow(.5+.5*cos(6.2832*(d.g*2.+a*1.6)),3.)); c=mix(base*(.5+.8*key)+vec3(.9,.8,.75)*(soft*.75+rim*.16),p*(.45+.72*key)+soft*.35,d.r); }
+  else if(uSK==1){ float a=dot(N,vec3(1.5,1.1,.3)); float f=pow(.5+.5*cos(6.2832*(d.g*3.+a+uST*.10)),1.6); vec3 q=iri(d.g*.55+a*.42+uST*.03+.45); q=mix(vec3(.62,.80,.98),q,.72); q=mix(q,vec3(1.,.55,.38),step(.9,d.g)*.6); vec3 body=base*(.66+.36*key)+vec3(.10,.06,.16)*rim; c=mix(body,q*(.78+.35*key),d.r*f*.92)+soft*.42; }
+  else if(uSK==3){ float H=uSH; if(uSP==1) H=smoothstep(0.,.05,H*1.06-(1.-abs(uv.x-.5)*2.))*(.35+.65*uSH);
+    float boil=.5+.5*sin(d.g*22.-uST*(1.5+4.*H)), open=smoothstep(.95-1.55*H,1.02-.90*H,d.r+.22*boil*H); vec3 hot=heat(H), core=mix(hot,mix(vec3(1.,.30,.78),vec3(.35,.62,1.),boil),smoothstep(.75,1.,H)*smoothstep(.75,.0,d.r)*.75); core=mix(core,vec3(1.),smoothstep(.45,1.,H)*(.12+.45*boil)*smoothstep(.0,.7,d.r));
+    vec3 shell=base*(.7+.9*key)+vec3(.35,.40,.9)*(soft*.5+rim*.55)+d.b*vec3(.6,.7,1.)*(1.-H); c=mix(shell,core*(.85+.45*boil*H),open)+hot*rim*(.3+1.1*H); }
+  else { float a=dot(N,vec3(1.2,1.5,.3)), g=pow(.5+.5*cos(6.2832*(d.g*.30+a*.9-uST*.12)),7.), pearl=pow(.5+.5*cos(6.2832*(d.g+a*.6)),2.); vec3 body=base*(.60+.46*key)*mix(vec3(1.),vec3(1.03,.97,1.02),pearl); c=body+vec3(1.,.74,.26)*g*d.r*.62+vec3(.95,.72,.35)*rim*.35+soft*.22; }
+  return c; }
+`;
+// one material for each surface, shared by the match and the shop. The racket parts keep the see-through cut in front of the player's arm
+const MATS={};
+function mat(id,part){ const k=id+part; if(MATS[k]) return MATS[k]; const x=secTex(id,part), S=SEC[id], m=new T.MeshStandardMaterial({map:x.map,roughness:S.rgh,metalness:0,side:part==='edge'?T.DoubleSide:T.FrontSide}), ballP=part==='ball'; m.__sec=id; m.customProgramCacheKey=()=>'secret-'+(ballP?'ball':'pad');
+  m.onBeforeCompile=sh=>{ if(ballP){ const fs=sh.fragmentShader; ballMat.onBeforeCompile(sh); sh.fragmentShader=fs; } else { sh.uniforms.seA=CEL_U.seA; sh.uniforms.seB=CEL_U.seB; }
+    Object.assign(sh.uniforms,{uSD:{value:x.data},uST:T_,uSH:H_,uSK:{value:S.k},uSP:{value:{ball:0,edge:1,grip:2}[part]}});
+    sh.fragmentShader=(ballP?'':SEE_GLSL)+SEC_GLSL+sh.fragmentShader.replace('#include <clipping_planes_fragment>',(ballP?'':'seeCut();\n')+'#include <clipping_planes_fragment>').replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.rgb=secret(gl_FragColor.rgb,normalize(normal),normalize(vViewPosition),vUv,texture2D(map,vUv).rgb);'); };
+  return MATS[k]=m; }
+// the winning shot: the star bursts over the table, about a second. It darkens only the spot behind itself
+const boom=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,fog:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{t:{value:0}},
+vertexShader:'varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',fragmentShader:`varying vec2 v; uniform float t;
+ float h(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y); } float f(vec2 p){ return n(p)*.5+n(p*2.1)*.26+n(p*4.3)*.15+n(p*8.7)*.09; }
+ void main(){ float r=length(v); vec2 d=v/max(r,.001); float g=1.-exp(-t*3.2), R=.10+.66*g, life=1.-smoothstep(1.3,2.3,t);
+  float w=f(v*3.2/(.35+g)+d*1.3+7.), fil=pow(1.-abs(2.*f(v*4.5/(.3+g)+w*2.)-1.),5.), sh=exp(-pow((r-R*(.80+.42*w))/(.035+.12*g),2.));
+  float inn=smoothstep(R*1.05,0.,r)*(.25+fil*1.3)*exp(-t*.55); vec3 c=mix(vec3(.30,.75,1.),vec3(1.,.18,.62),smoothstep(.25,.75,w+.25*sin(atan(v.y,v.x)*2.))); c=mix(c,vec3(.42,.15,1.),smoothstep(.55,1.,r/R)*.6);
+  float ring=exp(-pow((r-1.25*(1.-exp(-t*4.5)))/.018,2.))*exp(-t*2.6), fl=exp(-t*9.), ray=pow(max(0.,1.-abs(v.y)*(9.+t*50.)),3.)*exp(-abs(v.x)*1.6)*exp(-t*3.2);
+  vec2 sc=fract(v*46.)-.5; float s=step(.988,h(floor(v*46.)))*smoothstep(.30,.0,length(sc))*smoothstep(R,R*.4,r)*(.5+.5*sin(t*14.+h(floor(v*46.)+3.)*40.));
+  vec3 o=c*(sh*(.55+1.1*fil)+inn)*1.25+vec3(.8,.93,1.)*(ring*.9+ray+s*.9+fl*exp(-r*2.2)*2.2+exp(-r*r*90.)*exp(-t*1.3)*1.6); float ed=smoothstep(1.,.86,r); gl_FragColor=vec4(o*life*ed,.62*ed*(1.-r*r)*min(1.,t*8.)*(1.-smoothstep(.9,1.9,t))); }`}));
+boom.renderOrder=21; boom.visible=false; boom.frustumCulled=false; boom.raycast=()=>{}; scene.add(boom);
+const B={t0:-9,hide:false};
+function burst(p,t){ if(SET.fx===false) return; B.t0=t; B.hide=true; boom.position.set(clamp(p.x,-1.1,1.1),clamp(p.y,TH+.12,1.35),clamp(p.z,-2,2)); boom.visible=true; }
+let last=0;
+// the heat follows the rally: cold at the serve, white hot from the eighth shot on
+function step(t){ const dt=clamp(t-last,0,.05); last=t; T_.value=t%1000; const on=G.phase==='flight'||G.phase==='contact', goal=on?Math.min(1,(G.rally||0)/8):G.phase==='pause'?H_.value:0; H_.value+=(goal-H_.value)*Math.min(1,dt*(goal>H_.value?6:3));
+  if(G.phase!=='pause') B.hide=false;
+  if(boom.visible){ const a=t-B.t0; if(a>1.15||a<0||G.phase==='menu'){ boom.visible=false; return; } boom.material.uniforms.t.value=a*1.9; boom.scale.setScalar(1.05+.3*(1-Math.exp(-a*5))); boom.quaternion.copy(camera.quaternion); } }
+// build the pictures before the first serve, not in the middle of a match
+function warm(){ for(const g of GEAR){ if(!g) continue; const b=BALL_BY[g.ball], e=EDGE_BY[g.edge], h=GRIP_BY[g.grip]; if(b&&b.sec) mat(b.sec,'ball'); if(e&&e.sec) mat(e.sec,'edge'); if(h&&h.sec) mat(h.sec,'grip'); } }
+return {mat,flat,step,warm,burst,T:T_,H:H_,B,boom};
+})();
 let ballSkin='orange';
 function applyBallLook(side){
   const id=(typeof G!=='undefined'&&G.story&&G.mode==='cpu')?stageBall(G.story.i):(GEAR[side]&&BALL_BY[GEAR[side].ball])?GEAR[side].ball:'orange'; if(id===ballSkin) return; ballSkin=id;
   const b=BALL_BY[id]||BALLS[0];
-  const tx=ballTexOf(id);
+  const tx=ballTexOf(id); ball.material=b.sec?SECX.mat(b.sec,'ball'):ballMat;
+  if(b.sec){ ball.userData.xray.material.map=tx; ball.userData.xray.material.needsUpdate=true; if(typeof BFX!=='undefined') BFX.setBall(b); return; }
   ball.material.map=tx;
   // Use texture-driven emissiveMap instead of flat b.em so dark blacks never wash out into muddy brown
   const fx=ballFxOf(b);
@@ -8425,7 +8567,7 @@ const BALL_FX_MAP={
   'pro40':       {tier:2,rim:0xf87171,acc:0xf8fafc,p:'spark',  pCol:[0xf87171,0xffffff,0x94a3b8],pRate:14,emBase:0.18,emPulse:0.05,rgh:0.24,met:0.10,rimStr:0.40},
 };
 function ballFxOf(b){
-  if(!b) return {tier:0,rim:0xffffff,acc:0xffffff,ring:null,p:null,pCol:[0xffffff],pRate:0,emBase:0.16,emPulse:0,rgh:0.32,met:0,rimStr:0};
+  if(!b||b.sec) return {tier:0,rim:0xffffff,acc:0xffffff,ring:null,p:null,pCol:[0xffffff],pRate:0,emBase:0.16,emPulse:0,rgh:0.32,met:0,rimStr:0};
   const pr=BALL_FX_MAP[b.id];
   if(pr) return pr;
   if(b.rar==='leg') return {tier:3,rim:0xe6cc86,acc:0xfff1c8,ring:'imperial',p:'glint',pCol:[0xf3dc94,0xffffff],pRate:20,emBase:0.32,emPulse:0.10,rgh:Math.max(0.18,b.rgh!=null?b.rgh:0.22),met:Math.min(0.42,b.met!=null?b.met:0.34),rimStr:0.62};
@@ -8800,7 +8942,7 @@ const TFX_ATLAS=(()=>{ let tx=null; return ()=>{ if(tx) return tx; const S=128, 
   tx=new T.CanvasTexture(c); tx.generateMipmaps=true; tx.minFilter=T.LinearMipmapLinearFilter; tx.flipY=false; return tx; }; })();
 // the bolt and the pulse are painted, not computed: joined forks and clean corners at any distance
 const trailArtCache={};
-function trailArt(pat,S){ if(trailArtCache[pat]) return trailArtCache[pat];
+function trailArt(pat,S){ const K=[pat,S.a,S.b,S.c].join(), HL=S.halo||[170,95,255]; if(trailArtCache[K]) return trailArtCache[K];
   const W=1024, c=document.createElement('canvas'); c.width=W; c.height=pat===3?1024:256; const x=c.getContext('2d'), col=h=>'#'+h.toString(16).padStart(6,'0');
   let sd=7; const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
   const line=(pts,w,st,join)=>{ x.strokeStyle=st; x.lineWidth=w; x.lineJoin=join; x.lineCap='butt'; x.miterLimit=2.6; x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke(); };
@@ -8809,24 +8951,24 @@ function trailArt(pat,S){ if(trailArtCache[pat]) return trailArtCache[pat];
       const forks=[2,Math.floor(pts.length*.4),Math.floor(pts.length*.6),pts.length-4].map(i=>{ const p=pts[i], dir=p[1]>mid?1:-1, L=90+rnd()*70; return [p,[p[0]-L*.3,p[1]+dir*58],[p[0]-L,mid+dir*122]]; });
       const fork=(k,grow,fill)=>{ const [a,m,e]=k; x.fillStyle=fill; x.beginPath(); x.moveTo(a[0]+22+grow,a[1]); x.lineTo(m[0]+11+grow*.8,m[1]); x.lineTo(e[0]-grow*.4,e[1]); x.lineTo(m[0]-10-grow*.8,m[1]); x.lineTo(a[0]-22-grow,a[1]); x.closePath(); x.fill(); };
       // electric halo, then thin arcs that weave around the bolt
-      x.shadowColor='rgba(170,95,255,1)'; x.shadowBlur=46; line(pts,96,'rgba(165,100,255,.34)','round'); x.shadowBlur=24;
-      for(let k=0;k<1;k++){ const arc=[[0,mid]]; for(let q=90+rnd()*60,u=k?-1:1;q<W-80;q+=104+rnd()*96){ u=-u; arc.push([q,mid+u*(46+rnd()*48)],[q+40+rnd()*30,mid+u*(22+rnd()*26)]); } arc.push([W,mid]); line(arc,14,'#b58cff','round'); line(arc,6,'#fff','round'); }
+      x.shadowColor=`rgba(${HL},1)`; x.shadowBlur=46; line(pts,96,`rgba(${HL},.34)`,'round'); x.shadowBlur=24;
+      for(let k=0;k<1;k++){ const arc=[[0,mid]]; for(let q=90+rnd()*60,u=k?-1:1;q<W-80;q+=104+rnd()*96){ u=-u; arc.push([q,mid+u*(46+rnd()*48)],[q+40+rnd()*30,mid+u*(22+rnd()*26)]); } arc.push([W,mid]); line(arc,14,S.arc||'#b58cff','round'); line(arc,6,'#fff','round'); }
       x.shadowBlur=0; line(pts,74,col(S.a),'miter'); forks.forEach(k=>fork(k,11,col(S.a))); line(pts,48,col(S.b),'miter'); forks.forEach(k=>fork(k,1,col(S.b))); line(pts,24,col(S.c),'miter');
       // hot spots where the bolt turns sharply
       x.shadowColor='#fff'; x.shadowBlur=16; x.fillStyle='#fff'; [3,Math.floor(pts.length*.55),pts.length-5].forEach(i=>{ const [a,b]=pts[i]; x.beginPath(); for(let j=0;j<8;j++){ const r=j&1?10:56, t=j*Math.PI/4; x.lineTo(a+r*Math.cos(t),b+r*Math.sin(t)); } x.closePath(); x.fill(); }); x.shadowBlur=0; }
     else { const y=142, pts=[[-60,y],[170,y]], arc=(x0,x1,h)=>{ for(let i=0;i<=10;i++) pts.push([x0+(x1-x0)*i/10,y-h*Math.sin(Math.PI*i/10)]); };
       arc(170,300,34); pts.push([392,y],[436,y+34],[502,24],[576,232],[622,y],[706,y]); arc(706,892,48); pts.push([W+60,y]);
       line(pts,88,col(S.a),'round'); line(pts,62,col(S.b),'round'); line(pts,22,col(S.c),'round'); }
-  const t=new T.CanvasTexture(c); t.wrapS=T.RepeatWrapping; t.flipY=false; t.anisotropy=4; return trailArtCache[pat]=t; }
+  const t=new T.CanvasTexture(c); t.wrapS=T.RepeatWrapping; t.flipY=false; t.anisotropy=4; return trailArtCache[K]=t; }
 function mkTrailFx(sc,NP){
   const N=36, pos=new Float32Array(N*6), uv=new Float32Array(N*8), idx=[]; for(let i=0;i<N-1;i++){ const a=i*2; idx.push(a,a+2,a+1,a+1,a+2,a+3); }
   const geo=new T.BufferGeometry(); geo.setAttribute('position',new T.BufferAttribute(pos,3)); geo.setAttribute('aU',new T.BufferAttribute(uv,4)); geo.setIndex(idx);
-  const U={uT:{value:0},uPat:{value:0},uA:{value:new T.Color()},uB:{value:new T.Color()},uC:{value:new T.Color()},uOp:{value:1},uGlow:{value:0},uBall:{value:new T.Vector3(-99,0,1)},uPw:{value:0},uLit:{value:0},uS:{value:new T.Color()},uSk:{value:0},uArt:{value:null}};   // uLit 1: over a bright court, where light added to light only turns white: paint more, glow less
+  const U={uT:{value:0},uPat:{value:0},uA:{value:new T.Color()},uB:{value:new T.Color()},uC:{value:new T.Color()},uOp:{value:1},uGlow:{value:0},uBall:{value:new T.Vector3(-99,0,1)},uPw:{value:0},uLit:{value:0},uS:{value:new T.Color()},uSk:{value:0},uArt:{value:null},uIri:{value:0}};   // uLit 1: over a bright court, where light added to light only turns white: paint more, glow less
   // the ribbon and the sprites leave the ball itself free: uBall is its place and size on the screen
   const FREE='uniform vec3 uBall; float freeB(){ return smoothstep(uBall.z*1.02,uBall.z*1.75,distance(gl_FragCoord.xy,uBall.xy)); }\n';
   const blend={transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor};
   const mat=new T.ShaderMaterial({uniforms:U,...blend,vertexShader:'attribute vec4 aU; varying vec4 q; void main(){ q=aU; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-   fragmentShader:FREE+`varying vec4 q; uniform float uT,uOp,uGlow,uPw,uLit,uSk; uniform int uPat; uniform vec3 uA,uB,uC,uS; uniform sampler2D uArt;
+   fragmentShader:FREE+`varying vec4 q; uniform float uT,uOp,uGlow,uPw,uLit,uSk; uniform int uPat; uniform vec3 uA,uB,uC,uS; uniform sampler2D uArt; uniform float uIri; vec3 iri(float s){ float p=.5+.5*sin(s*7.-uT*3.4), q=.5+.5*sin(s*11.-uT*5.1+1.7); return mix(mix(vec3(.06,.80,1.),vec3(.42,.20,1.),p),vec3(1.,.25,.72),q*q*.85); }
    float h2(vec2 p){ p=fract(p*vec2(.1031,.1030)+vec2(.11,.37)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); }
    float ns(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
    vec3 ramp(float k){ return k<.5?mix(uA,uB,k*2.):mix(uB,uC,(k-.5)*2.); }
@@ -8834,7 +8976,7 @@ function mkTrailFx(sc,NP){
     if(uPat==3||uPat==5){ // painted strips: the bolt jumps between four drawings, both thin toward the tail
       float w=uPat==3?v/(.62+.38*u):v/(.72+.28*u), inside=1.-step(1.,abs(w)), y=w*.5+.5;
       vec4 art=uPat==3?texture2D(uArt,vec2(s/1.3,(floor(mod(uT*14.,4.))+.02+.96*y)*.25)):texture2D(uArt,vec2(s/1.05,y));
-      a=art.a*inside*smoothstep(.0,.16,u)*uOp*freeB()*.96; if(a<.004) discard; vec3 c=mix(art.rgb*(1.+uPw*.12),uS,uSk*.85*smoothstep(.84,.98,u)); gl_FragColor=vec4(c*a,a);
+      a=art.a*inside*smoothstep(.0,.16,u)*uOp*freeB()*.96; if(a<.004) discard; vec3 ar=mix(art.rgb,mix(iri(s),vec3(1.),smoothstep(.72,.98,dot(art.rgb,vec3(.333)))),uIri*smoothstep(.02,.12,art.a)); vec3 c=mix(ar*(1.+uPw*.12),uS,uSk*.85*smoothstep(.84,.98,u)); gl_FragColor=vec4(c*a,a);
       return; }
     if(uPat==0){ // flame: three flat bands, smooth curling tongues that taper and break off toward the tail
       float sd=v>0.?1.:0., w1=s*15.-uT*9.+sd*2.6, w2=s*31.-uT*15.+sd*1.3; float t1=pow(.5+.5*sin(w1+.9*sin(w1)),2.4), t2=pow(.5+.5*sin(w2+.8*sin(w2)),2.);
@@ -8855,7 +8997,7 @@ function mkTrailFx(sc,NP){
       float br=ns(vec2(v*13.,s*2.4))*.62+ns(vec2(v*31.+3.,s*7.))*.38, dry=mix(.78,.12,pow(u,.7)); float ed=1.-smoothstep(.72,.96,av+(ns(vec2(s*24.,v>0.?3.:8.))-.5)*.34); a=smoothstep(dry-.10,dry+.10,br+.16*(1.-av))*ed*smoothstep(0.,.10,u)*.95; k=.55*smoothstep(.6,.95,br); }
     else { // thin lines of moving air
       for(int i=0;i<3;i++){ float fi=float(i)-1., y=fi*.52*(1.15-u*.75)+.14*sin(s*16.+fi*2.1+uT*3.); float w=.07+.08*u; float l=smoothstep(w,w*.2,abs(v-y))*pow(u,1.1)*(i==1?1.:.6); if(l>a){ a=l; k=i==1?.8:.5; } } a=max(a,.40*pow(max(0.,1.-av),2.)*u); }
-    a*=uOp*.92*freeB()*(1.-.42*uLit*smoothstep(.86,1.,u)); if(a<.004) discard; vec3 c=ramp(clamp(k,0.,1.))*(1.+uPw*.16); c=mix(c,mix(uS,uC,.55*smoothstep(.55,1.,k)),uSk*(uPat==1?smoothstep(.82,.97,u):smoothstep(.66,.93,u))); a=min(a,.94);   /* the head by the ball takes the spin's colour, the rest stays the style's own */ gl_FragColor=vec4(c*a,a*(1.-g*mix(.68,.12,uLit)));
+    a*=uOp*.92*freeB()*(1.-.42*uLit*smoothstep(.86,1.,u)); if(a<.004) discard; vec3 c=mix(ramp(clamp(k,0.,1.)),mix(iri(s)*(.55+.45*smoothstep(0.,.35,k)),vec3(1.),smoothstep(.62,1.,k)*.9),uIri)*(1.+uPw*.16); c=mix(c,mix(uS,uC,.55*smoothstep(.55,1.,k)),uSk*(uPat==1?smoothstep(.82,.97,u):smoothstep(.66,.93,u))); a=min(a,.94);   /* the head by the ball takes the spin's colour, the rest stays the style's own */ gl_FragColor=vec4(c*a,a*(1.-g*mix(.68,.12,uLit)));
     #include <encodings_fragment>
    }`});
   const rib=new T.Mesh(geo,mat); rib.frustumCulled=false; rib.renderOrder=7; rib.visible=false; sc.add(rib);
@@ -8885,7 +9027,7 @@ function mkTrailFx(sc,NP){
     const n=H.length, L=n>2?H[n-1].s-H[0].s:0; if(S&&at&&L>.05){ rib.visible=true; let j=0; const W=BALL_R*S.w*(1+.20*pw)*(lit?1.28:1.1)*(S.pat===1?1.3:1), nn=low?22:N;
       for(let i=0;i<nn;i++){ const u=i/(nn-1), s0=H[0].s+L*u; while(j<n-2&&H[j+1].s<s0) j++; const A=H[j], B=H[j+1], f=clamp((s0-A.s)/Math.max(1e-5,B.s-A.s),0,1); a.copy(A.p).lerp(B.p,f); d.copy(H[Math.min(n-1,j+2)].p).sub(H[Math.max(0,j-1)].p); b.copy(cam.position).sub(a); d.cross(b); if(d.lengthSq()<1e-9) d.set(0,1,0); d.normalize();
         const age=1-u, w=W*(S.flare>=0?1+S.flare*age:1+S.flare*age)*(S.pat===1?.78+.22*Math.sqrt(Math.min(1,age*9)):.42+.58*Math.sqrt(Math.min(1,age*(S.pat===4?6:11)))); pos.set([a.x-d.x*w,a.y-d.y*w,a.z-d.z*w,a.x+d.x*w,a.y+d.y*w,a.z+d.z*w],i*6); uv.set([u,-1,s0,0,u,1,s0,0],i*8); }
-      geo.setDrawRange(0,(nn-1)*6); geo.attributes.position.needsUpdate=geo.attributes.aU.needsUpdate=true; U.uT.value=t%60; if(S.pat===3||S.pat===5) U.uArt.value=trailArt(S.pat,S); U.uPat.value=S.pat; U.uGlow.value=S.glow; U.uPw.value=pw; U.uLit.value=lit?1:0; U.uOp.value=clamp(L/.24,0,1);
+      geo.setDrawRange(0,(nn-1)*6); geo.attributes.position.needsUpdate=geo.attributes.aU.needsUpdate=true; U.uT.value=t%60; if(S.pat===3||S.pat===5) U.uArt.value=trailArt(S.pat,S); U.uPat.value=S.pat; U.uIri.value=S.iri||0; U.uGlow.value=S.glow; U.uPw.value=pw; U.uLit.value=lit?1:0; U.uOp.value=clamp(L/.24,0,1);
       U.uA.value.setHex(S.a); U.uB.value.setHex(S.b); U.uC.value.setHex(S.c); U.uSk.value=tc!=null?1:0; if(tc!=null) U.uS.value.setHex(tc); if(lit&&S.pat!==7){ C2.setHex(S.b); U.uC.value.lerp(C2,S.pat===3?0:S.pat===0||S.pat===6?.06:S.pat===5?.9:.45); U.uB.value.lerp(U.uA.value,S.pat===0?.05:S.pat===3||S.pat===1?0:.40); } 
       if(lit&&S.pat!==7) U.uA.value.multiplyScalar(S.pat===0?.8:.42); } else rib.visible=false;
     // the comet's glowing head: the last sprite, kept at the ball (the ball itself stays clear of it)
@@ -8895,6 +9037,22 @@ function mkTrailFx(sc,NP){
         const tw=o.k===1||o.k===10?.62+.38*Math.sin(t*19+o.ph):1, grow=o.k===5?.35+1.0*(1-k):o.k===4?Math.min(1,(1-k)*5+.35):o.k===15?.55+1.1*(1-k):o.k===11?Math.min(1,(1-k)*7+.45)*(.35+.65*k):o.k===0?.45+.55*k:Math.min(1,(1-k)*9+.3); if(o.c2){ const m=Math.min(1,(1-k)*1.15); o.c=[o.c1[0]+(o.c2[0]-o.c1[0])*m,o.c1[1]+(o.c2[1]-o.c1[1])*m,o.c1[2]+(o.c2[2]-o.c1[2])*m]; } pm[i*4]=o.sz*grow*(o.k===9?.5+.5*k:1)*(o.k===1||o.k===10?.55+.45*tw:1); pm[i*4+1]=o.r; pm[i*4+2]=o.k+(o.gl?.6:.1); pm[i*4+3]=o.k===2||o.k===3||o.k===14?Math.cos(t*(o.k===3?11:6)+o.ph):1; pc[i*4]=o.c[0]; pc[i*4+1]=o.c[1]; pc[i*4+2]=o.c[2]; pc[i*4+3]=(o.k>=11?Math.min(.96,k*2.3):Math.min(.86,k*(o.k===5?.98:2.0)))*tw; }
       pt.visible=F.live>0; pg.attributes.position.needsUpdate=pg.attributes.aC.needsUpdate=pg.attributes.aM.needsUpdate=true; } else pt.visible=false; };
   return F; }
+// ---- challenge-only colours of the flame and lightning trails (한계 도전): one ribbon, nothing hanging on the ball; the secret colour flows along it ----
+// t: trail [deep, middle, hot]; e: embers; h: hit colours [big flame, inner flame, core, turns into, smoke] / [flash, bolts, turns into, sparks]
+const LIM_FIRE={
+ blue:{t:[0x0b2fc4,0x1c7dff,0xf0fcff],e:[0xbfeaff,0x5fb4ff,0xffffff],h:[[0x1f78ff,0x1056f0],[0xc8f2ff,0x86d8ff],0xffffff,0x0c2cc0,[0x5a6a92,0x44527a]]},
+ green:{t:[0x006a38,0x17c95c,0xf0ffc8],e:[0xc8ff9a,0x4dff8f,0xf4ffd8],h:[[0x16c458,0x06a24a],[0xe4ff9a,0x9dff7a],0xf8ffe0,0x006a3a,[0x56705c,0x40584a]]},
+ violet:{t:[0x4c0cac,0xa93cff,0xffe4ff],e:[0xf0b8ff,0xb45cff,0xffe8ff],h:[[0x9a34ff,0x7a1cf0],[0xffc4ff,0xe48cff],0xfff0ff,0x4a0ca8,[0x6c5a80,0x544468]]},
+ black:{t:[0xe8112f,0x1b0710,0x050207],e:[0xff2b48,0x12060c,0xff6a5a],h:[[0x16060c,0x2a0812],[0xe8112f,0xb80a26],0xff5a50,0x0a0306,[0x1c1218,0x0e080c]]}};
+LIM_FIRE.aurora={t:[0x3a1cc8,0x8a5cff,0xffffff],h:[[0x18c8ff,0x7a3cff,0xff4fc0],[0xd8fbff,0xffd0f4],0xffffff,0x5a20d8,[0x6a62a0,0x544c88]],e:[0x9cf4ff,0xffa8ea]};
+const LIM_BOLT={
+ blue:{t:[0x06206e,0x1ea4ff,0xffffff],halo:[40,120,255],arc:'#8fe0ff',e:[0xcdf4ff,0x7fd0ff],h:[0xffffff,[0xffffff,0xb8f0ff,0x0a3cf0],0x0626b0,[0xffffff,0x0a3cf0]]},
+ green:{t:[0x004a28,0x1fe070,0xffffff],halo:[20,200,100],arc:'#a8ffc0',e:[0xd4ffd8,0x6dff9c],h:[0xf0ffe8,[0xffffff,0xa8ffb8,0x2ce878],0x009a4c,[0x9dffb0,0x20c868]]},
+ violet:{t:[0x4a0670,0xe840ff,0xffffff],halo:[225,60,255],arc:'#ffb0ff',e:[0xffd4ff,0xf080ff],h:[0xfff0ff,[0xffffff,0xffa8ff,0xe850ff],0x9a10d8,[0xffa0ff,0xc040ff]]},
+ black:{t:[0x080308,0x1c0810,0xff2546],halo:[190,0,30],arc:'#ff3a56',e:[0xff3a56,0x12060c],h:[0xff4058,[0x0c0408,0x1c0810,0xff2546],0x0a0306,[0xff2546,0x14060c]]}};
+LIM_BOLT.aurora={t:[0x3a1cc8,0x8a5cff,0xffffff],halo:[140,90,255],arc:'#c8b0ff',h:[0xffffff,[0x18c8ff,0x8a4cff,0xff4fc0],0x6a30ff,[0xffffff,0x9cf4ff,0xffa8ea]]};
+for(const c of Object.keys(LIM_FIRE)){ const iri=c==='aurora'?1:0;
+  for(const [k,P,B] of [['fire',LIM_FIRE[c],TFX['r-sparks']],['bolt',LIM_BOLT[c],TFX['r-lightning']]]) TFX[`v-${k}-${c}`]={...B,a:P.t[0],b:P.t[1],c:P.t[2],halo:P.halo,arc:P.arc,w:B.w*.86,sp:[],hit:null,iri}; }
 let TFX_M=null;
 // the match: true when the style is one of the special ones (drawTrail leaves the rest to it)
 function trailFx(style,tc,t,on){ const S=TFX[style]; if(!S&&!(TFX_M&&TFX_M.live)) return false; const F=TFX_M||(TFX_M=mkTrailFx(scene,96)), q=G.trailPts, hard=G.phase==='flight'&&G.inInfo?(G.inInfo.pw||0):0, own=TRAIL_BY[style]&&tc===TRAIL_BY[style].pvp;
@@ -9457,7 +9615,7 @@ void seeCut(){ if(seA.w<=0.) return; vec2 q=gl_FragCoord.xy, ab=seB.xy-seA.xy; f
   vec2 c=mod(floor(q),4.), e=mod(c,2.), f=floor(c*.5); float b=(4.*(e.x*2.+e.y*3.-4.*e.x*e.y)+f.x*2.+f.y*3.-4.*f.x*f.y+.5)/16.; if(k>b) discard; }
 `;
 const SEE_OL=SEE_GLSL.replace('mix(.075,.15,h)','mix(.05,-.05,h)');   // outlines are the inside of the far wall: cut right up to the arm, or the chest showed as a black hole
-function celHook(m){ const f=x=>x.toFixed(3); if(!m||CEL_SEEN.has(m)||!m.isMeshStandardMaterial) return; CEL_SEEN.add(m);
+function celHook(m){ const f=x=>x.toFixed(3); if(!m||m.__sec||CEL_SEEN.has(m)||!m.isMeshStandardMaterial) return; CEL_SEEN.add(m);
   m.onBeforeCompile=sh=>{ const fx=m.__kfx; if(fx) for(const q of ['kT','kA','kB','kG','kX','kF','kY']) sh.uniforms[q]=fx[q]; sh.uniforms.seA=CEL_U.seA; sh.uniforms.seB=CEL_U.seB; sh.uniforms.celD=CEL_U.celD; sh.fragmentShader=(fx?KFX_DECL+(fx.mode>3?KFX_SPR:''):'')+'uniform vec3 celD;\n'+SEE_GLSL+sh.fragmentShader.replace('#include <clipping_planes_fragment>','seeCut();\n#include <clipping_planes_fragment>').replace('#include <output_fragment>',`{ vec3 cb=diffuseColor.rgb; float lb=max(dot(cb,vec3(.299,.587,.114)),.015);
       float lt=dot(totalDiffuse+totalSpecular,vec3(.299,.587,.114))/lb; float s1=smoothstep(${f(CEL.soft[0])},${f(CEL.soft[1])},lt), s2=smoothstep(${f(CEL.soft[2])},${f(CEL.soft[3])},lt), q=mix(mix(${f(CEL.bands[0])},${f(CEL.bands[1])},s1),${f(CEL.bands[2])},s2)+${f(CEL.hi-1)}*smoothstep(1.1,1.35,lt);
       float gr=cb.g/max(cb.r,.001), bg=cb.b/max(cb.g,.001), sk=smoothstep(.28,.42,gr)*(1.-smoothstep(.72,.86,gr))*smoothstep(.2,.35,bg)*(1.-smoothstep(.75,.9,bg));      // skin: its shade is warm, not grey
@@ -12337,6 +12495,8 @@ GRIPS.push(
   {id:'s-gold',name:'샴페인 골드',css:'linear-gradient(135deg,#8e7036,#e6cb7e 50%,#8e7036)',rar:'epic'}
 );
 EDGES.push(...ssItems('edge')); GRIPS.push(...ssItems('grip'));
+{ const L=[['najeon','나전칠기','#1a1418,#cfe6df,#d9d2ea,#1a1418','leg'],['opal','화이트 오팔','#f3efe8,#bfe4f4,#f6c8de,#f3efe8','leg'],['koi','비단잉어','#faf6ee,#e23a18,#faf6ee','leg'],['nova','초신성','#141a4a,#8a2cff,#ff3a9e,#dff2ff','sec']];
+  for(const [id,name,c,rar] of L) for(const A of [EDGES,GRIPS]) A.push({id:'lx-'+id,lim:1,sec:id,name,css:`linear-gradient(90deg,${c})`,rar,desc:id==='nova'?'랠리가 이어질수록 라켓 테두리가 차오르며 달아올라요.':'공과 같은 무늬로 엣지와 그립을 한 벌로 맞췄어요.'}); }
 const EDGE_BY=Object.fromEntries(EDGES.map(x=>[x.id,x])), GRIP_BY=Object.fromEntries(GRIPS.map(x=>[x.id,x]));
 const _tape={};
 // paint a shop swatch (css) onto a canvas: solid, linear-gradient (with % stops) or repeating stripes (px)
@@ -12352,7 +12512,8 @@ function cssPaint(x,css,W,H){ const cols=v=>v.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(
     x.fillStyle=g; x.fillRect(0,0,W,H); return; }
   x.fillStyle=cols(css)[0]||'#888'; x.fillRect(0,0,W,H); }
 const TAPE_KNOWN=['black','silver','gold','glow','rainbow','prism','mirror','jade','net'];
-function tapeTex(id){ if(_tape[id]) return _tape[id]; if(EDGE_BY[id]&&EDGE_BY[id].brand) return _tape[id]=brandTapeTex(id); const c=document.createElement('canvas'); c.width=128; c.height=32; const x=c.getContext('2d');
+function secStrip(id,part,W,H){ const c=document.createElement('canvas'); c.width=W; c.height=H; const f=SECX.flat(id,part,.5); if(part==='edge') c.getContext('2d').drawImage(f,0,0,Math.min(f.width,f.height*W/H),f.height,0,0,W,H); else c.getContext('2d').drawImage(f,0,0,W,H); return new T.CanvasTexture(c); }   // a still picture for cards and the roll
+function tapeTex(id){ if(_tape[id]) return _tape[id]; if(EDGE_BY[id]&&EDGE_BY[id].sec){ const t=secStrip(EDGE_BY[id].sec,'edge',512,128); t.wrapS=t.wrapT=T.RepeatWrapping; t.repeat.set(4,1); return _tape[id]=t; } if(EDGE_BY[id]&&EDGE_BY[id].brand) return _tape[id]=brandTapeTex(id); const c=document.createElement('canvas'); c.width=128; c.height=32; const x=c.getContext('2d');
   const col={black:'#1c1d22',silver:'#c9ced8',gold:'#e2b84a',glow:'#7dffb0'}[id]||'#888';
   if(id==='rainbow'||id==='prism'){ const g=x.createLinearGradient(0,0,128,0); (id==='prism'?['#ff9ad5','#9ad7ff','#c3ff9a','#ffe69a','#ff9ad5']:['#ff5a5a','#ffb03a','#ffd25c','#5ad87a','#4aa8ff','#b07cff','#ff5a5a']).forEach((cc,i,a)=>g.addColorStop(i/(a.length-1),cc)); x.fillStyle=g; }
   else if(id==='mirror'||id==='jade'){ const g=x.createLinearGradient(0,0,128,0); (id==='mirror'?['#8a919c','#f4f6fa','#6d737d','#e9edf2','#8a919c']:['#2f8a6a','#7fd1ad','#2f8a6a']).forEach((cc,i,a)=>g.addColorStop(i/(a.length-1),cc)); x.fillStyle=g; }
@@ -12364,7 +12525,7 @@ function tapeTex(id){ if(_tape[id]) return _tape[id]; if(EDGE_BY[id]&&EDGE_BY[id
   x.fillStyle='rgba(0,0,0,.25)'; x.fillRect(0,0,128,2); x.fillRect(0,30,128,2);
   const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.repeat.set(4,1); return _tape[id]=t; }
 const _grip={};
-function gripTex(id){ if(_grip[id]) return _grip[id]; const c=document.createElement('canvas'); c.width=64; c.height=128; const x=c.getContext('2d'); let sd=29; const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+function gripTex(id){ if(!_grip[id]&&GRIP_BY[id]&&GRIP_BY[id].sec) _grip[id]=secStrip(GRIP_BY[id].sec,'grip',240,307); if(_grip[id]) return _grip[id]; const c=document.createElement('canvas'); c.width=64; c.height=128; const x=c.getContext('2d'); let sd=29; const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
   const base={white:'#eef1f6',black:'#1c1d22',red:'#d6332b',checker:'#eef1f6',bagel:'#c8893f',sticker:'#f4f4f6',clover:'#2f9e58',bandage:'#e9c9a4',zen:'#f3efe4',tape:'#d9c27a',woodgrain:'#9c6a36',iron:'#4a4e56'}[id]||'#888';
   x.fillStyle=base; x.fillRect(0,0,64,128); if(base==='#888'&&typeof GRIP_BY!=='undefined'&&GRIP_BY[id]&&GRIP_BY[id].css) cssPaint(x,GRIP_BY[id].css,64,128);
   if(id==='checker'){ x.fillStyle='#1c1d22'; for(let r=0;r<16;r++) for(let q=0;q<8;q++) if((r+q)%2) x.fillRect(q*8,r*8,8,8); }
@@ -12820,7 +12981,7 @@ function fixColors(g){
 }
 GEAR.forEach(fixColors);
 function fixCos(g,i){ if(!EDGE_BY[g.edge]) g.edge='none'; if(!GRIP_BY[g.grip]) g.grip='none';
-  if(!i){ try{ for(const a of (ACC_LIST||[])){ if(a.key==='rcol') continue; if(g[a.key]===a.id&&!accOwn(a)){ if(a.key in OUTFIT_DEF) g[a.key]=OUTFIT_DEF[a.key]; else if(a.key==='snd'||a.key==='arena'||a.key==='banner') g[a.key]='std'; else delete g[a.key]; } } }catch(e){} if(!achGot(EDGE_BY[g.edge].reward)) g.edge='none'; if(!achGot(GRIP_BY[g.grip].reward)) g.grip='none'; if(BALL_BY[g.ball]&&!(typeof ballOwn==='function'?ballOwn(BALL_BY[g.ball]):achGot(BALL_BY[g.ball].reward))) g.ball='orange'; if(TRAIL_BY[g.trail]&&!trailOwn(TRAIL_BY[g.trail])) g.trail='basic'; if(typeof KIT_BY!=='undefined'&&KIT_BY[g.kit]&&(KIT_BY[g.kit].hide||!achGot(KIT_BY[g.kit].reward)||!kitOwn(KIT_BY[g.kit]))) g.kit='basic-red'; }
+  if(!i){ try{ for(const a of (ACC_LIST||[])){ if(a.key==='rcol') continue; if(g[a.key]===a.id&&!accOwn(a)){ if(a.key in OUTFIT_DEF) g[a.key]=OUTFIT_DEF[a.key]; else if(a.key==='snd'||a.key==='arena'||a.key==='banner') g[a.key]='std'; else delete g[a.key]; } } }catch(e){} if(!achGot(EDGE_BY[g.edge].reward)||(EDGE_BY[g.edge].lim&&!limHas('e:'+g.edge))) g.edge='none'; if(!achGot(GRIP_BY[g.grip].reward)||(GRIP_BY[g.grip].lim&&!limHas('g:'+g.grip))) g.grip='none'; try{ if(HFX[g.hfx]&&HFX[g.hfx].lim&&!limHas('hfx:'+g.hfx)) delete g.hfx; }catch(e){} if(BALL_BY[g.ball]&&!(typeof ballOwn==='function'?ballOwn(BALL_BY[g.ball]):achGot(BALL_BY[g.ball].reward))) g.ball='orange'; if(TRAIL_BY[g.trail]&&!trailOwn(TRAIL_BY[g.trail])) g.trail='basic'; if(typeof KIT_BY!=='undefined'&&KIT_BY[g.kit]&&(KIT_BY[g.kit].hide||!achGot(KIT_BY[g.kit].reward)||!kitOwn(KIT_BY[g.kit]))) g.kit='basic-red'; }
   if(g.hand!=='L') g.hand='R'; if(g.body!=='F') g.body='M'; if(!BALL_BY[g.ball]) g.ball='orange'; if(!TRAIL_BY[g.trail]) g.trail='basic'; if(typeof KITS!=='undefined'&&!KIT_BY[g.kit]) g.kit=i===1?'basic-blue':'basic-red'; return g; }
 function saveGear(){try{localStorage.setItem('tt3d-gear',JSON.stringify(GEAR))}catch(e){}}
 
@@ -12829,14 +12990,14 @@ const GEAR_PRICE={"ARDEN Pine 5": 0, "ARDEN Dawn": 400, "ARDEN Oak 7": 900, "ARD
 const priceOf=id=>{ const x=BY_ID[id]; const p=x&&GEAR_PRICE[x.id]!=null?GEAR_PRICE[x.id]:1000; return x?dealOff(x.id,p):p; };   // today's deal price (1.4.101)
 const BRAND_NOTE={ARDEN:'원목 공방 · 목판과 클래식 러버. 느리지만 다루기 쉽고, 짧은 공과 회전 대응에 강해요',VELTRA:'스피드 · 아우터 카본과 고탄성 텐션. 빠르고 블록이 단단한 대신 판정이 빡빡해요',OBLIQ:'회전과 각도 · 이너 카본과 회전형 텐션. 강하게 걸면 회전이 묵직하게 실려요',TORQUE:'파워 드라이브 · 점착 러버와 무거운 카본. 서브와 강타 회전이 최고지만 세게 휘둘러야 나가요',KAZEN:'일본 장인 · 일펜 히노키와 하이브리드 러버. 포핸드 한 방과 서브에 특화됐어요',BASTION:'수비·이질 전문 · 커트용 블레이드와 롱·미디엄·숏핌플, 안티스핀'};
 const BRAND_MOTTO={ARDEN:'쓸수록 손에 붙는다',VELTRA:'가장 먼저 꽂힌다',OBLIQ:'예상 못 한 각도로',TORQUE:'회전으로 눌러 버린다',KAZEN:'한 치의 오차도 없이',BASTION:'절대 뚫리지 않는다'};
-const W={bal:0,own:[],day:'',dayWin:false,fr:0,init:false,scrap:0,ballBox:0,ballOwn:[],bxPity:{e:0,g:0,b:0},bxFoil:[]};
-function walSave(){ try{ const o={bal:W.bal,own:W.own,day:W.day,dayWin:W.dayWin,fr:W.fr,rub:W.rub,rk:W.rk,rkv:W.rkv,tp:W.tp,tpg:W.tpg,tpBox:W.tpBox,tpBoxG:W.tpBoxG,tpSeen:W.tpSeen,scrap:Math.max(0,Math.floor(+W.scrap||0)),ballBox:Math.max(0,Math.floor(+W.ballBox||0)),ballOwn:Array.isArray(W.ballOwn)?W.ballOwn:[],bxPity:W.bxPity||{e:0,g:0,b:0},bxFoil:Array.isArray(W.bxFoil)?W.bxFoil:[]}, body=JSON.stringify(o);
+const W={limOwn:[],lim:null,bal:0,own:[],day:'',dayWin:false,fr:0,init:false,scrap:0,ballBox:0,ballOwn:[],bxPity:{e:0,g:0,b:0},bxFoil:[]};
+function walSave(){ try{ const o={bal:W.bal,own:W.own,day:W.day,dayWin:W.dayWin,fr:W.fr,rub:W.rub,rk:W.rk,rkv:W.rkv,tp:W.tp,tpg:W.tpg,tpBox:W.tpBox,tpBoxG:W.tpBoxG,tpSeen:W.tpSeen,scrap:Math.max(0,Math.floor(+W.scrap||0)),ballBox:Math.max(0,Math.floor(+W.ballBox||0)),ballOwn:Array.isArray(W.ballOwn)?W.ballOwn:[],bxPity:W.bxPity||{e:0,g:0,b:0},bxFoil:Array.isArray(W.bxFoil)?W.bxFoil:[],limOwn:Array.isArray(W.limOwn)?W.limOwn:[],lim:W.lim||null}, body=JSON.stringify(o);
   let pts=0, same=false; try{ const q=JSON.parse(localStorage.getItem('tt3d-ping')||'null'); if(q){ pts=+q.ts||0; delete q.ts; same=JSON.stringify(q)===body; } }catch(e){}
   o.ts=same&&pts?pts:Date.now(); W.ts=o.ts; localStorage.setItem('tt3d-ping',JSON.stringify(o)); }catch(e){} }
 function walInit(){
   if(W.init) return; W.init=true; let v=null; try{ v=JSON.parse(localStorage.getItem('tt3d-ping')||'null'); }catch(e){}
   const free=Object.keys(GEAR_PRICE).filter(k=>!GEAR_PRICE[k]);
-  if(v&&typeof v==='object'){ W.bal=Math.max(0,Math.floor(+v.bal||0)); W.own=Array.isArray(v.own)?v.own.map(x=>BY_ID[x]?BY_ID[x].id:(typeof x==='string'&&x.startsWith('acc:')?x:null)).filter(Boolean):[]; W.day=v.day||''; W.dayWin=!!v.dayWin; W.fr=+v.fr||0; W.rub=v.rub&&typeof v.rub==='object'?v.rub:null; W.rk=v.rk&&typeof v.rk==='object'?v.rk:null; W.rkv=+v.rkv||0; W.tp=v.tp&&typeof v.tp==='object'?v.tp:null; W.tpg=Array.isArray(v.tpg)?v.tpg:null; W.tpBox=v.tpBox&&typeof v.tpBox==='object'?{e:Math.max(0,Math.floor(+v.tpBox.e||0)),g:Math.max(0,Math.floor(+v.tpBox.g||0))}:{e:0,g:0}; W.tpBoxG=Array.isArray(v.tpBoxG)?v.tpBoxG:[]; W.tpSeen=Array.isArray(v.tpSeen)?v.tpSeen:[]; W.scrap=Math.max(0,Math.floor(+v.scrap||0)); W.ballBox=Math.max(0,Math.floor(+v.ballBox||0)); W.ballOwn=Array.isArray(v.ballOwn)?v.ballOwn.filter(x=>typeof x==='string'):[]; W.bxPity=v.bxPity&&typeof v.bxPity==='object'?{e:Math.max(0,Math.floor(+v.bxPity.e||0)),g:Math.max(0,Math.floor(+v.bxPity.g||0)),b:Math.max(0,Math.floor(+v.bxPity.b||0))}:{e:0,g:0,b:0}; W.bxFoil=Array.isArray(v.bxFoil)?v.bxFoil.filter(x=>typeof x==='string'):[]; W.ts=+v.ts||0; }
+  if(v&&typeof v==='object'){ W.bal=Math.max(0,Math.floor(+v.bal||0)); W.own=Array.isArray(v.own)?v.own.map(x=>BY_ID[x]?BY_ID[x].id:(typeof x==='string'&&x.startsWith('acc:')?x:null)).filter(Boolean):[]; W.day=v.day||''; W.dayWin=!!v.dayWin; W.fr=+v.fr||0; W.rub=v.rub&&typeof v.rub==='object'?v.rub:null; W.rk=v.rk&&typeof v.rk==='object'?v.rk:null; W.rkv=+v.rkv||0; W.tp=v.tp&&typeof v.tp==='object'?v.tp:null; W.tpg=Array.isArray(v.tpg)?v.tpg:null; W.tpBox=v.tpBox&&typeof v.tpBox==='object'?{e:Math.max(0,Math.floor(+v.tpBox.e||0)),g:Math.max(0,Math.floor(+v.tpBox.g||0))}:{e:0,g:0}; W.tpBoxG=Array.isArray(v.tpBoxG)?v.tpBoxG:[]; W.tpSeen=Array.isArray(v.tpSeen)?v.tpSeen:[]; W.scrap=Math.max(0,Math.floor(+v.scrap||0)); W.ballBox=Math.max(0,Math.floor(+v.ballBox||0)); W.ballOwn=Array.isArray(v.ballOwn)?v.ballOwn.filter(x=>typeof x==='string'):[]; W.bxPity=v.bxPity&&typeof v.bxPity==='object'?{e:Math.max(0,Math.floor(+v.bxPity.e||0)),g:Math.max(0,Math.floor(+v.bxPity.g||0)),b:Math.max(0,Math.floor(+v.bxPity.b||0))}:{e:0,g:0,b:0}; W.bxFoil=Array.isArray(v.bxFoil)?v.bxFoil.filter(x=>typeof x==='string'):[]; W.limOwn=Array.isArray(v.limOwn)?v.limOwn.filter(x=>typeof x==='string'):[]; W.lim=v.lim&&typeof v.lim==='object'?v.lim:null; W.ts=+v.ts||0; }
   else{ W.tpBox={e:0,g:0}; W.tpBoxG=[]; W.tpSeen=[]; W.scrap=0; W.ballBox=0; W.ballOwn=[]; W.bxPity={e:0,g:0,b:0}; W.bxFoil=[]; let vet=false; try{ vet=!!(localStorage.getItem('tt3d-gear')||localStorage.getItem('tt3d-story')); }catch(e){}
     // a returning player keeps what he had equipped and starts with a grant that grows with his story progress
     if(vet){ const g=GEAR[0]; W.own=[g.blade,g.fh,g.bh]; W.bal=500+60*Math.max(0,(typeof SP!=='undefined'&&SP.cleared)||0); W.grant=W.bal; } else W.bal=300; }
@@ -13081,6 +13242,7 @@ const HANDLE_GEO={sh:()=>SH_GEO.handle(),cs:()=>padGeo('hcs4',()=>{ const g=new 
   jp:()=>padGeo('hjp4',()=>{ const g=new T.ExtrudeGeometry(roundPoly([[-.0114,-.04],[.0114,-.04],[.0112,.012],[.0168,.042],[-.0168,.042],[-.0112,.012]],[.0045,.0045,.03,.004,.004,.03]),{depth:.0135,bevelEnabled:true,bevelThickness:.0026,bevelSize:.0022,bevelSegments:3,curveSegments:8});
     g.translate(0,0,-.00675); g.computeVertexNormals(); return meterUV(g); })};   // square cork bar
 function paintPaddle(pp,g){
+  for(const o of [pp.tape,pp.handle]) if(o&&o.userData.mat0) o.material=o.userData.mat0;   // back to the ordinary material; a secret tape swaps it again below
   const b=BY_ID[g.blade], look=bladeLook(b), grip=b.grip||'sh', jp=grip==='jp', sh=b.shape||'std';
   const rubThk=(r,t)=>r&&r.ox?.36:(t==='MAX'||t==='2.2')?1.12:t==='1.8'?.90:1;
   const fhR=BY_ID[g.fh], bhR=BY_ID[g.bh], fhS=rubThk(fhR,g.fhT), bhS=rubThk(bhR,g.bhT), RH=SH_GEO.RT+.0005;
@@ -13127,7 +13289,8 @@ function paintPaddle(pp,g){
     const tp=pp.tape; if(tp){ tp.visible=!!ed&&!jp; if(ed&&!jp){ const tm=tp.material; tm.map=tapeTex(ed); tm.emissive.setHex(ed==='glow'?0x2fbf6a:0x000000); tm.needsUpdate=true;
       tp.scale.z=bladeSpec(b).th/1000+RH*(fhS+bhS)+.0003;
       tp.position.z=((fhS-bhS)*RH)/2; } }
-    const gr=GRIP_BY[g.grip]&&g.grip!=='none'?g.grip:null; if(gr&&!jp){ pp.handle.material.map=gripTex(gr); pp.handle.material.color.set('#ffffff'); pp.handle.material.needsUpdate=true; } }
+    const gr=GRIP_BY[g.grip]&&g.grip!=='none'?g.grip:null; if(gr&&!jp){ pp.handle.material.map=gripTex(gr); pp.handle.material.color.set('#ffffff'); pp.handle.material.needsUpdate=true; }
+    if(!jp) for(const [o,x,part] of [[pp.tape,ed&&EDGE_BY[ed],'edge'],[pp.handle,gr&&GRIP_BY[gr],'grip']]) if(o&&x&&x.sec){ o.userData.mat0=o.userData.mat0||o.material; o.material=SECX.mat(x.sec,part); } }
   for(const [face,id,col] of [[pp.red,g.fh,g.fhCol],[pp.blk,g.bh,g.bhCol]]){
     const r=BY_ID[id], m0=face.material[0], bsc=rubBump(r.type);
     m0.color.set('#ffffff'); m0.map=rubberTexSH(id,col); m0.roughness=rubRough(r.type); m0.metalness=r.type==='anti'?.08:0;
@@ -13643,7 +13806,7 @@ function kitTex(k,num,name,cl){ const key=k.id+'|'+num+'|'+(name||'')+'|'+(cl||'
 // ---- uniforms v2 (1.4.104): every shirt is drawn as its own design at 2048x1024, no tone-on-tone micro print and no
 // grid bump. Layout as before: u 0/512 = front centre, 256 = back centre, 128 / 384 = side seams, v 0 = collar, 256 = hem.
 // The wearer's left chest is u > 0 (front), the upper chest is v ~ 80-110, the shoulder blades on the back v ~ 90-130 ----
-const K2RAR={nat:['국가대표','#e5484d'],common:['일반','#9aa6b8'],rare:['레어','#3f9bff'],epic:['에픽','#b07cff'],legend:['전설','#e6cc86'],myth:['신화','#ff4fa0']};
+const K2RAR={nat:['국가대표','#e5484d'],common:['일반','#9aa6b8'],rare:['레어','#3f9bff'],epic:['에픽','#b07cff'],legend:['전설','#e6cc86'],myth:['신화','#ff4fa0'],sec:['시크릿','#ff8fdc']};
 const K2D={};
 function k2rng(seed){ let q=(seed>>>0)%2147483646+1; return ()=>(q=(q*16807)%2147483647)/2147483647; }
 // (each copy gets the same seeded random numbers, so the two halves of the front meet cleanly at the seam)
@@ -17243,6 +17406,7 @@ function awardPoint(){
         popup(w,`${gn}게임 ${w===0?'승리':'패배'} · 게임 스코어 ${G.games[0]}:${G.games[1]}`,w===0?'var(--gold)':'var(--p1)');
         G.score=[0,0]; G.firstServer=1-G.firstServer; G.phase='pause'; G.pauseUntil=now()+2.2; finStart('game',w); updateBoard(); return; } }
     G.phase='over';G.winner=w;if(!finStart('match',w))showOver();return}
+  if(ball.material.__sec==='nova'&&GEAR[w]&&GEAR[w].ball===ballSkin&&G.mode!=='demo') SECX.burst(ball.position,now());   // the winner's own star goes off
   G.phase='pause'; G.pauseUntil=now()+.72;
 }
 // Opponent skill profile. hit: clean-return chance, read/rcv: reading spin in rallies / on serves, perf: share of perfect hits,
@@ -18262,6 +18426,7 @@ function walSynced(save){ try{ const w=accJ(save&&save['tt3d-ping']); if(ACC.use
 function walMerge(lw,cw,sy){ const L=(+lw.ts||0)>=(+cw.ts||0), b=L?lw:cw, o=Object.assign({},b);
   o.bal=Math.max(0,Math.round((+lw.bal||0)+(+cw.bal||0)-(+sy.bal||0)));
   o.own=[...new Set([...(Array.isArray(cw.own)?cw.own:[]),...(Array.isArray(lw.own)?lw.own:[])])];
+  for(const k of ['ballOwn','limOwn']) o[k]=[...new Set([...(Array.isArray(cw[k])?cw[k]:[]),...(Array.isArray(lw[k])?lw[k]:[])])];
   o.ts=Math.max(+lw.ts||0,+cw.ts||0)+1; return o; }
 // ---------- server wallet (1.4.275, supabase/wallet.sql) ----------
 // Signed in, Ping and owned gear live on the server (tt_wallet). The game still changes W at once so nothing waits,
@@ -19070,7 +19235,7 @@ void main(){ vec3 objectNormal=normal; vec3 transformed=position;
 function atbRoots(){ return ATH_ALL.filter(a=>{ if(!players.includes(a)) return false;   /* (patch_atbmatch) match players only */ let r=a.root||a.own()[0]; while(r&&r.parent) r=r.parent; return r===scene; }); }
 function atbVis(o){ return o.__atb?o.__v:o.visible; }
 function atbOk(o){ const m=o.material, g=o.geometry;
-  if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||!m||Array.isArray(m)||!g||!g.isBufferGeometry||ATB.dyn.has(g.id)) return false;
+  if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||!m||Array.isArray(m)||m.__sec||!g||!g.isBufferGeometry||ATB.dyn.has(g.id)) return false;
   if(!g.attributes.position||!g.attributes.normal||g.morphAttributes.position||g.drawRange.start||g.drawRange.count!==Infinity) return false;
   if(m.isShaderMaterial&&m!==CEL_OL&&m!==CEL_OL_HAND) return false; if(m.isPointsMaterial||m.isLineBasicMaterial||(m.vertexColors&&(!g.attributes.color||g.attributes.color.itemSize!==3))) return false;
   for(const k in g.attributes) if(g.attributes[k].isInterleavedBufferAttribute) return false;
@@ -19393,7 +19558,7 @@ function tickAt(t){
       G.lastSeg=bp.i;
     }
   }
-  ball.visible=!!bp&&G.phase!=='menu';
+  SECX.step(t); ball.visible=!!bp&&G.phase!=='menu'&&!SECX.B.hide;
   if(bp){
     if(G._bPrev&&dt>1e-4&&G.phase!=='serveWait'){
       TV1.copy(bp).sub(G._bPrev).divideScalar(dt);
@@ -19462,7 +19627,7 @@ function tickAt(t){
   const pvp=G.mode==='online'||G.mode==='2p', hideSpin=pvp||(!SET.spin&&!G.tut), spinCol=k=>hideSpin&&k!=='float'?0xe6e9f2:(SPIN_COL[k]||0xffffff);
   const hitter=1-(G.receiver||0), tStyle=(GEAR[hitter]&&TRAIL_BY[GEAR[hitter].trail])?GEAR[hitter].trail:'basic';
   const odTrail=(G.phase==='flight'||G.phase==='contact')&&!!(G.inInfo&&G.inInfo.overdrive);
-  const tc=odTrail?0xffd25c:(G.phase==='fail'&&!G.whiff)?0x97a2c3:(hideSpin&&G.inKind!=='float')?TRAIL_BY[tStyle].pvp:spinCol(G.inKind);
+  const tc=odTrail?0xffd25c:(G.phase==='fail'&&!G.whiff)?0x97a2c3:(TRAIL_BY[tStyle].lim||(hideSpin&&G.inKind!=='float'))?TRAIL_BY[tStyle].pvp:spinCol(G.inKind);   // a challenge colour is the prize, so it is kept; the computer never has one
   drawTrail(tStyle,tc,t,G.phase==='flight'||G.phase==='contact'||!!FIN.rp);
 
   const tossRing=SET.ring&&G.phase==='toss'&&G.toss&&!isCPU(G.toss.side)&&!isRemote(G.toss.side)&&!G.toss.q;
@@ -19877,7 +20042,11 @@ const HFX={
       comicStar(x,128,128,46,l>1?92:112,9,out,14); comicStar(x,128,128,30,l>1?58:70,9,mid,0); },
     wave(x){ for(let i=0;i<16;i++){ const a=i*Math.PI/8+.2, r0=i&1?86:70, w=i&1?.05:.085; x.beginPath(); x.moveTo(128+Math.cos(a)*r0,128+Math.sin(a)*r0); x.lineTo(128+Math.cos(a-w)*124,128+Math.sin(a-w)*124); x.lineTo(128+Math.cos(a+w)*124,128+Math.sin(a+w)*124); x.closePath(); x.lineWidth=7; x.lineJoin='miter'; x.strokeStyle=COMIC_INK; x.stroke(); x.fillStyle=i&1?'#ffe25a':'#ffffff'; x.fill(); } }},
 };
-Object.keys(HFX).forEach(id=>ACC_LIST.push({key:'hfx',id,name:HFX[id].name,desc:HFX[id].desc,price:HFX[id].price,rar:HFX[id].rar}));
+// the challenge colours of the flame and lightning hits
+for(const c of Object.keys(LIM_FIRE)){ const P=LIM_FIRE[c], h=P.h, Q=LIM_BOLT[c].h, of=(k,fx)=>{ const t=TRAIL_BY[`v-${k}-${c}`]; HFX['h'+t.id]={lim:1,rar:t.rar,name:t.name,desc:'치는 순간 같은 색으로 번쩍여요.',fx}; };
+  of('fire',HFX.fire.fx.slice(1).map((g,i)=>({...g,n:g.n.map(v=>Math.ceil(v*(i===3?.45:.8))),c:[h[0],h[1],[h[2]],P.e][i],e:[h[3],h[0][0],h[0][0],h[3]][i]})));
+  of('bolt',HFX.bolt.fx.slice(0,3).map((g,i)=>({...g,n:g.n.map(v=>Math.ceil(v*.85)),c:[[Q[0]],Q[1],Q[3]][i],...(g.e!=null?{e:Q[2]}:{})}))); }
+Object.keys(HFX).filter(id=>!HFX[id].lim).forEach(id=>ACC_LIST.push({key:'hfx',id,name:HFX[id].name,desc:HFX[id].desc,price:HFX[id].price,rar:HFX[id].rar}));
 Object.keys(BANNERS).filter(id=>BANNERS[id].price>0).forEach(id=>ACC_LIST.push({key:'banner',id,name:BANNERS[id].name,desc:BANNERS[id].desc,price:BANNERS[id].price}));
 // celebrations are switched off (default only): anyone who bought one gets the 핑 back once
 try{ if(!CELE_ON&&!localStorage.getItem('tt3d-mig110c')){ walInit(); let back=0; W.own=W.own.filter(id=>{ const m=/^acc:cele:(.+)$/.exec(id); if(!m) return true; if(CELE[m[1]]) back+=CELE[m[1]].price; return false; }); W.bal+=back; GEAR.forEach(g=>{ delete g.cele; }); walSave(); saveGear(); localStorage.setItem('tt3d-mig110c','1'); } }catch(e){}
@@ -19886,7 +20055,7 @@ try{ if(!localStorage.getItem('tt3d-mig279')){ walInit(); let back=0; for(const 
 // off sale (1.4.279): the recoloured shoes, headbands, shorts and socks from before the sets. Owned ones can still be worn, and the server keeps their prices for older clients
 function accOff(a){ return /^(shoes|band|shorts|socks)$/.test(a.key)&&!a.set; }
 function accId(a){ return 'acc:'+a.key+':'+a.id; }
-function accOwn(a){ walInit(); return !a.price||W.own.includes(accId(a)); }
+function accOwn(a){ if(a.key==='hfx'&&HFX[a.id]&&HFX[a.id].lim) return limHas('hfx:'+a.id); walInit(); return !a.price||W.own.includes(accId(a)); }
 function shopDay(){ const d=new Date(); d.setDate(d.getDate()-(d.getDay()+6)%7); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }   // the Monday of this week (local)
 function basePrice(id){ const x=BY_ID[id]; return x&&GEAR_PRICE[x.id]!=null?GEAR_PRICE[x.id]:1000; }
 // three deals a week, the same for everyone that week: one blade, one rubber, one accessory, 30% off
@@ -19929,8 +20098,8 @@ function gearSwitch(m){ tryOff(); SHOP.pend=null; $('gear').hidden=true; pvStop(
 // changes your gear: it all goes back when you close the shop, unless you choose 지금 장착 ----
 var SHOP_RCOL_PREV=null;
 const CS={open:false,cat:'rec',sort:'',tpKind:'e',tpGrp:'all',tpPool:'',setPart:null,sel:null,orig:null,timer:0,thumbs:{}};
-const CS_CATS=[['rec','추천'],['blade','블레이드'],['rubber','러버'],['rcol','컬러 러버'],['kit','유니폼'],['set','세트'],['ball','공 · 박스'],['tape','테이프'],['trail','공 꼬리'],['hfx','타격 효과'],['fin','승리 세리머니'],['ent','입장 연출'],['snd','타구음'],['arena','코트 스킨'],['banner','배너']];
-const CS_COL={ball:'#818cf8',hfx:'#ff4632',trail:'#ff8a5c',tape:'#94a3b8',rcol:'#3b82f6',snd:'#f59e0b',fin:'#e5484d',ent:'#a78bfa',cele:'#fb923c',arena:'#2dd4bf',banner:'#eab308',set:'#38bdf8',socks:'#38bdf8',blade:'#ffb347',rubber:'#ff5f8f',kit:'#f472b6',shoes:'#4fd1c5',band:'#a78bfa',wrist:'#60a5fa',shorts:'#34d399'};
+const CS_CATS=[['rec','추천'],['lim','한계 도전'],['blade','블레이드'],['rubber','러버'],['rcol','컬러 러버'],['kit','유니폼'],['set','세트'],['ball','공 · 박스'],['tape','테이프'],['trail','공 꼬리'],['hfx','타격 효과'],['fin','승리 세리머니'],['ent','입장 연출'],['snd','타구음'],['arena','코트 스킨'],['banner','배너']];
+const CS_COL={lim:'#ff8fdc',ball:'#818cf8',hfx:'#ff4632',trail:'#ff8a5c',tape:'#94a3b8',rcol:'#3b82f6',snd:'#f59e0b',fin:'#e5484d',ent:'#a78bfa',cele:'#fb923c',arena:'#2dd4bf',banner:'#eab308',set:'#38bdf8',socks:'#38bdf8',blade:'#ffb347',rubber:'#ff5f8f',kit:'#f472b6',shoes:'#4fd1c5',band:'#a78bfa',wrist:'#60a5fa',shorts:'#34d399'};
 const SET_ORDER=['cat','bucket','ronin','pilot','halo','bear','high','slip','strap','racer'];
 const SET_DISC=.20;
 function setPartOrd(k){ return ({kit:0,band:1,shorts:2,shoes:3,socks:4})[k]??9; }
@@ -20432,17 +20601,18 @@ function csRender(){ if(!CS.open) return; walInit(); try{ tpBoxSync(); }catch(e)
     h+=`<div class="cssetbanner"><b>🎁 ${trS('풀세트 묶음 할인 -20%')}</b><span>${trS('유니폼 · 머리 장식 · 반바지 · 신발 · 양말 5종을 세트로 묶어 개별보다 20% 싸게 살 수 있어요. 원하는 파츠만 골라 살 수도 있어요.')}</span></div>`;
     h+=`<div class="cssort">${[['','기본순'],['lo','낮은 가격순'],['hi','높은 가격순']].map(([v,l])=>`<button class="${CS.sort===v?'on':''}" data-sort="${v}">${trS(l)}</button>`).join('')}<span>${L.filter(i=>!i.own).length} ${trS('개 판매 중')}</span></div><div class="csgrid">${L.map(i=>csCard(i)).join('')}</div>`;
   }
+  else if(CS.cat==='lim') h+=limHtml();
   else if(CS.cat==='ball'){
     h+=ballBoxShopHtml();
-    const boxBalls=BALLS.filter(b=>b.box);
+    const boxBalls=BALLS.filter(b=>b.box);   // the secret one is listed first
     const stdBalls=BALLS.filter(b=>!b.box);
-    const rOrd={leg:0,epic:1,rare:2,common:3};
+    const rOrd={sec:-1,leg:0,epic:1,rare:2,common:3};
     const mkBlCard=b=>{
       const own=ballOwn(b), sel=CS.sel==='bl:'+b.id, eq=CS.orig&&CS.orig.ball===b.id;
       const rar=b.rar||(b.story?'rare':b.reward?'epic':'common');
       const ri=TP_BOX_RAR_INFO[rar]||TP_BOX_RAR_INFO.common;
       const foil=bxHasFoil('b:'+b.id);
-      const srcTag=eq?trS('장착 중'):own?trS('보유 중'):b.box?trS('박스 전용'):b.story?trS('스토리 해금'):trS('도전 보상');
+      const srcTag=eq?trS('장착 중'):own?trS('보유 중'):b.lim?trS('도전 전용'):b.box?trS('박스 전용'):b.story?trS('스토리 해금'):trS('도전 보상');
       return `<button type="button" class="blcard r-${rar}${own?' own':''}${sel?' sel':''}${eq?' eq':''}${foil?' foil':''}" data-cs="bl:${b.id}" style="--rc:${ri.c}">
         <span class="blorb"><img src="${ballPreview(b.id)}" alt="">${foil?'<i class="blfoil">✦</i>':''}</span>
         <span class="blmeta"><b class="blname">${b.name}</b><small class="blsub"><em>${trS(ri.l)}</em><i class="tpbsep">·</i><span>${srcTag}</span></small></span>
@@ -20515,6 +20685,7 @@ $('csDetail').addEventListener('click',e=>{
   const sp=e.target.closest('[data-setpart]');
   if(sp){ const pid=sp.dataset.setpart; CS.setPart=pid; csPreview(pid); csDetail(); return; }
   const bo=e.target.closest('[data-boxopen]'); if(bo){ tpBoxOpenUI(bo.dataset.boxopen,+bo.dataset.n||1); return; }
+  const gl=e.target.closest('[data-golim]'); if(gl){ CS.cat='lim'; if(!limRun()) LIM.tg=gl.dataset.golim; csRender(); $('csList').scrollTop=0; return; }
   const cb=e.target.closest('[data-craftball]'); if(cb){ csConfirmCraftBall(cb.dataset.craftball); return; }
   const ctp=e.target.closest('[data-crafttp]'); if(ctp){ const [kk,tid]=ctp.dataset.crafttp.split(':'); csConfirmCraftTp(kk,tid); return; }
   const eb=e.target.closest('[data-equipball]'); if(eb){ const bid=eb.dataset.equipball; if(CS.orig&&BALL_BY[bid]&&ballOwn(BALL_BY[bid])){ CS.orig.ball=bid; GEAR[0].ball=bid; try{ saveGear(); }catch(err){} try{ applyBallLook(); }catch(err){} try{ recEvent('gearCh'); }catch(err){} csRender(); } return; }
@@ -20840,6 +21011,7 @@ const TP_BOX_ODDS_B=[['common',.46,'일반','#9fb0cf'],['rare',.32,'희귀','#5b
 const tpBoxOdds=k=>k==='b'?TP_BOX_ODDS_B:k==='e'?TP_BOX_ODDS_E:TP_BOX_ODDS_G;
 const tpBoxPrice=(k,n)=>k==='b'?(n===5?BALL_BOX_PRICE5:BALL_BOX_PRICE):(n===5?TP_BOX_PRICE5:TP_BOX_PRICE);
 const TP_BOX_RAR_INFO=Object.fromEntries(TP_BOX_ODDS_E.map(([k,p,l,c])=>[k,{p,l,c}]));
+TP_BOX_RAR_INFO.sec={p:0,l:'시크릿',c:'#ff8fdc'};
 const TP_SCRAP_VAL={common:8,rare:20,epic:55,leg:150};
 const BL_SCRAP_VAL={common:25,rare:60,epic:150,leg:400};
 const BX_CRAFT_COST={common:90,rare:220,epic:550,leg:1400};
@@ -20858,10 +21030,10 @@ function tpBy(k,id){ return tpList(k).find(x=>x.id===id); }
 function tpMine(){ try{ return gearMode!=='story'&&gearWho===0; }catch(e){ return true; } }
 function tpIsBasic(x){ return !!(x&&x.basic); }
 function tpIsSeason(x){ return !!(x&&(typeof SS_IS==='function'&&SS_IS(x.id))); }
-function tpIsBox(x){ return !!x&&x.id!=='none'&&!tpIsBasic(x)&&!tpIsSeason(x); }
+function tpIsBox(x){ return !!x&&x.id!=='none'&&!x.lim&&!tpIsBasic(x)&&!tpIsSeason(x); }
 function tpOpen(x){ return !!x&&x.id!=='none'&&(tpIsBasic(x)||(tpIsSeason(x)&&achGot(x.reward))); }   // directly buyable (basic or earned season)
 function tpPrice(x){ return x&&x.price?x.price:60; }
-function ballBoxPool(){ return typeof BALLS!=='undefined'?BALLS.filter(b=>b.box):[]; }
+function ballBoxPool(){ return typeof BALLS!=='undefined'?BALLS.filter(b=>b.box&&!b.lim):[]; }
 function ballBoxCount(){ walInit(); return Math.max(0,Math.floor(+W.ballBox||0)); }
 function bxScrap(){ walInit(); return Math.max(0,Math.floor(+W.scrap||0)); }
 function bxHasFoil(key){ walInit(); return Array.isArray(W.bxFoil)&&W.bxFoil.includes(key); }
@@ -20954,7 +21126,7 @@ function csConfirmUpgrade(k,fromRar){
     <div class="csmbtn"><button class="csok bxfm-upok" data-m="doupgrade:${k}:${fromRar}">${trS('합성하기')}</button><button data-m="close">${trS('취소')}</button></div>`);
 }
 function csConfirmCraftBall(id){
-  walInit(); const b=BALL_BY[id]; if(!b||!b.box||ballOwn(b)) return;
+  walInit(); const b=BALL_BY[id]; if(!b||!b.box||b.lim||ballOwn(b)) return;
   const rar=b.rar||'common', ri=TP_BOX_RAR_INFO[rar]||TP_BOX_RAR_INFO.common, cost=BX_CRAFT_COST[rar]||220, cur=bxScrap(), after=cur-cost;
   csModal(`<h4 class="bxfm-h">◆ ${trS('조각으로 확정 제작할까요?')}</h4>
     <div class="csmitem"><img src="${ballPreview(b.id)}" alt="" style="border-radius:50%"><div><small style="color:${ri.c};font-weight:800">${trS('공 스킨')} · ${trS(ri.l)}</small><b>${b.name}</b></div></div>
@@ -21001,7 +21173,7 @@ function tpCraftByScrap(k,id){
   csRender(); return true;
 }
 function ballCraftByScrap(id){
-  walInit(); const b=BALL_BY[id]; if(!b||!b.box||ballOwn(b)) return false;
+  walInit(); const b=BALL_BY[id]; if(!b||!b.box||b.lim||ballOwn(b)) return false;
   const rar=b.rar||'common', cost=BX_CRAFT_COST[rar]||220;
   if(bxScrap()<cost) return false;
   W.scrap=bxScrap()-cost;
@@ -21086,8 +21258,9 @@ function tpSync(){ walInit(); W.tp=W.tp||{}; W.tpg=W.tpg||[]; let ch=false;
   if(ch) walSave();
   tpBoxSync();
 }
-function tpHave(k,id){ if(id==='none') return 99; walInit(); return Math.max(0,+((W.tp||{})[k+':'+id])||0); }
-function tpTake(k,id){ if(id==='none') return true; tpSync(); const key=k+':'+id; if(!(W.tp[key]>0)) return false; W.tp[key]--; return true; }
+const tpLim=(k,id)=>{ const x=(k==='e'?EDGE_BY:GRIP_BY)[id]; return !!(x&&x.lim); };   // a challenge tape is never used up
+function tpHave(k,id){ if(id==='none') return 99; if(tpLim(k,id)) return limHas(k+':'+id)?1:0; walInit(); return Math.max(0,+((W.tp||{})[k+':'+id])||0); }
+function tpTake(k,id){ if(id==='none') return true; if(tpLim(k,id)) return limHas(k+':'+id); tpSync(); const key=k+':'+id; if(!(W.tp[key]>0)) return false; W.tp[key]--; return true; }
 function tpBuy(k,id,n){ tpSync(); const x=tpBy(k,id); if(!tpOpen(x)) return false; const pr=tpPrice(x)*(n||1); if(W.bal<pr) return false; W.bal-=pr; W.tp[k+':'+id]=(+W.tp[k+':'+id]||0)+(n||1); if(!(W.tpSeen||[]).includes(k+':'+id)) (W.tpSeen=W.tpSeen||[]).push(k+':'+id); walSave(); wsOp('buy',{p_item:'tp:'+k+':'+id,p_n:n||1}); try{ updPing&&updPing(); }catch(e){} pingUI(); return true; }
 function tpBoxRoll(k,count){
   tpSync(); const n=count===5?5:1, pool=tpBoxPool(k); if(!pool.length) return null;
@@ -21294,7 +21467,7 @@ function ballBoxShopHtml(){
         ${tpBoxCrateSvg('b')}
       </div>
       <div class="tpbbody">
-        <div class="tpbhead"><h3>${trS('공 스킨 미스터리 박스')}</h3><p>${trS('전용 콘셉트 공 41종 · 등급별 림 오라 · 비행 입자 · 전설 3D 궤도 링')}</p></div>
+        <div class="tpbhead"><h3>${trS('공 스킨 미스터리 박스')}</h3><p>${trS('전용 콘셉트 공 44종 · 등급별 림 오라 · 비행 입자 · 전설 3D 궤도 링')}</p></div>
         <div class="tpbbar"><i style="width:${Math.round(seen/Math.max(1,pool.length)*100)}%"></i></div>
         <div class="bxpity"><span>${bxPityNextText('b')}</span><i class="bxpity-g"><b style="width:${pityPct}%"></b></i></div>
         <div class="tpbodds">${oddsLine}<i class="tpbsep" aria-hidden="true">·</i><span class="bxscr-inline">◆ ${trS('조각')} <b>${scr.toLocaleString()}</b></span></div>
@@ -21926,7 +22099,93 @@ function tpBoxOpenUI(k,n){
     tpBoxLater(()=>tpBoxShowMultiPacks(res,false),popAt+(calm?90:240));
   }
 }
+// ---- 한계 도전: pay once, then stop and keep what is on the table, or go on for something rarer and lose it on a miss ----
+// Every outcome is rolled and saved before it is shown, so leaving or reloading the page cannot take a miss back.
+const LIM_COST=280, LIM_P=[.70,.50,.30,.20,.15], LIM_SCRAP=60, LIM_MISS=20;
+const LIM_RAR=['','rare','epic','leg','sec'], LIM_DUP={rare:60,epic:150,leg:400,sec:3000};
+const LIM_TG=[['ball','공'],['tape','테이프'],['tf','불꽃 꼬리'],['tb','번개 꼬리'],['hf','불꽃 타격'],['hb','번개 타격']];
+const LIM={tg:'ball',busy:false,out:null,seen:'',timer:0};
+const limInfo=rar=>TP_BOX_RAR_INFO[rar]||{l:'',c:'#9fb0cf'};
+// everything a step can put on the table. t: b ball, s tape set (edge + grip), trail, hfx
+function limPool(tg,rar){
+  if(tg==='ball') return rar==='sec'?BALLS.filter(b=>b.lim).map(b=>({t:'b',id:b.id,rar})):ballBoxPool().filter(b=>b.rar===rar).map(b=>({t:'b',id:b.id,rar}));
+  if(tg==='tape') return rar==='leg'||rar==='sec'?EDGES.filter(e=>e.lim&&e.rar===rar).map(e=>({t:'s',id:e.id,g:e.id,rar})):tpBoxPool('e').filter(e=>e.rar===rar).map(e=>({t:'s',id:e.id,g:null,rar}));
+  const k='v-'+(tg[1]==='f'?'fire':'bolt')+'-', hit=tg[0]==='h';
+  return TRAILS.filter(t=>t.lim&&t.id.startsWith(k)&&limKey(t.rar)===rar).map(t=>({t:hit?'hfx':'trail',id:(hit?'h':'')+t.id,rar})); }
+const limKey=r=>r==='legend'?'leg':r;
+function limOwned(it){ return it.t==='b'?ballOwn(BALL_BY[it.id]):it.t==='s'?!!(EDGE_BY[it.id]&&EDGE_BY[it.id].lim&&limHas('e:'+it.id)):limHas(it.t+':'+it.id); }
+function limValid(it){ return !!it&&(it.t==='b'?!!BALL_BY[it.id]:it.t==='s'?!!EDGE_BY[it.id]&&!!GRIP_BY[it.g]:it.t==='trail'?!!TRAIL_BY[it.id]:it.t==='hfx'?!!HFX[it.id]:false); }
+function limPick(tg,rar){ const L=limPool(tg,rar), w=L.map(x=>limOwned(x)?1:2.5); let u=Math.random()*w.reduce((a,b)=>a+b,0), it=L[L.length-1]; for(let i=0;i<L.length;i++){ u-=w[i]; if(u<=0){ it=L[i]; break; } }
+  it={...it}; if(it.t==='s'&&!it.g){ const G2=tpBoxPool('g').filter(x=>x.rar===rar); it.g=G2[Math.floor(Math.random()*G2.length)].id; } return it; }
+function limName(it){ if(it.t==='b') return trS(BALL_BY[it.id].name); if(it.t==='s') return EDGE_BY[it.id].lim?rkFmt('{a} 테이프 세트',{a:trS(EDGE_BY[it.id].name)}):bxItemName('e',EDGE_BY[it.id])+' + '+bxItemName('g',GRIP_BY[it.g]);
+  return trS(it.t==='trail'?TRAIL_BY[it.id].name:HFX[it.id].name)+' '+trS(it.t==='trail'?'꼬리':'타격'); }
+function limImg(it){ try{ if(it.t==='b') return ballPreview(it.id); if(it.t==='s') return bxItemThumb('e',it.id); if(it.t==='trail') return TPIC[it.id]||(TPIC[it.id]=trailPic(it.id,144)); return CS.thumbs[it.id]||(CS.thumbs[it.id]=hfxPic(it.id)); }catch(e){ return ''; } }
+// the run in progress: {tg, n: steps cleared, it: what is on the table (null = scrap)}
+function limRun(){ walInit(); const s=W.lim; if(!s||!LIM_TG.some(t=>t[0]===s.tg)||!(s.n>=1&&s.n<=4)||(s.n>1&&!limValid(s.it))) return W.lim=null; return s; }
+function limGive(it){ if(!it){ W.scrap=bxScrap()+LIM_SCRAP; return {scrap:LIM_SCRAP}; }
+  if(it.t==='s'&&!EDGE_BY[it.id].lim){ tpSync(); for(const [k,id] of [['e',it.id],['g',it.g]]){ const q=k+':'+id; W.tp[q]=(+W.tp[q]||0)+1; if(!(W.tpSeen=W.tpSeen||[]).includes(q)) W.tpSeen.push(q); } return {}; }
+  if(limOwned(it)){ const s=LIM_DUP[it.rar]||LIM_SCRAP; W.scrap=bxScrap()+s; return {scrap:s,dup:true}; }
+  if(it.t==='b') (W.ballOwn=Array.isArray(W.ballOwn)?W.ballOwn:[]).push(it.id); else (W.limOwn=Array.isArray(W.limOwn)?W.limOwn:[]).push(...(it.t==='s'?['e:'+it.id,'g:'+it.g]:[it.t+':'+it.id])); return {}; }
+function limGo(){ if(LIM.busy) return null; let s=limRun(), paid=0; if(!s){ if(W.bal<LIM_COST) return null; paid=LIM_COST; W.bal-=paid; s={tg:LIM.tg,n:0,it:null}; }
+  const i=s.n, held=s.it, ok=Math.random()<LIM_P[i]; let out;
+  if(ok){ const it=i?limPick(s.tg,LIM_RAR[i]):null; if(i===4){ out={k:'top',i,it,...limGive(it)}; W.lim=null; } else { W.lim={tg:s.tg,n:i+1,it}; out={k:'up',i,it}; } }
+  else { W.lim=null; W.scrap=bxScrap()+LIM_MISS; out={k:'miss',i,it:null,lost:i?held:undefined,scrap:LIM_MISS}; }
+  walSave(); if(paid) try{ wsOp('spend',{p_reason:'limit:'+s.tg,p_amt:paid}); }catch(e){} pingUI(); return LIM.out=out; }
+function limStop(){ if(LIM.busy) return null; const s=limRun(); if(!s) return null; const out={k:'take',i:s.n-1,it:s.it,...limGive(s.it)}; W.lim=null; walSave(); pingUI(); return LIM.out=out; }
+function limWear(it){ const o=CS.orig, done=()=>{ try{ saveGear(); recEvent('gearCh'); }catch(e){} limTry(it); csRender(); }; if(!o||!it||!limOwned(it)&&!(it.t==='s'&&tpHave('e',it.id)>0&&tpHave('g',it.g)>0)) return;
+  if(it.t==='s'){ tpWrap(o,'edge',it.id,()=>tpWrap(o,'grip',it.g,done)); return; } o[it.t==='b'?'ball':it.t]=it.id; done(); }
+function limWorn(it){ const o=CS.orig||{}; return it.t==='s'?o.edge===it.id&&o.grip===it.g:o[it.t==='b'?'ball':it.t]===it.id; }
+// show an item in the fitting room
+function limTry(it){ CS.sel=null; csPreview(null); if(!it) return; const g=GEAR[0]; if(it.t==='s'){ g.edge=it.id; g.grip=it.g; gearTab='blade'; } else g[it.t==='b'?'ball':it.t]=it.id;
+  if(it.t==='b') gearTab='ball'; else if(it.t!=='s'){ gearTab='acc'; PV.sw={k:it.t,id:it.id}; } try{ pvRefresh(); }catch(e){} }
+const limPct=p=>(p*100).toFixed(p<.2?1:0).replace(/\.0$/,'')+'%';
+function limRow(i,s,view){ const tg=s?s.tg:LIM.tg, rar=LIM_RAR[i], info=limInfo(rar), pool=i?limPool(tg,rar):[], cur=view===i+1&&s&&s.it, it=cur||pool[pool.length-1], n=pool.length;
+  let cum=1; for(let j=0;j<=i;j++) cum*=LIM_P[j];
+  const name=!i?rkFmt('조각 {a}개',{a:LIM_SCRAP}):cur?limName(cur):tg==='tape'&&i<3?trS(info.l+' 테이프 세트'):tg==='tape'&&n>1?rkFmt('{a} 중 하나',{a:pool.map(x=>trS(EDGE_BY[x.id].name)).join(' · ')}):n>3?rkFmt('{a} 공 {b}종 중 하나',{a:trS(info.l),b:n}):pool.map(limName).join(' · ');
+  return `<li class="${view===i+1?'on':view>i+1?'done':''}${LIM.busy&&view===i?' try':''}" style="--rc:${info.c}"><span class="limi${tg==='ball'?' rd':''}">${it?`<img src="${limImg(it)}" alt="">`:'<b>◆</b>'}</span><span class="limt"><small>${i?trS(info.l):trS('첫 단계')}</small><b>${name}</b></span><span class="limp"><b>${limPct(LIM_P[i])}</b><small>${i>2?rkFmt('처음부터 {a}번에 하나',{a:Math.round(1/cum)}):rkFmt('처음부터 {a}',{a:limPct(cum)})}</small></span></li>`; }
+function limHtml(){ const s=limRun(), view=LIM.busy?LIM.from:s?s.n:0, tg=s?s.tg:LIM.tg, o=LIM.busy?null:LIM.out, sec=limPool(tg,'sec')[0], can=s||W.bal>=LIM_COST; let msg, head;
+  if(LIM.busy){ head=trS('두근두근…'); msg=''; }
+  else if(s){ head=rkFmt('{a} 걸림',{a:s.it?limName(s.it):rkFmt('조각 {a}개',{a:LIM_SCRAP})}); msg=rkFmt('지금 멈추면 받아요. 더 가다가 실패하면 잃고 조각 {a}개만 남아요.',{a:LIM_MISS}); }
+  else if(o&&o.k==='miss'){ head=trS('실패'); msg=(o.lost?rkFmt('걸려 있던 것을 잃었어요: {a}.',{a:limName(o.lost)})+' ':'')+rkFmt('조각 {a}개를 받았어요.',{a:o.scrap}); }
+  else if(o){ head=o.k==='top'?trS('시크릿 성공!'):trS('받았어요'); msg=o.dup?rkFmt('{a}: 이미 있어서 조각 {b}개로 받았어요.',{a:limName(o.it),b:o.scrap}):o.it?limName(o.it):rkFmt('조각 {a}개를 받았어요.',{a:o.scrap}); }
+  else { head=sec&&limOwned(sec)?trS('이 시크릿은 이미 가지고 있어요'):trS('어디까지 가 볼까요?'); msg=trS('성공할 때마다 더 희귀한 것이 걸려요. 멈추면 받고, 더 가다가 실패하면 잃어요.'); }
+  const won=!s&&!LIM.busy&&o&&o.it&&(o.k==='top'||o.k==='take')?o.it:null;
+  return `<div class="lim"><div class="limtg" role="group" aria-label="${trS('도전할 것')}">${LIM_TG.map(([k,l])=>`<button type="button" data-limtg="${k}" aria-pressed="${k===tg}" ${s||LIM.busy?'disabled':''}>${trS(l)}</button>`).join('')}</div>
+    <div class="limbox"><ol>${[4,3,2,1,0].map(i=>limRow(i,s,view)).join('')}</ol>
+    <div class="limside${!LIM.busy&&o&&o.k==='top'?' top':''}" aria-live="polite"><h3>${head}</h3><p>${msg}</p>
+      <div class="limact"><button type="button" class="csbuy" data-limgo="1" ${can&&!LIM.busy?'':'disabled'}>${s?rkFmt('더 도전하기 {a}',{a:limPct(LIM_P[s.n])}):`${fmtP(LIM_COST)} · ${trS('도전하기')}`}</button>
+      ${s&&!LIM.busy?`<button type="button" class="csbuy own" data-limstop="1">${trS('멈추고 받기')}</button>`:''}${won?`<button type="button" class="csbuy own" data-limwear="1" ${limWorn(won)||(o.dup&&!limOwned(won))?'disabled':''}>${trS(limWorn(won)?'장착 중':'지금 장착')}</button>`:''}</div>
+      ${can?'':`<small class="cslack">${fmtP(LIM_COST-W.bal)} ${trS('부족')}</small>`}
+      <small class="limn">◆ ${trS('조각')} ${bxScrap().toLocaleString()} · ${trS('시크릿은 도전으로만 얻을 수 있어요. 전설과 시크릿 테이프 세트는 갈아 끼워도 없어지지 않아요.')}</small></div></div></div>`; }
+function limDetail(){ const s=limRun(), tg=s?s.tg:LIM.tg, o=LIM.out, it=!LIM.busy&&s&&s.it||!s&&!LIM.busy&&o&&o.k!=='miss'&&o.it||limPool(tg,'sec')[0], info=limInfo(it.rar);
+  const d=it.t==='b'?BALL_BY[it.id].desc:it.t==='s'?EDGE_BY[it.id].desc:it.t==='trail'?TRAIL_BY[it.id].desc:HFX[it.id].desc;
+  $('csDetail').innerHTML=`<div class="csdh"><img src="${limImg(it)}" alt="" ${it.t==='b'?'style="border-radius:50%"':''}><div><small style="color:${info.c};font-weight:800">${trS(info.l)}</small><b>${limName(it)}</b></div></div><p class="csdesc">${trS(d||'')}</p>`;
+  const key=it.t+it.id+(it.g||''); if(LIM.seen!==key){ LIM.seen=key; limTry(it); } }
+function limPress(go){ if(LIM.busy) return; const s=limRun(); LIM.from=s?s.n:0; const out=go?limGo():limStop(); if(!out){ csRender(); return; }
+  if(!go){ tpBoxSfx('burst',out.it?out.it.rar:'common'); LIM.seen=''; csRender(); return; }
+  const calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches), wait=calm?250:[700,800,1000,1300,1700][out.i]; LIM.busy=true; csRender();
+  for(let k=0;k<3;k++) if(!calm) setTimeout(()=>{ if(CS.open) tpBoxSfx('thump',Math.min(3,out.i+k*.5|0)); },wait*k/3);
+  clearTimeout(LIM.timer); LIM.timer=setTimeout(()=>{ LIM.busy=false; LIM.seen=''; if(!CS.open) return; if(out.k!=='miss') tpBoxSfx('burst',out.it?(out.it.rar==='sec'?'leg':out.it.rar):'common'); csRender(); },wait); }
+$('csList').addEventListener('click',e=>{ const t=e.target.closest('[data-limtg],[data-limgo],[data-limstop],[data-limwear]'); if(!t||t.disabled) return;
+  if(t.dataset.limtg){ LIM.tg=t.dataset.limtg; LIM.out=null; LIM.seen=''; csRender(); } else if(t.dataset.limgo) limPress(true); else if(t.dataset.limstop) limPress(false); else if(LIM.out) limWear(LIM.out.it); });
+{ const st=document.createElement('style'); st.textContent=`
+.limtg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.limtg button{min-height:40px;padding:0 14px;border:0;background:#1f2a4d;color:#dfe8ff;font-size:14px;font-weight:700;cursor:pointer}
+.limtg button[aria-pressed=true]{background:#eef3ff;color:#101a33}.limtg button:disabled:not([aria-pressed=true]){opacity:.4;cursor:default}
+.limbox{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+.limbox ol{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.limbox li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 12px 6px 6px;background:#111a35;outline:2px solid transparent;outline-offset:-2px}
+.limbox li.on{background:color-mix(in srgb,var(--rc) 24%,#111a35);outline-color:var(--rc)}.limbox li.done{opacity:.5}
+.limbox li.try{animation:limt .3s infinite alternate}@keyframes limt{to{background:#33437a}}
+.limi{width:52px;height:52px;display:grid;place-items:center;overflow:hidden;background:#0a1024}.limi img{width:100%;height:100%;object-fit:cover}.limi.rd img{object-fit:contain}.limi b{font-size:24px;color:#9fd0ff}
+.limt{min-width:0}.limt small{display:block;font-size:12px;font-weight:800;color:var(--rc)}.limt b{display:block;font-size:14.5px;line-height:1.3;color:#f5f8ff}
+.limp{text-align:right}.limp b{display:block;font-size:19px;font-variant-numeric:tabular-nums;color:#fff}.limp small{font-size:12px;color:#a5b5d8;white-space:nowrap}
+.limside{padding:14px;background:#18234a}.limside.top{background:linear-gradient(150deg,#28206e,#7a2a86)}.limside h3{margin:0 0 6px;font-size:20px;line-height:1.25;color:#fff}.limside p{margin:0;min-height:3em;font-size:14px;line-height:1.5;color:#c8d4f2}
+.limact{display:grid;gap:8px;margin:12px 0 8px}.limact .csbuy{margin:0;min-height:48px}.limn{display:block;margin-top:8px;font-size:12px;line-height:1.5;color:#a5b5d8}
+@media(max-width:760px){.limbox{grid-template-columns:minmax(0,1fr)}.limside{order:-1}.limside p{min-height:0}}
+@media(prefers-reduced-motion:reduce){.limbox li.try{animation:none;background:#33437a}}`; document.head.appendChild(st); }
 function tpBadge(key,id){ if(!tpMine()||id==='none') return ''; tpSync(); const k=key==='edge'?'e':'g', n=tpHave(k,id), x=tpBy(k,id);
+  if(x&&x.lim) return `<em class="tpn${n?'':' box'}">${n?'✓':'🎯'}</em>`;
   if(n>0) return `<em class="tpn">×${n}</em>`;
   if(tpIsBox(x)) return `<em class="tpn box">📦</em>`;
   return `<em class="tpn buy">${fmtP(tpPrice(x))}</em>`; }
@@ -21934,6 +22193,7 @@ function tpBadge(key,id){ if(!tpMine()||id==='none') return ''; tpSync(); const 
 function tpWrap(g,key,id,after){ const k=key==='edge'?'e':'g'; if((g[key]||'none')===id){ after&&after(); return; }
   if(id==='none'||tpTake(k,id)){ g[key]=id; try{ rkStore(g); }catch(e){} walSave(); try{ saveGear(); }catch(e){} after&&after(); return; }
   const x=tpBy(k,id);
+  if(x.lim){ try{ if(!$('gear').hidden) closeGear(); if(CS.open) closeShop(false); CS.cat='lim'; if(!W.lim) LIM.tg='tape'; openShop(); }catch(err){} return; }
   if(tpIsBox(x)){
     rkDlg.innerHTML=`<div class="rkbox"><h4>${trS('테이프가 없어요')}</h4><div class="rkrow"><span>${trS(key==='edge'?'엣지 테이프':'그립 테이프')}</span><b>${x.brand?x.name:trS(x.name)}</b></div>`+
       `<p>${trS('이 테이프는 상점의 미스터리 박스에서 얻을 수 있어요.')}</p>`+
@@ -21957,6 +22217,7 @@ function tpBarHtml(key,g){ if(!tpMine()||gearMode!=='main') return ''; const pid
     const meta=`${trS('보유')} ×${n}${cur!=='none'?' · '+trS('기존 테이프는 버려져요'):''}`;
     return `<div class="tpbar" data-tpk="${key}"><span class="tpinfo">${sw}<b>${nm}</b> <small>${trS('미리 보기')} · ${meta}</small></span><span class="tpbtns"><button type="button" class="tpgo" data-tpact="apply">${trS('1개 써서 감기')}</button><button type="button" class="tpcancel" data-tpact="cancel">${trS('취소')}</button></span></div>`;
   }
+  if(x.lim) return `<div class="tpbar" data-tpk="${key}"><span class="tpinfo">${sw}<b>${nm}</b> <small>${trS('미리 보기')} · ${trS('한계 도전에서 획득')}</small></span><span class="tpbtns"><button type="button" class="tpgo buy" data-tpact="apply">${trS('도전하러 가기')}</button><button type="button" class="tpcancel" data-tpact="cancel">${trS('취소')}</button></span></div>`;
   if(tpIsBox(x)){
     const free=tpBoxCount(k);
     return `<div class="tpbar" data-tpk="${key}"><span class="tpinfo">${sw}<b>${nm}</b> <small>${trS('미리 보기')} · ${trS('미스터리 박스에서 획득')}${free>0?` (${trS('무료 박스')} ×${free})`:''}</small></span><span class="tpbtns"><button type="button" class="tpgo buy" data-tpact="box">🎁 ${trS('박스 열러 가기')}</button><button type="button" class="tpcancel" data-tpact="cancel">${trS('취소')}</button></span></div>`;
@@ -22020,12 +22281,13 @@ rkDlg.addEventListener('click',e=>{ const b=e.target.closest('[data-tp]'); if(!b
       const own=ballOwn(b), eq=CS.orig&&CS.orig.ball===b.id, foil=bxHasFoil('b:'+b.id);
       const cost=BX_CRAFT_COST[it.rar]||220, scr=bxScrap(), canCraft=scr>=cost;
       const free=ballBoxCount(), can1=free>=1||W.bal>=BALL_BOX_PRICE;
-      const srcNote=b.box?trS('공 스킨 미스터리 박스 전용 · 조각으로 확정 제작 가능'):b.story?trS('스토리 모드 스테이지 클리어로 해금'):b.reward?trS('도전 과제 달성으로 해금'):trS('기본 제공 공 스킨');
-      const tierFeat=it.rar==='leg'?'3D 궤도 링 · 림 오라 · 전용 버스트':it.rar==='epic'?'림 오라 · 비행 입자 · 타격 버스트':it.rar==='rare'?'고광택 특수 마감':'클래식 질감 변주';
+      const srcNote=b.lim?trS('한계 도전에서만 얻을 수 있어요'):b.box?trS('공 스킨 미스터리 박스 전용 · 조각으로 확정 제작 가능'):b.story?trS('스토리 모드 스테이지 클리어로 해금'):b.reward?trS('도전 과제 달성으로 해금'):trS('기본 제공 공 스킨');
+      const tierFeat=b.sec==='nova'?'랠리마다 달아오르는 공 · 득점 폭발':b.sec?'빛에 따라 변하는 특수 표면':it.rar==='leg'?'3D 궤도 링 · 림 오라 · 전용 버스트':it.rar==='epic'?'림 오라 · 비행 입자 · 타격 버스트':it.rar==='rare'?'고광택 특수 마감':'클래식 질감 변주';
       el.innerHTML=`<div class="csdh"><img src="${ballPreview(b.id)}" alt="" style="border-radius:50%"><div><small>${trS('공 스킨')} · <b style="color:${ri.c}">${trS(ri.l)}</b>${foil?' · <b style="color:#ffd25c">✦ HOLO</b>':''}</small><b>${b.name}</b></div></div>
         <div class="bltierfx" style="--rc:${ri.c}">✦ ${trS(tierFeat)}</div>
         <p class="csdesc">${b.desc||''}<br><small>${srcNote}</small></p>
         ${own?`<button class="csbuy own" data-equipball="${b.id}" ${eq?'disabled':''}>${trS(eq?'장착 중':'지금 장착')}</button>`
+          :b.lim?`<button class="csbuy" data-golim="ball">${trS('도전하러 가기')}</button>`
           :b.box?`<button class="csbuy" data-boxopen="b" data-n="1" ${can1?'':'disabled'}>${free>=1?`🎁 ${trS('무료 박스 열기')} (×${free})`:`${fmtP(BALL_BOX_PRICE)} · ${trS('공 박스 열기')}`}</button>
             <button class="csbuy craft" data-craftball="${b.id}" ${canCraft?'':'disabled'}>◆ ${trS('조각')} ${cost.toLocaleString()} · ${trS('확정 제작')}</button>
             ${canCraft?'':`<small class="cslack">${trS('조각')} ${(cost-scr).toLocaleString()} ${trS('부족')}</small>`}`
@@ -22052,6 +22314,7 @@ rkDlg.addEventListener('click',e=>{ const b=e.target.closest('[data-tp]'); if(!b
     csModal(`<div class="csdone"><span class="cscoin"></span><h4>${trS('구매 완료!')}</h4><div class="csmitem"><img src="${csThumb(it)}" alt=""><div><small>${it.sub}</small><b>${it.name}</b></div></div><p>${rkFmt('가진 개수: {a}',{a:tpHave(it.k,it.tid)})}</p><div class="csmbtn"><button class="csok" data-m="equip">${trS('지금 감기')}</button><button data-m="close">${trS('계속 쇼핑')}</button></div></div>`); csRender(); };
   csEquip=function(it){ if(!it||it.type!=='tape') return ce(it); tpWrap(CS.orig,it.k==='e'?'edge':'grip',it.tid,()=>{ try{ csPreview(CS.sel); csRender(); }catch(e){} }); };
 }
+{ const cd=csDetail; csDetail=function(){ if(CS.cat==='lim') return limDetail(); LIM.seen=''; return cd(); }; }
 { const st=document.createElement('style'); st.textContent=`
 .tpbgrid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:0 0 18px}
 .tpbcard{position:relative;display:flex;flex-direction:column;background:linear-gradient(172deg,#151e38,#0c1224);border:1px solid #28355b;box-shadow:0 16px 34px rgba(0,0,0,.38);overflow:hidden}
@@ -24507,7 +24770,7 @@ function ballPreview(id){
 function renderBallTab(g){
   const tr=trailTag;
   const balls=BALLS.filter(b=>typeof ballOwn==='function'?ballOwn(b):(b.reward?achGot(b.reward):ballOpen(b)));
-  const trails=TRAILS.filter(t=>t.reward?achGot(t.reward):(!t.price||trailOwn(t)));
+  const trails=TRAILS.filter(t=>t.reward?achGot(t.reward):((!t.price&&!t.lim)||trailOwn(t)));
   $('gearItems').innerHTML=`
     <h4 class="itemhead">${trS('공')}</h4><div class="ballgrid">${balls.map(b=>{
       const isFoil=typeof bxHasFoil==='function'&&bxHasFoil('b:'+b.id);
@@ -24516,7 +24779,7 @@ function renderBallTab(g){
     <p class="typenote">스토리 모드에서는 단계마다 정해진 공을 쓰고, 그 단계에 도달하면 그 공을 여기서도 고를 수 있어요. 박스 전용 공은 상점의 <b>공 · 박스</b> 탭에서 뽑거나 조각으로 교환할 수 있어요.</p>
     <h4 class="itemhead">${trS('꼬리 효과')}</h4><div class="ballgrid">${trails.map(t=>`<button class="item ballitem" data-trail="${t.id}" aria-pressed="${g.trail===t.id}">${tr(t)}<b>${t.name}</b><small>${t.desc}</small></button>`).join('')}</div>
     ${Object.keys(HFX).some(id=>PREVIEW_UNLOCK_ALL||accOwn({key:'hfx',id,price:HFX[id].price}))?`<h4 class="itemhead">${trS('타격 효과')}</h4><div class="ballgrid">${[['std','기본','동그란 고리예요.']].concat(Object.keys(HFX).filter(id=>PREVIEW_UNLOCK_ALL||accOwn({key:'hfx',id,price:HFX[id].price})).map(id=>[id,HFX[id].name,HFX[id].desc])).map(([id,n,d])=>`<button class="item ballitem" data-hfx="${id}" aria-pressed="${(HFX[g.hfx]?g.hfx:'std')===id}">${id==='std'?'':`<img class="trpic" src="${hfxPic(id)}" alt="" width="48" height="48">`}<b>${n}</b><small>${d}</small></button>`).join('')}</div>`:''}
-    <p class="typenote">꼬리는 <b>내가 친 공</b>에 붙어요. 컴퓨터 대전에서는 꼬리 색이 회전을 알려 줘서 모양만 바뀌고, 사람과 하는 대전에서는 색까지 바뀌어요. 노란색은 찬스볼 표시라 꼬리 색으로 쓰지 않아요.</p>`;
+    <p class="typenote">꼬리는 <b>내가 친 공</b>에 붙어요. 컴퓨터 대전에서는 꼬리 색이 회전을 알려 줘서 모양만 바뀌고, 사람과 하는 대전에서는 색까지 바뀌어요. 노란색은 찬스볼 표시라 꼬리 색으로 쓰지 않아요.</p>${trails.some(t=>t.lim)?`<p class="typenote">${trS('한계 도전에서 얻은 꼬리는 컴퓨터 대전에서도 자기 색 그대로 보여요.')}</p>`:''}`;
 }
 const kitPrevs={};
 function kitPreview(k){
@@ -24748,6 +25011,7 @@ function pvRefresh(){
     else if(m0.map){ m0.map=null; m0.needsUpdate=true; } } PV.ath.setGrip(gripOf(g.blade)); PV.ath.setGearHand(handGear().hand==='L'); PV.ath.setBody(handGear().body==='F'?'F':'M');
   { const kk=KIT_BY[g.kit]||KITS[gearWho]; paintKit(PV.ath,kk,KIT_NUM[gearWho],(typeof backName==='function'&&G.mode!=='demo')?backName(gearWho):(gearWho?'Player 2':backName(0)),outfitOf(g,kk)); }
   const pvb=BALL_BY[g.ball]||BALLS[0], pvt=ballTexOf(g.ball);
+  PV.ball.userData.mat0=PV.ball.userData.mat0||PV.ball.material; PV.ball.material=PV.ball.userData.mat0;
   PV.ball.material.map=pvt;
   // Drive emissive from texture so pitch-black areas stay truly black and luminous accents glow cleanly
   const pvfx=typeof ballFxOf==='function'?ballFxOf(pvb):{emBase:0.18,rgh:0.30,met:0};
@@ -24755,7 +25019,7 @@ function pvRefresh(){
   PV.ball.material.emissiveIntensity=pvfx.emBase;
   PV.ball.material.roughness=pvfx.rgh;
   PV.ball.material.metalness=pvfx.met;
-  PV.ball.material.needsUpdate=true;
+  PV.ball.material.needsUpdate=true; if(pvb.sec) PV.ball.material=SECX.mat(pvb.sec,'ball');
   if(PV.ballFx) PV.ballFx.apply(pvb);
   PV.court.visible=PV.mode==='arena'; PV.ban.visible=PV.mode==='banner';
   if(PV.mode==='arena'){ const sk=ARENA_SKINS[PV.sw.id]||ARENA_SKINS.std, m=PV.courtM, h=v=>parseInt(String(v).slice(1),16);
@@ -24934,6 +25198,7 @@ function pvFrame(){
   if(PV.mode==='kit'){ PV.ath.pos.set(0,0,0); PV.ath.vel.set(0,0,0); if(PV.ath.reach) PV.ath.reach.set(0,0,0); PV.ath.update(t,dt); KFX_T.now=t; KFX_T.value=t%1000; kfxStep(PV.ath,t,dt,0,PV.r.domElement.height*.5,false); }
   else if(PV.ath.fxA) PV.ath.fxA.g.visible=false;
   if(PV.mode==='ball'){ PV.ball.rotation.y+=dt*.6; if(PV.ballFx){ PV.ballFx.root.visible=PV.ballFx.fx.tier>=1; PV.ballFx.step(t); if(PV.ballFx.fx.emPulse>0) PV.ball.material.emissiveIntensity=PV.ballFx.fx.emBase+Math.sin(t*(PV.ballFx.fx.p==='bolt'?12:3.4))*PV.ballFx.fx.emPulse; } } else if(PV.ballFx) PV.ballFx.root.visible=false;
+  SECX.T.value=t%1000; SECX.H.value=.38-.38*Math.cos(t*.9);   // in the fitting room the star heats and cools
   PV.r.render(PV.mode==='arena'||PV.mode==='banner'?PV.sc2:PV.sc,PV.cam);
 }
 function pvStart(){ if(!pvInit()) { $('pv').hidden=true; return; } pvRefresh(); cancelAnimationFrame(PV.raf); PV.tPrev=0; pvFrame(); }
@@ -25570,7 +25835,7 @@ try{ const TX={
     zht:{'내 밸런스':'己方平衡','상대 밸런스':'對手平衡','자세 붕괴! BREAK!':'重心崩解! BREAK!','밸런스 흔들림!':'重心不穩!','코스 적중!':'落點命中!','슈퍼 세이브!':'極限救球!','전술 플레이 보너스':'戰術表現獎勵','엘보 공략!':'追身突擊!','3구 공격!':'前三板搶攻!','선제 플릭!':'搶先擰拉!','짧은 스톱!':'擺短!'}
   };
   for(const l in TX_TACT) if(I18N[l]) Object.assign(I18N[l].t,TX_TACT[l]); }catch(e){}
-function startGame(firstServer){
+function startGame(firstServer){ try{ SECX.warm(); }catch(e){}
   finFlush();
   try{ if(ADS.gate(firstServer)) return; }catch(e){}
   try{ walInit(); ensureOwned(GEAR[0]); }catch(e){}
@@ -25589,7 +25854,7 @@ function startGame(firstServer){
   vsHide(); NET.myAgain=NET.oppAgain=false;
   G.mode=pick.mode; G.lv=pick.lv; G.cpuStyle=pick.cpuStyle||null; G.rankAi=pick.mode==='cpu'&&pick.rankAi&&!pick.story&&!pick.tut?{kind:pick.rankAi.kind,lv:pick.rankAi.lv,done:false}:null; G.score=[0,0]; G.stat={hits:[0,0],perf:[0,0],sv:[0,0],svTot:[0,0],rcv:[0,0],third:[0,0],maxR:0}; G.ms={}; G.firstServer=typeof firstServer==='number'?firstServer:(Math.random()<.5?0:1);
   let freeSt=null, freeStName='';
-  if(G.mode==='cpu'){const c=CPU_SETUPS[Math.floor(Math.random()*CPU_SETUPS.length)];GEAR[1]={blade:c[0],fh:c[1],bh:c[2],fhCol:Math.random()<.5?'red':'black',bhCol:'black',ball:(B=>B[Math.floor(Math.random()*B.length)])(BALLS.filter(b=>!b.story&&!b.reward)).id,trail:(T2=>T2[Math.floor(Math.random()*T2.length)])(TRAILS.filter(t=>!t.reward&&!t.price)).id,kit:(K=>K[Math.floor(Math.random()*K.length)])(KITS.slice(2).filter(k=>k.grp!=='story'&&k.grp!=='reward'&&!SS_IS(k.id))).id,...randOutfit(),hand:Math.random()<.15?'L':'R',body:Math.random()<.4?'F':'M'};
+  if(G.mode==='cpu'){const c=CPU_SETUPS[Math.floor(Math.random()*CPU_SETUPS.length)];GEAR[1]={blade:c[0],fh:c[1],bh:c[2],fhCol:Math.random()<.5?'red':'black',bhCol:'black',ball:(B=>B[Math.floor(Math.random()*B.length)])(BALLS.filter(b=>!b.story&&!b.reward&&!b.lim)).id,trail:(T2=>T2[Math.floor(Math.random()*T2.length)])(TRAILS.filter(t=>!t.reward&&!t.price&&!t.lim)).id,kit:(K=>K[Math.floor(Math.random()*K.length)])(KITS.slice(2).filter(k=>k.grp!=='story'&&k.grp!=='reward'&&!SS_IS(k.id))).id,...randOutfit(),hand:Math.random()<.15?'L':'R',body:Math.random()<.4?'F':'M'};
     if(!ST&&!G.tour&&!G.tut&&!G.rankAi&&typeof CPU_STYLE_PRESETS!=='undefined'){
       const skStd=['looper','jpen','server'].filter(k=>CPU_STYLE_PRESETS[k]), skPool=(typeof REC!=='undefined'&&REC.games<3)?skStd:[...skStd,...skStd,...skStd,...Object.keys(CPU_STYLE_PRESETS).filter(k=>!skStd.includes(k))];   /* (patch_weak6) pips/anti 1 in 4 */   /* (patch_weak5) no pips/anti surprise in the first matches */
       const sk=G.cpuStyle&&CPU_STYLE_PRESETS[G.cpuStyle]?G.cpuStyle:skPool[Math.floor(Math.random()*skPool.length)];
