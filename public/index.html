@@ -16075,9 +16075,8 @@ function sBrush(t,out,v,spin,cut){
 function sound(type,force,o){
   if(typeof force==='object'){ o=force; force=false; } o=o||{};
   if(!SET.sound||SET.vol<=0||(G.mode==='demo'&&!force)) return;
-  if(RHY&&RHY.on&&(type==='racket'||type==='bounce')&&!o.rhy&&(RHY.src||o.side===0)) return;   // rhythm rally: these are put on the song's own time (rhyCue)
   try{
-    sAudio(); const t=ac.currentTime+.005+(o.at||0), sp=sSpot(o.p); if(o.amb) sp.g*=.1; if(RHY&&RHY.on&&type==='bounce') sp.g*=.7; const out=sVoice(t,sp.pan,sp.d), j=1+(sRnd()-.5)*.06;   // no two impacts quite alike
+    sAudio(); const t=ac.currentTime+.005+(o.at||0), sp=sSpot(o.p); if(o.amb) sp.g*=.1; const out=sVoice(t,sp.pan,sp.d), j=1+(sRnd()-.5)*.06;   // no two impacts quite alike
     if(type==='racket'||type==='hit'||type==='drive'){
       // ball on the bat: the sponge takes the edge off, so a duller "tock" from the blade with less of the ball's ring.
       // A drive is fuller (more of the blade, a faint brush of the rubber); a push or chop is soft and short; a power
@@ -16455,7 +16454,7 @@ function startFlight(path,from,kind){
     if(!path.info.chance&&!path.info.lob&&path.info.str>0){ path.info.str=Math.min(2,path.info.str*gp*(1+.1*SK));
       const bk=gp*(1+.25*SK); for(const g of path.segs) if(g.bend){ g.bend.multiplyScalar(bk); if(g.bendMax!=null) g.bend.clampLength(0,g.bendMax); } } }
   if(G.story&&G.mode==='cpu'&&!path.paceQ&&path.info&&!path.info.chance&&!path.info.lob){ path.paceQ=true; scalePath(path,storyPace(G.story.i,!!(path.segs&&path.segs.length===4))); }
-  flowPace(path); if(RHY.on) path=rhyPath(path,from);
+  flowPace(path);
   const t=now();
   G.path=path; G.pathStart=t; G.receiver=1-from; G.inKind=path.info.kind; G.inInfo=path.info; G.whiff=false;
   G.trailPts.length=0; if(path&&path.segs&&path.segs[0]&&path.segs[0].a) G.trailPts.push(path.segs[0].a.clone());
@@ -16637,7 +16636,6 @@ function placeK(){ const i=G.inInfo||{}; if(G.tut||i.chance||i.lob) return 1;
   const crossPen=G.cross?(fhDom?.15:.11):0;
   return 1-.25*clamp(((G.reachV||0)-1.3)/.9,0,1)-crossPen; }
 function windowFor(resp,power=0){
-  if(RHY.on&&G.receiver===0){ const w=RHY_LV[RHY.lv].win; return [w[0],w[1]+.01,w[1]+.01]; }
   const i=G.inInfo||{}, w=resp==='side'?WIN[G.inKind].drive.map(v=>v*.88):WIN[G.inKind][resp];
   const eq=gearOf(G.receiver,G.stroke);
   // incoming spin (heavier spin from the other bat narrows the window), own control widens it
@@ -16709,7 +16707,6 @@ function spinMatch(resp,cp){
 function misread(resp){ return spinMatch(resp).mode!=='ok'; }
 function press(side,kind,aim=null,depth=null,power=0){
   if(G.phase==='serveWait'&&side===G.server&&!isCPU(side)){serve(side,kind,aim==null?aimOf(side):aim,depth||depthOf(side));return}
-  if(RHY.on){ if(side===0&&kind!=='knuckle') rhyPress(kind,aim,depth); return; }
   if(kind==='knuckle') return;                               // knuckle is a serve only
   if(G.phase!=='flight'||side!==G.receiver||G.pressed) return;
   const t=now(); if(t<G.canFrom) return;
@@ -16723,7 +16720,6 @@ const chargeOf=(c,t)=>c?clamp((t-c.t0-.1)/(CHARGE_FULL-.1),0,1):0;
 // The charge can start any time the ball is in play, also while one's own ball is still on its way to the opponent:
 // players wind up as soon as they see the reply coming, not only once it has crossed the net.
 function pressDown(side,kind,aim=null,depth=null){
-  if(RHY.on){ press(side,kind,aim,depth); return; }
   // after the toss: a press as the ring closes on the falling ball times the serve
   if(G.phase==='toss'&&G.toss&&G.toss.side===side&&!isCPU(side)&&!isRemote(side)&&!G.toss.q){ const tt=G.toss, tc=svTarget(tt), d=Math.abs(now()-tc); tt.qd=now()-tc;
     tt.q=d<=(tt.pw||.05)?'perfect':d<=(tt.gw||.13)?'good':'poor'; return; }
@@ -16862,7 +16858,7 @@ function resolveHit(side,kind,t,aim,depth,sig,power=0){
     const sameSpin=!info.chance&&!info.smash&&!defend&&inK===outK;
     const chainNext=sameSpin?Math.min(10,(info.chain||0)+1):0, inStr=info.str||1;
     // what the spin does to a contact that isn't clean (see spinMatch): into the net, long, off the side, or up
-    const SM=defend||clutchSave||RHY.on?{mode:'ok'}:spinMatch(kind,cp), safe=clutchSave||RHY.on||!!(sig&&sig.safe)||(SM.name==='chopBlock'&&adt<=perf*1.5)||(isCPU(side)&&G.story&&G.mode==='cpu'&&Math.random()>storyMissK());   /* (patch_storyramp) a stronger stage takes fewer of its risks */
+    const SM=defend||clutchSave?{mode:'ok'}:spinMatch(kind,cp), safe=clutchSave||!!(sig&&sig.safe)||(SM.name==='chopBlock'&&adt<=perf*1.5)||(isCPU(side)&&G.story&&G.mode==='cpu'&&Math.random()>storyMissK());   /* (patch_storyramp) a stronger stage takes fewer of its risks */
     let err=null, ctrlMiss=false, aimSoft=false, popWhy=null;
     // course & shot quality from timing accuracy: higher accuracy sharpens corner aim, speed & spin; loose outer hits pull safely toward center
     const wD=dt<0?okEarly:ok, frD=clamp(dt/Math.max(.01,wD),-1,1), axs=players[side].ax||1, sgn=Math.sign((cp.x||0)*axs)||(G.stroke==='fh'?1:-1);
@@ -17357,7 +17353,7 @@ function fail(side,type,p,msg,opts){
   G.trailPts.length=0; if(p) G.trailPts.push(p.clone());
   G.phase='fail'; G.failUntil=now()+Math.min(G.path.total+.35,.70); G.pendingPoint=1-side;   /* (patch_quickpt) the ball rolls on while the players react */
 }
-function miss(side){if(RHY.on){G.phase='rhy';return}juiceWinner(side);flowBreak(side);if(side===0&&!isCPU(0))msRec('miss');if(G.mode==='online'&&side===0)netSend({t:'miss'});if(G.tut&&side===0)popup(side,'놓쳤어요','var(--p1)');if(G.tut&&side===0)tutFail('miss');players[side].prep=null;G.phase='fail';G.failUntil=Math.min(G.pathStart+G.path.total+.28,now()+.52);G.pendingPoint=1-side}
+function miss(side){juiceWinner(side);flowBreak(side);if(side===0&&!isCPU(0))msRec('miss');if(G.mode==='online'&&side===0)netSend({t:'miss'});if(G.tut&&side===0)popup(side,'놓쳤어요','var(--p1)');if(G.tut&&side===0)tutFail('miss');players[side].prep=null;G.phase='fail';G.failUntil=Math.min(G.pathStart+G.path.total+.28,now()+.52);G.pendingPoint=1-side}
 function bigScore(w){
   const el=$('s'+w); if(el){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   if(SET.scoreFx!=='big'||G.mode==='demo'||G.tut) return;
@@ -18297,7 +18293,6 @@ function planCPU(){
   // he just pushes back instead of smashing) goes back to the middle at an even pace. His timing sits just outside the
   // perfect window, where no spin or stability risk band reaches (those only cover the outer edge) and no perfect-hit
   // speed-up or corner placement kicks in, so the rally only ends on your miss
-  if(RHY.on){ rhyPlan(); return; }
   if(G.tut&&TUT.prac&&TUT.prac.rally){ const k=i.chance||resp==='cut'?'cut':'drive', [pf,okL,okE]=windowFor(k,0), e=Math.random()<.5;
     const dt=(e?-1:1)*Math.min(pf*rand(1.05,1.2),(e?okE:okL)*.3+pf*.7);
     G.cpuPlan={at:G.tHit+dt,kind:k,sig:null,power:0,pop:false,aim:0,depth:'normal',coach:true}; syncCpuJump(); return; }
@@ -19140,7 +19135,7 @@ Object.assign(I18N.zht.t,{"초대 링크 보내기":"傳送邀請連結","친구
 
 // ---------- popups ----------
 const pops=[];
-function popup(side,text,color,y){ if(RHY.on) return;
+function popup(side,text,color,y){
   if(!SET.pops||G.mode==='demo') return;
   const el=document.createElement('div'); el.className='pop'; el.textContent=text; el.style.color=color; $('pops').appendChild(el);
   if(y){ el.classList.add('shout'); } pops.push({el,side,t:now(),y}); if(pops.length>6) pops.shift().el.remove();
@@ -19540,13 +19535,12 @@ function tick(){
   // left to chance the last step could be 2 ms long, and the racket seemed to stop just before the ball
   if(hit&&CLOCK==null&&!HSTOP.to&&!PAUSE.at&&lastT&&t<hit.at){ const d=t-lastT, r=hit.at-lastT; if(d>.004&&r<d*6.5){ const n=Math.max(1,Math.round(r/d)), sh=clamp(r/n-d,-.5*d,.5*d)+(n===1?1e-5:0); HSTOP.total-=sh; t+=sh; } }
   if(hit&&t>hit.at&&lastT<hit.at){ const over=t-hit.at, held=HSTOP.to; HITF.p=hit.p; HITF.side=hit.side; t=HITF.at=hit.at;
-    try{ tickAt(t); } finally{ HITF.at=null; if(HSTOP.to&&HSTOP.to!==held) HSTOP.from-=over; else if(!RHY.on) HSTOP.total+=over; } return; }   // the clock goes on from the contact itself, so the next frame is one frame long, not two
+    try{ tickAt(t); } finally{ HITF.at=null; if(HSTOP.to&&HSTOP.to!==held) HSTOP.from-=over; else HSTOP.total+=over; } return; }   // the clock goes on from the contact itself, so the next frame is one frame long, not two
   tickAt(t);
 }
 function tickAt(t){
   const dt=Math.min(.05,Math.max(0,t-lastT)); lastT=t;
   if(TUT.demo&&G.tut) tutDemoTick(t);
-  if(RHY.on) rhyTick(t);
   if(G.phase==='serveWait'&&G.queuedServe){ const q=G.queuedServe, sv=players[q[0]]; if((!sv.move||sv.move.p1.distanceTo(sv.pos)<=.06)&&(G.tut||sv._svReady)) serve(...q); }
   if(G.tut&&TUT.prac&&TUT.prac.robot) robotTick(t);
   if(G.phase==='serveWait'&&isCPU(G.server)&&t>=G.serveAt&&G.tut){ G.serveAt=1e9; TUT.fresh=false; tutFeed(t); }
@@ -24920,7 +24914,7 @@ const TUT={on:false,i:0,n:0,seen:{},keep:null};
 // Until accounts exist it is never started automatically.
 function tutStart(){ TUT.prac=null; TUT.on=true; TUT.i=0; TUT.n=0; TUT.seen={}; TUT.fresh=true; tutDemoBegin(); TUT.keep={ring:SET.ring,spin:SET.spin}; SET.ring=true; SET.spin=true;
   pick={mode:'cpu',lv:0,tut:true}; startGame(1); }
-function tutEnd(){ if(!TUT.on) return; rhyEnd(); $('tutSkip').hidden=false; document.body.classList.remove('survmode'); tutFirstEnd(); TUT.on=false; TUT.prac=null; robotShow(false); tgtShow(false); document.body.classList.remove('pracmode'); $('tut').classList.remove('prac','intro'); $('tutSkip').textContent='건너뛰기'; $('tutQuit').setAttribute('aria-label','튜토리얼 끝내기'); $('tutSay').hidden=true; document.body.classList.remove('tutmode'); demoAimRelease(); TUT.demo=null; $('tutKey').hidden=true; G.tut=false; if(TUT.keep){ SET.ring=TUT.keep.ring; SET.spin=TUT.keep.spin; TUT.keep=null; } $('tut').hidden=true; }
+function tutEnd(){ if(!TUT.on) return; $('tutSkip').hidden=false; document.body.classList.remove('survmode'); tutFirstEnd(); TUT.on=false; TUT.prac=null; robotShow(false); tgtShow(false); document.body.classList.remove('pracmode'); $('tut').classList.remove('prac','intro'); $('tutSkip').textContent='건너뛰기'; $('tutQuit').setAttribute('aria-label','튜토리얼 끝내기'); $('tutSay').hidden=true; document.body.classList.remove('tutmode'); demoAimRelease(); TUT.demo=null; $('tutKey').hidden=true; G.tut=false; if(TUT.keep){ SET.ring=TUT.keep.ring; SET.spin=TUT.keep.spin; TUT.keep=null; } $('tut').hidden=true; }
 function tutRender(fb,good){ if(TUT.prac) return pracRender(fb,good); $('tut').classList.remove('prac','intro');
   const S=TUT_STEPS[TUT.i], el=$('tut'); el.hidden=false; el.classList.remove('done');
   $('tutStep').textContent=`${TUT.i+1} / ${TUT.first?3:TUT_STEPS.length}`; $('tutTitle').textContent=trS(S.title); $('tutText').textContent=trS(COARSE&&S.textT?S.textT:S.text);
@@ -25010,13 +25004,13 @@ function tutDemoTick(t){
 function demoAimRelease(){ const D=TUT.demo; if(!D||!D.aimKey) return; D.aimKey.forEach(([m,k])=>(m==='aim'?AIM:DEP).held[0][k]=false); D.aimKey=null; renderAim(); }
 document.getElementById('tutFold').addEventListener('click',e=>{ const m=$('tut').classList.toggle('mini'); e.currentTarget.textContent=m?'펼치기':'접기'; e.currentTarget.setAttribute('aria-expanded',String(!m)); e.currentTarget.blur(); });
 document.getElementById('tutDemoSkip').addEventListener('click',()=>{ if(TUT.demo){ demoAimRelease(); TUT.demo=null; tutKeyShow(null); tutRender('이제 직접 해 보세요!',true); } });
-function tutHit(h){ if(TUT.hold||RHY.on) return; if(TUT.prac) return pracHit(h); const S=tutStepNow(); if(!S||S.serve) return; if(TUT.demo) return tutDemoDone();
+function tutHit(h){ if(TUT.hold) return; if(TUT.prac) return pracHit(h); const S=tutStepNow(); if(!S||S.serve) return; if(TUT.demo) return tutDemoDone();
   if(TUT.first&&TUT.i===0&&h.perfect) TUT.fp=true;
   if(TUT.first&&TUT.i===1){ TUT.tries++; if(h.perfect||TUT.tries>=5) return tutAdvance(); return tutRender(feelTutMsg()||'좋아요! 원이 공에 딱 닿을 때 치면 퍼펙트예요',true); }
   if(S.title==='퍼펙트'&&!h.perfect&&feelTutMsg()){ return tutRender(feelTutMsg(),false); }
   const ok=S.ok(h,TUT); if(ok){ TUT.n+=typeof ok==='number'?ok:1; if(TUT.n>=S.need) return tutAdvance(); tutRender(h.perfect?'퍼펙트!':'좋아요!',true); }
   else tutRender(typeof S.no==='function'?S.no(h):S.no,false); }
-function tutFail(type){ if(TUT.hold||RHY.on) return; if(TUT.prac) return pracFail(type); const S=tutStepNow(); if(!S||S.serve) return; if(TUT.demo) return;
+function tutFail(type){ if(TUT.hold) return; if(TUT.prac) return pracFail(type); const S=tutStepNow(); if(!S||S.serve) return; if(TUT.demo) return;
   tutRender(type==='miss'?'공이 지나갔어요. 원이 공과 겹칠 때 눌러 주세요':type==='out'?'조금 빨랐어요. 원이 더 작아질 때까지 기다리세요':type==='net'?'조금 늦었어요. 원이 겹치는 순간에 치세요':'아쉬워요. 다시 해 봐요',false); }
 function tutServe(kind,q,mot){ if(TUT.prac) return pracServe(kind,q,mot); const S=tutStepNow(); if(!S||!S.serve) return; if(TUT.demo) return tutDemoDone();
   if(S.perf){ if(q==='perfect'){ TUT.n++; if(TUT.n>=S.need) return tutAdvance(); return tutRender('퍼펙트 서브!',true); } return tutRender(q==='good'?'조금만 더! 바늘이 초록 칸에 올 때 누르세요':q==='poor'?'타이밍이 어긋났어요. 바늘을 보고 초록 칸에서':'공을 띄운 뒤 같은 키를 한 번 더 눌러요',false); }
@@ -25062,7 +25056,7 @@ function survSave(){ try{ localStorage.setItem('tt3d-surv',JSON.stringify({best:
 function survSub(){ const e=$('survSub'); if(e) e.textContent=trS('미니게임 · 점점 빨라지는 공, 목숨 3개')+' · '+trS('최고')+' '+(SURV.best||0); }
 function survStart(){ SURV.lives=3; SURV.over=false; pracStart('surv'); if(G.ai) G.ai.pace=SURV.pace0; $('tutSkip').hidden=true; document.body.classList.add('survmode'); pracRender(null,false); }
 const survX=()=>G.ai&&G.ai.pace?SURV.pace0/G.ai.pace:1;
-function survRender(fb,good){ if(RHY.on) return; const el=$('tut'); el.hidden=false; el.classList.remove('done'); el.classList.add('prac');
+function survRender(fb,good){ const el=$('tut'); el.hidden=false; el.classList.remove('done'); el.classList.add('prac');
   $('tutStep').textContent=trS('미니게임'); $('tutTitle').textContent=trS('랠리 버티기'); $('tutText').textContent=trS(TUT.prac.text);
   $('tutKeys').innerHTML=''; $('tutBtns').hidden=true; $('tutDemoTag').hidden=true; $('tutSay').hidden=true;
   const sc=PRAC.good, hearts=Array.from({length:3},(_,i)=>`<i class="${i<SURV.lives?'on':''}">♥</i>`).join('');
@@ -25075,169 +25069,6 @@ function survOver(){ SURV.over=true; const sc=PRAC.good, nb=sc>(SURV.best||0); i
   survSave(); survSub(); pauseClock();
   SURV.card=`<div class="survover"><b>${trS('게임 오버')}</b><span class="big">${sc}</span><span>${nb&&sc?'🏆 '+trS('최고 기록 경신!'):trS('최고')+' '+SURV.best} · ${trS('속도')} ×${survX().toFixed(2)}</span>${pay?`<span class="pay">+${pay} ${trS('핑')}</span>`:''}<div><button class="go" id="survAgain">${trS('다시 하기')}</button><button class="go ghost" id="survQuit">${trS('그만하기')}</button></div></div>`;
   setTimeout(()=>{ const a=$('survAgain'), q=$('survQuit'); if(a) a.onclick=()=>{ resumeClock(); tutEnd(); survStart(); }; if(q) q.onclick=()=>{ resumeClock(); tutEnd(); goHome('train'); }; },0); }
-
-// ---- rhythm rally (sample): the coach's balls come on the beat of a song. A real rally with real strokes: every ball's
-// flight is stretched or squeezed so that it reaches me on my next note and reaches the coach on his. No points: a miss only
-// breaks the combo and the coach feeds the next note. The song is the clock: the game's own clock is pulled to what is heard.
-var RHY={on:false,st:'',lv:1,i:0,f:0,notes:[],t0:0,buf:null,src:null,best:{},off:0,cv:null,hits:[],sel:0,combo:0,heat:0,fx:null};
-const RHY_SONG={bpm:120,first:0,start:8,beats:122}, RHY_B=60/RHY_SONG.bpm;
-// The song is made from the charts (tools/rhythm/make_song.py), so the balls are the music: the coach hits on the kick, the
-// ball bounces on the off-beat, my notes are the snare and the accents of the tune, which both fall
-// silent after a miss. plan: where the notes are inside a 16-beat phrase; 0 is a smash on the first beat of it
-const RHY_LV=[{name:'쉬움',sub:'드라이브만, 판정이 넉넉해요',win:[.075,.17],plan:[0,3,5,7,9,11,13],cut:[]},
-  {name:'보통',sub:'커트도 섞여요',win:[.058,.14],plan:[0,3,5,7,9,11,13],cut:[9,11],odd:1},
-  {name:'어려움',sub:'엇박자까지 나와요',win:[.046,.115],plan:[0,3,4.5,6,7.5,9,11,13],cut:[4.5,7.5,11],odd:0}];
-try{ const s=JSON.parse(localStorage.getItem('tt3d-rhy')||'{}'); RHY.best=s.best||{}; RHY.off=clamp(+s.off||0,-.3,.3); if(s.lv>=0&&s.lv<=2) RHY.lv=s.lv; }catch(e){}
-function rhySave(){ try{ localStorage.setItem('tt3d-rhy',JSON.stringify({best:RHY.best,off:RHY.off,lv:RHY.lv})); }catch(e){} }
-PRAC_DRILLS.push({k:'rhy',mini:1,title:'리듬 랠리',text:'',keys:[],rally:true,feed:()=>({kind:'drive'}),ok:()=>true});
-function rhyChart(lv){ const L=RHY_LV[lv], N=[], end=RHY_SONG.beats-2, add=(b,kind)=>{ const cb=kind==='smash'?b-2:b-Math.min(1,N.length?(b-N[N.length-1].b)/2:9); N.push({b,cbeat:cb,t:RHY_SONG.first+b*RHY_B,cb:RHY_SONG.first+cb*RHY_B,kind,res:null}); };
-  for(let p=RHY_SONG.start,k=0;p<end;p+=16,k++) for(const q of L.plan) if(q||k) add(p+q,q===0?'smash':L.cut.includes(q)&&k%2===L.odd?'cut':'drive');
-  add(end,'smash'); return N; }
-const rhyT=()=>now()-RHY.t0;                                   // where the song is, as heard
-const rhyAt=s=>RHY.t0+s;                                      // a moment of the song on the game's clock
-function rhyLoad(){ const lv=clamp(RHY.sel,0,2), S=RHY.songs||(RHY.songs={}), q=S[lv]; if(q&&(q.buf||q.busy)) return; const o=S[lv]={busy:true};
-  const no=e=>{ console.warn('[rhythm]',e); o.busy=false; o.fail=true; };
-  try{ if(!ac) sAudio(); }catch(e){}
-  if(!ac) return no('no audio');
-  const get=u=>fetch(u).then(r=>{ if(!r.ok) throw new Error('song '+r.status); return r.arrayBuffer(); }).then(b=>new Promise((ok,bad)=>{ const q=ac.decodeAudioData(b,ok,bad); if(q&&q.catch) q.catch(bad); }));
-  Promise.all([get(`audio/rally-${lv}.mp3?v=1`),get(`audio/rally-${lv}-lead.mp3?v=1`)]).then(b=>{ for(const k in S) if(+k!==lv&&S[k].buf) delete S[k]; o.buf=b; o.busy=false; }).catch(no); }   // one level's song in memory at a time
-const rhySongOf=lv=>(RHY.songs||{})[lv]||{};
-function rhyMute(){ if(RHY.src){ const s=RHY.src; RHY.src=null; s.n.forEach(n=>{ try{ n.stop(); }catch(e){} }); } }
-const rhyLat=()=>(ac&&(ac.outputLatency||ac.baseLatency)||0)+RHY.off;
-// the song runs only while the match clock does; after a pause it picks up at the same place. While it plays, the clock is
-// drawn to it a little every frame (a dropped frame or a sound card running a hair fast never adds up)
-function rhySync(){
-  const buf=rhySongOf(RHY.lv).buf, play=RHY.on&&RHY.st==='play'&&!PAUSE.at&&!document.hidden&&SET.sound&&buf&&ac&&CLOCK==null;
-  if(!play){ rhyMute(); return; }
-  if(!RHY.src){ if(ac.state!=='running') return; const at=ac.currentTime+.06, pos=rhyT()+.06+rhyLat(); if(pos>=buf[0].duration) return;
-    const v=.34+.26*(SET.bgm?SET.bgmVol||0:0)/100, late=Math.max(0,-pos), G2=[], n=buf.map((b,i)=>{ const n=ac.createBufferSource(), g=ac.createGain(); n.buffer=b; g.gain.value=i&&RHY.dead?0:v; n.connect(g).connect(AU.master); n.start(at+late,Math.max(0,pos)); G2.push(g); return n; });
-    RHY.src={n,v,lead:G2[1],at:at-pos}; return; }
-  const heard=ac.currentTime-RHY.src.at-rhyLat(), e=heard-rhyT(); if(ac.currentTime<RHY.src.at) return;
-  RHY.err=e; RHY.t0-=Math.abs(e)>.12?e:e*.08; }
-document.addEventListener('visibilitychange',()=>{ if(RHY.on) rhySync(); });
-
-// the tune plays as long as I do
-function rhyLead(on){ RHY.dead=!on; const s=RHY.src; if(s) s.lead.gain.setTargetAtTime(on?s.v:0,ac.currentTime,on?.004:.03); }
-function rhyOpen(){ RHY.on=true; RHY.st='pick'; RHY.sel=RHY.lv; pracStart('rhy'); if(!G.tut){ RHY.on=false; return; }
-  applyVenue('esports'); $('tut').hidden=true; document.body.classList.add('rhymode'); SET.ring=true; rhyIdle(); rhyFxOn(); rhyLoad(); }
-function rhyIdle(){ G.phase='rhy'; G.path=null; G.pending=null; G.toss=null; G.queuedServe=null; G.cpuPlan=null; G.serveAt=1e9; G.trailPts.length=0; CHARGE[0]=null; players.forEach((p,i)=>{ p.serve=null; p.prep=null; p.charge=0; p.ballInHand=null; }); }
-function rhyGo(){ RHY.sel=clamp(RHY.sel,0,2); if(SET.sound&&!rhySongOf(RHY.sel).buf){ rhyLoad(); return; }
-  RHY.lv=RHY.sel; rhySave(); rhyIdle(); RHY.notes=rhyChart(RHY.lv); Object.assign(RHY,{i:0,f:0,combo:0,max:0,sum:0,n:[0,0,0],devs:[],heat:0,say:null,st:'play',res:null,swung:-1,cued:-1,dead:false}); RHY.t0=now()+1.2; rhyMute(); rhySize();
-  if(!SET.sound) toast2(trS('소리를 켜면 박자에 맞추기 쉬워요')); }
-function rhyEnd(){ if(!RHY.on) return; RHY.on=false; RHY.st=''; rhyMute(); rhyFxOff(); document.body.classList.remove('rhymode'); if(RHY.cv) RHY.cv.style.display='none'; }
-function rhySay(s,c){ RHY.say={s,c,t:performance.now()}; }
-// my stroke: only how far the press is from the note counts. A press nowhere near a note does nothing
-function rhyPress(kind,aim,depth){ const n=RHY.notes[RHY.i]; if(RHY.st!=='play'||PAUSE.at||!n||G.phase!=='flight'||G.receiver!==0||G.pressed) return;
-  const [pf,ok]=RHY_LV[RHY.lv].win, d=rhyT()-n.t; if(Math.abs(d)>ok) return;
-  const wrong=n.kind!=='smash'&&(kind==='cut')!==(n.kind==='cut'), top=Math.abs(d)<=pf&&!wrong;
-  RHY.devs.push(d); n.res=top?2:1; n.d=d; RHY.i++; RHY.n[top?0:1]++; RHY.sum+=top?1:.6; RHY.combo++; RHY.max=Math.max(RHY.max,RHY.combo);
-  rhySay(trS(top?'퍼펙트':wrong?(n.kind==='cut'?'파란 공은 커트':'주황 공은 드라이브'):d<0?'조금 빨라요':'조금 늦어요'),top?'#ffd25c':'#8fe3ff');
-  rhyLead(true); rhyBeatSound(n.kind,top,d);
-  resolveHit(0,n.kind==='smash'?'drive':kind,now(),aim==null?aimOf(0):aim,depth||depthOf(0),null,0);
-  if(RHY.combo%10===0){ VEN.cheer=performance.now()/1000; try{ crwPlay(['cheer1','cheer2','cheer3'],Math.min(.6,.25+RHY.combo*.01),.04,1.5); }catch(e){} } }
-function rhyMiss(){ const n=RHY.notes[RHY.i]; n.res=0; RHY.i++; RHY.n[2]++; RHY.combo=0; rhyLead(false); rhySay(trS('놓쳤어요'),'#ff8a7a'); G.phase='rhy'; G.pressed=true; players[0].prep=null; }
-// the stroke is heard at the press, not at the contact a moment later: the bat and a short clap over the tune's snare. A press a
-// touch early sounds exactly on the beat (it can wait, a late one cannot)
-function rhyBeatSound(kind,top,d){ if(!SET.sound||SET.vol<=0) return; try{ sAudio(); const wait=Math.max(0,Math.min(.06,-d-rhyLat())), sm=kind==='smash', t=ac.currentTime+.003+wait;
-    sound('racket',{side:0,rhy:1,at:wait,kind:kind==='cut'?'cut':sm?'smash':'drive',power:sm?.8:.2,perfect:top,p:players[0].pos}); if(RHY.log) RHY.log.push(['me',t]);
-    const v=(top?1:.6)*(kind==='cut'?.7:1), s=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain(), len=sm?.34:kind==='cut'?.1:.17; s.buffer=AU.noise; f.type='bandpass'; f.frequency.value=kind==='cut'?3600:1900; f.Q.value=.6;
-    g.gain.setValueAtTime(.16*v,t); g.gain.exponentialRampToValueAtTime(.001,t+len); s.connect(f).connect(g).connect(AU.master); s.start(t,Math.random()*.3,len+.02);
-    if(kind!=='cut'){ const o=ac.createOscillator(), q=ac.createGain(); o.type='triangle'; o.frequency.setValueAtTime(sm?240:215,t); o.frequency.exponentialRampToValueAtTime(sm?120:165,t+.08); q.gain.setValueAtTime(.12*v,t); q.gain.exponentialRampToValueAtTime(.001,t+(sm?.2:.11)); o.connect(q).connect(AU.master); o.start(t); o.stop(t+.25); } }catch(e){} }
-// a flight in two parts, so that the bounce falls on its own moment: seconds from now to the bounce and to the hit
-function rhyFit(path,tb,th){ let b=0, cut=0; for(const g of path.segs){ b+=g.T; cut++; if(g.end==='bounce') break; }
-  if(b<=.02||path.tHit-b<=.02||tb<=.05||th-tb<=.05){ scalePath(path,th/path.tHit); return; }
-  const f1=tb/b, f2=(th-tb)/(path.tHit-b); let t=0; path.segs.forEach((g,i)=>{ g.T*=i<cut?f1:f2; g.t0=t; t+=g.T; }); path.total=t; path.tHit=th; path.tNet*=f1; }
-// what is known ahead (his stroke, the bounces) is scheduled on the song itself: played when the picture gets there it would
-// come out late by the sound card's delay, 30 ms and more behind the kick it belongs to
-function rhyCue(type,s,o){ if(!RHY.src||PAUSE.at) return; const at=RHY.src.at+s-ac.currentTime; if(at<-.02||at>3) return; if(RHY.log) RHY.log.push([type,ac.currentTime+at]); sound(type,Object.assign({rhy:1,at:Math.max(0,at)},o)); }
-// called by startFlight for every ball: whose it is decides which beat it has to meet
-function rhyPath(path,from){ const n=RHY.notes[RHY.f], t=now(); if(RHY.st!=='play') return path;
-  if(from===0){ if(path.info.smash||!n) return path; rhyCue('racket',n.cb,{side:1,kind:n.kind==='cut'?'cut':'drive',p:path.hit||path.bounce}); RHY.cued=RHY.f; const m=RHY.notes[RHY.f-1], w=rhyAt(n.cb)-CONTACT_LAG-t; if(w>.15) rhyFit(path,m?rhyAt((m.t+n.cb)/2)-t:w*.55,w); if(m) rhyCue('bounce',(m.t+n.cb)/2,{p:path.bounce,spd:3.4}); return path; }
-  if(!n) return path; if(n.kind==='smash') path=shotPath(1,path.segs[0].a.clone(),'drive',1.1,{chance:true});
-  RHY.f++; rhyFit(path,rhyAt((n.t+n.cb)/2)-t,Math.max(.15,rhyAt(n.t)-t)); rhyCue('bounce',(n.t+n.cb)/2,{p:path.bounce,spd:3.8}); return path; }
-// and by planCPU: he hits on his beat. A smash goes past him, he takes a new ball for the next note
-function rhyPlan(){ const n=RHY.notes[RHY.f]; G.cpuPlan=null; if(RHY.st!=='play'||!n||(G.inInfo&&G.inInfo.smash)) return; if(G.tHit<now()) return;
-  G.cpuPlan={at:G.tHit,kind:n.kind==='cut'||n.kind==='smash'?'cut':'drive',sig:null,power:0,pop:false,aim:n.kind==='smash'?0:[0,1,0,-1][RHY.f%4],depth:'normal',coach:true}; syncCpuJump(); }
-function rhyTick(t){
-  rhySync(); rhyFx(t); rhyDraw();
-  if(HSTOP.to){ HSTOP.from=HSTOP.to=0; }                       // no freeze on a hit here: the music does not stop either
-  if(RHY.st!=='play'||PAUSE.at) return;
-  const s=rhyT(), N=RHY.notes, n=N[RHY.i], ok=RHY_LV[RHY.lv].win[1];
-  if(n&&s>n.t+ok) rhyMiss();
-  const f=N[RHY.f]; if(f){ const own=G.phase==='flight'&&G.receiver===1&&(G.cpuPlan||G.pending), pl=players[1], from=V(pl.pos.x*.6+.12,1.0,-(HALF+.3));
-    if(!own&&s>=f.cb-.14&&RHY.swung!==RHY.f){ RHY.swung=RHY.f; pl.startSwing('drive','fh',from,t,Math.max(.03,f.cb-s),true); if(RHY.cued!==RHY.f) rhyCue('racket',f.cb,{side:1,kind:'cut',p:from}); }
-    if(s>=f.cb+(own?.09:0)){ if(s>f.t-.12){ RHY.f++; }          // far too late (a long stall): that note is lost
-      else { G.pending=null; G.cpuPlan=null; G.rally=0; G.stroke='fh'; sound('racket',{side:1,kind:'cut',p:from}); startFlight(shotPath(1,from,f.kind==='cut'?'cut':'drive',1,{aim:0,depth:'long'}),1,f.kind==='cut'?'cut':'drive'); } } }
-  else if(!n&&s>N[N.length-1].t+3*RHY_B) rhyDone(); }
-function rhyDone(){ const T=RHY.notes.length, acc=Math.round(1000*RHY.sum/T)/10, gr=acc>=95?'S':acc>=85?'A':acc>=70?'B':'C', full=!RHY.n[2], o=RHY.best[RHY.lv], nb=!o||acc>o.acc;
-  if(nb) RHY.best[RHY.lv]={acc,gr,max:RHY.max}; const m=RHY.devs.length>=8?RHY.devs.reduce((a,b)=>a+b,0)/RHY.devs.length:0;
-  RHY.res={acc,gr,full,nb,m:Math.abs(m)>=.02?m:0}; RHY.st='end'; RHY.sel=0; rhySave(); rhyIdle(); rhySize(); VEN.cheer=performance.now()/1000; try{ crwPlay(acc>=85?['win']:['clap1','clap2'],.6,.05,3); }catch(e){} }
-
-// ----- lights: the hall goes dark, the floor ring beats with the song, and beams come on as the combo grows -----
-function rhyFxOn(){ rhyFxOff(); const g=new T.Group(), M=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o||0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}), C=[0xff7a2e,0x2eeaff,0xb06bff,0xffd25c];
-  const rings=[0,1].map(i=>{ const m=new T.Mesh(new T.RingGeometry(.955,1,64),M(C[i])); m.rotation.x=-Math.PI/2; m.position.y=.012+i*.002; g.add(m); return m; });
-  const beams=C.map((c,i)=>{ const geo=new T.CylinderGeometry(.05,.85,7,20,1,true); geo.translate(0,-3.5,0); const m=new T.Mesh(geo,M(c)); m.position.set((i<2?-1:1)*(i%2?4.4:2.6),6.6,i%2?-3.6:-5.2); g.add(m); return m; });
-  scene.add(g); RHY.fx={g,rings,beams,base:[hemi.intensity,sun.intensity,rim.intensity]}; }
-function rhyFxOff(){ const F=RHY.fx; if(!F) return; RHY.fx=null; [hemi.intensity,sun.intensity,rim.intensity]=F.base; scene.remove(F.g); F.g.traverse(o=>{ if(o.isMesh){ o.geometry.dispose(); o.material.dispose(); } }); }
-function rhyFx(){ const F=RHY.fx; if(!F) return; const live=RHY.st==='play', calm=SET.fx===false, b=(rhyT()-RHY_SONG.first)/RHY_B, k=live&&b>=0?Math.exp(-3.2*(b-Math.floor(b))):0;
-  RHY.heat+=((live?Math.min(1,RHY.combo/30):RHY.st==='end'?.6:0)-RHY.heat)*.04; const h=RHY.heat, dim=.62+.26*h+(calm?0:.08*k);
-  hemi.intensity=F.base[0]*dim; sun.intensity=F.base[1]*dim; rim.intensity=F.base[2]*(1+1.2*h);
-  F.rings.forEach((m,i)=>{ const u=live&&!calm&&b>=0?((b+i)%2)/2:0, s=2.1+u*2.6; m.scale.set(s*.8,s,1); m.material.opacity=u?(1-u)*(.16+.4*h):0; });
-  F.beams.forEach((m,i)=>{ const want=calm||SET.quality==='low'&&i>1?0:clamp((h-.18-i*.17)*4,0,1); m.visible=want>.01; m.material.opacity=want*(.05+.07*k); m.rotation.z=Math.sin(b*Math.PI/4+i*1.6)*.32; m.rotation.x=.18+Math.cos(b*Math.PI/8+i)*.12; }); }
-
-// ----- the screen: one canvas. A strip on top while playing (song, notes coming to the mark, combo), a card before and after -----
-function rhyCv(){ let cv=RHY.cv; if(cv) return cv; cv=RHY.cv=document.createElement('canvas'); cv.id='rhyCv'; cv.setAttribute('role','img'); cv.setAttribute('aria-label',trS('리듬 랠리')); ($('tut').parentNode||document.body).appendChild(cv);
-  const at=e=>{ const r=cv.getBoundingClientRect(); return RHY.hits.findIndex(h=>e.clientX-r.left>=h.x&&e.clientX-r.left<=h.x+h.w&&e.clientY-r.top>=h.y&&e.clientY-r.top<=h.y+h.h); };
-  cv.addEventListener('pointerdown',e=>{ e.stopPropagation(); RHY.down=at(e); }); cv.addEventListener('pointerup',e=>{ e.stopPropagation(); const i=at(e); if(i>=0&&i===RHY.down){ const h=RHY.hits[i]; sUI('go'); h.act(); } RHY.down=-1; });
-  cv.addEventListener('pointermove',e=>{ if(e.pointerType==='touch') return; const i=at(e); cv.style.cursor=i<0?'default':'pointer'; });
-  window.addEventListener('keydown',e=>{ if(!RHY.on||RHY.st==='play'||!$('menu').hidden||!$('settings').hidden) return; const k=e.key, n=RHY.st==='pick'?3:2; let d=0;
-    if(k==='ArrowDown'||k==='ArrowRight'||k==='Tab'&&!e.shiftKey) d=1; else if(k==='ArrowUp'||k==='ArrowLeft'||k==='Tab') d=-1; else if(k!=='Enter'&&k!==' '&&k!=='Escape') return;
-    e.preventDefault(); e.stopImmediatePropagation(); if(e.repeat) return;
-    if(d) RHY.sel=(RHY.sel+d+n)%n; else if(k==='Escape') goHome('train'); else if(RHY.st==='pick') rhyGo(); else rhyAfter(RHY.sel); },true);
-  return cv; }
-function rhyAfter(i){ if(i===0){ RHY.sel=RHY.lv; rhyGo(); } else { RHY.st='pick'; RHY.sel=RHY.lv; } }
-function rhySize(){ const cv=rhyCv(), card=RHY.st!=='play', w=innerWidth, h=card?innerHeight:innerHeight<500?100:152, top=card?0:w>=700?4:Math.round(Math.min(120,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hudTop'))||52)), D=Math.min(2,devicePixelRatio||1), key=[w,h,top,D,card].join();
-  if(key!==RHY.key){ RHY.key=key; cv.width=Math.round(w*D); cv.height=Math.round(h*D); cv.style.cssText=`position:fixed;left:0;top:${top}px;width:${w}px;height:${h}px;z-index:${card?30:12};touch-action:none;pointer-events:${card?'auto':'none'}`; }
-  cv.style.display='block'; return {x:cv.getContext('2d'),w,h,D}; }
-const RHY_COL={drive:'#ff8a3d',cut:'#4aa8ff',smash:'#ffd25c'};
-function rhyDraw(){ const {x,w,h,D}=rhySize(), HEAD='MapleTT,"Noto Sans KR",sans-serif', BODY='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif', NUM='Oswald,"Arial Narrow",sans-serif';
-  const txt=(s,X,Y,f,c,al)=>{ x.font=f; x.fillStyle=c; x.textAlign=al||'left'; x.textBaseline='middle'; x.fillText(s,X,Y); };
-  const fit=(s,X,Y,W,size,wt,fam,c,al)=>{ let p=size; do{ x.font=`${wt} ${p}px ${fam}`; }while(x.measureText(s).width>W&&(p-=.5)>9); txt(s,X,Y,x.font,c,al); };
-  const box=(X,Y,W,H,r,f,l,lw)=>{ x.beginPath(); x.roundRect(X,Y,W,H,r); if(f){ x.fillStyle=f; x.fill(); } if(l){ x.strokeStyle=l; x.lineWidth=lw||1; x.stroke(); } };
-  x.setTransform(D,0,0,D,0,0); x.clearRect(0,0,w,h); RHY.hits=[];
-  if(RHY.st==='play'){
-    const s=rhyT(), W=Math.min(460,w-24), X0=(w-W)/2, y=30, hit=X0+58, sp=(W-74)/(RHY_B*6), b=(s-RHY_SONG.first)/RHY_B, k=b>=0?Math.exp(-3.5*(b-Math.floor(b))):0;
-    box(X0,6,W,48,24,'rgba(10,14,30,.72)','rgba(255,255,255,.12)');
-    x.save(); x.beginPath(); x.roundRect(X0,6,W,48,24); x.clip(); x.fillStyle='rgba(255,210,92,.75)'; x.fillRect(X0,51,W*clamp(s/(RHY_SONG.beats*RHY_B),0,1),3);
-    for(let q=Math.ceil(b);q<b+7;q++){ x.fillStyle=q%4?'rgba(255,255,255,.12)':'rgba(255,255,255,.3)'; x.fillRect(hit+(q-b)*RHY_B*sp-.5,q%4?24:18,1,q%4?12:24); }
-    for(let i=Math.max(0,RHY.i-1);i<RHY.notes.length;i++){ const n=RHY.notes[i], dx=(n.t-s)*sp; if(dx>W) break; if(n.res!=null||dx<-40) continue; x.beginPath(); x.arc(hit+dx,y,n.kind==='smash'?13:9,0,7); x.fillStyle=RHY_COL[n.kind]; x.fill(); if(n.kind==='smash'){ x.lineWidth=2; x.strokeStyle='#fff'; x.stroke(); } }
-    x.restore(); x.beginPath(); x.arc(hit,y,15+3*k,0,7); x.lineWidth=2.5; x.strokeStyle='#fff'; x.stroke();
-    if(b<8&&b>=4){ txt(String(Math.ceil(8-b)),cx,cy+18,`700 46px ${NUM}`,'#fff','center'); }
-    const S=RHY.say, a=S?(performance.now()-S.t)/700:1; side=w>=700, cx=side?X0-Math.min(100,X0/2):w/2, cy=side?30:78; x.shadowColor='rgba(0,0,0,.75)'; x.shadowBlur=6;
-    if(a<1){ x.globalAlpha=1-a*a; const z=1+.25*Math.exp(-a*14); x.font=`400 24px ${HEAD}`; const tw=Math.min((side?Math.min(200,X0):w)-10,x.measureText(S.s).width+34); x.shadowBlur=0; box(cx-tw/2,cy-18,tw,34,17,'rgba(8,12,26,.72)'); fit(S.s,cx,cy,tw-20,24*z,400,HEAD,S.c,'center'); x.shadowBlur=6; x.globalAlpha=1; }
-    if(RHY.combo>=3){ txt(String(RHY.combo),cx,cy+38,`700 34px ${NUM}`,RHY.combo>=30?'#ffd25c':'#fff','center'); }
-    x.shadowBlur=0; return; }
-  x.fillStyle='rgba(6,9,20,.55)'; x.fillRect(0,0,w,h); const W=Math.min(400,w-28), want=RHY.st==='pick'?404:RHY.res.m?396:346, z=Math.min(1,(h-16)/want); x.translate((w-W*z)/2,(h-want*z)/2); x.scale(z,z);
-  const X=(w-W*z)/2, Y=(h-want*z)/2, btn=(bx,by,bw,bh,act,on,fill)=>{ RHY.hits.push({x:X+bx*z,y:Y+by*z,w:bw*z,h:bh*z,act}); box(bx,by,bw,bh,13,fill||(on?'rgba(255,210,92,.16)':'rgba(255,255,255,.05)'),on?'#ffd25c':'rgba(255,255,255,.12)',on?2:1); };
-  box(0,0,W,want,20,'rgba(13,18,36,.95)','rgba(255,255,255,.12)');
-  if(RHY.st==='pick'){ txt(trS('리듬 랠리'),20,34,`400 25px ${HEAD}`,'#f2f4fb'); fit(trS('음악에 맞춰 원이 공에 겹칠 때 치세요. 노란 공은 스매시!'),20,64,W-40,14,500,BODY,'#aab3cc');
-    btn(W-56,14,40,40,()=>goHome('train')); txt('✕',W-36,35,`600 16px ${BODY}`,'#f2f4fb','center');
-    RHY_LV.forEach((L,i)=>{ const y=86+i*64, on=RHY.sel===i, r=RHY.best[i]; btn(16,y,W-32,56,()=>{ if(RHY.sel===i) rhyGo(); else RHY.sel=i; },on); txt(trS(L.name),34,y+20,`700 17px ${BODY}`,'#f2f4fb'); fit(trS(L.sub),34,y+40,W-150,12.5,500,BODY,'#aab3cc');
-      if(r) { txt(r.gr,W-36,y+22,`700 24px ${NUM}`,'#ffd25c','right'); txt(r.acc+'%',W-36,y+43,`500 12px ${NUM}`,'#aab3cc','right'); } });
-    const S=rhySongOf(RHY.sel), ready=S.buf||!SET.sound; if(SET.sound&&!S.buf&&!S.busy&&!S.fail) rhyLoad(); btn(16,284,W-32,50,rhyGo,false,ready?'#ff7a2e':'rgba(255,255,255,.1)'); txt(trS(ready?'시작':S.fail?'곡을 못 불러왔어요 · 다시 시도':'곡을 불러오는 중…'),W/2,310,`700 17px ${BODY}`,'#fff','center');
-    const set=d=>()=>{ RHY.off=clamp(Math.round((RHY.off+d)*100)/100,-.3,.3); rhySave(); }; fit(trS('소리가 늦게 들리면 + 를 누르세요'),20,366,W-180,12.5,500,BODY,'#aab3cc');
-    btn(W-148,346,40,40,set(-.01)); btn(W-56,346,40,40,set(.01)); txt('−',W-128,367,`600 20px ${BODY}`,'#fff','center'); txt('+',W-36,367,`600 20px ${BODY}`,'#fff','center'); txt(Math.round(RHY.off*1000)+'ms',W-82,367,`500 14px ${NUM}`,'#fff','center'); return; }
-  const R=RHY.res; txt(trS('리듬 랠리')+' · '+trS(RHY_LV[RHY.lv].name),W/2,30,`600 14px ${BODY}`,'#aab3cc','center'); txt(R.gr,W/2,98,`700 88px ${NUM}`,R.gr==='S'?'#ffd25c':R.gr==='A'?'#ff9b5c':'#8fe3ff','center');
-  txt(R.acc+'%',W/2,160,`700 26px ${NUM}`,'#fff','center'); if(R.full||R.nb) txt(trS(R.full?'하나도 놓치지 않았어요!':'최고 기록 경신!'),W/2,187,`600 14px ${BODY}`,'#ffd25c','center');
-  [['퍼펙트',RHY.n[0]],['좋아요',RHY.n[1]],['놓침',RHY.n[2]],['최고 연속',RHY.max]].forEach((q,i)=>{ const cx=W*(i+.5)/4; txt(String(q[1]),cx,220,`700 22px ${NUM}`,'#fff','center'); fit(trS(q[0]),cx,243,W/4-8,12.5,500,BODY,'#aab3cc','center'); });
-  let y=268; if(R.m){ const ms=Math.round(Math.abs(R.m)*1000); btn(16,y,W-32,42,()=>{ RHY.off=clamp(Math.round((RHY.off+R.m)*1000)/1000,-.3,.3); R.m=0; rhySave(); toast2(trS('박자를 맞췄어요')); }); fit(trS(R.m<0?'평균 {n}ms 빨리 쳤어요 · 눌러서 박자 맞추기':'평균 {n}ms 늦게 쳤어요 · 눌러서 박자 맞추기').replace('{n}',ms),W/2,y+22,W-56,13.5,600,BODY,'#8fe3ff','center'); y+=52; }
-  btn(16,y,(W-42)/2,50,()=>rhyAfter(0),RHY.sel===0,'#ff7a2e'); txt(trS('다시 하기'),16+(W-42)/4,y+26,`700 16px ${BODY}`,'#fff','center'); btn(26+(W-42)/2,y,(W-42)/2,50,()=>rhyAfter(1),RHY.sel===1); txt(trS('난이도 고르기'),26+(W-42)*.75,y+26,`700 16px ${BODY}`,'#fff','center'); }
-{ const K=['리듬 랠리','드라이브만, 판정이 넉넉해요','커트도 섞여요','엇박자까지 나와요','소리를 켜면 박자에 맞추기 쉬워요','파란 공은 커트','주황 공은 드라이브','조금 빨라요','조금 늦어요','음악에 맞춰 원이 공에 겹칠 때 치세요. 노란 공은 스매시!','곡을 못 불러왔어요 · 다시 시도','곡을 불러오는 중…','소리가 늦게 들리면 + 를 누르세요','하나도 놓치지 않았어요!','놓침','박자를 맞췄어요','평균 {n}ms 빨리 쳤어요 · 눌러서 박자 맞추기','평균 {n}ms 늦게 쳤어요 · 눌러서 박자 맞추기','난이도 고르기','음악 박자에 맞춰 치는 1분 랠리'];
-  const V4={en:['Rhythm Rally','Drives only, forgiving timing','With some cuts','Off-beats too','Turn the sound on to follow the beat','Cut the blue ball','Drive the orange ball','A bit early','A bit late','Hit when the ring meets the ball, on the beat. Smash the yellow one!','Could not load the song · Try again','Loading the song…','Press + if the sound comes late','Not a single miss!','Missed','Timing adjusted','{n} ms early on average · Tap to adjust','{n} ms late on average · Tap to adjust','Choose level','A one-minute rally on the beat'],
-    ja:['リズムラリー','ドライブだけ、判定ゆるめ','カットも混ざる','裏拍も出てくる','音を出すと拍に合わせやすくなります','青い球はカット','オレンジの球はドライブ','少し早い','少し遅い','音楽に合わせ、輪が球に重なる時に打とう。黄色い球はスマッシュ!','曲を読み込めませんでした · もう一度','曲を読み込み中…','音が遅れて聞こえるなら + を押す','ノーミス!','ミス','タイミングを合わせました','平均 {n}ms 早め · 押して調整','平均 {n}ms 遅め · 押して調整','難易度を選ぶ','音楽に合わせて打つ1分ラリー'],
-    zh:['节奏对拉','只有拉球，判定宽松','也有削球','还有反拍','打开声音更容易跟上节拍','蓝球用削球','橙球用拉球','稍早','稍晚','跟着音乐，在圆环与球重合时击球。黄球要扣杀！','歌曲加载失败 · 重试','正在加载歌曲…','声音偏晚时请按 +','一个都没漏！','漏球','节拍已校准','平均早了 {n}ms · 点此校准','平均晚了 {n}ms · 点此校准','选择难度','跟着音乐节拍的一分钟对拉'],
-    zht:['節奏對拉','只有拉球，判定寬鬆','也有削球','還有反拍','開啟聲音更容易跟上節拍','藍球用削球','橙球用拉球','稍早','稍晚','跟著音樂，在圓環與球重合時擊球。黃球要扣殺！','歌曲載入失敗 · 重試','正在載入歌曲…','聲音偏晚時請按 +','一個都沒漏！','漏球','節拍已校準','平均早了 {n}ms · 點此校準','平均晚了 {n}ms · 點此校準','選擇難度','跟著音樂節拍的一分鐘對拉']};
-  for(const l in V4) if(I18N[l]) K.forEach((k,i)=>{ I18N[l].t[k]=V4[l][i]; }); }
 
 try{ const v=localStorage.getItem('tt3d-pspd'); if(v!=null&&+v>=0&&+v<=2) PRAC.spd=+v; }catch(e){}
 function pracAI(){ const v=PRAC_SPD[PRAC.spd]; return Object.assign({},TUT_AI,{pace:v.pace,spin:v.spin}); }
@@ -26625,8 +26456,7 @@ const CUI=(()=>{
       {t:'튜토리얼', s:()=>tutDone()?'기본 조작 다시 연습하기':'처음이라면 여기부터 · 3분이면 기본 조작을 익혀요', img:ic('tut'), act:()=>tutStart()},
       {t:'컴퓨터와 대전', s:()=>'난이도를 골라 혼자 연습해요', img:ic('cpu'), act:()=>showScreen('cpu')},
       {t:'로봇 연습', s:()=>'원하는 공만 계속 받아 보기 · 점수 없음', img:ic('train'), act:()=>showScreen('practice')},
-      {t:'랠리 버티기', s:()=>trS('미니게임 · 점점 빨라지는 공, 목숨 3개')+' · '+trS('최고')+' '+(SURV.best||0), img:ic('surv'), act:()=>survStart()},
-      {t:'리듬 랠리', s:()=>trS('음악 박자에 맞춰 치는 1분 랠리'), img:ic('rhythm'), act:()=>rhyOpen()} ]} };
+      {t:'랠리 버티기', s:()=>trS('미니게임 · 점점 빨라지는 공, 목숨 3개')+' · '+trS('최고')+' '+(SURV.best||0), img:ic('surv'), act:()=>survStart()} ]} };
   PAGES.season={title:'시즌',items:[],season:true};
   const BACK={kind:'back', act:()=>homeBack()}, KIT={x,button,box,text,fit,lines,grad,pic,HEAD,BODY,NUM,INK,SUB,GOLD,PANEL,LINE}, season=(y,w)=>ssCard(KIT,y,w);
   function head(y,w){ button(BACK,0,y,40,40,10,PANEL); text('‹',20,y+19,`700 24px ${BODY}`,INK,'center'); fit(trS(PAGES[HOME.screen].title),52,y+21,w-52,24,400,HEAD,INK); return 40; }
@@ -30039,7 +29869,7 @@ html:root body #home#home#home .ttier[disabled]{filter:saturate(.15) brightness(
     tut:'icons/tut.webp?v=px1',
     cpu:'icons/cpu.webp?v=px1',
     robot:'icons/train.webp?v=px1',
-    surv:'icons/surv.webp?v=px1', rhythm:'icons/rhythm.webp?v=px1',
+    surv:'icons/surv.webp?v=px1',
     friend:'icons/friend.webp?v=px1',
     local:'icons/local.webp?v=px1',
     tech:'icons/tech.webp?v=px1'
@@ -30662,7 +30492,5 @@ html:root body #menu.isover.plain.more #menuText{display:none!important}   /* th
   html:root body:not(.home):not(.boot) .pads.touch .pserve .pad{min-height:40px;font-size:12px}
   html body:not(.tutmode) #tmBar,html body:not(.tutmode):has(#tactHud:not([hidden])) #tmBar{left:calc(var(--pl-l) + 118px)}
 }
-/* rhythm rally: its own strip and mark do the work, so the match readouts and the serve-only buttons step aside */
-html:root body.rhymode #tmBar,html:root body.rhymode .shotmeter,html:root body.rhymode .cuebar,html:root body.rhymode:not(.home):not(.boot) .pads .pserve,html:root body.rhymode:not(.home):not(.boot) .pads .pad.knuckle{display:none!important}
 </style>
 </body></html>
