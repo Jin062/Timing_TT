@@ -1,4 +1,5 @@
-"""Builds public/audio/box.mp3, the sounds of opening a box, from CC0 recordings.
+"""Builds public/audio/box.mp3, the sounds of opening a box. The reel ticks are mixed from CC0 recordings; the lid and
+the reveals are cut from gemini-case.m4a, which Gemini Omni 1.2 Flash made around those ticks.
 
   npm pack game-sound-effects@0.2.6   (Kenney, OpenGameArt, Freesound; CC0)   -> <src>/gse
   npm pack @fastmotion/sfx@0.7.0      (SFX Kit by Wyzowl; CC0)                -> <src>/fm
@@ -82,13 +83,6 @@ rumble, storm, air = load('booms-and-bass/bass-rumble-medium.flac'), load('openg
 chain, creak, small = trim(load('opengameart/chain-2.mp3')), trim(load('rpg-audio/creak2.mp3')), trim(load('opengameart/typewriter-3.mp3'))
 
 C = {}
-# the case drops in, knocks twice and settles
-C['drop'] = level(tone5(cue(1.7, [(thud, 0, .8), (wood, 0, .6), (fade(chain, .5), .0, .3, .2), (deep, .40, 1.3), (fade(pitch(plate, -5), .35), .40, 1.1, -.2), (wood2, .405, 1.1), (fade(pitch(metalH, -6), .5), .41, .7, .2), (soft, .85, .8), (pitch(wood, -3), .85, .5), (fade(chain, .3), .86, .16, -.2), (hold(storm, 1.5, [(0, .6), (.45, 1), (.9, .5), (1.5, 0)]), .02, .8)], .30, HALL), (-1.5, -11, -11, -12, -20)), .85)
-# a key going in and turning: low friction with small dry clicks on top
-C['key'] = level(tone5(cue(.95, [(hold(rumble, .8, [(0, 0), (.25, 1), (.5, .7), (.8, 0)]), 0, 1.), (small[:int(.2 * SR)], .06, .5), (pitch(latch, 3), .30, .6, .2), (fade(reload3, .05), .52, .8, .2), (pitch(mclick, 2), .56, .5, .2)], .10, BOOTH), (-3, -14, -12, -8, -14)), .42)
-C['latch1'] = level(tone5(cue(.6, [(thud, .004, .9), (latch, 0, .9, -.3), (fade(plate2, .12), .004, .5, -.3), (wood2, .01, .5)], .14, BOOTH), (-3.5, -8, -10, -7.5, -13)), .62)
-C['latch2'] = level(tone5(cue(.6, [(thud, .004, 1.), (pitch(latch, -2), 0, .9, .3), (pitch(reload3, -1), .014, .5, .3), (fade(plate, .14), .006, .6, .3), (wood, .01, .5)], .14, BOOTH), (-3.5, -8, -10, -7.5, -13)), .70)
-C['open'] = level(tone5(cue(1.3, [(thud, 0, .8), (pitch(latch, -3), 0, .7), (fade(pitch(creak, 2), .3), .02, .25), (deep, .15, 1.), (wood, .15, .8), (fade(pitch(plate, -6), .3), .155, .6), (band(whoosh, 200, 4000), .02, .35)], .26, HALL), (-3, -10, -11, -9, -17)), .80)
 # the reel: thin and bright, almost nothing low. One pawl is a small rattle of its own: a tap, the snap, a short ring, two soft answers
 sw = [trim(load(f'ui-audio/switch{k}.mp3')) for k in (28, 8, 26, 9)]
 def ring(hz, sec, g): t = np.arange(int(.12 * SR)) / SR; return g * np.sin(2 * np.pi * hz * t) * np.exp(-6.9 * t / sec) * np.minimum(1, t / .004)
@@ -97,21 +91,23 @@ for k in range(8):
     x = cue(.36, [(fade(pitch(latch, 2 + p), .02), 0, .28), (pitch(s1, 1 + p), .028, .9), (fade(pitch(latch, p), .04), .029, .6), (ring(4320 * v, .075, .16), .040, 1.), (ring(2710 * v, .03, .12), .030, 1.),
                   (fade(pitch(s2, p), .03), .075, .95, .2), (fade(pitch(s2, -5 + p), .03), .165, .75, -.2), (fade(pitch(s1, -6 + p), .03), .255, .55, .1)], .07, BOOTH)
     C[f'tick{k}'] = level(tone5(x, (-46, -34, -9, -1.5, -8)), .55)
-# the reveal: a soft heavy hit that stays up for a second like a gust, then a faint hum. No tune.
-def reveal(sec, up, parts, want, peak, pad, pg, wet=.22, lead=0.):
-    gust = hold(band(storm, 120), up + .5, [(0, .25), (.06, 1), (up * .6, .85), (up, .6), (up + .5, 0)]); low = hold(rumble, up + .5, [(0, .3), (.08, 1), (up, .7), (up + .5, 0)]); wind = hold(band(air, 300, 9000), up + .2, [(0, .2), (.05, 1), (up * .7, .45), (up + .2, 0)])
-    x = level(tone5(cue(sec, [(deep, lead + .05, .8), (thud, lead + .05, .7), (soft, lead + .05, .6), (latch, lead + .02, 1.1), (fade(plate2, .2), lead + .03, .9, .2), (door, lead + .03, .9), (fade(reload3, .1), lead + .16, .6, -.2), (gust, lead + .03, .6), (low, lead + .03, .6), (wind, lead + .03, .3)] + parts, wet, HALL, wetlo=120), want), peak)
-    n = x.shape[1]; h = np.zeros(n); t = np.arange(n) / SR - lead
-    for hz in pad: q = fftconvolve(note(hz, 1.7, 1800), HALL[0])[:n]; i = int((lead + .1) * SR); q = (q / np.abs(q).max())[:n - i]; h[i:i + len(q)] += q
-    h *= np.clip(t / (up * .8), 0, 1) * np.clip((n / SR - lead - t) / .8, 0, 1); return np.clip(x + pg * h / np.abs(h).max(), -.98, .98)
-W = (-2.5, -7, -11, -14, -24)
-C['common'] = reveal(2.2, .55, [], W, .62, [546, 698], .012)
-C['rare'] = reveal(2.9, .95, [], W, .74, [546, 698], .03)
-C['epic'] = reveal(3.5, 1.15, [(drum, .05, .3), (fade(pitch(metalH, -7), .8), .05, .35)], (-3, -6, -10, -13, -22), .84, [364, 546, 698], .06)
-C['leg'] = reveal(4.5, 1.5, [(drum, .55, .6), (band(steel, 60), .55, .5), (fade(pitch(bell, -10), 2.4), .555, .4, -.15), (band(rev[-int(.55 * SR):], 150), 0, .5)], (-3, -5.5, -9, -12, -20), .92, [273, 364, 546, 698, 819], .19, .5, .5)
-C['sec'] = reveal(6., 2., [(drum, 1.1, .8), (sub, 1.1, .6), (steel, 1.1, .6), (fade(pitch(bell, -12), 3), 1.105, .45, -.15), (fade(pitch(bell, -5), 3), 1.11, .28, .2), (band(rev[-int(1.1 * SR):], 150), max(0, 1.1 - len(rev) / SR), .7), (swell([273, 364, 546], 1.05), .02, .5)], (-3.2, -5, -8.5, -11, -18), .96, [182, 273, 364, 546, 698, 1092], .28, .6, 1.05)
-# a miss: the lid falls shut and the room goes quiet
-C['miss'] = level(tone5(cue(1.6, [(door, 0, .6), (deep, .02, .9), (wood, .02, .8), (fade(pitch(metalH, -7), .4), .02, .7, .1), (fade(pitch(plate, -7), .35), .02, .7, -.1), (soft, .24, .6), (pitch(latch, -5), .25, .4, .2)], .26, HALL), (-2, -8, -11, -13, -21)), .82)
+# the lid and the reveals, at the level they had against the ticks in Gemini's mix
+import os
+G = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gemini-case.m4a'), '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).T.astype(float) * .875
+def clip(a, b, semi=0, short=None, gain=1.):  # one piece: shifted, shortened, with soft ends
+    x = np.stack([pitch(c[int(a * SR):int(b * SR)], semi) for c in G]) * gain; n = x.shape[1]
+    if short: x = x * np.exp(-6.9 * np.maximum(0, np.arange(n) / SR - .15) / short); x = x[:, :min(n, int((short + .15) * SR))]
+    e = min(int(.12 * SR), x.shape[1] // 4); x[:, :88] *= np.linspace(0, 1, 88); x[:, -e:] *= np.linspace(1, 0, e); return x
+def stack(*xs):
+    y = np.zeros((2, max(x.shape[1] for x in xs)))
+    for x in xs: y[:, :x.shape[1]] += x
+    return y
+def cap(x, peak=.97): m = np.abs(x).max(); return x if m <= peak else np.tanh(x / peak) / np.tanh(m / peak) * peak
+C['open'] = clip(2.02, 3.0); C['lid'] = clip(2.44, 3.0)
+C['common'] = clip(8.22, 10, 3, .9, .6); C['rare'] = clip(8.22, 10, 1.5, 1.5, .78); C['epic'] = clip(8.22, 10, 0, 2.4, .92)
+C['leg'] = clip(8.22, 10)                   # as it was made
+C['sec'] = cap(stack(clip(8.22, 10, 0, None, 1.), clip(8.22, 10, -5, None, .8)))
+C['miss'] = cap(stack(clip(2.44, 3.0, -4, None, 4.), clip(8.22, 10, -3, .45, .55)))
 
 gap, at, t = .12, {}, .5
 mark = np.zeros((2, int(.5 * SR))); mark[:, int(.2 * SR):int(.2 * SR) + 40] = .95
