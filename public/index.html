@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<!-- build 1.4.288 2026-12-26T05:00:00Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
+<!-- build 1.4.289 2026-12-26T05:00:00Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
 <meta name="description" content="타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요. 설치 없이 브라우저에서 바로.">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:type" content="website">
@@ -13,8 +13,8 @@
 <meta property="og:url" content="https://timing-tabletennis.pages.dev/">
 <link rel="canonical" href="https://timing-tabletennis.pages.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='28' fill='%23161d44'/%3E%3Cg transform='rotate(-38 50 70)'%3E%3Crect x='44' y='80' width='13' height='30' rx='4' fill='%23d6b07a'/%3E%3Cellipse cx='50' cy='58' rx='27' ry='29' fill='%23ef4b3f'/%3E%3C/g%3E%3Ccircle cx='86' cy='34' r='18' fill='none' stroke='%23ffd25c' stroke-width='4'/%3E%3Ccircle cx='86' cy='34' r='9' fill='%23ff9b3d'/%3E%3C/svg%3E">
-<link id="fontsCss" rel="stylesheet" href="fonts/fonts.css?v=1.4.288">
-<link id="goroundCss" rel="stylesheet" href="fonts/goround.css?v=1.4.288">
+<link id="fontsCss" rel="stylesheet" href="fonts/fonts.css?v=1.4.289">
+<link id="goroundCss" rel="stylesheet" href="fonts/goround.css?v=1.4.289">
 <style>#csPv{position:relative}
 #csPv>.p3c{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:2;display:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #csPv.case>.p3c{display:block}
@@ -3290,7 +3290,7 @@ body.finale header,body.finale .board,body.finale .pads,body.finale #stage>*:not
 
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.288 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.4.289 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -3597,7 +3597,7 @@ SOFTWARE.</pre>
   function fail(why){ if(shown) return; var b=document.getElementById('boot'); if(!b||/\bready\b/.test(b.className)) return; shown=true;
     var st=document.getElementById('bootStep'); if(st) st.textContent='불러오지 못했어요 ('+why+') · 페이지를 새로고침해 보세요'; try{ console.error('boot failed:',why); }catch(e){} }
   function retryFontsCss(lnk){ if(!lnk||lnk.dataset.retried==='2') return; var n=(+lnk.dataset.retried||0)+1; lnk.dataset.retried=String(n);
-    setTimeout(function(){ try{ var base=String(lnk.getAttribute('href')||'fonts/fonts.css').split('?')[0]; lnk.href=base+'?v=1.4.288&r='+n; }catch(e){} }, 350*n); }
+    setTimeout(function(){ try{ var base=String(lnk.getAttribute('href')||'fonts/fonts.css').split('?')[0]; lnk.href=base+'?v=1.4.289&r='+n; }catch(e){} }, 350*n); }
   window.addEventListener('error',function(e){ var t=e.target;
     if(t&&t!==window){
       var tag=String(t.tagName||'').toUpperCase();
@@ -3887,8 +3887,9 @@ Object.assign(I18N.en.t,{
 
 // ---- English: overrides and patterns ({n} = a value, translated in turn) ----
 Object.assign(I18N.en.t,{
-// limit challenge (한계 도전) and its prizes
-'한계 도전':'Limit Challenge','시크릿':'Secret','초신성':'Supernova','나전칠기':'Mother-of-pearl','화이트 오팔':'White Opal','비단잉어':'Koi',
+// limit challenge (한 판 더) and its prizes
+'박스 슬롯 소리는 CC0 음원을 섞어 만들었어요: Kenney, OpenGameArt, Freesound, SFX Kit by Wyzowl.':'The box reel sound is mixed from CC0 sounds: Kenney, OpenGameArt, Freesound, SFX Kit by Wyzowl.','한 판 더에서 얻는 색':'Colors from the Limit Challenge','멈출까, 더 갈까? 끝까지 가면 시크릿이 나와요.':'Stop, or go on? Go all the way for a secret.','공 박스':'Ball Box','테이프 박스':'Tape Box','시크릿까지 노리기':'Go for the secret','40번째 전설 확정':'Sure legendary by the 40th','엣지 · 그립':'Edge · Grip','도전 중':'In progress','이번 성공 확률 {a}':'Chance this time: {a}','다시 도전':'Try again','실패':'Miss','이미 있어서 조각 {a}개로 받았어요.':'Already owned, so you got {a} fragments.',
+"한 판 더":"One More","시크릿까지 오르기":"Climb to the secret","받고 끝낼까, 한 판 더 갈까?":"Take it, or go one more?","{a}부터":"From {a}","'한 판 더'에서 나오는 색":"Colors from One More","'한 판 더'에서만 나와요":"Only from One More","뽑으러 가기":"Go to One More","한 판 더 전용":"One More only","뽑을 것":"Prize type","조각 {a}":"{a} shards","{a}번에 하나":"1 in {a}","실패하면 잃고 조각 {a}개만 남아요.":"Miss and you lose it, keeping only {a} shards.","{a} 놓침":"Lost {a}","꼭대기에 {a}":"{a} at the top","한 칸 오를 때마다 받고 끝낼지, 한 판 더 갈지 골라요. 실패하면 잃어요.":"After each step, take the prize or go one more. A miss loses it.","받고 끝내기":"Take it","한 판 더 {a}":"One more {a}","시작":"Start","다시 시작":"Start again","시크릿은 '한 판 더'에서만 나와요. 여기서 얻은 전설과 시크릿 테이프는 갈아 끼워도 없어지지 않아요.":"Secrets come only from One More. Legendary and secret tapes won here are never used up.",'한 판 더':'Limit Challenge','시크릿':'Secret','초신성':'Supernova','나전칠기':'Mother-of-pearl','화이트 오팔':'White Opal','비단잉어':'Koi',
 '청염':'Blue Flame','도깨비불':'Ghost Fire','자염':'Violet Flame','흑염':'Black Flame','오로라 불꽃':'Aurora Flame','청뢰':'Blue Bolt','녹뢰':'Green Bolt','자뢰':'Violet Bolt','흑뢰':'Black Bolt','오로라 번개':'Aurora Bolt',
 '푸른 불길 한 줄기만 남아요.':'Leaves a single streak of blue flame.','초록 도깨비불이 꼬리를 물어요.':'Green ghost fire chases the ball.','보랏빛 불길이 타올라요.':'Burns violet.','검은 불길 끝이 붉게 타요.':'Black flame with a burning red edge.','색이 불길을 따라 흘러요.':'Colors flow along the flame.',
 '푸른 번개 한 줄기만 남아요.':'Leaves a single blue bolt.','초록 번개가 갈라져요.':'Green lightning splits the air.','보랏빛 번개가 내리쳐요.':'Violet lightning strikes.','검은 번개 속이 붉게 빛나요.':'Black lightning with a red core.','색이 번개를 따라 흘러요.':'Colors flow along the bolt.','치는 순간 같은 색으로 번쩍여요.':'Flashes in the same color as you hit.',
@@ -3897,7 +3898,7 @@ Object.assign(I18N.en.t,{
 '불꽃 꼬리':'Flame trail','번개 꼬리':'Lightning trail','불꽃 타격':'Flame hit','번개 타격':'Lightning hit','타격':'hit','첫 단계':'First step','희귀 테이프 세트':'Rare tape set','에픽 테이프 세트':'Epic tape set','{a} 테이프 세트':'{a} tape set','{a} 공 {b}종 중 하나':'One of {b} {a} balls','조각 {a}개':'{a} fragments','{a} 중 하나':'One of: {a}',
 '처음부터 {a}번에 하나':'1 in {a} from the start','처음부터 {a}':'{a} from the start','두근두근…':'Here goes…','{a} 걸림':'On the table: {a}','지금 멈추면 받아요. 더 가다가 실패하면 잃고 조각 {a}개만 남아요.':'Stop now to keep it. Go on and miss, and you are left with {a} fragments.','걸려 있던 것을 잃었어요: {a}.':'You lost {a}.','조각 {a}개를 받았어요.':'You got {a} fragments.','시크릿 성공!':'Secret unlocked!','받았어요':'It is yours','{a}: 이미 있어서 조각 {b}개로 받았어요.':'{a}: already owned, so you got {b} fragments.',
 '이 시크릿은 이미 가지고 있어요':'You already own this secret','어디까지 가 볼까요?':'How far will you go?','성공할 때마다 더 희귀한 것이 걸려요. 멈추면 받고, 더 가다가 실패하면 잃어요.':'Each success puts something rarer on the table. Stop to keep it, or go on and lose it on a miss.','도전할 것':'Prize type','더 도전하기 {a}':'Go on ({a})','도전하기':'Challenge','멈추고 받기':'Stop and keep it',
-'시크릿은 도전으로만 얻을 수 있어요. 전설과 시크릿 테이프 세트는 갈아 끼워도 없어지지 않아요.':'Secrets come only from this challenge. Legendary and secret tape sets are never used up.','한계 도전에서 획득':'From the Limit Challenge','한계 도전에서만 얻을 수 있어요':'Only from the Limit Challenge','도전하러 가기':'Go to the challenge','도전 전용':'Challenge only','랠리마다 달아오르는 공 · 득점 폭발':'Heats up in rallies · bursts when you score','빛에 따라 변하는 특수 표면':'A surface that shifts with the light','한계 도전에서 얻은 꼬리는 컴퓨터 대전에서도 자기 색 그대로 보여요.':'Trails from the Limit Challenge keep their own color against the computer too.',
+'시크릿은 도전으로만 얻을 수 있어요. 전설과 시크릿 테이프 세트는 갈아 끼워도 없어지지 않아요.':'Secrets come only from this challenge. Legendary and secret tape sets are never used up.','한 판 더에서 획득':'From the Limit Challenge','한 판 더에서만 얻을 수 있어요':'Only from the Limit Challenge','도전하러 가기':'Go to the challenge','도전 전용':'Challenge only','랠리마다 달아오르는 공 · 득점 폭발':'Heats up in rallies · bursts when you score','빛에 따라 변하는 특수 표면':'A surface that shifts with the light','한 판 더에서 얻은 꼬리는 컴퓨터 대전에서도 자기 색 그대로 보여요.':'Trails from the Limit Challenge keep their own color against the computer too.',
 '컴퓨터':'Computer','횡회전 섞인 공':'With sidespin','한국어':'한국어','위로 밀면 드라이브':'Swipe up to loop','아래로 밀면 커트':'swipe down to push','좌우로 코스':'sideways to aim',
 '코스 좌우':'Aim left/right','서브 때만':'serves only','너클 서브(서브 때만)':'No-spin serve (serves only)','강한 서브 회전/스피드':'Power serve spin/speed',
 '빠를수록 공이 빨리 날아가고, 회전이 셀수록 상대 판정이 좁아져요.':'The faster it is, the quicker the ball flies; the more spin, the tighter your opponent\'s timing.',
@@ -5533,7 +5534,7 @@ function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))
 try{ if(!localStorage.getItem('tt3d-mig-hud1')){ if(!COARSE&&SET.pads==='on'){ SET.pads='auto'; saveSet(); } localStorage.setItem('tt3d-mig-hud1','1'); } }catch(e){}
 try{ if(!localStorage.getItem('tt3d-mig-tmbar1')){ if(SET.tmBar==='prac'){ SET.tmBar='all'; saveSet(); } localStorage.setItem('tt3d-mig-tmbar1','1'); } }catch(e){}
 SET.lang=LANG;
-const APP_VERSION='1.4.288';
+const APP_VERSION='1.4.289';
 // saves: settings, gear, story progress, best rally, tutorial flag (all localStorage 'tt3d-*'). A patch that changes
 // their shape adds a step here keyed on the version that wrote them; never drop or rename a key without migrating.
 (()=>{ let from=null; try{ from=localStorage.getItem('tt3d-ver'); localStorage.setItem('tt3d-ver',APP_VERSION); }catch(e){} })();
@@ -7508,7 +7509,7 @@ BALLS.push(
 BALLS.push({id:'bx-najeon',box:1,rar:'leg',sec:'najeon',name:'나전칠기',desc:'검은 옻칠에 자개 꽃을 박아 넣었어요. 돌면 자개 색이 바뀌어요.',rgh:.18,met:0},
   {id:'bx-opal',box:1,rar:'leg',sec:'opal',name:'화이트 오팔',desc:'우윳빛 속에서 색 조각이 켜졌다 꺼지는 보석이에요.',rgh:.22,met:0},
   {id:'bx-koi',box:1,rar:'leg',sec:'koi',name:'비단잉어',desc:'진줏빛 비늘에 주홍 무늬, 금빛이 비늘을 타고 흘러요.',rgh:.25,met:0},
-  // challenge only (한계 도전): never in a box
+  // challenge only (한 판 더): never in a box
   {id:'lx-nova',box:1,lim:1,rar:'sec',sec:'nova',name:'초신성',desc:'랠리가 이어질수록 하얗게 달아오르고, 득점하면 터지는 별이에요.',rgh:.4,met:0});
 BALLS.push(...ssItems('ball'));
 const BALL_BY=Object.fromEntries(BALLS.map(b=>[b.id,b]));
@@ -7537,7 +7538,7 @@ TRAILS.push(
   {id:'r-leaf',reward:'wood_nat',name:'나뭇잎',desc:'초록 잎사귀가 팔랑이며 떨어져요.',pvp:0x6fd36a,css:'#6fd36a'},
   {id:'r-bubble',reward:'long_game',name:'비눗방울',desc:'동글동글한 비눗방울이 떠올라요.',pvp:0xa8d8ff,css:'#a8d8ff'});
 TRAILS.push({id:'r-pulse',price:1800,rar:'rare',name:'맥박',desc:'심전도 선이 뛸 때마다 고리와 하트가 퍼져요.',pvp:0xff5a6a,css:'#ff5a6a'},{id:'r-meteor',price:3000,rar:'epic',name:'유성우',desc:'여러 갈래 별똥별이 나란히 날고 별이 떨어져요.',pvp:0xffe9a8,css:'#ffe9a8'},{id:'r-confetti',reward:'tour_all',name:'색종이',desc:'우승 파티처럼 색종이가 흩날려요.',pvp:0xff8ad8,css:'#ff8ad8'},{id:'r-ink',price:1800,rar:'rare',name:'먹물',desc:'붓으로 한 번에 그은 획이 갈라지고 먹이 튀어요.',pvp:0x9aa0b4,css:'#9aa0b4'});
-// challenge only (한계 도전)
+// challenge only (한 판 더)
 TRAILS.push(
   {id:'v-fire-blue',lim:1,rar:'rare',name:'청염',desc:'푸른 불길 한 줄기만 남아요.',pvp:0x2f8dff,css:'#2f8dff'},
   {id:'v-fire-green',lim:1,rar:'rare',name:'도깨비불',desc:'초록 도깨비불이 꼬리를 물어요.',pvp:0x22c765,css:'#22c765'},
@@ -9038,7 +9039,7 @@ function mkTrailFx(sc,NP){
         const tw=o.k===1||o.k===10?.62+.38*Math.sin(t*19+o.ph):1, grow=o.k===5?.35+1.0*(1-k):o.k===4?Math.min(1,(1-k)*5+.35):o.k===15?.55+1.1*(1-k):o.k===11?Math.min(1,(1-k)*7+.45)*(.35+.65*k):o.k===0?.45+.55*k:Math.min(1,(1-k)*9+.3); if(o.c2){ const m=Math.min(1,(1-k)*1.15); o.c=[o.c1[0]+(o.c2[0]-o.c1[0])*m,o.c1[1]+(o.c2[1]-o.c1[1])*m,o.c1[2]+(o.c2[2]-o.c1[2])*m]; } pm[i*4]=o.sz*grow*(o.k===9?.5+.5*k:1)*(o.k===1||o.k===10?.55+.45*tw:1); pm[i*4+1]=o.r; pm[i*4+2]=o.k+(o.gl?.6:.1); pm[i*4+3]=o.k===2||o.k===3||o.k===14?Math.cos(t*(o.k===3?11:6)+o.ph):1; pc[i*4]=o.c[0]; pc[i*4+1]=o.c[1]; pc[i*4+2]=o.c[2]; pc[i*4+3]=(o.k>=11?Math.min(.96,k*2.3):Math.min(.86,k*(o.k===5?.98:2.0)))*tw; }
       pt.visible=F.live>0; pg.attributes.position.needsUpdate=pg.attributes.aC.needsUpdate=pg.attributes.aM.needsUpdate=true; } else pt.visible=false; };
   return F; }
-// ---- challenge-only colours of the flame and lightning trails (한계 도전): one ribbon, nothing hanging on the ball; the secret colour flows along it ----
+// ---- challenge-only colours of the flame and lightning trails (한 판 더): one ribbon, nothing hanging on the ball; the secret colour flows along it ----
 // t: trail [deep, middle, hot]; e: embers; h: hit colours [big flame, inner flame, core, turns into, smoke] / [flash, bolts, turns into, sparks]
 const LIM_FIRE={
  blue:{t:[0x0b2fc4,0x1c7dff,0xf0fcff],e:[0xbfeaff,0x5fb4ff,0xffffff],h:[[0x1f78ff,0x1056f0],[0xc8f2ff,0x86d8ff],0xffffff,0x0c2cc0,[0x5a6a92,0x44527a]]},
@@ -20099,8 +20100,9 @@ function gearSwitch(m){ tryOff(); SHOP.pend=null; $('gear').hidden=true; pvStop(
 // changes your gear: it all goes back when you close the shop, unless you choose 지금 장착 ----
 var SHOP_RCOL_PREV=null;
 const CS={open:false,cat:'rec',sort:'',tpKind:'e',tpGrp:'all',tpPool:'',setPart:null,sel:null,orig:null,timer:0,thumbs:{}};
-const CS_CATS=[['rec','추천'],['lim','한계 도전'],['blade','블레이드'],['rubber','러버'],['rcol','컬러 러버'],['kit','유니폼'],['set','세트'],['ball','공 · 박스'],['tape','테이프'],['trail','공 꼬리'],['hfx','타격 효과'],['fin','승리 세리머니'],['ent','입장 연출'],['snd','타구음'],['arena','코트 스킨'],['banner','배너']];
-const CS_COL={lim:'#ff8fdc',ball:'#818cf8',hfx:'#ff4632',trail:'#ff8a5c',tape:'#94a3b8',rcol:'#3b82f6',snd:'#f59e0b',fin:'#e5484d',ent:'#a78bfa',cele:'#fb923c',arena:'#2dd4bf',banner:'#eab308',set:'#38bdf8',socks:'#38bdf8',blade:'#ffb347',rubber:'#ff5f8f',kit:'#f472b6',shoes:'#4fd1c5',band:'#a78bfa',wrist:'#60a5fa',shorts:'#34d399'};
+const CS_CATS=[['rec','추천'],['box','미스터리 박스'],['blade','블레이드'],['rubber','러버'],['rcol','컬러 러버'],['kit','유니폼'],['set','세트'],['trail','공 꼬리'],['hfx','타격 효과'],['fin','승리 세리머니'],['ent','입장 연출'],['snd','타구음'],['arena','코트 스킨'],['banner','배너']];
+const BOX_CATS=['lim','ball','tape'];   // the views inside the Mystery Box tab
+const CS_COL={box:'#ffd25c',lim:'#ff9a3d',ball:'#818cf8',hfx:'#ff4632',trail:'#ff8a5c',tape:'#94a3b8',rcol:'#3b82f6',snd:'#f59e0b',fin:'#e5484d',ent:'#a78bfa',cele:'#fb923c',arena:'#2dd4bf',banner:'#eab308',set:'#38bdf8',socks:'#38bdf8',blade:'#ffb347',rubber:'#ff5f8f',kit:'#f472b6',shoes:'#4fd1c5',band:'#a78bfa',wrist:'#60a5fa',shorts:'#34d399'};
 const SET_ORDER=['cat','bucket','ronin','pilot','halo','bear','high','slip','strap','racer'];
 const SET_DISC=.20;
 function setPartOrd(k){ return ({kit:0,band:1,shorts:2,shoes:3,socks:4})[k]??9; }
@@ -20584,11 +20586,11 @@ function csRender(){ if(!CS.open) return; walInit(); try{ tpBoxSync(); }catch(e)
   $('csBal').textContent=fmtP(W.bal);
   const bxTot=typeof tpBoxCount==='function'?(tpBoxCount('e')+tpBoxCount('g')):0;
   const blTot=typeof ballBoxCount==='function'?ballBoxCount():0;
-  $('csTabs').innerHTML=CS_CATS.map(([k,l])=>`<button class="cstab${CS.cat===k?' on':''}" data-cat="${k}" style="--cc:${CS_COL[k]||'#ffd25c'}">${trS(l)}${k==='tape'&&bxTot>0?`<i class="cstbdot">${bxTot}</i>`:''}${k==='ball'&&blTot>0?`<i class="cstbdot bl">${blTot}</i>`:''}</button>`).join('');
+  $('csTabs').innerHTML=CS_CATS.map(([k,l])=>`<button class="cstab${CS.cat===k||k==='box'&&BOX_CATS.includes(CS.cat)?' on':''}${k==='box'?' box':''}" data-cat="${k}" style="--cc:${CS_COL[k]||'#ffd25c'}">${trS(l)}${k==='box'&&bxTot+blTot>0?`<i class="cstbdot">${bxTot+blTot}</i>`:''}</button>`).join('');
   { const tb=$('csTabs'), on=tb.querySelector('.on'); if(on&&tb.scrollWidth>tb.clientWidth+2){ const a=on.getBoundingClientRect(), b=tb.getBoundingClientRect(); tb.scrollLeft+=a.left+a.width/2-b.left-b.width/2; } tb.dispatchEvent(new Event('scroll')); }
-  const all=csAll(); let h='';
+  const all=csAll(); let h=BOX_CATS.includes(CS.cat)?boxShelfHtml():'';
   if(CS.cat==='rec'){ const deals=dealsToday().map(csItem).filter(Boolean);
-    h+=`<div class="csbanner"><div class="csbtxt"><span class="csbtag">WEEKLY DEAL</span><b>${trS('이번 주 특가')} <em>-30%</em></b><span class="cstime">⏰ <i id="csTime">${csUntilMidnight()}</i> ${trS('남음')}</span></div><div class="csbcards">${deals.map(it=>csCard(it,true)).join('')}</div></div>`;
+    h+=limBannerHtml()+`<div class="csbanner"><div class="csbtxt"><span class="csbtag">WEEKLY DEAL</span><b>${trS('이번 주 특가')} <em>-30%</em></b><span class="cstime">⏰ <i id="csTime">${csUntilMidnight()}</i> ${trS('남음')}</span></div><div class="csbcards">${deals.map(it=>csCard(it,true)).join('')}</div></div>`;
     const setsRec=SET_ORDER.map(s=>csItem('set:'+s)).filter(i=>i&&!i.own).slice(0,4);
     const ord={kit:0,trail:.2,fin:.25,rcol:.4,snd:.45,cele:.5,arena:.55,banner:.6}, fresh=all.filter(i=>i.type==='acc'&&!i.own&&!(/^(shoes|socks|band|shorts)$/.test(i.cat))).sort((a,b)=>(ord[a.cat]??9)-(ord[b.cat]??9)||b.price-a.price).filter((it,i,A)=>A.findIndex(z=>z.cat===it.cat)===i||i%3===0).slice(0,8), can=all.filter(i=>i.type!=='acc'&&i.type!=='tape'&&!i.own&&i.price<=W.bal).sort((a,b)=>b.price-a.price).slice(0,8), soon=all.filter(i=>i.type!=='tape'&&!i.own&&i.price>W.bal&&!(/^(shoes|socks|band|shorts)$/.test(i.cat))).sort((a,b)=>a.price-b.price).slice(0,4);
     if(setsRec.length) h+=`<h3 class="cssec">👕 ${trS('추천 세트')} <em>-20%</em></h3><div class="csgrid">${setsRec.map(i=>csCard(i)).join('')}</div>`;
@@ -20613,7 +20615,7 @@ function csRender(){ if(!CS.open) return; walInit(); try{ tpBoxSync(); }catch(e)
       const rar=b.rar||(b.story?'rare':b.reward?'epic':'common');
       const ri=TP_BOX_RAR_INFO[rar]||TP_BOX_RAR_INFO.common;
       const foil=bxHasFoil('b:'+b.id);
-      const srcTag=eq?trS('장착 중'):own?trS('보유 중'):b.lim?trS('도전 전용'):b.box?trS('박스 전용'):b.story?trS('스토리 해금'):trS('도전 보상');
+      const srcTag=eq?trS('장착 중'):own?trS('보유 중'):b.lim?trS("한 판 더 전용"):b.box?trS('박스 전용'):b.story?trS('스토리 해금'):trS('도전 보상');
       return `<button type="button" class="blcard r-${rar}${own?' own':''}${sel?' sel':''}${eq?' eq':''}${foil?' foil':''}" data-cs="bl:${b.id}" style="--rc:${ri.c}">
         <span class="blorb"><img src="${ballPreview(b.id)}" alt="">${foil?'<i class="blfoil">✦</i>':''}</span>
         <span class="blmeta"><b class="blname">${b.name}</b><small class="blsub"><em>${trS(ri.l)}</em><i class="tpbsep">·</i><span>${srcTag}</span></small></span>
@@ -20635,7 +20637,7 @@ function csRender(){ if(!CS.open) return; walInit(); try{ tpBoxSync(); }catch(e)
     }
   }
   else { let L=all.filter(i=>i.cat===CS.cat); if(CS.sort==='lo') L.sort((a,b)=>a.price-b.price); else if(CS.sort==='hi') L.sort((a,b)=>b.price-a.price); L.sort((a,b)=>a.own-b.own);
-    h+=`<div class="cssort">${[['','기본순'],['lo','낮은 가격순'],['hi','높은 가격순']].map(([v,l])=>`<button class="${CS.sort===v?'on':''}" data-sort="${v}">${trS(l)}</button>`).join('')}<span>${L.filter(i=>!i.own).length} ${trS('개 판매 중')}</span></div><div class="csgrid">${L.map(i=>csCard(i)).join('')}</div>`; }
+    h+=`<div class="cssort">${[['','기본순'],['lo','낮은 가격순'],['hi','높은 가격순']].map(([v,l])=>`<button class="${CS.sort===v?'on':''}" data-sort="${v}">${trS(l)}</button>`).join('')}<span>${L.filter(i=>!i.own).length} ${trS('개 판매 중')}</span></div><div class="csgrid">${L.map(i=>csCard(i)).join('')}</div>`; if(CS.cat==='trail'||CS.cat==='hfx') h+=limColorsHtml(CS.cat); }
   h+=`<p class="csfoot">${trS('핑은 경기, 랠리 버티기, 도전 과제로 모을 수 있어요. 실제 돈으로는 살 수 없어요.')}</p>`;
   $('csList').innerHTML=h; csDetail(); csFlushThumbs(); }
 function csDetail(){ const el=$('csDetail'), it=CS.sel&&csItem(CS.sel);
@@ -20736,7 +20738,7 @@ function csBuy(){ const it=csItem(CS.sel); if(!it) return; CS.quiet=true; const 
   csModal(`<div class="csdone"><span class="cscoin"></span><h4>${trS('구매 완료!')}</h4><div class="csmitem"><img src="${csThumb(it)}" alt=""><div><small>${it.brand&&it.x&&BRAND_LOGO[it.x.brand]?`<img class="bwm2 blk" src="${brandLockUrl(it.x.brand)}" style="--k:${brandLockK(it.x.brand)}" alt="${it.brand}">`:(it.brand||it.sub)}</small><b>${it.name}</b></div></div>
     <p>${it.type==='rubber'?trS('지금 장착하면 양면에 붙여요. 장비 화면에서 한 면만 바꿀 수도 있어요.'):trS('내 장비에 들어갔어요.')}</p><div class="csmbtn"><button class="csok" data-m="equip">${trS('지금 장착')}</button><button data-m="close">${trS('계속 쇼핑')}</button></div></div>`);
   csRender(); }
-function openShop(){ try{ sAudio(); bxsLoad(); }catch(e){} if(CS.open) return; walInit(); CS.open=true; CS.orig={...GEAR[0]}; gearMode='main'; gearWho=0; CS.sel=null;
+function openShop(){ if(CS.open) return; walInit(); CS.open=true; CS.orig={...GEAR[0]}; gearMode='main'; gearWho=0; CS.sel=null;
   lastFocus=document.activeElement; $('cshop').hidden=false;
   if(pvInit()){ PV.host=$('csPv'); PV.host.prepend(PV.r.domElement); gearTab='blade'; pvStart(); }
   csRender(); clearInterval(CS.timer); CS.timer=setInterval(()=>{ const t=$('csTime'); if(t) t.textContent=csUntilMidnight(); if(t&&csUntilMidnight()==='00:00:00') setTimeout(csRender,1200); },1000);
@@ -20810,8 +20812,10 @@ function closeShop(toGear){ if(!CS.open) return; if(window.__pvSetExp) window.__
   });
   syncExp();
 })();
-$('csTabs').addEventListener('click',e=>{ const b=e.target.closest('[data-cat]'); if(!b) return; CS.cat=b.dataset.cat; CS.sort=''; CS.tpGrp='all'; CS.setPart=null; csRender(); $('csList').scrollTop=0; });
+$('csTabs').addEventListener('click',e=>{ const b=e.target.closest('[data-cat]'); if(!b) return; CS.cat=b.dataset.cat==='box'?CS.box||'lim':b.dataset.cat; CS.sort=''; CS.tpGrp='all'; CS.setPart=null; csRender(); $('csList').scrollTop=0; });
 $('csList').addEventListener('click',e=>{
+  const bv=e.target.closest('[data-boxview]'); if(bv){ CS.cat=CS.box=bv.dataset.boxview; CS.sel=null; csPreview(null); csRender(); $('csList').scrollTop=0; return; }
+  const lc=e.target.closest('[data-limcolor]'); if(lc){ CS.sel='lim:'+lc.dataset.limcolor; limTry(limColor(CS.sel)); CS.sel='lim:'+lc.dataset.limcolor; csRender(); return; }
   const bo=e.target.closest('[data-boxopen]'); if(bo){ tpBoxOpenUI(bo.dataset.boxopen,+bo.dataset.n||1); return; }
   const bp=e.target.closest('[data-boxpool]'); if(bp){ CS.tpPool=CS.tpPool===bp.dataset.boxpool?'':bp.dataset.boxpool; csRender(); return; }
   const bpr=e.target.closest('[data-boxprev]'); if(bpr){ const id=bpr.dataset.boxprev; CS.sel=id; csPreview(id); csDetail(); return; }
@@ -21327,10 +21331,10 @@ function tpBoxRoll(k,count){
 }
 function tpBoxCrateSvg(k){
   const isB=k==='b', isE=k==='e';
-  const a1=isB?'#d8b4fe':isE?'#ffd073':'#7ce8ff';
-  const a2=isB?'#7c3aed':isE?'#ff862e':'#2596e8';
-  const tag=isB?'BALL':isE?'EDGE':'GRIP';
-  const sub=isB?'PRO BALL CASE':isE?'PRO TAPE CASE':'GRIP TAPE CASE';
+  const a1=k==='l'?'#ffb3ec':isB?'#d8b4fe':isE?'#ffd073':'#7ce8ff';
+  const a2=k==='l'?'#c02fd0':isB?'#7c3aed':isE?'#ff862e':'#2596e8';
+  const tag=k==='l'?'ONE MORE':isB?'BALL':isE?'EDGE':'GRIP';
+  const sub=k==='l'?'STOP OR GO':isB?'PRO BALL CASE':isE?'PRO TAPE CASE':'GRIP TAPE CASE';
   return `<svg class="tpbcrate" viewBox="0 0 220 156" aria-hidden="true">
     <defs>
       <linearGradient id="tbc_sh_${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b375c"/><stop offset="48%" stop-color="#18213c"/><stop offset="100%" stop-color="#0d1326"/></linearGradient>
@@ -21558,7 +21562,6 @@ function tpBoxSfx(kind,arg){
     if(!ctx) return;
     if(ctx.state!=='running'&&ctx.resume) try{ ctx.resume().catch(()=>{}); }catch(e){}
     if(kind==='tick'){ if(!BXS.buf){ bxsLoad(); return; } let k; do k=Math.random()*8|0; while(k===BXS.last); BXS.last=k; bxsPlay('tick'+k,.5,.99+Math.random()*.02); return; }   // the reel: recorded pawl clicks
-    if(!BXS.buf) bxsLoad();
     const dst=(typeof AU!=='undefined'&&AU&&(AU.master||AU.bus))||ctx.destination;
     const t=ctx.currentTime+0.002;
     const nbuf=(typeof AU!=='undefined'&&AU&&AU.noise)||tpBoxNoiseBuf(ctx);
@@ -21705,6 +21708,9 @@ function tpBoxStageEnsure(){
     if(act){
       const v=act.dataset.bx;
       if(v==='close'){ tpBoxStageClose(); return; }
+      if(v==='limgo'){ limPress(true); return; }
+      if(v==='limstop'){ limPress(false); return; }
+      if(v==='limwear'){ limWear(LIM.out&&LIM.out.it); tpBoxStageClose(); return; }
       if(v==='flipall'){ tpBoxFlipAll(); return; }
       if(v.startsWith('open:')){ const [,kk,nn]=v.split(':'); tpBoxOpenUI(kk,+nn); return; }
       if(v.startsWith('wrap:')){
@@ -21749,6 +21755,7 @@ function tpBoxStageEnsure(){
       e.preventDefault(); e.stopImmediatePropagation();
       if(TPBX.skip){ const fn=TPBX.skip; TPBX.skip=null; fn(); }
       else if(TPBX.mode==='packs') tpBoxFlipAll();
+      else { const f=document.activeElement; if(f&&TPBX.el.contains(f)) f.click(); }
     }
   },true);
   return el;
@@ -21757,7 +21764,7 @@ function tpBoxStageClose(){
   tpBoxClearTimers();
   if(TPBX.reelRaf){ cancelAnimationFrame(TPBX.reelRaf); TPBX.reelRaf=0; }
   if(TPBX.raf){ cancelAnimationFrame(TPBX.raf); TPBX.raf=0; }
-  TPBX.open=false; TPBX.skip=null; TPBX.cascading=false; TPBX.mode='idle'; TPBX.parts=[]; TPBX.rings=[];
+  LIM.busy=false; TPBX.open=false; TPBX.skip=null; TPBX.cascading=false; TPBX.mode='idle'; TPBX.parts=[]; TPBX.rings=[];
   if(TPBX.el){ TPBX.el.hidden=true; TPBX.el.className='tpbx'; }
   try{ csRender(); }catch(e){}
 }
@@ -21775,10 +21782,10 @@ function tpBoxTopRefresh(k){
 }
 function tpBoxCrateStageHtml(k){
   const isB=k==='b', isE=k==='e';
-  const a1=isB?'#d8b4fe':isE?'#ffd073':'#7ce8ff';
-  const a2=isB?'#7c3aed':isE?'#ff862e':'#2596e8';
-  const tag=isB?'BALL':isE?'EDGE':'GRIP';
-  const sub=isB?'PRO BALL CASE':isE?'PRO TAPE CASE':'GRIP TAPE CASE';
+  const a1=k==='l'?'#ffb3ec':isB?'#d8b4fe':isE?'#ffd073':'#7ce8ff';
+  const a2=k==='l'?'#c02fd0':isB?'#7c3aed':isE?'#ff862e':'#2596e8';
+  const tag=k==='l'?'ONE MORE':isB?'BALL':isE?'EDGE':'GRIP';
+  const sub=k==='l'?'STOP OR GO':isB?'PRO BALL CASE':isE?'PRO TAPE CASE':'GRIP TAPE CASE';
   return `<div class="tpbx-cratebox" id="tpbxCrate" style="--ca:${a1};--cb:${a2}">
     <div class="tpbx-halo"></div>
     <div class="tpbx-lid">
@@ -22096,9 +22103,10 @@ function tpBoxOpenUI(k,n){
     tpBoxLater(()=>tpBoxShowMultiPacks(res,false),popAt+(calm?90:240));
   }
 }
-// ---- 한계 도전: pay once, then stop and keep what is on the table, or go on for something rarer and lose it on a miss ----
+// ---- 한 판 더: pay once, then stop and keep what is on the table, or go on for something rarer and lose it on a miss ----
 // Every outcome is rolled and saved before it is shown, so leaving or reloading the page cannot take a miss back.
-const LIM_COST=280, LIM_P=[.70,.50,.30,.20,.15], LIM_SCRAP=60, LIM_MISS=20;
+// a try costs what its prizes are worth: a tape is hardly seen in play, the flame and lightning trails sell for the most
+const LIM_COST={ball:240,tape:180,tf:400,tb:400,hf:400,hb:300}, limCost=()=>LIM_COST[LIM.tg]||400, LIM_P=[.70,.50,.30,.20,.15], LIM_SCRAP=60, LIM_MISS=20;
 const LIM_RAR=['','rare','epic','leg','sec'], LIM_DUP={rare:60,epic:150,leg:400,sec:3000};
 const LIM_TG=[['ball','공'],['tape','테이프'],['tf','불꽃 꼬리'],['tb','번개 꼬리'],['hf','불꽃 타격'],['hb','번개 타격']];
 const LIM={tg:'ball',busy:false,out:null,seen:'',timer:0};
@@ -22123,7 +22131,7 @@ function limGive(it){ if(!it){ W.scrap=bxScrap()+LIM_SCRAP; return {scrap:LIM_SC
   if(it.t==='s'&&!EDGE_BY[it.id].lim){ tpSync(); for(const [k,id] of [['e',it.id],['g',it.g]]){ const q=k+':'+id; W.tp[q]=(+W.tp[q]||0)+1; if(!(W.tpSeen=W.tpSeen||[]).includes(q)) W.tpSeen.push(q); } return {}; }
   if(limOwned(it)){ const s=LIM_DUP[it.rar]||LIM_SCRAP; W.scrap=bxScrap()+s; return {scrap:s,dup:true}; }
   if(it.t==='b') (W.ballOwn=Array.isArray(W.ballOwn)?W.ballOwn:[]).push(it.id); else (W.limOwn=Array.isArray(W.limOwn)?W.limOwn:[]).push(...(it.t==='s'?['e:'+it.id,'g:'+it.g]:[it.t+':'+it.id])); return {}; }
-function limGo(){ if(LIM.busy) return null; let s=limRun(), paid=0; if(!s){ if(W.bal<LIM_COST) return null; paid=LIM_COST; W.bal-=paid; s={tg:LIM.tg,n:0,it:null}; }
+function limGo(){ if(LIM.busy) return null; let s=limRun(), paid=0; if(!s){ paid=limCost(); if(W.bal<paid) return null; W.bal-=paid; s={tg:LIM.tg,n:0,it:null}; }
   const i=s.n, held=s.it, ok=Math.random()<LIM_P[i]; let out;
   if(ok){ const it=i?limPick(s.tg,LIM_RAR[i]):null; if(i===4){ out={k:'top',i,it,...limGive(it)}; W.lim=null; } else { W.lim={tg:s.tg,n:i+1,it}; out={k:'up',i,it}; } }
   else { W.lim=null; W.scrap=bxScrap()+LIM_MISS; out={k:'miss',i,it:null,lost:i?held:undefined,scrap:LIM_MISS}; }
@@ -22136,51 +22144,120 @@ function limWorn(it){ const o=CS.orig||{}; return it.t==='s'?o.edge===it.id&&o.g
 function limTry(it){ CS.sel=null; csPreview(null); if(!it) return; const g=GEAR[0]; if(it.t==='s'){ g.edge=it.id; g.grip=it.g; gearTab='blade'; } else g[it.t==='b'?'ball':it.t]=it.id;
   if(it.t==='b') gearTab='ball'; else if(it.t!=='s'){ gearTab='acc'; PV.sw={k:it.t,id:it.id}; } try{ pvRefresh(); }catch(e){} }
 const limPct=p=>(p*100).toFixed(p<.2?1:0).replace(/\.0$/,'')+'%';
-function limRow(i,s,view){ const tg=s?s.tg:LIM.tg, rar=LIM_RAR[i], info=limInfo(rar), pool=i?limPool(tg,rar):[], cur=view===i+1&&s&&s.it, it=cur||pool[pool.length-1], n=pool.length;
-  let cum=1; for(let j=0;j<=i;j++) cum*=LIM_P[j];
-  const name=!i?rkFmt('조각 {a}개',{a:LIM_SCRAP}):cur?limName(cur):tg==='tape'&&i<3?trS(info.l+' 테이프 세트'):tg==='tape'&&n>1?rkFmt('{a} 중 하나',{a:pool.map(x=>trS(EDGE_BY[x.id].name)).join(' · ')}):n>3?rkFmt('{a} 공 {b}종 중 하나',{a:trS(info.l),b:n}):pool.map(limName).join(' · ');
-  return `<li class="${view===i+1?'on':view>i+1?'done':''}${LIM.busy&&view===i?' try':''}" style="--rc:${info.c}"><span class="limi${tg==='ball'?' rd':''}">${it?`<img src="${limImg(it)}" alt="">`:'<b>◆</b>'}</span><span class="limt"><small>${i?trS(info.l):trS('첫 단계')}</small><b>${name}</b></span><span class="limp"><b>${limPct(LIM_P[i])}</b><small>${i>2?rkFmt('처음부터 {a}번에 하나',{a:Math.round(1/cum)}):rkFmt('처음부터 {a}',{a:limPct(cum)})}</small></span></li>`; }
-function limHtml(){ const s=limRun(), view=LIM.busy?LIM.from:s?s.n:0, tg=s?s.tg:LIM.tg, o=LIM.busy?null:LIM.out, sec=limPool(tg,'sec')[0], can=s||W.bal>=LIM_COST; let msg, head;
-  if(LIM.busy){ head=trS('두근두근…'); msg=''; }
-  else if(s){ head=rkFmt('{a} 걸림',{a:s.it?limName(s.it):rkFmt('조각 {a}개',{a:LIM_SCRAP})}); msg=rkFmt('지금 멈추면 받아요. 더 가다가 실패하면 잃고 조각 {a}개만 남아요.',{a:LIM_MISS}); }
-  else if(o&&o.k==='miss'){ head=trS('실패'); msg=(o.lost?rkFmt('걸려 있던 것을 잃었어요: {a}.',{a:limName(o.lost)})+' ':'')+rkFmt('조각 {a}개를 받았어요.',{a:o.scrap}); }
+// one stair: the higher it is, the rarer the prize standing on it
+function limStep(i,s,view){ const tg=s?s.tg:LIM.tg, info=limInfo(LIM_RAR[i]), pool=i?limPool(tg,LIM_RAR[i]):[], cur=view===i+1&&s&&s.it, it=cur||pool[pool.length-1]; let cum=1; for(let j=0;j<=i;j++) cum*=LIM_P[j];
+  const l=i?trS(info.l):rkFmt('조각 {a}',{a:LIM_SCRAP}), all=i>2?rkFmt('{a}번에 하나',{a:Math.round(1/cum)}):'';
+  return `<li class="s${i}${view===i+1?' on':view>i+1?' done':view===i?' next':''}" style="--rc:${info.c}" title="${(cur?[cur]:pool).map(limName).join(', ')}"><span class="limi${tg==='ball'?' rd':''}">${it?`<img src="${limImg(it)}" alt="">`:'<b>◆</b>'}</span><span class="limb"><small>${l}</small><b>${limPct(LIM_P[i])}</b>${all?`<i>${all}</i>`:''}</span></li>`; }
+function limHtml(){ const s=limRun(), view=LIM.busy?LIM.from:s?s.n:0, tg=s?s.tg:LIM.tg, o=LIM.busy?null:LIM.out, sec=limPool(tg,'sec')[0], cost=LIM_COST[tg], can=s||W.bal>=cost; let msg='', head;
+  if(LIM.busy) head=trS('두근두근…');
+  else if(s){ head=rkFmt('{a} 걸림',{a:s.it?limName(s.it):rkFmt('조각 {a}개',{a:LIM_SCRAP})}); msg=rkFmt('실패하면 잃고 조각 {a}개만 남아요.',{a:LIM_MISS}); }
+  else if(o&&o.k==='miss'){ head=o.lost?rkFmt('{a} 놓침',{a:limName(o.lost)}):trS('실패'); msg=rkFmt('조각 {a}개를 받았어요.',{a:o.scrap}); }
   else if(o){ head=o.k==='top'?trS('시크릿 성공!'):trS('받았어요'); msg=o.dup?rkFmt('{a}: 이미 있어서 조각 {b}개로 받았어요.',{a:limName(o.it),b:o.scrap}):o.it?limName(o.it):rkFmt('조각 {a}개를 받았어요.',{a:o.scrap}); }
-  else { head=sec&&limOwned(sec)?trS('이 시크릿은 이미 가지고 있어요'):trS('어디까지 가 볼까요?'); msg=trS('성공할 때마다 더 희귀한 것이 걸려요. 멈추면 받고, 더 가다가 실패하면 잃어요.'); }
+  else { head=sec&&limOwned(sec)?trS('이 시크릿은 이미 가지고 있어요'):rkFmt('꼭대기에 {a}',{a:limName(sec)}); msg=trS('한 칸 오를 때마다 받고 끝낼지, 한 판 더 갈지 골라요. 실패하면 잃어요.'); }
   const won=!s&&!LIM.busy&&o&&o.it&&(o.k==='top'||o.k==='take')?o.it:null;
-  return `<div class="lim"><div class="limtg" role="group" aria-label="${trS('도전할 것')}">${LIM_TG.map(([k,l])=>`<button type="button" data-limtg="${k}" aria-pressed="${k===tg}" ${s||LIM.busy?'disabled':''}>${trS(l)}</button>`).join('')}</div>
-    <div class="limbox"><ol>${[4,3,2,1,0].map(i=>limRow(i,s,view)).join('')}</ol>
-    <div class="limside${!LIM.busy&&o&&o.k==='top'?' top':''}" aria-live="polite"><h3>${head}</h3><p>${msg}</p>
-      <div class="limact"><button type="button" class="csbuy" data-limgo="1" ${can&&!LIM.busy?'':'disabled'}>${s?rkFmt('더 도전하기 {a}',{a:limPct(LIM_P[s.n])}):`${fmtP(LIM_COST)} · ${trS('도전하기')}`}</button>
-      ${s&&!LIM.busy?`<button type="button" class="csbuy own" data-limstop="1">${trS('멈추고 받기')}</button>`:''}${won?`<button type="button" class="csbuy own" data-limwear="1" ${limWorn(won)||(o.dup&&!limOwned(won))?'disabled':''}>${trS(limWorn(won)?'장착 중':'지금 장착')}</button>`:''}</div>
-      ${can?'':`<small class="cslack">${fmtP(LIM_COST-W.bal)} ${trS('부족')}</small>`}
-      <small class="limn">◆ ${trS('조각')} ${bxScrap().toLocaleString()} · ${trS('시크릿은 도전으로만 얻을 수 있어요. 전설과 시크릿 테이프 세트는 갈아 끼워도 없어지지 않아요.')}</small></div></div></div>`; }
+  return `<div class="lim"><div class="limtg" role="group" aria-label="${trS('뽑을 것')}">${LIM_TG.map(([k,l])=>`<button type="button" data-limtg="${k}" aria-pressed="${k===tg}" ${s||LIM.busy?'disabled':''}><b>${trS(l)}</b><small>${fmtP(LIM_COST[k])}</small></button>`).join('')}</div>
+    <ol class="limst">${[0,1,2,3,4].map(i=>limStep(i,s,view)).join('')}</ol>
+    <div class="limbar" aria-live="polite"><div><h3>${head}</h3><p>${msg}</p></div><div class="limact">
+      ${s&&!LIM.busy?`<button type="button" class="csbuy own" data-limstop="1">${trS('받고 끝내기')}</button>`:''}${won?`<button type="button" class="csbuy own" data-limwear="1" ${limWorn(won)||(o.dup&&!limOwned(won))?'disabled':''}>${trS(limWorn(won)?'장착 중':'지금 장착')}</button>`:''}<button type="button" class="csbuy" data-limgo="1" ${can&&!LIM.busy?'':'disabled'}>${s?rkFmt('한 판 더 {a}',{a:limPct(LIM_P[s.n])}):can?`${fmtP(cost)} ${trS('시작')}`:`${fmtP(cost-W.bal)} ${trS('부족')}`}</button></div></div>
+    <small class="limn">${trS("시크릿은 '한 판 더'에서만 나와요. 여기서 얻은 전설과 시크릿 테이프는 갈아 끼워도 없어지지 않아요.")}</small></div>`; }
 function limDetail(){ const s=limRun(), tg=s?s.tg:LIM.tg, o=LIM.out, it=!LIM.busy&&s&&s.it||!s&&!LIM.busy&&o&&o.k!=='miss'&&o.it||limPool(tg,'sec')[0], info=limInfo(it.rar);
   const d=it.t==='b'?BALL_BY[it.id].desc:it.t==='s'?EDGE_BY[it.id].desc:it.t==='trail'?TRAIL_BY[it.id].desc:HFX[it.id].desc;
   $('csDetail').innerHTML=`<div class="csdh"><img src="${limImg(it)}" alt="" ${it.t==='b'?'style="border-radius:50%"':''}><div><small style="color:${info.c};font-weight:800">${trS(info.l)}</small><b>${limName(it)}</b></div></div><p class="csdesc">${trS(d||'')}</p>`;
   const key=it.t+it.id+(it.g||''); if(LIM.seen!==key){ LIM.seen=key; limTry(it); } }
-function limPress(go){ if(LIM.busy) return; const s=limRun(); LIM.from=s?s.n:0; const out=go?limGo():limStop(); if(!out){ csRender(); return; }
-  if(!go){ tpBoxSfx('burst',out.it?out.it.rar:'common'); LIM.seen=''; csRender(); return; }
-  const calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches), wait=calm?250:[700,800,1000,1300,1700][out.i]; LIM.busy=true; csRender();
-  for(let k=0;k<3;k++) if(!calm) setTimeout(()=>{ if(CS.open) tpBoxSfx('thump',Math.min(3,out.i+k*.5|0)); },wait*k/3);
-  clearTimeout(LIM.timer); LIM.timer=setTimeout(()=>{ LIM.busy=false; LIM.seen=''; if(!CS.open) return; if(out.k!=='miss') tpBoxSfx('burst',out.it?(out.it.rar==='sec'?'leg':out.it.rar):'common'); csRender(); },wait); }
+// the challenge plays on the same stage as the boxes: the case opens once, then every step is a spin of the reel.
+// Cards on the reel come up as often as the step's real odds; the outcome was already rolled and saved.
+const LIM_X='<svg class="limx" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg>';
+// its case is black with an orange edge, so it stands apart from the ball and tape cases
+const limTint=h=>h.replace(/#(2b375c|36446f|3c4c7a|222e52)/g,'#2a2d36').replace(/#(18213c|1d2746|1f2a4b)/g,'#191b22').replace(/#(121930|121a33|0d1326|0c1226)/g,'#0b0c10').replace(/#(3f507d|4c6094|425484|536596)/g,'#ff9a3d');
+const LIM_SPIN=[2600,3200,3900,4600,5200];
+function limPips(n,cur){ return `<ol class="limpips">${LIM_RAR.map((r,i)=>{ const c=limInfo(r); return `<li class="${i<n?'done':''}${i===cur?' cur':''}" style="--rc:${c.c}"><b>${i?trS(c.l):'◆'}</b><small>${limPct(LIM_P[i])}</small></li>`; }).join('')}</ol>`; }
+function limStageTop(){ const s=limRun(); $('tpbxTitle').textContent=trS("한 판 더"); $('tpbxMeta').textContent=`${trS('조각')} ${bxScrap().toLocaleString()} · ${fmtP(W.bal)}`; }
+function limStageOpen(){ tpBoxStageEnsure(); tpBoxClearTimers(); if(TPBX.reelRaf){ cancelAnimationFrame(TPBX.reelRaf); TPBX.reelRaf=0; }
+  csModal(''); TPBX.open=true; TPBX.cascading=false; TPBX.res=null; TPBX.flipped=null; TPBX.parts=[]; TPBX.rings=[]; TPBX.el.hidden=false; TPBX.el.className='tpbx lim'; tpBoxFxResize(); if(!TPBX.raf) TPBX.raf=requestAnimationFrame(tpBoxFxTick);
+  $('tpbxTitle').textContent=trS("한 판 더"); $('tpbxFoot').innerHTML=''; $('tpbxSkip').textContent=trS('건너뛰기'); }
+function limPress(go){ if(LIM.busy) return; try{ sAudio(); }catch(e){} const s=limRun(), from=s?s.n:0, tg=s?s.tg:LIM.tg, out=go?limGo():limStop(); LIM.from=from; if(out) out.tg=tg; if(!out){ csRender(); return; }
+  LIM.seen=''; if(!go){ tpBoxSfx('burst',out.it?out.it.rar:'common'); if(TPBX.open) tpBoxStageClose(); else csRender(); return; }
+  LIM.busy=true; csRender(); limStageOpen(); const calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches), show=()=>limReveal(out);
+  $('tpbxMeta').textContent=rkFmt('이번 성공 확률 {a}',{a:limPct(LIM_P[out.i])}); TPBX.mode='charge'; TPBX.bestRar='common'; TPBX.rc='#ff9a3d'; TPBX.el.style.setProperty('--rc',TPBX.rc); TPBX.skip=show;
+  if(from){ limReel(out,calm,show); return; }
+  $('tpbxMain').innerHTML=limTint(tpBoxCrateStageHtml('l')); const crate=$('tpbxCrate');
+  tpBoxLater(()=>{ tpBoxSfx('thump',0); crate.classList.add('beat1'); },calm?40:120); tpBoxLater(()=>{ tpBoxSfx('thump',2); crate.classList.add('beat2'); },calm?120:380);
+  tpBoxLater(()=>{ tpBoxSfx('open'); crate.classList.add('pop'); tpBoxBurst(innerWidth/2,innerHeight*.46,TPBX.rc,28,false); },calm?200:590); tpBoxLater(()=>limReel(out,calm,show),calm?280:780); }
+function limReel(out,calm,show){ const i=out.i, rar=LIM_RAR[i], info=limInfo(rar), pool=i?limPool(out.tg,rar):[], WIN=30+i*3, N=WIN+7, STEP=150, W0=140, won=out.k!=='miss';
+  const card=(hit,it,win)=>hit?`<div class="tpbx-rcard${rar==='leg'||rar==='epic'?' r-'+rar:''}${win?' win':''}" style="--rc:${info.c}"><span class="tpbx-rbar"></span><div class="tpbx-rimg${out.tg==='ball'?' ball':''}">${it?`<img src="${limImg(it)}" alt="">`:'<b class="limsh">◆</b>'}</div><span class="tpbx-rnm">${it?limName(it):rkFmt('조각 {a}개',{a:LIM_SCRAP})}</span><em class="tpbx-rrar">${i?trS(info.l):trS('첫 단계')}</em></div>`
+    :`<div class="tpbx-rcard limno${win?' win':''}" style="--rc:#6b7690"><span class="tpbx-rbar"></span><div class="tpbx-rimg">${LIM_X}</div></div>`;
+  let h=''; for(let j=0;j<N;j++) h+=j===WIN?card(won,out.it,true):card(Math.random()<LIM_P[i],pool[Math.random()*pool.length|0],false);
+  TPBX.mode='reel'; TPBX.rc=info.c; TPBX.el.style.setProperty('--rc',info.c);
+  $('tpbxMain').innerHTML=`<div class="tpbx-reelwrap">${limPips(i,i)}<div class="tpbx-reelvp" id="tpbxReelVp"><div class="tpbx-needle top" id="tpbxNeed"></div><div class="tpbx-needle bot"></div><div class="tpbx-beam"></div><div class="tpbx-strip" id="tpbxStrip">${h}</div></div><p class="tpbx-hint">${trS('두근두근…')}</p></div>`;
+  const strip=$('tpbxStrip'), need=$('tpbxNeed'), vw=$('tpbxReelVp').clientWidth||720, x0=vw/2-(2*STEP+W0/2), x1=vw/2-(WIN*STEP+W0/2+(Math.random()*2-1)*W0*.36), D=calm?700:LIM_SPIN[i], t0=performance.now(); let last=2, tick=0;
+  const step=now=>{ if(!TPBX.open||TPBX.mode!=='reel'){ TPBX.reelRaf=0; return; } const u=clamp((now-t0)/D,0,1), x=x0+(x1-x0)*(1-Math.pow(1-u,3.4)); strip.style.transform=`translate3d(${x.toFixed(2)}px,0,0)`; const c=Math.floor((vw/2-x+5)/STEP);
+    if(c>last){ last=c; if(now-tick>=24){ tick=now; tpBoxSfx('tick',u); } need.classList.remove('kick'); void need.offsetWidth; need.classList.add('kick'); }
+    if(u<1){ TPBX.reelRaf=requestAnimationFrame(step); return; } TPBX.reelRaf=0; strip.querySelector('.win').classList.add('locked'); tpBoxLater(show,calm?120:won?420:560); };
+  TPBX.reelRaf=requestAnimationFrame(step); }
+function limReveal(out){ tpBoxClearTimers(); if(TPBX.reelRaf){ cancelAnimationFrame(TPBX.reelRaf); TPBX.reelRaf=0; } LIM.busy=false; LIM.seen=''; TPBX.skip=null; TPBX.mode='reveal'; const el=TPBX.el, s=limRun(), it=out.it, miss=out.k==='miss', top=out.k==='top', info=miss?{l:'',c:'#7b86a3'}:limInfo(it?it.rar:''), col=info.c, big=!!it&&it.rar!=='rare';
+  TPBX.rc=col; TPBX.bestRar=!it?'common':it.rar==='sec'?'leg':it.rar; el.style.setProperty('--rc',col); el.classList.remove('shake'); if(big||miss&&out.lost){ void el.offsetWidth; el.classList.add('shake'); }
+  if(!miss){ tpBoxFlash(col,top||!!it&&it.rar==='leg'); tpBoxBurst(innerWidth/2,innerHeight*.46,col,top?130:it?(it.rar==='leg'?90:it.rar==='epic'?60:36):18,big); tpBoxSfx('burst',it?it.rar:'common'); }
+  const pic=miss?out.lost:it, sub=miss?rkFmt('조각 {a}개를 받았어요.',{a:out.scrap}):top?(out.dup?rkFmt('이미 있어서 조각 {a}개로 받았어요.',{a:out.scrap}):trS('받았어요')):'', nx=s?limPool(s.tg,LIM_RAR[s.n]):[], nc=s?limInfo(LIM_RAR[s.n]):null, rd=out.tg==='ball'?' rd':'';
+  const img=(x,c)=>`<span class="limi${rd}${c||''}">${x?`<img src="${limImg(x)}" alt="">`:miss?LIM_X:'<b>◆</b>'}</span>`, nm=pic?limName(pic):rkFmt('조각 {a}개',{a:miss?LIM_MISS:LIM_SCRAP});
+  $('tpbxMain').innerHTML=`<div class="limrev">${limPips(miss?0:out.i+1,miss?-1:out.i)}${s?`<div class="limduel"><section style="--rc:${col}"><small>${it?trS(info.l):trS('첫 단계')}</small>${img(it)}<h2>${nm}</h2><button type="button" class="tpbx-btn pri" data-bx="limstop">${trS('받고 끝내기')}</button></section><section class="gx" style="--rc:${nc.c}"><small>${trS(nc.l)}</small>${img(nx[nx.length-1],' dim')}<h2>${limPct(LIM_P[s.n])}</h2><button type="button" class="tpbx-btn again" data-bx="limgo">${trS('한 판 더')}</button></section></div><p class="limrisk">${rkFmt('실패하면 잃고 조각 {a}개만 남아요.',{a:LIM_MISS})}</p>`
+    :`<div class="limend${miss?' limlost':''}" style="--rc:${col}"><small>${miss?trS('실패'):trS('시크릿 성공!')}</small>${img(pic)}<h2>${nm}</h2><p>${sub}</p></div>`}</div>`;
+  $('tpbxSkip').textContent=trS('닫기'); limStageTop();
+  $('tpbxFoot').innerHTML=s?'':`<div class="tpbx-acts">${top&&!out.dup?`<button type="button" class="tpbx-btn pri" data-bx="limwear">${trS('지금 장착')}</button>`:''}<button type="button" class="tpbx-btn again" data-bx="limgo" ${W.bal>=limCost()?'':'disabled'}>${fmtP(limCost())} ${trS('다시 시작')}</button><button type="button" class="tpbx-btn sub" data-bx="close">${trS('닫기')}</button></div>`; csRender(); }
+// ---- the Mystery Box tab: one shelf, three cases ----
+function boxShelfHtml(){ CS.box=CS.cat; try{ sAudio(); bxsLoad(); }catch(e){} const free={lim:0,ball:ballBoxCount(),tape:tpBoxCount('e')+tpBoxCount('g')};
+  return `<div class="bxshelf" role="group" aria-label="${trS('미스터리 박스')}">${[['lim','l','한 판 더','시크릿까지 오르기'],['ball','b','공 박스','40번째 전설 확정'],['tape','e','테이프 박스','엣지 · 그립']].map(([v,k,n,d])=>`<button type="button" data-boxview="${v}" aria-pressed="${CS.cat===v}" style="--rc:${CS_COL[v]}">${(k==='l'?limTint(tpBoxCrateSvg(k)):tpBoxCrateSvg(k)).replace(/tbc_(\w+?)_/g,'shf_$1_')}<span><b>${trS(n)}</b><small>${trS(d)}</small></span>${free[v]?`<i class="cstbdot">${free[v]}</i>`:''}</button>`).join('')}</div>`; }
+function limBannerHtml(){ const L=['rare','epic','leg','sec'].map(r=>limPool('ball',r).slice(-1)[0]); return `<button type="button" class="limban" data-boxview="lim"><span><b>${trS('한 판 더')}</b><small>${trS('받고 끝낼까, 한 판 더 갈까?')}</small></span><i class="limup">${L.map((x,i)=>`<img src="${limImg(x)}" alt="" style="--i:${i}">`).join('')}</i><em>${rkFmt('{a}부터',{a:fmtP(Math.min(...Object.values(LIM_COST)))})}</em></button>`; }
+// colours won in the challenge, listed under the trails and hit effects on sale
+function limColor(id){ const m=/^lim:(trail|hfx):(.+)$/.exec(id||''); if(!m) return null; const T=TRAIL_BY[m[1]==='hfx'?m[2].slice(1):m[2]]; return T?{t:m[1],id:m[2],rar:limKey(T.rar)}:null; }
+function limColorsHtml(t){ const L=TRAILS.filter(x=>x.lim).map(x=>({t,id:(t==='hfx'?'h':'')+x.id,rar:limKey(x.rar)}));
+  return `<h3 class="cssec">${trS("'한 판 더'에서 나오는 색")} <em>${L.filter(limOwned).length}/${L.length}</em></h3><div class="csgrid">${L.map(it=>{ const c=limInfo(it.rar), own=limOwned(it), key=it.t+':'+it.id; return `<button type="button" class="cscard limc${own?' own':''}${CS.sel==='lim:'+key?' sel':''}" data-limcolor="${key}" style="--cc:${c.c};--rc:${c.c}"><span class="csrar">${trS(c.l)}</span><span class="csimg"><span class="gcw"><img src="${limImg(it)}" alt=""></span></span>${own?`<span class="csown">${trS('보유')}</span>`:''}<span class="csname"><b>${limName(it)}</b></span><span class="csprice">${trS(limWorn(it)?'장착 중':own?'보유 중':'도전 전용')}</span></button>`; }).join('')}</div>`; }
+function limColorDetail(it){ const c=limInfo(it.rar), own=limOwned(it), on=limWorn(it), d=(it.t==='trail'?TRAIL_BY:HFX)[it.id].desc; $('csDetail').innerHTML=`<div class="csdh"><img src="${limImg(it)}" alt=""><div><small style="color:${c.c};font-weight:800">${trS(c.l)}</small><b>${limName(it)}</b></div></div><p class="csdesc">${trS(d||'')}</p>${own?`<button class="csbuy own" data-limcwear="1" ${on?'disabled':''}>${trS(on?'장착 중':'지금 장착')}</button>`:`<button class="csbuy" data-golim="${(it.t==='trail'?'t':'h')+(it.id.includes('fire')?'f':'b')}">${trS("뽑으러 가기")}</button>`}<button class="csreset" data-reset="1">↺ ${trS('원래대로')}</button>`; }
+$('csDetail').addEventListener('click',e=>{ if(!e.target.closest('[data-limcwear]')) return; const id=CS.sel, it=limColor(id); if(it){ limWear(it); CS.sel=id; csRender(); } });
 $('csList').addEventListener('click',e=>{ const t=e.target.closest('[data-limtg],[data-limgo],[data-limstop],[data-limwear]'); if(!t||t.disabled) return;
   if(t.dataset.limtg){ LIM.tg=t.dataset.limtg; LIM.out=null; LIM.seen=''; csRender(); } else if(t.dataset.limgo) limPress(true); else if(t.dataset.limstop) limPress(false); else if(LIM.out) limWear(LIM.out.it); });
 { const st=document.createElement('style'); st.textContent=`
-.limtg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-.limtg button{min-height:40px;padding:0 14px;border:0;background:#1f2a4d;color:#dfe8ff;font-size:14px;font-weight:700;cursor:pointer}
-.limtg button[aria-pressed=true]{background:#eef3ff;color:#101a33}.limtg button:disabled:not([aria-pressed=true]){opacity:.4;cursor:default}
-.limbox{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
-.limbox ol{list-style:none;margin:0;padding:0;display:grid;gap:5px}
-.limbox li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 12px 6px 6px;background:#111a35;outline:2px solid transparent;outline-offset:-2px}
-.limbox li.on{background:color-mix(in srgb,var(--rc) 24%,#111a35);outline-color:var(--rc)}.limbox li.done{opacity:.5}
-.limbox li.try{animation:limt .3s infinite alternate}@keyframes limt{to{background:#33437a}}
-.limi{width:52px;height:52px;display:grid;place-items:center;overflow:hidden;background:#0a1024}.limi img{width:100%;height:100%;object-fit:cover}.limi.rd img{object-fit:contain}.limi b{font-size:24px;color:#9fd0ff}
-.limt{min-width:0}.limt small{display:block;font-size:12px;font-weight:800;color:var(--rc)}.limt b{display:block;font-size:14.5px;line-height:1.3;color:#f5f8ff}
-.limp{text-align:right}.limp b{display:block;font-size:19px;font-variant-numeric:tabular-nums;color:#fff}.limp small{font-size:12px;color:#a5b5d8;white-space:nowrap}
-.limside{padding:14px;background:#18234a}.limside.top{background:linear-gradient(150deg,#28206e,#7a2a86)}.limside h3{margin:0 0 6px;font-size:20px;line-height:1.25;color:#fff}.limside p{margin:0;min-height:3em;font-size:14px;line-height:1.5;color:#c8d4f2}
-.limact{display:grid;gap:8px;margin:12px 0 8px}.limact .csbuy{margin:0;min-height:48px}.limn{display:block;margin-top:8px;font-size:12px;line-height:1.5;color:#a5b5d8}
-@media(max-width:760px){.limbox{grid-template-columns:minmax(0,1fr)}.limside{order:-1}.limside p{min-height:0}}
-@media(prefers-reduced-motion:reduce){.limbox li.try{animation:none;background:#33437a}}`; document.head.appendChild(st); }
+.limtg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:0 0 10px}
+.limtg button{min-height:52px;padding:4px 2px;border:0;border-bottom:3px solid transparent;background:#131c38;color:#c9d5f3;cursor:pointer}.limtg b{display:block;font-size:14px;line-height:1.3}.limtg small{font-size:12px;color:#ffcf6b;font-variant-numeric:tabular-nums}
+.limtg button:hover:not(:disabled){background:#1c2850}.limtg button[aria-pressed=true]{background:#24346a;border-bottom-color:#ff9a3d;color:#fff}.limtg button:disabled:not([aria-pressed=true]){opacity:.4;cursor:default}
+.limst{list-style:none;margin:0;padding:14px 12px 0;height:318px;box-sizing:border-box;display:grid;grid-template-columns:.8fr .9fr 1fr 1.15fr 1.45fr;gap:4px;align-items:end;background:linear-gradient(180deg,#0d1530,#15224a 88%,#1d4f91 88%);border-bottom:4px solid #f4f8ff}
+.limst li{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
+.limb{box-sizing:border-box;width:100%;height:var(--h);padding:7px 4px 0;display:flex;flex-direction:column;align-items:center;background:color-mix(in srgb,var(--rc) 20%,#141f44);border-top:4px solid var(--rc);color:#fff;text-align:center}
+.limst .s0{--h:58px;--z:38px}.limst .s1{--h:80px;--z:56px}.limst .s2{--h:106px;--z:70px}.limst .s3{--h:138px;--z:90px}.limst .s4{--h:168px;--z:124px}
+.limb small{font-size:12.5px;font-weight:800;line-height:1.2;color:color-mix(in srgb,var(--rc) 75%,#fff)}.limb b{font-size:19px;line-height:1.25;font-variant-numeric:tabular-nums}.s3 .limb b{font-size:23px}.s4 .limb b{font-size:28px}.limb i{font-style:normal;font-size:12px;line-height:1.3;color:#c3d0ef}
+.limi{width:var(--z);height:var(--z);display:grid;place-items:center;overflow:hidden;margin-bottom:6px}.limi img{width:100%;height:100%;object-fit:cover}.limi.rd img{object-fit:contain}.limi b{font-size:calc(var(--z)*.7);line-height:1;color:#9fd0ff}.limi:not(.rd) img{border:2px solid color-mix(in srgb,var(--rc) 60%,transparent);box-sizing:border-box}
+.limst .done{opacity:.45}.limst .on .limb{background:var(--rc);color:#0a1024}.limst .on .limb small,.limst .on .limb i{color:#0a1024}.limst .next .limb{animation:limt .7s infinite alternate}@keyframes limt{to{background:color-mix(in srgb,var(--rc) 45%,#141f44)}}
+.limbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0 0}.limbar h3{margin:0 0 3px;font-size:18px;line-height:1.3;color:#fff}.limbar p{margin:0;font-size:13.5px;line-height:1.45;color:#c8d4f2}
+.limact{display:flex;gap:8px}.limact .csbuy{width:auto;margin:0;min-height:50px;padding:0 20px;font-size:16px;white-space:nowrap}.limn{display:block;margin-top:10px;font-size:12px;line-height:1.5;color:#a5b5d8}
+.limst,.limbar,.limrev{word-break:keep-all}
+.cstab.box{color:#ffe08a!important;box-shadow:inset 0 0 0 1.5px #ffd25c!important}.cstab.box.on{background:#ffd25c!important;color:#241600!important}
+.bxshelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.bxshelf button{position:relative;display:flex;align-items:center;gap:10px;min-height:76px;padding:8px 12px 8px 8px;border:0;background:#111a35;color:#fff;text-align:left;cursor:pointer;outline:2px solid transparent;outline-offset:-2px}
+.bxshelf button:hover{background:#1a2547}.bxshelf button[aria-pressed=true]{background:color-mix(in srgb,var(--rc) 26%,#111a35);outline-color:var(--rc)}
+.bxshelf .tpbcrate{width:84px;height:60px}.bxshelf span{min-width:0}.bxshelf b{display:block;font-size:16px;line-height:1.25}.bxshelf small{display:block;margin-top:2px;font-size:12px;line-height:1.35;color:#b9c7e8}.bxshelf .cstbdot{position:absolute;top:6px;right:6px}
+.limban{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:18px;width:100%;min-height:104px;margin:0 0 12px;padding:0 18px;border:0;border-bottom:4px solid #f4f8ff;background:#1d4f91;color:#fff;text-align:left;cursor:pointer;overflow:hidden}
+.limban:hover{background:#2459a3}.limban b{display:block;font-size:27px;line-height:1.15}.limban small{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:#d6e5ff}.limban em{padding:12px 16px;background:#ffd25c;color:#2a1800;font-style:normal;font-weight:800;font-size:15px;white-space:nowrap}
+.limup{display:flex;align-items:flex-end;gap:6px;align-self:end;height:98px}.limup img{width:calc(34px + var(--i)*17px);height:calc(34px + var(--i)*17px);object-fit:contain;margin-bottom:calc(2px + var(--i)*3px)}
+.limc .csimg img{object-fit:cover}
+.limpips{list-style:none;display:flex;align-items:flex-end;gap:4px;margin:0 0 18px;padding:0}.limpips li{box-sizing:border-box;width:74px;padding:5px 4px;border-top:4px solid color-mix(in srgb,var(--rc) 45%,#131c38);background:#131c38;color:#a3b1d2;text-align:center}.limpips b{display:block;font-size:13px}.limpips small{font-size:12px;font-variant-numeric:tabular-nums}
+.limpips li:nth-child(2){padding-bottom:12px}.limpips li:nth-child(3){padding-bottom:19px}.limpips li:nth-child(4){padding-bottom:26px}.limpips li:nth-child(5){padding-bottom:33px}
+.limpips .done{background:color-mix(in srgb,var(--rc) 40%,#131c38);border-color:var(--rc);color:#fff}.limpips .cur{border-color:var(--rc);color:#fff;box-shadow:0 0 0 2px var(--rc)}
+.tpbx.lim{overflow:clip}.limno .tpbx-rimg{height:100%;flex:1}.limx{width:64px!important;height:64px!important}
+.tpbx.lim::before{content:"";position:absolute;left:50%;bottom:-40px;width:min(1500px,170vw);height:900px;transform:translateX(-50%) perspective(620px) rotateX(64deg);transform-origin:50% 100%;background:linear-gradient(90deg,transparent calc(50% - 3px),#e9f1ff calc(50% - 3px) calc(50% + 3px),transparent calc(50% + 3px)),#1d4f91;border:12px solid #e9f1ff;box-sizing:border-box;opacity:.5;pointer-events:none}
+.tpbx.lim .tpbx-reelvp{border-radius:4px;height:206px}
+.limduel{display:grid;grid-template-columns:repeat(2,minmax(0,250px));gap:12px;--z:128px}.limduel section{display:flex;flex-direction:column;align-items:center;padding:14px 14px 16px;border-top:5px solid var(--rc);background:#121b38;text-align:center;animation:tpbxFadeIn .3s ease-out}.limduel small,.limend small{font-size:14px;font-weight:800;color:color-mix(in srgb,var(--rc) 80%,#fff)}
+.limduel .limi,.limend .limi{margin:10px 0 8px}.limduel h2{display:flex;align-items:center;min-height:2.4em;margin:0 0 10px;font-size:19px;line-height:1.2;color:#fff}.limduel .gx h2{font-size:34px;min-height:0;height:1.34em}.limduel .dim img{filter:brightness(.5) saturate(.7)}.limduel .tpbx-btn{width:100%;height:50px;font-size:16px}.limrisk{margin:14px 0 0;font-size:14px;color:#d3def8}
+.limend{display:flex;flex-direction:column;align-items:center;--z:230px;text-align:center;animation:tpbxHeroIn .46s cubic-bezier(.18,1.25,.32,1) both}.limend small{font-size:20px}.limend h2{margin:0;font-size:30px;line-height:1.25;color:#fff}.limend p{margin:6px 0 0;font-size:15px;color:#d3def8}.limend.limlost{--z:130px}
+.limx{width:46px;height:46px;fill:none;stroke:var(--rc);stroke-width:4;stroke-linecap:round}.bxshelf button,.limban,.limtg button{font-family:inherit;word-break:keep-all}
+.limsh{font-size:52px;line-height:1;color:var(--rc)}.limno{opacity:.72}.limrev{display:flex;flex-direction:column;align-items:center}.limlost .limi img{filter:grayscale(1) brightness(.55)}.tpbx.lim .tpbx-hname{font-size:21px;line-height:1.25}.tpbx.lim .tpbx-rnm{text-align:center;white-space:normal;font-size:12px;line-height:1.2;max-height:2.4em}
+@media(max-width:940px){.bxshelf small{display:none}.bxshelf b{font-size:15px}.limban{gap:12px;padding:0 12px;min-height:84px}.limban b{font-size:22px}.limban small{font-size:13px}.limup{height:78px;gap:3px}.limup img{width:calc(24px + var(--i)*14px);height:calc(24px + var(--i)*14px)}.limban em{padding:10px 12px;font-size:14px}}
+@media(max-width:760px){.bxshelf{gap:6px}.bxshelf button{flex-direction:column;gap:2px;padding:6px 4px;text-align:center}.bxshelf .tpbcrate{width:66px;height:47px}.bxshelf b{font-size:14px}.limtg{grid-template-columns:repeat(3,minmax(0,1fr))}.limst{height:264px;padding:10px 6px 0;gap:3px;grid-template-columns:.85fr .9fr 1fr 1.05fr 1.3fr}.limst .s0{--h:54px;--z:28px}.limst .s1{--h:70px;--z:44px}.limst .s2{--h:90px;--z:54px}.limst .s3{--h:114px;--z:66px}.limst .s4{--h:138px;--z:88px}.limb small{font-size:12px}.limb b,.s3 .limb b{font-size:18px}.s4 .limb b{font-size:22px}
+.limbar{grid-template-columns:minmax(0,1fr)}.limact .csbuy{flex:1;padding:0 10px}.limban{grid-template-columns:minmax(0,1fr) auto}.limup{height:74px;margin-right:-4px}.limban em{display:none}.limpips li{width:62px}.limduel{--z:104px;gap:8px}.limduel section{padding:10px 8px 12px}.limduel h2{font-size:16px}.limend{--z:190px}}
+@media(max-height:520px){.tpbx.lim{padding:10px 16px}.bxshelf{margin-bottom:8px}.bxshelf button{min-height:50px;padding:4px 8px}.bxshelf .tpbcrate{width:52px;height:37px}.limtg button{min-height:42px}.limtg b{font-size:13px}.limst{height:190px;padding-top:6px}.limst .s0{--h:44px;--z:24px}.limst .s1{--h:52px;--z:36px}.limst .s2{--h:62px;--z:46px}.limst .s3{--h:80px;--z:60px}.limst .s4{--h:92px;--z:78px}.limb{padding-top:3px}.limb b,.s3 .limb b,.s4 .limb b{font-size:17px}.limbar h3{font-size:16px}.limbar p{font-size:12.5px}.limact .csbuy{min-height:44px;font-size:15px}
+.limpips{margin-bottom:8px}.limpips li{padding:2px 4px!important}.limduel{--z:84px;grid-template-columns:repeat(2,minmax(0,300px))}.limduel section{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:8px 12px;justify-items:start;text-align:left}.limduel .limi{grid-row:1/3;margin:0}.limduel small{align-self:end}.limduel h2{min-height:0;margin:0;font-size:16px;align-self:start}.limduel .gx h2{font-size:24px}.limduel .tpbx-btn{grid-column:1/-1;height:44px;margin-top:6px}.limrisk{margin-top:8px;font-size:13px}.limend{--z:120px}.limend h2{font-size:22px}.limend small{font-size:16px}.limend p{margin-top:2px;font-size:13.5px}.limend .limi{margin:4px 0}.tpbx.lim .tpbx-reelvp{height:170px}}
+@media(max-width:940px),(max-height:520px){.limbar{position:sticky;bottom:0;z-index:3;padding:9px 0;background:#0f1733}.limn{margin-top:4px}}
+@media(max-width:940px),(max-height:520px){.limbar{bottom:-20px}}
+@media(max-height:520px){.limbar p{display:none}.limbar{padding:5px 0}.bxshelf{gap:5px;margin-bottom:5px}.bxshelf button{min-height:36px;justify-content:center;padding:2px 6px}.bxshelf .tpbcrate{display:none}.limtg{margin-bottom:5px}.limtg button{min-height:38px;padding:1px}.limtg small{font-size:12px;line-height:1.1;display:block}.limst{height:112px;padding-top:2px}.limst .s0{--h:37px;--z:18px}.limst .s1{--h:39px;--z:30px}.limst .s2{--h:42px;--z:38px}.limst .s3{--h:45px;--z:47px}.limst .s4{--h:48px;--z:56px}.limst .limb{padding-top:1px}.limst .limb b,.limst .s3 .limb b,.limst .s4 .limb b{font-size:15px;line-height:1.1}.limst .limi{margin-bottom:3px}.limst .limb i{display:none}}@media(max-width:760px){body:has(.limst) #csDetail{display:none}body:has(.limst) #csPv{flex:none!important;height:78px!important;min-height:78px!important}.bxshelf .tpbcrate{display:none}.bxshelf button{min-height:42px;justify-content:center}.limst{height:216px}.limst .s0{--h:48px;--z:22px}.limst .s1{--h:58px;--z:38px}.limst .s2{--h:72px;--z:48px}.limst .s3{--h:92px;--z:60px}.limst .s4{--h:108px;--z:76px}.limb b,.s3 .limb b,.s4 .limb b{font-size:18px}.limst .limb i{font-size:12px;white-space:nowrap;letter-spacing:-.04em}.limb{padding-top:4px}.limbar{gap:7px}.limbar p{display:none}.limbar h3{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.limst .next .limb{animation:none}}`; document.head.appendChild(st); }
 function tpBadge(key,id){ if(!tpMine()||id==='none') return ''; tpSync(); const k=key==='edge'?'e':'g', n=tpHave(k,id), x=tpBy(k,id);
   if(x&&x.lim) return `<em class="tpn${n?'':' box'}">${n?'✓':'🎯'}</em>`;
   if(n>0) return `<em class="tpn">×${n}</em>`;
@@ -22214,7 +22291,7 @@ function tpBarHtml(key,g){ if(!tpMine()||gearMode!=='main') return ''; const pid
     const meta=`${trS('보유')} ×${n}${cur!=='none'?' · '+trS('기존 테이프는 버려져요'):''}`;
     return `<div class="tpbar" data-tpk="${key}"><span class="tpinfo">${sw}<b>${nm}</b> <small>${trS('미리 보기')} · ${meta}</small></span><span class="tpbtns"><button type="button" class="tpgo" data-tpact="apply">${trS('1개 써서 감기')}</button><button type="button" class="tpcancel" data-tpact="cancel">${trS('취소')}</button></span></div>`;
   }
-  if(x.lim) return `<div class="tpbar" data-tpk="${key}"><span class="tpinfo">${sw}<b>${nm}</b> <small>${trS('미리 보기')} · ${trS('한계 도전에서 획득')}</small></span><span class="tpbtns"><button type="button" class="tpgo buy" data-tpact="apply">${trS('도전하러 가기')}</button><button type="button" class="tpcancel" data-tpact="cancel">${trS('취소')}</button></span></div>`;
+  if(x.lim) return `<div class="tpbar" data-tpk="${key}"><span class="tpinfo">${sw}<b>${nm}</b> <small>${trS('미리 보기')} · ${trS('한 판 더에서 획득')}</small></span><span class="tpbtns"><button type="button" class="tpgo buy" data-tpact="apply">${trS("뽑으러 가기")}</button><button type="button" class="tpcancel" data-tpact="cancel">${trS('취소')}</button></span></div>`;
   if(tpIsBox(x)){
     const free=tpBoxCount(k);
     return `<div class="tpbar" data-tpk="${key}"><span class="tpinfo">${sw}<b>${nm}</b> <small>${trS('미리 보기')} · ${trS('미스터리 박스에서 획득')}${free>0?` (${trS('무료 박스')} ×${free})`:''}</small></span><span class="tpbtns"><button type="button" class="tpgo buy" data-tpact="box">🎁 ${trS('박스 열러 가기')}</button><button type="button" class="tpcancel" data-tpact="cancel">${trS('취소')}</button></span></div>`;
@@ -22278,13 +22355,13 @@ rkDlg.addEventListener('click',e=>{ const b=e.target.closest('[data-tp]'); if(!b
       const own=ballOwn(b), eq=CS.orig&&CS.orig.ball===b.id, foil=bxHasFoil('b:'+b.id);
       const cost=BX_CRAFT_COST[it.rar]||220, scr=bxScrap(), canCraft=scr>=cost;
       const free=ballBoxCount(), can1=free>=1||W.bal>=BALL_BOX_PRICE;
-      const srcNote=b.lim?trS('한계 도전에서만 얻을 수 있어요'):b.box?trS('공 스킨 미스터리 박스 전용 · 조각으로 확정 제작 가능'):b.story?trS('스토리 모드 스테이지 클리어로 해금'):b.reward?trS('도전 과제 달성으로 해금'):trS('기본 제공 공 스킨');
+      const srcNote=b.lim?trS("'한 판 더'에서만 나와요"):b.box?trS('공 스킨 미스터리 박스 전용 · 조각으로 확정 제작 가능'):b.story?trS('스토리 모드 스테이지 클리어로 해금'):b.reward?trS('도전 과제 달성으로 해금'):trS('기본 제공 공 스킨');
       const tierFeat=b.sec==='nova'?'랠리마다 달아오르는 공 · 득점 폭발':b.sec?'빛에 따라 변하는 특수 표면':it.rar==='leg'?'3D 궤도 링 · 림 오라 · 전용 버스트':it.rar==='epic'?'림 오라 · 비행 입자 · 타격 버스트':it.rar==='rare'?'고광택 특수 마감':'클래식 질감 변주';
       el.innerHTML=`<div class="csdh"><img src="${ballPreview(b.id)}" alt="" style="border-radius:50%"><div><small>${trS('공 스킨')} · <b style="color:${ri.c}">${trS(ri.l)}</b>${foil?' · <b style="color:#ffd25c">✦ HOLO</b>':''}</small><b>${b.name}</b></div></div>
         <div class="bltierfx" style="--rc:${ri.c}">✦ ${trS(tierFeat)}</div>
         <p class="csdesc">${b.desc||''}<br><small>${srcNote}</small></p>
         ${own?`<button class="csbuy own" data-equipball="${b.id}" ${eq?'disabled':''}>${trS(eq?'장착 중':'지금 장착')}</button>`
-          :b.lim?`<button class="csbuy" data-golim="ball">${trS('도전하러 가기')}</button>`
+          :b.lim?`<button class="csbuy" data-golim="ball">${trS("뽑으러 가기")}</button>`
           :b.box?`<button class="csbuy" data-boxopen="b" data-n="1" ${can1?'':'disabled'}>${free>=1?`🎁 ${trS('무료 박스 열기')} (×${free})`:`${fmtP(BALL_BOX_PRICE)} · ${trS('공 박스 열기')}`}</button>
             <button class="csbuy craft" data-craftball="${b.id}" ${canCraft?'':'disabled'}>◆ ${trS('조각')} ${cost.toLocaleString()} · ${trS('확정 제작')}</button>
             ${canCraft?'':`<small class="cslack">${trS('조각')} ${(cost-scr).toLocaleString()} ${trS('부족')}</small>`}`
@@ -22311,7 +22388,7 @@ rkDlg.addEventListener('click',e=>{ const b=e.target.closest('[data-tp]'); if(!b
     csModal(`<div class="csdone"><span class="cscoin"></span><h4>${trS('구매 완료!')}</h4><div class="csmitem"><img src="${csThumb(it)}" alt=""><div><small>${it.sub}</small><b>${it.name}</b></div></div><p>${rkFmt('가진 개수: {a}',{a:tpHave(it.k,it.tid)})}</p><div class="csmbtn"><button class="csok" data-m="equip">${trS('지금 감기')}</button><button data-m="close">${trS('계속 쇼핑')}</button></div></div>`); csRender(); };
   csEquip=function(it){ if(!it||it.type!=='tape') return ce(it); tpWrap(CS.orig,it.k==='e'?'edge':'grip',it.tid,()=>{ try{ csPreview(CS.sel); csRender(); }catch(e){} }); };
 }
-{ const cd=csDetail; csDetail=function(){ if(CS.cat==='lim') return limDetail(); LIM.seen=''; return cd(); }; }
+{ const cd=csDetail; csDetail=function(){ if(CS.cat==='lim') return limDetail(); LIM.seen=''; const it=limColor(CS.sel); return it?limColorDetail(it):cd(); }; }
 { const st=document.createElement('style'); st.textContent=`
 .tpbgrid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:0 0 18px}
 .tpbcard{position:relative;display:flex;flex-direction:column;background:linear-gradient(172deg,#151e38,#0c1224);border:1px solid #28355b;box-shadow:0 16px 34px rgba(0,0,0,.38);overflow:hidden}
@@ -24773,10 +24850,10 @@ function renderBallTab(g){
       const isFoil=typeof bxHasFoil==='function'&&bxHasFoil('b:'+b.id);
       return `<button class="item ballitem${isFoil?' foil':''}" data-ball="${b.id}" aria-pressed="${g.ball===b.id}"><img src="${ballPreview(b.id)}" alt="" width="48" height="48"><b>${b.name}${isFoil?' ✦':''}</b><small>${b.desc}</small></button>`;
     }).join('')}</div>
-    <p class="typenote">스토리 모드에서는 단계마다 정해진 공을 쓰고, 그 단계에 도달하면 그 공을 여기서도 고를 수 있어요. 박스 전용 공은 상점의 <b>공 · 박스</b> 탭에서 뽑거나 조각으로 교환할 수 있어요.</p>
+    <p class="typenote">스토리 모드에서는 단계마다 정해진 공을 쓰고, 그 단계에 도달하면 그 공을 여기서도 고를 수 있어요. 박스 전용 공은 상점의 <b>미스터리 박스</b> 탭에서 뽑거나 조각으로 교환할 수 있어요.</p>
     <h4 class="itemhead">${trS('꼬리 효과')}</h4><div class="ballgrid">${trails.map(t=>`<button class="item ballitem" data-trail="${t.id}" aria-pressed="${g.trail===t.id}">${tr(t)}<b>${t.name}</b><small>${t.desc}</small></button>`).join('')}</div>
     ${Object.keys(HFX).some(id=>PREVIEW_UNLOCK_ALL||accOwn({key:'hfx',id,price:HFX[id].price}))?`<h4 class="itemhead">${trS('타격 효과')}</h4><div class="ballgrid">${[['std','기본','동그란 고리예요.']].concat(Object.keys(HFX).filter(id=>PREVIEW_UNLOCK_ALL||accOwn({key:'hfx',id,price:HFX[id].price})).map(id=>[id,HFX[id].name,HFX[id].desc])).map(([id,n,d])=>`<button class="item ballitem" data-hfx="${id}" aria-pressed="${(HFX[g.hfx]?g.hfx:'std')===id}">${id==='std'?'':`<img class="trpic" src="${hfxPic(id)}" alt="" width="48" height="48">`}<b>${n}</b><small>${d}</small></button>`).join('')}</div>`:''}
-    <p class="typenote">꼬리는 <b>내가 친 공</b>에 붙어요. 컴퓨터 대전에서는 꼬리 색이 회전을 알려 줘서 모양만 바뀌고, 사람과 하는 대전에서는 색까지 바뀌어요. 노란색은 찬스볼 표시라 꼬리 색으로 쓰지 않아요.</p>${trails.some(t=>t.lim)?`<p class="typenote">${trS('한계 도전에서 얻은 꼬리는 컴퓨터 대전에서도 자기 색 그대로 보여요.')}</p>`:''}`;
+    <p class="typenote">꼬리는 <b>내가 친 공</b>에 붙어요. 컴퓨터 대전에서는 꼬리 색이 회전을 알려 줘서 모양만 바뀌고, 사람과 하는 대전에서는 색까지 바뀌어요. 노란색은 찬스볼 표시라 꼬리 색으로 쓰지 않아요.</p>${trails.some(t=>t.lim)?`<p class="typenote">${trS('한 판 더에서 얻은 꼬리는 컴퓨터 대전에서도 자기 색 그대로 보여요.')}</p>`:''}`;
 }
 const kitPrevs={};
 function kitPreview(k){
@@ -28117,7 +28194,6 @@ const TOURS=[
   {id:'world',name:'월드 파이널',sub:'프로 · 11점, 결승 3판 2선승',lv:3,tg:[11,11,11],bo:[1,1,3],pay:[130,180,260],champ:800,c:'#ffb43a'}];
 const ROUND_NAME=['8강','4강','결승'];
 const TC_L=(ko,en)=>LANG==='ko'?ko:((LANG!=='en'&&I18N[LANG]&&I18N[LANG].t[ko])||en);   // 1.4.181: ja/zh from the I18N table
-Object.assign(I18N.en.t,{"박스 슬롯 소리는 CC0 음원을 섞어 만들었어요: Kenney, OpenGameArt, Freesound, SFX Kit by Wyzowl.":"The box reel sound is mixed from CC0 sounds: Kenney, OpenGameArt, Freesound, SFX Kit by Wyzowl."});
 Object.assign(I18N.en.t,{"관중 소리는 Freesound의 CC0 녹음이에요: SpliceSound, eguobyte, Adam_N, phmiller42, jayfrosting, jentlemen, FoolBoyMedia, Sandermotions.":"Crowd sounds are CC0 recordings from Freesound by SpliceSound, eguobyte, Adam_N, phmiller42, jayfrosting, jentlemen, FoolBoyMedia, Sandermotions."});
 Object.assign(I18N.ja.t,{"관중 소리는 Freesound의 CC0 녹음이에요: SpliceSound, eguobyte, Adam_N, phmiller42, jayfrosting, jentlemen, FoolBoyMedia, Sandermotions.":"観客の音は Freesound の CC0 録音です：SpliceSound, eguobyte, Adam_N, phmiller42, jayfrosting, jentlemen, FoolBoyMedia, Sandermotions。"});
 Object.assign(I18N.zh.t,{"관중 소리는 Freesound의 CC0 녹음이에요: SpliceSound, eguobyte, Adam_N, phmiller42, jayfrosting, jentlemen, FoolBoyMedia, Sandermotions.":"观众声音为 Freesound 上的 CC0 录音：SpliceSound, eguobyte, Adam_N, phmiller42, jayfrosting, jentlemen, FoolBoyMedia, Sandermotions。"});
