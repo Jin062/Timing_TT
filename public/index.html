@@ -3553,7 +3553,6 @@ SOFTWARE.</pre>
       <div class="setrow"><span>경기장<small>셔플은 게임마다 바뀌어요. 스토리 모드는 단계에 맞는 곳에서 해요</small></span><span class="seg segwrap" data-set="venue"><button data-v="shuffle">셔플</button><button data-v="shabby">동네</button><button data-v="hall">클럽</button><button data-v="arena">대회장</button><button data-v="champ">챔피언십</button><button data-v="outdoor">야외</button><button data-v="roof">옥상</button><button data-v="subway">지하철역</button><button data-v="sauna">찜질방</button><button data-v="gym">체육관</button><button data-v="palace">고궁</button><button data-v="esports">e스포츠</button><button data-v="beach">해변</button><button data-v="busan">광안 해변</button><button data-v="shanghai">강변 체육관</button><button data-v="paris">유리 지붕 홀</button></span></div>
       <div class="setrow"><span>카메라 시점</span><span class="seg" data-set="cam"><button data-v="near">가까이</button><button data-v="base">기본</button><button data-v="high">높게</button><button data-v="pov">선수 시점</button></span></div>
       <div class="setrow"><span>판정선 (타이밍 원)<small>공 둘레의 타이밍 원을 켜거나 꺼요 · 끄면 공만 보고 쳐야 해요</small></span><button class="switch" data-set="ring" role="switch" aria-label="판정선 (타이밍 원)"></button></div>
-      <div class="setrow"><span>발놀림 (시험)<small>공이 상대에게 가 있을 때 지킬 쪽을 골라요 · 컴퓨터와 자유 대전에서만</small></span><button class="switch" role="switch" data-set="foot" aria-checked="true" aria-label="발놀림"></button></div>
       <div class="setrow"><span>타이밍 막대<small>공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요</small></span><span class="seg" data-set="tmBar"><button data-v="all">항상</button><button data-v="prac">연습만</button><button data-v="off">끔</button></span></div>
       <div class="setrow"><span>회전 색 · 라벨 표시<small>끄면 리얼 아이 모드: 스윙·공 줄무늬·바운드로만 회전을 읽고 승리 시 핑 +20%</small></span><button class="switch" data-set="spin" role="switch" aria-label="회전 색 · 라벨 표시"></button></div>
       <div class="setrow" id="set_cvd"><span>구별하기 쉬운 회전 색<small>색을 구별하기 어려우면 켜요 · 회전 색끼리 차이가 더 커져요</small></span><button class="switch" data-set="cvd" role="switch" aria-label="구별하기 쉬운 회전 색"></button></div>
@@ -5535,7 +5534,7 @@ const rotY=(v,a)=>V(v.x*Math.cos(a)+v.z*Math.sin(a),v.y,-v.x*Math.sin(a)+v.z*Mat
 // ================= settings (this browser only) =================
 const COARSE=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
 const LOW_HW=(typeof navigator!=='undefined'&&((navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4&&(COARSE||!window.matchMedia||!matchMedia('(min-width:1200px)').matches))));
-const SET=Object.assign({sound:true,vol:70,scoreFx:'big',bgm:true,bgmVol:50,bgmTrack:'1',quality:LOW_HW?'low':COARSE?'mid':'high',cam:'base',ring:true,tmBar:'all',foot:true,spin:true,pops:true,fx:true,vib:true,cvd:false,pads:'auto',venue:'shuffle'},
+const SET=Object.assign({sound:true,vol:70,scoreFx:'big',bgm:true,bgmVol:50,bgmTrack:'1',quality:LOW_HW?'low':COARSE?'mid':'high',cam:'base',ring:true,tmBar:'all',spin:true,pops:true,fx:true,vib:true,cvd:false,pads:'auto',venue:'shuffle'},
   (()=>{try{return JSON.parse(localStorage.getItem('tt3d-settings')||'{}')||{}}catch(e){return{}}})());
 SET.scoreFx='big'; SET.pops=true;
 function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))}catch(e){}}
@@ -10971,7 +10970,7 @@ class Athlete{
     const fast=!!this.swing, svFast=fast&&!!this.swing.serve;
     const powAtk=fast&&!this.swing.serve&&(this.swing.kind==='smash'||((this.swing.kind==='drive'||this.swing.kind==='hookIn'||this.swing.kind==='hookOut')&&((this.swing.power||0)>.12||this.fhPower(this.swing,null)>.22||this.swing.stroke==='bh')));
     [this.hip,this.hipV]=spring(this.hip,this.hipV,hipT,fast?(svFast?34:42):this.serve?9.5:14);
-    [this.yaw,this.yawV]=spring(this.yaw,this.yawV,yawT+(this.side===1?fwYaw(this):0),fast?(svFast?26:28):this.serve?8.5:14,powAtk?.62:svFast?.78:1);
+    [this.yaw,this.yawV]=spring(this.yaw,this.yawV,yawT,fast?(svFast?26:28):this.serve?8.5:14,powAtk?.62:svFast?.78:1);
     { const S_=this.swing&&!this.swing.serve?this.swing:null, P_=S_?null:this.prep, sh_=S_?(/^(push|banana|strawberry|flick)$/.test(S_.kind)||!!S_.short):!!(P_&&P_.short);
       if(sh_&&!this.serve){ const C_=S_?S_.c:P_.contact, d_=C_?C_.clone().sub(this.pos).dot(this.f):.6; leanT=Math.min(leanT,.31-.06*clamp((.45-d_)/.25,0,1)); } }
     if(!this.serve&&!(this.swing&&this.swing.serve&&this.swing.kind==='hook')) leanT=Math.min(leanT,.46);
@@ -16211,7 +16210,6 @@ function toggleServeFocus(side){
 }
 function renderFocus(){ document.querySelectorAll('.pad.focus').forEach(b=>{ const f=G.sFocus[+b.dataset.side||0]; b.firstChild.textContent=f==='spin'?'강하게: 회전':'강하게: 스피드'; b.classList.toggle('speed',f==='speed'); }); try{ if(typeof cueDraw==='function') cueDraw(); }catch(e){} }
 function shiftServe(side,screenDir){
-  if(side===0&&fwGuard(screenDir)) return;
   if(G.phase!=='serveWait'||side!==G.server||isCPU(side)||isRemote(side)) return;
   const d=side===1?-screenDir:screenDir; G.servePos[side]=clamp(G.servePos[side]+d,-1,1); moveServer(side,now());
   popup(side,['왼쪽','가운데','오른쪽'][G.servePos[side]+1],'var(--muted)');
@@ -16238,7 +16236,7 @@ function tactResetPoint(){ G.bal=[100,100]; G.breakSide=-1; G.tZone=null; G.last
 function tactHideZone(){ G.tZone=null; if(tactRingG) tactRingG.visible=false; }
 function tactSpawnZone(){
   if(!tactOn()||!players[1]){ tactHideZone(); return; }
-  const z=tactCalcZone(fwOn()&&FW.cpu?FW.cpu:players[1].pos.x,players[1].pos.z);
+  const z=tactCalcZone(players[1].pos.x,players[1].pos.z);
   G.tZone=z; G.tZoneFlash=0;
   const col=z.kind==='short'?0xffc94d:0x4ce6ff;
   tactRingMat.color.setHex(col); tactDotMat.color.setHex(col);
@@ -16422,7 +16420,7 @@ function setupServe(){
   MIND.on=mindK()>0; if(G.score[0]+G.score[1]===0&&!(G.games&&G.games[0]+G.games[1]>0)) mindReset();
   try{ condPoint(); }catch(e){}
   G.chop=[false,false];
-  tactResetPoint(); fwReset();
+  tactResetPoint();
   G.server=computeServer(); applyBallLook(G.server); G.phase='serveWait'; G.path=null; G.rally=0; G.pressure=false; G.cpuPlan=null; G.speed=1; G.pending=null; G.toss=null; G.queuedServe=null; G.chainFx=0; G.fireLvl=0; G.whiff=false; G.trailPts.length=0; G.ballSpd=0;
   G.svDecepOn=false; G.svDecepKind=''; G.svPerfOn=false; G.thirdBallSide=-1; G.cpuSvFake=false; G.cpuSvMot=null;
   const t=now();
@@ -16496,11 +16494,10 @@ function startFlight(path,from,kind){
   // backing off from a chance ball given away starts at once
   if(back) h.moveTo(V(-h.r.x*.1,0,HOME_Z[from]-FWD[from].z*back),t,.72); else h.pendMove={p:V(-h.r.x*.1,0,HOME_Z[from]-FWD[from].z*chainBack),at:t+.06,dur:.34+.22*chainBack};   /* (patch_quick) */
   landMat.opacity=.9; land.position.set(path.bounce.x,TH+.003,path.bounce.z); land.userData.t=t;
-  if(tactOn()&&!fwOn()){ if(G.receiver===0&&G.rally>=1&&!path.info.chance) tactSpawnZone(); else if(!G.tZoneFlash) tactHideZone(); }
+  if(tactOn()){ if(G.receiver===0&&G.rally>=1&&!path.info.chance) tactSpawnZone(); else if(!G.tZoneFlash) tactHideZone(); }
   if(MIND.on){ if(from===1){ if(path.segs.length!==4) MIND.svNow=null; MIND.to=mindSide(path.bounce.x); } else if(G.rally>0) mindBad(path.info.chance?.7:path.info.perf?0:.15); }
-  if(MIND.on&&from===1&&(!back||fwOn())){ const lean=mindGuess(path); if(lean&&!fwOn()){ if(h.pendMove) h.pendMove.p.x+=lean; } }
-  if(isCPU(G.receiver)){ planCPU(); fwFlight(path,from); const pl=G.cpuPlan; if(FW.pass===1&&fwOn()) fwBeaten(r,path,t); else if(pl&&!G.tut&&isWhiffTiming(pl.at,pl.kind,pl.power||0)) clearOf(r,r.standFor(posAt(path,path.tHit+CONTACT_LAG),path.stroke),path,path.tHit,t,clamp(path.tHit*.70,.20,.55),.66,.62); }
-  else{ fwFlight(path,from); if(FW.pass===0&&fwOn()) fwBeaten(r,path,t); }
+  if(MIND.on&&from===1&&!back){ const lean=mindGuess(path); if(lean){ if(h.pendMove) h.pendMove.p.x+=lean; } }
+  if(isCPU(G.receiver)){ planCPU(); const pl=G.cpuPlan; if(pl&&!G.tut&&isWhiffTiming(pl.at,pl.kind,pl.power||0)) clearOf(r,r.standFor(posAt(path,path.tHit+CONTACT_LAG),path.stroke),path,path.tHit,t,clamp(path.tHit*.70,.20,.55),.66,.62); }
 }
 // A ball that will not be hit has to go past a player, not through one: stand (or step) `gap` to the side of its way.
 function clearOf(p,at,path,from,t,dur,gap,high){ const T_=path.segs.reduce((a,g)=>Math.max(a,g.t0+g.T),0); let d=9, bx=0;
@@ -16655,7 +16652,7 @@ function windowFor(resp,power=0){
     const early=Math.max(.16,G.tHit-G.chanceFrom);
     return i.lob?[.12*(1-.35*power),.22,early]:[.14*(1-.35*power),.24,early];
   }
-  k*=placeK()*fwK();
+  k*=placeK();
   if(G.story&&G.mode==='cpu'&&!isCPU(G.receiver)) k*=storyWinK();   /* (patch_storyramp) the player's timing window tightens over the story */
   const shrink=spinMatch(resp,G.path&&G.path.hit).shrink, wr=shrink<1?.9:1;   // the wrong answer to the spin: both windows 10% tighter
   const pw=(1-.38*power)*wr, ow=(1-.20*power)*wr;                                 // a power stroke: narrower sweet spot for heavier payoff, forgiving outer edge
@@ -16820,7 +16817,7 @@ function hitAccuracyProfile(o){
   return {acc,aimReach,spdK,spinK,powerK};
 }
 function resolveHit(side,kind,t,aim,depth,sig,power=0){
-  const stretched=(G.reachV||0)>2&&!(G.inInfo||{}).chance&&!G.tut; if(stretched||(side===0&&FW.res==='late'&&fwOn())) power=0;   // at full stretch there is no power stroke, only a reach
+  const stretched=(G.reachV||0)>2&&!(G.inInfo||{}).chance&&!G.tut; if(stretched) power=0;   // at full stretch there is no power stroke, only a reach
   G.pressed=true; CHARGE[side]=null; players[side].charge=0;
   const pl=players[side], [perf,ok,okEarly]=windowFor(kind,power), dt=t-G.tHit, info=G.inInfo||{};
   const contactT=contactTimeFor(t,kind,power), cp=posAt(G.path,contactT-G.pathStart);
@@ -16845,7 +16842,6 @@ function resolveHit(side,kind,t,aim,depth,sig,power=0){
     pl.swing.jam=G.cross&&!info.smash&&!info.chance?1:0;
     pl.swing.stretch=stretched?clamp(((G.reachV||0)-1.82)/1.1,.38,1):clamp(((G.reachV||0)-1.55)/1.1,0,.52);
   }
-  if(side===0&&FW.pass===0&&fwOn()){ G.pending={at:Math.max(t+.05,G.tHit),miss:true,fn:()=>whiff(0,false,swingPoint(t,kind,power,cp),power)}; return; }
   const adt=Math.abs(dt);
   let inWin=dt<0?-dt<=okEarly:dt<=ok, clutchSave=false;
   if(!inWin&&side===0&&!isCPU(0)&&tactOn()&&(G.od||0)>=100&&!isWhiffTiming(t,kind,power)&&adt<=(dt<0?okEarly:ok)*1.48){
@@ -17331,7 +17327,7 @@ function whiff(side,early,swPt,power=0,fromNet=false){
   sound('whoosh',{side,p:swPt,power});
   if(side===0&&!isCPU(0)&&!fromNet) msRec(early?'early':'late');
   const txt=isCPU(side)||isRemote(side)?'헛스윙':(early?'너무 빨라요 · 헛스윙':'너무 늦어요 · 헛스윙');
-  if(FW.pass===side&&fwOn()) fwPassed(side); else popup(side,txt,'var(--p1)');
+  popup(side,txt,'var(--p1)');
   if(G.tut&&side===0) tutFail(early?'out':'miss');
   if(G.mode==='online'&&side===0&&!fromNet) netSend({t:'fault',ft:early?'whiffE':'whiffL',p:[swPt.x,swPt.y,swPt.z],sw:players[0].swing?{k:players[0].swing.kind,s:players[0].swing.stroke}:null});
   players[side].prep=null; G.whiff=true;
@@ -17357,7 +17353,7 @@ function fail(side,type,p,msg,opts){
   G.trailPts.length=0; if(p) G.trailPts.push(p.clone());
   G.phase='fail'; G.failUntil=now()+Math.min(G.path.total+.35,.70); G.pendingPoint=1-side;   /* (patch_quickpt) the ball rolls on while the players react */
 }
-function miss(side){if(FW.pass===side&&fwOn())fwPassed(side);juiceWinner(side);flowBreak(side);if(side===0&&!isCPU(0))msRec('miss');if(G.mode==='online'&&side===0)netSend({t:'miss'});if(G.tut&&side===0)popup(side,'놓쳤어요','var(--p1)');if(G.tut&&side===0)tutFail('miss');players[side].prep=null;G.phase='fail';G.failUntil=Math.min(G.pathStart+G.path.total+.28,now()+.52);G.pendingPoint=1-side}
+function miss(side){juiceWinner(side);flowBreak(side);if(side===0&&!isCPU(0))msRec('miss');if(G.mode==='online'&&side===0)netSend({t:'miss'});if(G.tut&&side===0)popup(side,'놓쳤어요','var(--p1)');if(G.tut&&side===0)tutFail('miss');players[side].prep=null;G.phase='fail';G.failUntil=Math.min(G.pathStart+G.path.total+.28,now()+.52);G.pendingPoint=1-side}
 function bigScore(w){
   const el=$('s'+w); if(el){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   if(SET.scoreFx!=='big'||G.mode==='demo'||G.tut) return;
@@ -18230,87 +18226,6 @@ function mindGuess(path){ MIND.guess=null; const m=mindK(); if(!m) return 0; MIN
 // how the player's answer to the computer's last ball went: a miss, a loose ball or a clean one
 function mindBad(v){ if(!MIND.bad||MIND.to==null) return; if(MIND.to){ const j=MIND.to>0?1:0; MIND.bad[j]+=(v-MIND.bad[j])*.16; } if(MIND.svNow){ MIND.sv[MIND.svNow]=(MIND.sv[MIND.svNow]??.3)*.7+v*.3; MIND.svNow=null; } MIND.to=null; }
 function mindWord(t,txt,col){ if(t-MIND.word<12) return; MIND.word=t; popup(1,txt,col); }
-// ---------- footwork: guarding a side (free matches against the computer only) ----------
-// While my ball is on its way to the opponent I may step to the side I expect the answer on. Right: the ball is waited
-// for, with roomier timing. Wrong: it is chased, and a well hit ball into the open side goes past. Nobody has to: from
-// the middle everything can still be reached. The computer does the same, and it can be seen standing there.
-// Sides are world x: -1 left, 1 right as I see the table.
-const FW={me:0,cpu:0,tell:0,tellAt:0,res:null,pass:-1,at:0,hitAt:0,n:0,why:null,st:null};
-const FW_STEP=.42, FW_GRACE=.12;
-// per level: how often the computer guards a side, how often its body shows the true course, whether the table shows it too
-const FW_LV=[{g:.25,tell:1,mark:1},{g:.45,tell:.88,mark:1},{g:.6,tell:.8,mark:0},{g:.7,tell:.7,mark:0}];
-function fwOn(){ return SET.foot!==false&&G.mode==='cpu'&&!G.story&&!G.tour&&!G.rankAi&&!G.tut&&G.phase!=='menu'&&!isCPU(0)&&isCPU(1); }
-const fwLv=()=>FW_LV[clamp(G.lv||0,0,3)];
-function fwReset(){ Object.assign(FW,{me:0,cpu:0,tell:0,tellAt:0,res:null,pass:-1,at:-9,hitAt:0}); }
-// can a side be chosen now: my ball is in the air, or was answered only just now
-const fwOpen=()=>fwOn()&&G.phase==='flight'&&G.path&&(G.receiver===1||(FW.late&&now()-G.pathStart<FW_GRACE));
-function fwGuard(dir){
-  if(!fwOn()||G.phase==='serveWait') return false; if(!fwOpen()) return true;
-  const t=now(), late=G.receiver===0; if(late){ if(FW.me||dir!==FW.side) return true; FW.me=dir; fwJudgeMe(G.path); return true; }
-  FW.me=FW.me===dir?0:dir; FW.at=t; FW.n++;
-  const p=players[0], to=V(-p.r.x*.1+FW.me*FW_STEP,0,p.pendMove?p.pendMove.p.z:p.move?p.move.p1.z:p.pos.z);
-  p.pendMove={p:to,at:Math.max(t,FW.hitAt+.12),dur:.26}; if(FW.me) sUI('tap'); return true;
-}
-const fwPlain=path=>!!path&&path.info&&!path.info.chance&&!path.info.lob&&path.segs.length!==4;
-// how hard a ball is to run down: clean timing, power and a wide course
-const fwQ=path=>{ const i=path.info, b=Math.abs(path.bounce.x); return (i.perf?.45:0)+.5*clamp(path.power||0,0,1)+(i.smash?.5:0)+.35*clamp((b-.3)/.35,0,1); };
-// the computer's ball has just left its bat: was I on the right side?
-function fwJudgeMe(path){
-  FW.res=null; FW.pass=-1; FW.side=0; if(!fwPlain(path)) return; const c=FW.side=mindSide(path.bounce.x), g=FW.me, q=fwQ(path);
-  if(c&&g===c){ FW.res='read'; G.cross=false; G.reachV=Math.min(G.reachV||0,1); G.od=Math.min(100,(G.od||0)+10); popup(0,trS('읽었다!'),'#7df0b0'); FW.flash={s:c,k:'read',t:now()}; }
-  else if(g&&c===-g){ FW.res='late'; FW.flash={s:c,k:'late',t:now()};
-    if(G.lv>=1&&q>=.62){ if((G.od||0)>=100){ G.od-=50; popup(0,trS('몸을 던져 살렸다!'),'#ffe066'); tactDraw(); } else FW.pass=0; } }
-  else if(!g&&c&&G.lv>=1&&q>=.75) FW.res='edge';
-  if(FW.st) FW.st[FW.pass===0?'passed':FW.res||'plain']++;
-}
-// my timing windows for this ball
-function fwK(){ return G.receiver===0&&fwOn()?({read:1.3,late:.6,edge:G.lv>=2?.68:.86})[FW.res]||1:1; }
-// my ball is on its way to the computer and it has planned its answer: beaten, wrong-footed, or waiting there
-function fwJudgeCpu(path){
-  FW.pass=-1; if(!fwPlain(path)) return; const c=mindSide(path.bounce.x), g=FW.cpu, q=fwQ(path), pl=G.cpuPlan;
-  let beat=false;
-  if(c&&g===-c) beat=Math.random()<clamp((q-.55)*1.1,0,.65); else if(!g&&c&&q>=1&&(G.reachV||0)>1.5) beat=Math.random()<.2;
-  if(beat){ FW.pass=1; const k=pl?pl.kind:'drive', [,ok]=windowFor(k), end=windowFor('cut')[1]+LATE_EXTRA-.01; let at=0;
-    for(let d=ok+.01;d<end;d+=.01) if(isWhiffTiming(G.tHit+d,k)==='late'){ at=G.tHit+d; break; }
-    G.cpuPlan=at?{at,kind:k,sig:null,power:0,pop:false,aim:0,depth:'normal'}:null; }
-  else if(c&&g===-c){ if(pl&&Math.random()<.35+.5*q){ pl.pop=true; pl.power=0; pl.sig=null; const [pf,ok,oe]=windowFor(pl.kind); pl.at=G.tHit+(Math.random()<.5?-1:1)*rand(pf*1.05,Math.min(ok,oe)*.82); } }
-  else if(c&&g===c&&pl&&!pl.pop){ const w=windowFor(pl.kind,pl.power||0), dt=pl.at-G.tHit; if((dt>w[1]||-dt>w[2])&&Math.random()<.6) pl.at=G.tHit+rand(-w[0],w[0]);
-    mindWord(now(),trS('코스가 읽혔어요'),'var(--p2)'); }
-  if(FW.st) FW.st[beat?'won':c&&g===-c?'wrong':c&&g===c?'cread':'cplain']++;
-  // its body opens towards where it will play, more honestly at the lower levels
-  FW.tell=0; if(G.cpuPlan&&!beat&&!G.cpuPlan.pop){ const real=(G.cpuPlan.aim||0)*players[1].ax; FW.tell=Math.random()<fwLv().tell?real:[-1,0,1].filter(x=>x!==real)[Math.floor(Math.random()*2)]; FW.tellAt=now()+Math.min(.12,path.tHit*.18); }
-}
-// called for every ball once both players' moves are set
-function fwFlight(path,from){
-  if(!fwOn()) return;
-  if(from===0){ if(!G.tZoneFlash) tactHideZone(); FW.me=0; FW.late=false; FW.hitAt=now(); if(isCPU(1)) fwJudgeCpu(path); FW.res=null; }
-  else{ FW.tell=0; FW.late=true; fwJudgeMe(path);
-    FW.cpu=0; const h=players[1], gs=MIND.guess; if(fwPlain(path)&&h.pendMove&&Math.random()<fwLv().g) FW.cpu=gs?gs.c:Math.random()<.5?-1:1;
-    MIND.guess=null; if(FW.cpu) h.pendMove.p.x=-h.r.x*.1+FW.cpu*FW_STEP;
-    if(G.rally>=1&&!path.info.chance) tactSpawnZone(); else if(!G.tZoneFlash) tactHideZone(); }
-}
-// a player who is beaten starts towards the ball and stops short of it
-function fwBeaten(r,path,t){ const to=r.standFor(posAt(path,path.tHit+CONTACT_LAG),path.stroke), at=r.pos.clone().lerp(to,.5).setY(0); r.move=null; clearOf(r,at,path,path.tHit*.6,t,clamp(path.tHit*.7,.2,.5),.66,0)||r.moveTo(at,t,.4); }
-function fwPassed(side){ popup(1-side,trS(side?'빈 곳을 찔렀다!':'반대쪽을 찔렸어요'),side?'var(--gold)':'var(--p1)'); }
-// the opponent's shoulders before its stroke (added to the turn of the body)
-function fwYaw(pl){ if(!FW.tell||pl.side!==1||!fwOn()||G.phase!=='flight'||G.receiver!==1||pl.swing) return 0; return .34*clamp((now()-FW.tellAt)/.16,0,1)*FW.tell; }
-// marks on my half of the table: the side I guard, what the opponent's body says (lower levels), and how it went
-const FW_G=(()=>{ const c=document.createElement('canvas'); c.width=128; c.height=256; const x=c.getContext('2d'), g=x.createLinearGradient(0,0,128,0); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(.25,'rgba(255,255,255,.55)'); g.addColorStop(1,'rgba(255,255,255,.95)');
-  x.fillStyle=g; x.fillRect(0,0,128,256); x.globalCompositeOperation='destination-out'; x.lineWidth=17; x.lineJoin='round'; x.lineCap='round'; for(const y of [64,128,192]){ x.beginPath(); x.moveTo(58,y-20); x.lineTo(80,y); x.lineTo(58,y+20); x.stroke(); }
-  const tx=new T.CanvasTexture(c), w=TW*.3, l=HALF*.86, G_=[-1,1].map(s=>{ const m=new T.MeshBasicMaterial({map:tx,transparent:true,opacity:0,depthWrite:false,color:0xffffff}), q=new T.Mesh(new T.PlaneGeometry(w,l),m); q.rotation.set(-Math.PI/2,0,s<0?Math.PI:0); q.position.set(s*(TW/2-w/2-.02),TH+.0042,HALF*.5); q.visible=false; q.renderOrder=5; scene.add(q); return q; });
-  return {[-1]:G_[0],1:G_[1]}; })();
-function fwTick(t){
-  const on=fwOn()&&(G.phase==='flight'||G.phase==='fail'); document.body.classList.toggle('fwon',fwOn());
-  for(const s of [-1,1]){ const q=FW_G[s]; let o=0, c=0xffffff; if(on){ const f=FW.flash;
-      if(f&&f.s===s&&t-f.t>=0&&t-f.t<.5){ o=.95*(1-(t-f.t)/.5); c=f.k==='read'?0x12b85a:0xff2f3f; }
-      else if(G.receiver===1&&G.phase==='flight'){ if(FW.me===s) o=.85; else if(FW.tell===s&&fwLv().mark&&t>=FW.tellAt){ o=.7+.15*Math.sin(t*14); c=0xff8a1c; } } }
-    q.visible=o>.01; if(q.visible){ q.material.opacity=o; q.material.color.setHex(c); } }
-  const lab=trS(on||(fwOn()&&G.phase!=='serveWait')?'지키기':'위치'), el=document.querySelector('.pad.pos');
-  if(FW.lab!==lab||FW.labEl!==el){ FW.lab=lab; FW.labEl=el; FW.pads=null; const re=new RegExp(['ko','en','ja','zh','zht'].flatMap(l=>['지키기','위치'].map(k=>I18N[l]&&I18N[l].t&&I18N[l].t[k]||k)).join('|'));
-    document.querySelectorAll('.pad.pos').forEach(b=>{ for(const e of [b,...b.querySelectorAll('*')]) for(const n of e.childNodes) if(n.nodeType===3&&re.test(n.nodeValue)) n.nodeValue=n.nodeValue.replace(re,lab); }); }
-  if(FW.pads!==FW.me){ FW.pads=FW.me; document.querySelectorAll('.pad.pos').forEach(b=>b.classList.toggle('guard',+b.dataset.pos===FW.me)); }
-}
-
 function planCPU(){
   if(G.tut&&!(TUT.prac&&TUT.prac.rally)){ G.cpuPlan=null; return; }   // the tutorial coach lets every return go (practice rally drill: he plays it back)
   const P0=G.ai||AI_LV[G.lv]||AI_LV[1], B=cpuSkill(P0), P=Object.assign({},P0,B);
@@ -18334,7 +18249,6 @@ function planCPU(){
       resp='cut'; sig={anim:'chopBlock',label:'찹 블록',safe:true}; if(me.prep) me.prep.cb=true;
     }
   }
-  const fw=!P.demo&&fwOn();
   let p=P.hit-Math.min(.12,(i.chain||0)*.014)-(G.pressure?P.press:0)-(resp!=='cut'&&G.inKind==='drive'?P.drivePen:0)-Math.min(P.fade,G.rally*.006);
   p-=G.path&&G.path.gk?clamp((G.path.gk-1)*.3,-.03,.09):0;   // 1.4.239: a faster ball (set-up, power) is harder to return
   p-=clamp((i.str||1)-1,0,1)*.08+(G.path&&G.path.power?.06*G.path.power:0)+(G.path&&G.path.tz==='rise'?.07:0);   // a rising ball gives less time   // heavy spin and power strokes are harder to return
@@ -18385,8 +18299,6 @@ function planCPU(){
   if(i.overdrive&&!P.demo) p=clamp(p-.18,.22,.92);
   if(tactOn()&&G.bal&&G.bal[G.receiver]<45&&!P.demo) p=clamp(p-.06-.05*(45-G.bal[G.receiver])/45,.20,.96);
   { const fl=P.demo?null:freeLvK(); if(fl) p=1-(1-p)*fl[2]; }
-  if(fw){ p=1-(1-p)*.8; if(FW.res==='read') p-=.08; }   // (a ball that was waited for comes back better)
-  if(fw) p=clamp(p,.05,.995);   // points are also won past the computer now, so it gives fewer of them away
   if(G.story&&!P.demo) p=1-(1-p)*storyMissK();   /* (patch_storyramp) */
   if(G.breakSide===G.receiver&&!i.chance&&!P.demo){
     G.breakSide=-1; popMiss=true; dt=(Math.random()<.5?-1:1)*rand(perf*1.05,Math.min(ok,okEarly)*.82);
@@ -19669,7 +19581,6 @@ function tickAt(t){
     if(G.phase==='flight'&&!G.pressed&&!isRemote(G.receiver)&&t>G.tHit+windowFor('cut')[1]+LATE_EXTRA) miss(G.receiver);
     if(G.phase==='flight'&&isRemote(G.receiver)&&t>G.tHit+5) netHold()||netLost('상대 응답이 없어요');
   }
-  fwTick(t);
   if(G.pending&&t>=G.pending.at){const p=G.pending;G.pending=null;p.fn()}
   if(G.phase==='fail'&&t>=G.failUntil) awardPoint();
   if(G.phase==='pause'&&t>=G.pauseUntil) setupServe();
@@ -20036,8 +19947,7 @@ function renderAim(){
   document.querySelectorAll('.pad.aim').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.dir===a)));
   document.querySelectorAll('.pad.dep').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.dep===d)));
   const early=(G.score?G.score[0]+G.score[1]:0)<2&&!(G.games&&G.games[0]+G.games[1]>0)&&(typeof REC==='undefined'||REC.games<3);
-  if(fwOn()&&FW.n<6) $('swipeHint').textContent=trS(COARSE?'공이 넘어가 있을 때 옆으로 밀면 그쪽을 지켜요':'공이 넘어가 있을 때 Z · C로 지킬 쪽을 골라요');
-  else if(G.mode!=='2p') $('swipeHint').textContent=(TOUCH_UI&&early)?'위로 밀면 드라이브 · 아래로 밀면 커트 · 좌우로 코스':'';
+  if(G.mode!=='2p') $('swipeHint').textContent=(TOUCH_UI&&early)?'위로 밀면 드라이브 · 아래로 밀면 커트 · 좌우로 코스':'';
   try{ if(typeof cueDraw==='function') cueDraw(); if($('svQuick')&&!$('svQuick').hidden&&typeof svQuickDraw==='function') svQuickDraw(true); }catch(e){}
 }
 function renderPads(){
@@ -26122,7 +26032,7 @@ function padPlayKey(side,b){ const k=kbCur()[side], sv=G.phase==='serveWait'&&G.
   if(SVC.pop){ if(b==='a'||b==='b'||b==='y') return b==='y'?k.motion:'Enter'; const a={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'}[b]; return a||null; }
   if(b==='left') return k.left; if(b==='right') return k.right; if(b==='up') return k.long; if(b==='down') return k.short;
   if(b==='a'){ if(card){ svCardFire(); return null; } return k.drive; } if(b==='b') return k.cut; if(b==='x') return k.knuckle;
-  if(!sv) return side===0&&fwOn()?(b==='lt'?k.posL:b==='rt'?k.posR:null):null; if(b==='y') return k.motion; if(b==='lt') return k.posL; if(b==='rt') return k.posR;
+  if(!sv) return null; if(b==='y') return k.motion; if(b==='lt') return k.posL; if(b==='rt') return k.posR;
   if(card&&(b==='lb'||b==='rb')) svCardKind(SVC_KINDS[(SVC_KINDS.indexOf(SVC.kind)+(b==='rb'?1:3))%4]);
   return null; }
 function padRead(p){ const B=i=>{ const b=p.buttons[i]; return !!b&&(b.pressed||b.value>.5); }, x=p.axes[0]||0, y=p.axes[1]||0, D=.5;
@@ -26233,7 +26143,6 @@ window.addEventListener('pointerup',e=>{
   const tilt=dx/Math.max(40,Math.abs(dy)), ref=Math.min(stH(),stW());
   const depth=len>ref*.42?'long':len<ref*.18?'short':null;
   if(demoLock()) return tutDemoNudge();
-  if(Math.abs(dx)>Math.abs(dy)*1.2&&fwOpen()){ fwGuard(Math.sign(dx)); return; }   // the ball is away: a sideways swipe guards that side
   press(0,dy<0?'drive':'cut',Math.abs(tilt)<.35?aimOf(0):Math.sign(tilt),depth||depthOf(0));
 });
 
@@ -27413,7 +27322,7 @@ window.addEventListener('keydown',e=>{ if(!VS.on||VS.slim) return; e.preventDefa
 $('vs').addEventListener('pointerdown',e=>{ e.preventDefault(); closeVS(); });
 (function(){ const body=document.querySelector('#settings .setbody'); if(!body) return; try{ Object.assign(I18N.en.t,{"일반": "General", "소리": "Sound", "화면": "Display", "플레이": "Play", "타이밍 막대": "Timing Bar", "공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요": "Shows early, perfect, or late timing at the bottom on every hit", "연습만": "Practice", "항상": "Always", "끔": "Off"});Object.assign(I18N.ja.t,{"일반": "一般", "소리": "サウンド", "화면": "画面", "플레이": "プレイ", "타이밍 막대": "タイミングバー", "공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요": "打つたびに早い・パーフェクト・遅いのタイミングを画面下に表示します", "연습만": "練習のみ", "항상": "常に表示", "끔": "オフ"});Object.assign(I18N.zh.t,{"일반": "通用", "소리": "声音", "화면": "画面", "플레이": "游戏", "타이밍 막대": "时机条", "공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요": "每次击球在屏幕下方显示偏早、完美或偏晚的时机", "연습만": "仅练习", "항상": "始终显示", "끔": "关闭"});Object.assign(I18N.zht.t,{"일반": "一般", "소리": "聲音", "화면": "畫面", "플레이": "遊戲", "타이밍 막대": "時機條", "공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요": "每次擊球在畫面下方顯示偏早、完美或偏晚的時機", "연습만": "僅練習", "항상": "始終顯示", "끔": "關閉"}); }catch(e){}
   const row=q=>{ const e=body.querySelector(q); return e&&e.closest('.setrow'); };
-  for(const [h,qs] of [['일반',['[data-set="lang"]']],['소리',['#setVol','#setBgmVol','[data-set="bgmTrack"]']],['화면',['[data-set="quality"]','[data-set="venue"]','[data-set="cam"]','[data-set="fx"]']],['플레이',['[data-set="ring"]','[data-set="foot"]','[data-set="spin"]','[data-set="cvd"]','[data-set="tmBar"]','[data-set="vib"]','#keysOpen','#set_pad','[data-set="pads"]']]]){
+  for(const [h,qs] of [['일반',['[data-set="lang"]']],['소리',['#setVol','#setBgmVol','[data-set="bgmTrack"]']],['화면',['[data-set="quality"]','[data-set="venue"]','[data-set="cam"]','[data-set="fx"]']],['플레이',['[data-set="ring"]','[data-set="spin"]','[data-set="cvd"]','[data-set="tmBar"]','[data-set="vib"]','#keysOpen','#set_pad','[data-set="pads"]']]]){
     const rs=qs.map(row).filter(Boolean); if(!rs.length) continue; const t=document.createElement('h3'); t.className='setgrp'; t.textContent=h; body.appendChild(t); rs.forEach(r=>body.appendChild(r)); }
   { const sb=document.querySelector('#home .mitem.story'), cg=document.getElementById('contGo'); if(sb&&cg){ const box=document.createElement('div'); box.className='storybox'; sb.before(box); box.appendChild(sb); box.appendChild(cg); } }
   const hv=document.getElementById('hfootVer'); if(hv) hv.textContent=typeof APP_VERSION!=='undefined'?'v'+APP_VERSION:'';
@@ -27725,10 +27634,6 @@ Object.assign(I18N.en.t,{"관중 소리는 Freesound의 CC0 녹음이에요: Spl
 Object.assign(I18N.ja.t,{"관중 소리는 Freesound의 CC0 녹음이에요: SpliceSound, eguobyte, Adam_N, phmiller42, jayfrosting, jentlemen, FoolBoyMedia, Sandermotions.":"観客の音は Freesound の CC0 録音です：SpliceSound, eguobyte, Adam_N, phmiller42, jayfrosting, jentlemen, FoolBoyMedia, Sandermotions。"});
 Object.assign(I18N.zh.t,{"관중 소리는 Freesound의 CC0 녹음이에요: SpliceSound, eguobyte, Adam_N, phmiller42, jayfrosting, jentlemen, FoolBoyMedia, Sandermotions.":"观众声音为 Freesound 上的 CC0 录音：SpliceSound, eguobyte, Adam_N, phmiller42, jayfrosting, jentlemen, FoolBoyMedia, Sandermotions。"});
 Object.assign(I18N.zht.t,{"관중 소리는 Freesound의 CC0 녹음이에요: SpliceSound, eguobyte, Adam_N, phmiller42, jayfrosting, jentlemen, FoolBoyMedia, Sandermotions.":"觀眾聲音為 Freesound 上的 CC0 錄音：SpliceSound, eguobyte, Adam_N, phmiller42, jayfrosting, jentlemen, FoolBoyMedia, Sandermotions。"});
-Object.assign(I18N.en.t,{"지키기": "Guard", "읽었다!": "Read it!", "몸을 던져 살렸다!": "Diving save!", "빈 곳을 찔렀다!": "Into the open side!", "반대쪽을 찔렸어요": "Caught on the wrong side", "발놀림 (시험)": "Footwork (trial)", "발놀림": "Footwork", "공이 상대에게 가 있을 때 지킬 쪽을 골라요 · 컴퓨터와 자유 대전에서만": "Pick a side to guard while the ball is away · free matches against the computer only", "공이 넘어가 있을 때 옆으로 밀면 그쪽을 지켜요": "While the ball is away, swipe sideways to guard that side", "공이 넘어가 있을 때 Z · C로 지킬 쪽을 골라요": "While the ball is away, press Z or C to guard a side"});
-Object.assign(I18N.ja.t,{"지키기": "守る", "읽었다!": "読んだ！", "몸을 던져 살렸다!": "飛びついて返した！", "빈 곳을 찔렀다!": "空いた所を抜いた！", "반대쪽을 찔렸어요": "逆を突かれました", "발놀림 (시험)": "フットワーク（試験）", "발놀림": "フットワーク", "공이 상대에게 가 있을 때 지킬 쪽을 골라요 · 컴퓨터와 자유 대전에서만": "ボールが相手側にある間に守る側を選びます · コンピューターとの自由対戦のみ", "공이 넘어가 있을 때 옆으로 밀면 그쪽을 지켜요": "ボールが相手側にある間に横へスワイプすると、その側を守ります", "공이 넘어가 있을 때 Z · C로 지킬 쪽을 골라요": "ボールが相手側にある間に Z・C で守る側を選びます"});
-Object.assign(I18N.zh.t,{"지키기": "防守", "읽었다!": "看穿了！", "몸을 던져 살렸다!": "飞身救球！", "빈 곳을 찔렀다!": "打穿空当！", "반대쪽을 찔렸어요": "被打了反方向", "발놀림 (시험)": "步法（测试）", "발놀림": "步法", "공이 상대에게 가 있을 때 지킬 쪽을 골라요 · 컴퓨터와 자유 대전에서만": "球在对方那边时选择要防守的一侧 · 仅限与电脑的自由对战", "공이 넘어가 있을 때 옆으로 밀면 그쪽을 지켜요": "球在对方那边时，向侧面滑动即可防守那一侧", "공이 넘어가 있을 때 Z · C로 지킬 쪽을 골라요": "球在对方那边时，按 Z 或 C 选择防守的一侧"});
-Object.assign(I18N.zht.t,{"지키기": "防守", "읽었다!": "看穿了！", "몸을 던져 살렸다!": "飛身救球！", "빈 곳을 찔렀다!": "打穿空檔！", "반대쪽을 찔렸어요": "被打了反方向", "발놀림 (시험)": "步法（測試）", "발놀림": "步法", "공이 상대에게 가 있을 때 지킬 쪽을 골라요 · 컴퓨터와 자유 대전에서만": "球在對方那邊時選擇要防守的一側 · 僅限與電腦的自由對戰", "공이 넘어가 있을 때 옆으로 밀면 그쪽을 지켜요": "球在對方那邊時，向側面滑動即可防守那一側", "공이 넘어가 있을 때 Z · C로 지킬 쪽을 골라요": "球在對方那邊時，按 Z 或 C 選擇防守的一側"});
 Object.assign(I18N.en.t,{"코스가 읽혔어요":"Read you!","역코스!":"Wrong-footed!"});
 Object.assign(I18N.ja.t,{"코스가 읽혔어요":"読まれた！","역코스!":"逆を突いた！"});
 Object.assign(I18N.zh.t,{"코스가 읽혔어요":"被看穿了！","역코스!":"打反方向！"});
@@ -30577,15 +30482,6 @@ html:root body #menu.isover.plain.more #menuText{display:none!important}   /* th
   html:root body:not(.home):not(.boot):not(.tutmode) .pads.touch .pserve{grid-template-columns:108px}
   html:root body:not(.home):not(.boot) .pads.touch .pserve .pad{min-height:40px;font-size:12px}
   html body:not(.tutmode) #tmBar,html body:not(.tutmode):has(#tactHud:not([hidden])) #tmBar{left:calc(var(--pl-l) + 118px)}
-}
-</style>
-<style id="fwCss">
-html:root body.fwon:not(.home):not(.boot) #pads#pads .pad.pos.serveonly{opacity:1!important;filter:none!important;pointer-events:auto!important}
-html:root body.fwon:not(.home):not(.boot) #pads#pads .pad.pos.guard{background:rgba(40,170,200,.75)!important;border-color:#8ff0ff!important;color:#fff!important}
-@media (pointer:coarse) and (orientation:landscape) and (max-height:500px) and (min-width:540px){
-  html:root body.fwon:not(.home):not(.boot):not(.tutmode) .pads.touch .pad.pos{display:block}
-  html:root body.fwon:not(.home):not(.boot):not(.tutmode) .pads.touch .pserve{grid-template-columns:52px 108px 52px}
-  html:root body.fwon:not(.tutmode) #tmBar#tmBar{left:calc(var(--pl-l) + 232px)}
 }
 </style>
 </body></html>
