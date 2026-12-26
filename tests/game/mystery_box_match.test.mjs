@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { open, start } from './harness.mjs';
 
 let app, g;
-before(async () => { app = await start(); g = await open(app); await g.run(() => { walInit(); wsOp = () => {}; }); });
+before(async () => { app = await start(); g = await open(app); await g.run(() => { walInit(); wsOp = () => {}; renderer.render = (scene, cam) => { scene.updateMatrixWorld(); if (!cam.parent) cam.updateMatrixWorld(); }; /* only positions and states are read here: drawing every step takes minutes without a graphics card */ }); });
 after(async () => { await app?.close(); });
 
 test('the star heats up in a rally, bursts on its owner\'s point and leaves an ordinary ball alone', async () => {

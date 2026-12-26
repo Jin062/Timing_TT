@@ -66,7 +66,7 @@ export async function open(app, { context, before, width = 640, height = 360 } =
       }
       return bad;
     };
-    window.__begin = p => { window.__stop = true; pick = p; startGame(1); if (VS.on) closeVS(true); PAUSE.at = 0; CLOCK = 1000; lastT = CLOCK; setupServe(); };
+    window.__begin = p => { window.__stop = true; pick = p; startGame(1); if (VS.on) closeVS(true); PAUSE.at = 0; CLOCK = window.__t0 = Math.max(window.__t0 || 900, CLOCK || 0) + 100; /* never back in time: the game remembers when things last happened */ lastT = CLOCK; setupServe(); };
   });
   return { page, run, errors, requests };
 }

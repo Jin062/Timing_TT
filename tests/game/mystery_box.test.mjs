@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { open, start } from './harness.mjs';
 
 let app, g;
-before(async () => { app = await start(); g = await open(app); await g.run(() => { walInit(); wsOp = (...a) => { (window.__ops = window.__ops || []).push(a); }; window.__luck = (v, f) => { const r = Math.random; Math.random = () => v; try { return f(); } finally { Math.random = r; } }; }); });
+before(async () => { app = await start(); g = await open(app); await g.run(() => { walInit(); renderer.render = () => {}; /* no picture is looked at here, and drawing is slow without a graphics card */ wsOp = (...a) => { (window.__ops = window.__ops || []).push(a); }; window.__luck = (v, f) => { const r = Math.random; Math.random = () => v; try { return f(); } finally { Math.random = r; } }; }); });
 after(async () => { await app?.close(); });
 
 test('a box is paid once and saved before it is shown; a repeat gives shards; too little ping opens nothing', async () => {
