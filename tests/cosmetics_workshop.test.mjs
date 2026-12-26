@@ -30,7 +30,8 @@ test('ENT_SHOP and EN define all 5 merged live 1.4.283 baked entrances and local
   assert.ok(html.includes('const ENS={'), 'ENS scene-based entrance renderer must exist');
   assert.ok(html.includes("if(key==='ent') return `kits/ent-${id}-s.webp?v=2`;"), 'styleCosThumb must use live entrance webp thumbnails');
   assert.ok(html.includes("it.cat==='ent'){ url=`kits/ent-${it.a.id}-s.webp?v=2`; }"), 'Shop cards must use live entrance webp thumbnails');
-  assert.ok(html.includes('const APP_VERSION=\'1.4.283\';'), 'APP_VERSION must match live 1.4.283');
+  const version = JSON.parse(fs.readFileSync(new URL('../public/version.json', import.meta.url), 'utf8')).version;
+  assert.ok(html.includes(`const APP_VERSION='${version}';`), 'APP_VERSION must match version.json');
 });
 
 test('pickRandomOwned never repeats immediately and gearForNet resolves random IDs', () => {

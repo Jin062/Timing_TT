@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<!-- build 1.4.283 2026-12-25T13:30:00Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
+<!-- build 1.4.285 2026-12-26T02:30:00Z --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>타이밍 탁구 3D</title>
 <meta name="description" content="타이밍만 맞추면 되는 3D 탁구 게임. 드라이브와 커트로 회전을 읽고, 동네 탁구장부터 세계 정상까지 올라가세요. 설치 없이 브라우저에서 바로.">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:type" content="website">
@@ -13,8 +13,8 @@
 <meta property="og:url" content="https://timing-tabletennis.pages.dev/">
 <link rel="canonical" href="https://timing-tabletennis.pages.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='4' width='112' height='112' rx='28' fill='%23161d44'/%3E%3Cg transform='rotate(-38 50 70)'%3E%3Crect x='44' y='80' width='13' height='30' rx='4' fill='%23d6b07a'/%3E%3Cellipse cx='50' cy='58' rx='27' ry='29' fill='%23ef4b3f'/%3E%3C/g%3E%3Ccircle cx='86' cy='34' r='18' fill='none' stroke='%23ffd25c' stroke-width='4'/%3E%3Ccircle cx='86' cy='34' r='9' fill='%23ff9b3d'/%3E%3C/svg%3E">
-<link id="fontsCss" rel="stylesheet" href="fonts/fonts.css?v=1.4.283">
-<link id="goroundCss" rel="stylesheet" href="fonts/goround.css?v=1.4.283">
+<link id="fontsCss" rel="stylesheet" href="fonts/fonts.css?v=1.4.285">
+<link id="goroundCss" rel="stylesheet" href="fonts/goround.css?v=1.4.285">
 <style>#csPv{position:relative}
 #csPv>.p3c{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:2;display:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #csPv.case>.p3c{display:block}
@@ -3290,7 +3290,7 @@ body.finale header,body.finale .board,body.finale .pads,body.finale #stage>*:not
 
     <div class="hscreen" data-screen="credits" hidden>
       <div class="hhead"><button class="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><h2>크레딧 · 라이선스</h2></div>
-      <p class="onstatus" id="verNote">v1.4.283 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
+      <p class="onstatus" id="verNote">v1.4.285 · 로그인하지 않으면 개인정보를 수집하지 않고, 설정과 진행 상황은 이 브라우저에만 저장돼요. 구글로 로그인하면 이름, 이메일, 프로필 사진과 게임 기록이 계정에 저장돼요. 친구 대전 중에는 닉네임과 장비 정보가 상대에게 전달되도록 실시간 서버를 거치지만, 저장하지 않아요. 계정과 기록 삭제는 문의 메일로 요청해 주세요.</p>
       <p class="onstatus" id="contactNote">문의·버그 제보 <a href="mailto:timing.tabletennis@gmail.com" data-notr>timing.tabletennis@gmail.com</a></p>
       <p class="onstatus" id="iconNote">장비 브랜드 아이콘: game-icons.net (Lorc, Delapouite, Skoll, Caro Asercion, Sbed, Carl Olsen, Aussiesim, Lucasms) · CC BY 3.0 <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a></p><p class="onstatus" id="creditNote">등장하는 선수, 장비 브랜드와 제품 이름은 게임을 위해 지어낸 이름이에요. 실제 선수나 업체와 제휴하거나 승인받지 않았어요. 장비 수치는 게임 밸런스를 위한 값이에요.</p>
       <section class="hcard cred">
@@ -3596,7 +3596,7 @@ SOFTWARE.</pre>
   function fail(why){ if(shown) return; var b=document.getElementById('boot'); if(!b||/\bready\b/.test(b.className)) return; shown=true;
     var st=document.getElementById('bootStep'); if(st) st.textContent='불러오지 못했어요 ('+why+') · 페이지를 새로고침해 보세요'; try{ console.error('boot failed:',why); }catch(e){} }
   function retryFontsCss(lnk){ if(!lnk||lnk.dataset.retried==='2') return; var n=(+lnk.dataset.retried||0)+1; lnk.dataset.retried=String(n);
-    setTimeout(function(){ try{ var base=String(lnk.getAttribute('href')||'fonts/fonts.css').split('?')[0]; lnk.href=base+'?v=1.4.283&r='+n; }catch(e){} }, 350*n); }
+    setTimeout(function(){ try{ var base=String(lnk.getAttribute('href')||'fonts/fonts.css').split('?')[0]; lnk.href=base+'?v=1.4.285&r='+n; }catch(e){} }, 350*n); }
   window.addEventListener('error',function(e){ var t=e.target;
     if(t&&t!==window){
       var tag=String(t.tagName||'').toUpperCase();
@@ -5521,7 +5521,7 @@ function saveSet(){try{localStorage.setItem('tt3d-settings',JSON.stringify(SET))
 try{ if(!localStorage.getItem('tt3d-mig-hud1')){ if(!COARSE&&SET.pads==='on'){ SET.pads='auto'; saveSet(); } localStorage.setItem('tt3d-mig-hud1','1'); } }catch(e){}
 try{ if(!localStorage.getItem('tt3d-mig-tmbar1')){ if(SET.tmBar==='prac'){ SET.tmBar='all'; saveSet(); } localStorage.setItem('tt3d-mig-tmbar1','1'); } }catch(e){}
 SET.lang=LANG;
-const APP_VERSION='1.4.283';
+const APP_VERSION='1.4.285';
 // saves: settings, gear, story progress, best rally, tutorial flag (all localStorage 'tt3d-*'). A patch that changes
 // their shape adds a step here keyed on the version that wrote them; never drop or rename a key without migrating.
 (()=>{ let from=null; try{ from=localStorage.getItem('tt3d-ver'); localStorage.setItem('tt3d-ver',APP_VERSION); }catch(e){} })();
@@ -16493,7 +16493,8 @@ function windowFor(resp,power=0){
   if(G.story&&G.mode==='cpu'&&!isCPU(G.receiver)) k*=storyWinK();   /* (patch_storyramp) the player's timing window tightens over the story */
   const shrink=spinMatch(resp,G.path&&G.path.hit).shrink, wr=shrink<1?.9:1;   // the wrong answer to the spin: both windows 10% tighter
   const pw=(1-.38*power)*wr, ow=(1-.20*power)*wr;                                 // a power stroke: narrower sweet spot for heavier payoff, forgiving outer edge
-  return[w[0]*WIN_PERF*k*ctl*shrink*pw,w[1]*WIN_OK*k*(1+(eq.ctrl-7)*.04)*ow,w[1]*WIN_OK*k*(1+(eq.ctrl-7)*.04)*ow];
+  const fl=isCPU(G.receiver)?null:freeLvK(), okW=w[1]*WIN_OK*k*(1+(eq.ctrl-7)*.04)*ow*(fl?fl[1]:1);
+  return[w[0]*WIN_PERF*k*ctl*shrink*pw*(fl?fl[0]:1),okW,okW];
 }
 // reading the spin wrong: cut against topspin, or driving a short backspin
 // Spin carries two parts: top (+ topspin, - backspin, about 0 for a knuckle ball) and side (0..1). A drive can be
@@ -16708,16 +16709,17 @@ function resolveHit(side,kind,t,aim,depth,sig,power=0){
     const devZ=(perfect||free)?0:frD*.09*(1-acc*.6), wantX=clamp((aim?aim*hpAcc.aimReach:0)+devX,-.73,.73); G.lastComp=comp&&sxIn>=.48;
     // a stronger computer player handles spin it reads correctly more cleanly (its unforced errors are already in its hit rate)
     const eK=isCPU(side)&&G.ai?(G.ai.demo?.12:clamp((1-(G.ai.hit||.9))*12,.3,1)*storyMissK()):1;   /* (patch_storyramp) */
+    const flR=isCPU(side)?null:freeLvK(), rK=flR?flR[3]:eK;   // Hard and Pro: the player's off-centre hits carry more risk again
     if(!perfect&&!safe){
       // Looser outer timing line: routine off-center hits land safely (slower, lighter spin, center-biased via acc), while true spin misreads or heavy stretch still carry edge risk.
       const w=dt<0?okEarly:ok, fr=w>perf?clamp((adt-perf)/(w-perf),0,1):0;
       const curlW=Math.sign(info.curl||0), aimW=Math.sign((aim||0)*(players[side].ax||1)), against=SM.side&&curlW&&aimW===-curlW;
-      const zS=SM.mode==='skill'?1:SM.mode==='risk'?SM.pr*.70*eK:0, zW=SM.side&&!comp?Math.min(.32,SM.side*.65)*eK:0;
-      const zA=0, zR=stretched?clamp(.14+((G.reachV||0)-2)*.22,0,.32)*eK:0;   // stretched: floats up at the very outer edge
+      const zS=SM.mode==='skill'?1:SM.mode==='risk'?SM.pr*.70*rK:0, zW=SM.side&&!comp?Math.min(.32,SM.side*.65)*rK:0;
+      const zA=0, zR=stretched?clamp(.14+((G.reachV||0)-2)*.22,0,.32)*rK:0;   // stretched: floats up at the very outer edge
       if(aim&&!defend&&fr>.45) aimSoft=true;   // a corner hit from the outer part of the window pulls in toward the middle
-      const zC=(!defend&&power===0)?clamp((7.1-gearOf(side,G.stroke).ctrl)*.032,0,.08)*eK:0;
-      const zH=(sameSpin&&inStr>1.5)?Math.min(.28,(inStr-1.5)*.75)*eK:0;
-      const Z=Math.min(.58,1-(1-Math.min(1,zS))*(1-zW)*(1-zC)*(1-zH)*(1-zA)*(1-zR));
+      const zC=(!defend&&power===0)?clamp((7.1-gearOf(side,G.stroke).ctrl)*.032,0,.08)*rK:0;
+      const zH=(sameSpin&&inStr>1.5)?Math.min(.28,(inStr-1.5)*.75)*rK:0;
+      const Z=Math.min(flR?.8:.58,1-(1-Math.min(1,zS))*(1-zW)*(1-zC)*(1-zH)*(1-zA)*(1-zR));
       if(zS>=1||(Z>0&&fr>1-Z)){
         const top=Math.max(zS,zW,zC,zH,zA,zR);   // the biggest risk is the one that bit
         const into=zS>=1||Z<=0?1:clamp((fr-(1-Z))/Z,0,1);   // how far into the risk band the hit was (0 = only just)
@@ -18031,6 +18033,11 @@ function storyMissK0(){ if(!G.story||G.mode!=='cpu') return 1; return storyRampA
 const STORY_WIN={a:[[0,1],[5,.99],[17,.96],[33,.95]]};
 const STORY_WIN_HARD={a:[[0,1],[3,.99],[13,.93],[17,.91],[33,.90]]};
 function storyWinK(){ if(!G.story) return 1; const i=G.story.i; if(!G.hard) return storyRampAt(STORY_WIN,i); const t=clamp(i/Math.max(1,STORY.length-1),0,1); return storyRampAt(STORY_WIN_HARD,i)*(STORY_HARD.w0+(STORY_HARD.w1-STORY_HARD.w0)*t); }
+// free matches on Hard and Pro only (not story, tour, ranked or the tutorial): the player's timing windows are tighter
+// than the loosened general ones, the computer misses less and off-centre hits are riskier.
+// [perfect window, outer window, computer's misses, risk of an off-centre hit]
+const FREE_LV={2:[.90,.74,.65,1.8],3:[.87,.71,.48,2.0]};
+function freeLvK(){ return G.mode==='cpu'&&!G.story&&!G.tour&&!G.rankAi&&!G.tut?FREE_LV[G.lv]||null:null; }
 function storyWinK0(){ if(!G.story) return 1; return storyRampAt(STORY_WIN,G.story.i); }
 const SC_CURVE={start:.85,end:.50,perf:.068,pow:.048,weak:.072,fall:.32};   /* toned-down Normal WC ladder; China Ace stays challenging yet fair */
 const SC_CURVE_HARD={start:.72,end:.28,perf:.045,pow:.03,weak:.055,fall:.60};   /* Enhanced WC ladder preserved as-is */
@@ -18127,6 +18134,7 @@ function planCPU(){
   if(i.chance&&resp!=='cut'&&Math.random()<P.kill){ G.cpuPlan={at:i.lob?G.tHit+rand(-.05,.04):G.tHit-rand(0,okEarly*.85),kind:resp,aim:[-1,1][Math.floor(Math.random()*2)],depth:Math.random()<.5?'long':'normal'}; syncCpuJump(); return; }
   if(i.overdrive&&!P.demo) p=clamp(p-.18,.22,.92);
   if(tactOn()&&G.bal&&G.bal[G.receiver]<45&&!P.demo) p=clamp(p-.06-.05*(45-G.bal[G.receiver])/45,.20,.96);
+  { const fl=P.demo?null:freeLvK(); if(fl) p=1-(1-p)*fl[2]; }
   if(G.story&&!P.demo) p=1-(1-p)*storyMissK();   /* (patch_storyramp) */
   if(G.breakSide===G.receiver&&!i.chance&&!P.demo){
     G.breakSide=-1; popMiss=true; dt=(Math.random()<.5?-1:1)*rand(perf*1.05,Math.min(ok,okEarly)*.82);
@@ -19818,6 +19826,11 @@ const ENT_SHOP={
   tunnel:{name:'선수 통로',desc:'어두운 통로를 등 뒤에서 따라가다가 환한 경기장으로 한 번에 나가요. 관중 앞에서 라켓을 높이 들고, 내 이름이 큰 화면에 떠요. 온라인에서는 상대 화면에도 나와요.',price:7500,rar:'legend',col:'#8fa8e0'},
   floor:{name:'빛으로 그린 탁구대',desc:'어두운 코트로 걸어 들어와 발을 힘껏 굴러요. 바닥에 퍼진 빛이 탁구대를 그려 내고, 그 탁구대가 내 이름과 함께 일어서요. 온라인에서는 상대 화면에도 나와요.',price:7500,rar:'legend',col:'#3fcf9f'},
 };
+// entrance texts in the other languages (names and descriptions as in ENT_SHOP)
+Object.assign(I18N.en.t,{"입장 연출": "Entrances", "경기를 시작할 때": "When a match starts", "상대가 입장 장면을 보고 있어요": "Your opponent is watching the entrance", "빛 속에서 걸어 나오기": "Out of the Light", "문이 열리면 빛을 등지고 걸어 나와, 높이 뜬 공을 포핸드 스매시로 꽂고 주먹을 불끈 쥐어요. 내 이름이 전광판에 켜지고, 온라인에서는 상대 화면에도 나와요.": "The doors open and you walk out of the light, smash a high ball with your forehand and clench your fist. Your name lights up on the board, and online your opponent sees it too.", "담담한 등장": "Calm Arrival", "문이 열리면 조용히 걸어 나와 멈춰 서서 팔짱을 껴요. 폭죽도 스매시도 없는 가장 기본 입장이에요. 온라인에서는 상대 화면에도 나와요.": "The doors open, you walk out quietly, stop and fold your arms. The plainest entrance of all, with no fireworks and no smash. Online your opponent sees it too.", "한 줄기 조명": "A Single Lamp", "불 꺼진 연습장에 전등 하나가 크게 흔들려요. 그 아래로 걸어 나와 라켓으로 전등을 멈춰 세우는 순간, 벽에 적힌 내 이름이 환해져요. 온라인에서는 상대 화면에도 나와요.": "A lone lamp swings wide through a dark practice hall. You walk in under it and stop it with your racket, and your name on the wall lights up. Online your opponent sees it too.", "선수 통로": "Players' Tunnel", "어두운 통로를 등 뒤에서 따라가다가 환한 경기장으로 한 번에 나가요. 관중 앞에서 라켓을 높이 들고, 내 이름이 큰 화면에 떠요. 온라인에서는 상대 화면에도 나와요.": "The camera follows you down the dark tunnel and out into the bright hall in one shot. You raise your racket to the crowd and your name comes up on the big screen. Online your opponent sees it too.", "빛으로 그린 탁구대": "Table of Light", "어두운 코트로 걸어 들어와 발을 힘껏 굴러요. 바닥에 퍼진 빛이 탁구대를 그려 내고, 그 탁구대가 내 이름과 함께 일어서요. 온라인에서는 상대 화면에도 나와요.": "You walk onto a dark court and stamp hard. The light that spreads draws a table on the floor, and it rises with your name on it. Online your opponent sees it too."});
+Object.assign(I18N.ja.t,{"입장 연출": "入場演出", "경기를 시작할 때": "試合が始まるとき", "상대가 입장 장면을 보고 있어요": "相手が入場シーンを見ています", "빛 속에서 걸어 나오기": "光の中から登場", "문이 열리면 빛을 등지고 걸어 나와, 높이 뜬 공을 포핸드 스매시로 꽂고 주먹을 불끈 쥐어요. 내 이름이 전광판에 켜지고, 온라인에서는 상대 화면에도 나와요.": "扉が開くと光を背に歩み出て、高く弾んだ球をフォアハンドスマッシュで決め、拳を握りしめます。電光掲示板に名前が灯り、オンラインでは相手の画面にも流れます。", "담담한 등장": "静かな登場", "문이 열리면 조용히 걸어 나와 멈춰 서서 팔짱을 껴요. 폭죽도 스매시도 없는 가장 기본 입장이에요. 온라인에서는 상대 화면에도 나와요.": "扉が開くと静かに歩み出て、立ち止まって腕を組みます。花火もスマッシュもない、いちばん基本の入場です。オンラインでは相手の画面にも流れます。", "한 줄기 조명": "一筋の明かり", "불 꺼진 연습장에 전등 하나가 크게 흔들려요. 그 아래로 걸어 나와 라켓으로 전등을 멈춰 세우는 순간, 벽에 적힌 내 이름이 환해져요. 온라인에서는 상대 화면에도 나와요.": "明かりの消えた練習場で、電灯が一つだけ大きく揺れています。その下へ歩み出てラケットで電灯を止めた瞬間、壁に書かれた自分の名前が明るく照らされます。オンラインでは相手の画面にも流れます。", "선수 통로": "選手通路", "어두운 통로를 등 뒤에서 따라가다가 환한 경기장으로 한 번에 나가요. 관중 앞에서 라켓을 높이 들고, 내 이름이 큰 화면에 떠요. 온라인에서는 상대 화면에도 나와요.": "暗い通路を背中から追いかけ、明るい会場へひと続きで抜けます。観客の前でラケットを高く掲げると、大画面に自分の名前が映ります。オンラインでは相手の画面にも流れます。", "빛으로 그린 탁구대": "光で描く卓球台", "어두운 코트로 걸어 들어와 발을 힘껏 굴러요. 바닥에 퍼진 빛이 탁구대를 그려 내고, 그 탁구대가 내 이름과 함께 일어서요. 온라인에서는 상대 화면에도 나와요.": "暗いコートへ歩いて入り、力いっぱい足を踏み鳴らします。床に広がった光が卓球台を描き、自分の名前とともに立ち上がります。オンラインでは相手の画面にも流れます。"});
+Object.assign(I18N.zh.t,{"입장 연출": "入场演出", "경기를 시작할 때": "比赛开始时", "상대가 입장 장면을 보고 있어요": "对手正在观看入场画面", "빛 속에서 걸어 나오기": "从光中走来", "문이 열리면 빛을 등지고 걸어 나와, 높이 뜬 공을 포핸드 스매시로 꽂고 주먹을 불끈 쥐어요. 내 이름이 전광판에 켜지고, 온라인에서는 상대 화면에도 나와요.": "大门打开，背对光芒走出，用正手扣杀打下高高弹起的球，再握紧拳头。你的名字会在电子屏亮起，在线对战时对手也能看到。", "담담한 등장": "从容登场", "문이 열리면 조용히 걸어 나와 멈춰 서서 팔짱을 껴요. 폭죽도 스매시도 없는 가장 기본 입장이에요. 온라인에서는 상대 화면에도 나와요.": "大门打开，安静地走出来，停下脚步，双臂交叉。没有烟花也没有扣杀，是最基本的入场。在线对战时对手也能看到。", "한 줄기 조명": "一束灯光", "불 꺼진 연습장에 전등 하나가 크게 흔들려요. 그 아래로 걸어 나와 라켓으로 전등을 멈춰 세우는 순간, 벽에 적힌 내 이름이 환해져요. 온라인에서는 상대 화면에도 나와요.": "熄灯的训练馆里，一盏吊灯大幅摇晃。你走到灯下，用球拍把灯停住的瞬间，墙上你的名字随之亮起。在线对战时对手也能看到。", "선수 통로": "球员通道", "어두운 통로를 등 뒤에서 따라가다가 환한 경기장으로 한 번에 나가요. 관중 앞에서 라켓을 높이 들고, 내 이름이 큰 화면에 떠요. 온라인에서는 상대 화면에도 나와요.": "镜头从身后跟随你穿过昏暗的通道，一口气走进明亮的赛场。你在观众面前高举球拍，名字出现在大屏幕上。在线对战时对手也能看到。", "빛으로 그린 탁구대": "光绘球台", "어두운 코트로 걸어 들어와 발을 힘껏 굴러요. 바닥에 퍼진 빛이 탁구대를 그려 내고, 그 탁구대가 내 이름과 함께 일어서요. 온라인에서는 상대 화면에도 나와요.": "你走进昏暗的球场，用力跺脚。在地面铺开的光画出一张球台，带着你的名字一起升起。在线对战时对手也能看到。"});
+Object.assign(I18N.zht.t,{"입장 연출": "入場演出", "경기를 시작할 때": "比賽開始時", "상대가 입장 장면을 보고 있어요": "對手正在觀看入場畫面", "빛 속에서 걸어 나오기": "從光中走來", "문이 열리면 빛을 등지고 걸어 나와, 높이 뜬 공을 포핸드 스매시로 꽂고 주먹을 불끈 쥐어요. 내 이름이 전광판에 켜지고, 온라인에서는 상대 화면에도 나와요.": "大門打開，背對光芒走出，用正手扣殺打下高高彈起的球，再握緊拳頭。你的名字會在電子看板亮起，線上對戰時對手也能看到。", "담담한 등장": "從容登場", "문이 열리면 조용히 걸어 나와 멈춰 서서 팔짱을 껴요. 폭죽도 스매시도 없는 가장 기본 입장이에요. 온라인에서는 상대 화면에도 나와요.": "大門打開，安靜地走出來，停下腳步，雙臂交叉。沒有煙火也沒有扣殺，是最基本的入場。線上對戰時對手也能看到。", "한 줄기 조명": "一束燈光", "불 꺼진 연습장에 전등 하나가 크게 흔들려요. 그 아래로 걸어 나와 라켓으로 전등을 멈춰 세우는 순간, 벽에 적힌 내 이름이 환해져요. 온라인에서는 상대 화면에도 나와요.": "熄燈的訓練館裡，一盞吊燈大幅搖晃。你走到燈下，用球拍把燈停住的瞬間，牆上你的名字隨之亮起。線上對戰時對手也能看到。", "선수 통로": "球員通道", "어두운 통로를 등 뒤에서 따라가다가 환한 경기장으로 한 번에 나가요. 관중 앞에서 라켓을 높이 들고, 내 이름이 큰 화면에 떠요. 온라인에서는 상대 화면에도 나와요.": "鏡頭從身後跟隨你穿過昏暗的通道，一口氣走進明亮的賽場。你在觀眾面前高舉球拍，名字出現在大螢幕上。線上對戰時對手也能看到。", "빛으로 그린 탁구대": "光繪球桌", "어두운 코트로 걸어 들어와 발을 힘껏 굴러요. 바닥에 퍼진 빛이 탁구대를 그려 내고, 그 탁구대가 내 이름과 함께 일어서요. 온라인에서는 상대 화면에도 나와요.": "你走進昏暗的球場，用力跺腳。在地面鋪開的光畫出一張球桌，帶著你的名字一起升起。線上對戰時對手也能看到。"});
 ACC_KEY_NAME.ent='입장 연출'; Object.keys(ENT_SHOP).forEach(id=>ACC_LIST.push({key:'ent',id,name:ENT_SHOP[id].name,desc:ENT_SHOP[id].desc,price:ENT_SHOP[id].price,rar:ENT_SHOP[id].rar}));
 const LAST_PICK={ent:'',fin:''};
 function ownedCosIds(kind){ const map=kind==='ent'?ENT_SHOP:FIN_SHOP; return Object.keys(map).filter(id=>accOwn({key:kind,id,price:map[id].price})); }
@@ -21133,7 +21146,7 @@ function tpBoxRoll(k,count){
     picks.push({k,id:chosen.id,x:chosen,rar:actualRar,isNew,have,scrap,foil});
   }
   walSave();
-  if(paid>0) try{ wsOp('buy',{p_item:'tpbox:'+k,p_n:n,p_price:paid}); }catch(e){}
+  if(paid>0) try{ wsOp('spend',{p_reason:'tpbox:'+k+' x'+n,p_amt:paid}); }catch(e){}   // a box is not in the server's price list (a 'buy' is refused and the Ping comes back), so it is paid like a tour retry
   try{ updPing&&updPing(); }catch(e){}
   pingUI();
   return {k,n,usedFree,paid,picks};
@@ -22312,6 +22325,18 @@ rkDlg.addEventListener('click',e=>{ const b=e.target.closest('[data-tp]'); if(!b
 .tpbx-pfoil{color:#ffd25c;font-style:normal}
 .tpbx-pcnt.scr{color:#ffd25c}
 .tpbx-hero.foil .tpbx-hcard,.tpbx-pack.foil .tpbx-pback{box-shadow:0 28px 64px rgba(0,0,0,.7),0 0 58px rgba(232,121,249,.5),inset 0 0 26px rgba(255,210,92,.2)}
+/* phones: nothing wider than the screen upright, and sideways the card lies flat so the buttons never cover the name */
+.tpbx{grid-template-columns:minmax(0,1fr)}
+.tpbx-title{min-width:0}.tpbx-topr{flex:none}
+@media(max-width:560px){.tpbx{padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px))}.tpbx-acts{gap:8px}.tpbx-btn{padding:0 16px;font-size:13.5px}
+  .tpbx-hcard{box-sizing:border-box;width:min(380px,calc(100vw - 28px))}
+  .tpbx-packstage{width:100%;gap:12px}.tpbx-packs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tpbx-pack{height:clamp(150px,calc((100vh - 250px)/2),232px)}
+  .tpbx-pback{padding:10px 7px 8px}.tpbx-pvis{width:100%;height:66px}.tpbx-pvis.ball img{max-height:62px;max-width:62px}.tpbx-pnm{font-size:12.5px}}
+@media(max-height:480px){.tpbx{padding:10px calc(20px + env(safe-area-inset-right,0px)) 10px calc(20px + env(safe-area-inset-left,0px))}
+  .tpbx-hcard{width:min(520px,88vw);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;align-items:center;justify-items:start;text-align:left;gap:4px 20px;padding:14px 22px}
+  .tpbx-hvis{grid-column:1;grid-row:1/5;width:190px;height:150px}.tpbx-hrar{grid-column:2;grid-row:1;align-self:end}.tpbx-hname{grid-column:2;grid-row:2;justify-content:flex-start;font-size:22px}.tpbx-hsub{grid-column:2;grid-row:3}
+  .tpbx-packstage{width:100%;gap:6px}.tpbx-hint{margin:0}.tpbx-packs{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.tpbx-pack{height:clamp(150px,calc(100vh - 172px),256px)}
+  .tpbx-pback{padding:9px 10px}.tpbx-pvis{width:100%;height:66px}.tpbx-pvis.ball img{max-height:62px;max-width:62px}.tpbx-pwrap{height:30px}}
 .item.ballitem.foil b{color:#ffe29d}
 .item.ballitem.foil img{box-shadow:0 0 0 1.5px rgba(240,171,252,.72),0 0 12px rgba(232,121,249,.4);border-radius:50%}
 `; document.head.appendChild(st); }
