@@ -65,9 +65,9 @@ test('one Mystery Box tab holds the challenge and both boxes, and the reel shows
     W.bal = 5000; W.lim = null; W.limOwn = []; W.ballOwn = []; LIM.tg = 'tf'; LIM.out = null; openShop(); const tabs = CS_CATS.map(c => c[0]), sfx = tpBoxSfx, heard = []; tpBoxSfx = k => heard.push(k);
     document.querySelector('[data-cat=box]').click(); const views = [...document.querySelectorAll('[data-boxview]')].map(b => b.dataset.boxview), first = CS.cat;
     __luck(.01, () => limPress(true)); const during = { saved: JSON.parse(localStorage.getItem('tt3d-ping')).lim.n, busy: LIM.busy }; limPress(true); const twice = W.lim.n; $('tpbxSkip').click(); const after = !!document.querySelector('[data-bx=limstop]');
-    __luck(.99, () => limPress(true)); await new Promise(z => setTimeout(z, 120)); const no = document.querySelector('.tpbx-rcard.win')?.classList.contains('limno'); tpBoxStageClose(); const end = [LIM.busy, W.lim]; tpBoxSfx = sfx;
+    __luck(.99, () => limPress(true)); await new Promise(z => setTimeout(z, 700)); const no = document.querySelector('.tpbx-rcard.win')?.classList.contains('limno'); tpBoxStageClose(); const end = [LIM.busy, W.lim]; tpBoxSfx = sfx;
     CS.cat = 'trail'; csRender(); const colors = document.querySelectorAll('[data-limcolor]').length; document.querySelector('[data-limcolor="trail:v-bolt-blue"]').click(); document.querySelector('[data-golim]').click(); const go = [CS.cat, LIM.tg]; closeShop(false);
-    return { gone: ['lim', 'ball', 'tape'].some(k => tabs.includes(k)), views, first, during, twice, after, no, end, colors, go, spin: heard.includes('spin') };
+    return { gone: ['lim', 'ball', 'tape'].some(k => tabs.includes(k)), views, first, during, twice, after, no, end, colors, go, ticks: heard.includes('tick'), known: heard.every(k => k === 'thump' || k === 'tick' || k === 'burst' || BXS.at[k]) };
   });
-  assert.deepEqual(r, { gone: false, views: ['lim', 'ball', 'tape'], first: 'lim', during: { saved: 1, busy: true }, twice: 1, after: true, no: true, end: [false, null], colors: 10, go: ['lim', 'tb'], spin: true });
+  assert.deepEqual(r, { gone: false, views: ['lim', 'ball', 'tape'], first: 'lim', during: { saved: 1, busy: true }, twice: 1, after: true, no: true, end: [false, null], colors: 10, go: ['lim', 'tb'], ticks: true, known: true });
 });
