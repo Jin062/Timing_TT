@@ -104,10 +104,14 @@ def stack(*xs):
     return y
 def cap(x, peak=.97): m = np.abs(x).max(); return x if m <= peak else np.tanh(x / peak) / np.tanh(m / peak) * peak
 C['open'] = clip(2.02, 3.0); C['lid'] = clip(2.44, 3.0)
-C['common'] = clip(8.22, 10, 3, .9, .6); C['rare'] = clip(8.22, 10, 1.5, 1.5, .78); C['epic'] = clip(8.22, 10, 0, 2.4, .92)
-C['leg'] = clip(8.22, 10)                   # as it was made
-C['sec'] = cap(stack(clip(8.22, 10, 0, None, 1.), clip(8.22, 10, -5, None, .8)))
-C['miss'] = cap(stack(clip(2.44, 3.0, -4, None, 4.), clip(8.22, 10, -3, .45, .55)))
+def loud(x, peak, mid=.5):                  # nearly all of it is under 150 Hz: drive it, and add its overtones so small speakers play it too
+    x = x / np.abs(x).max(); body = np.tanh(2.6 * x) / np.tanh(2.6); d = 5 * x + .6 * np.abs(x)
+    over = np.stack([band(np.tanh(c) - np.tanh(.35 * c), 220, 2600) for c in d]); over *= mid / np.abs(over).max()
+    y = body + over; e = min(int(.1 * SR), y.shape[1] // 4); y[:, :88] *= np.linspace(0, 1, 88); y[:, -e:] *= np.linspace(1, 0, e); return y / np.abs(y).max() * peak
+C['common'] = loud(clip(8.22, 10, 3, .9), .62); C['rare'] = loud(clip(8.22, 10, 1.5, 1.5), .74); C['epic'] = loud(clip(8.22, 10, 0, 2.4), .85)
+C['leg'] = loud(clip(8.22, 10), .95, .6)
+C['sec'] = loud(stack(clip(8.22, 10), clip(8.22, 10, -5, None, .8)), .98, .75)
+C['miss'] = loud(stack(clip(2.44, 3.0, -4, None, 4.), clip(8.22, 10, -3, .45, .55)), .7, .3)
 
 gap, at, t = .12, {}, .5
 mark = np.zeros((2, int(.5 * SR))); mark[:, int(.2 * SR):int(.2 * SR) + 40] = .95

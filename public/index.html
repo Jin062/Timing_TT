@@ -21544,7 +21544,7 @@ const TPBX_RANK={common:0,rare:1,epic:2,leg:3};
 // where the decoder really put it, so the ticks stay in step. at: [start after the marker, length] in seconds
 const BXS={buf:null,loading:false,zero:0,last:-1,at:{tick0:[0.3,0.36],tick1:[0.78,0.36],tick2:[1.26,0.36],tick3:[1.74,0.36],tick4:[2.22,0.36],tick5:[2.7,0.36],tick6:[3.18,0.36],tick7:[3.66,0.36],open:[4.14,0.98],lid:[5.24,0.56],common:[5.92,1.05],rare:[7.09,1.632],epic:[8.8422,1.78],leg:[10.7422,1.78],sec:[12.6422,2.376],miss:[15.1383,0.706]}};
 function bxsLoad(){ if(BXS.buf||BXS.loading||typeof ac==='undefined'||!ac) return; BXS.loading=true;
-  fetch('audio/box.mp3?v=3').then(r=>{ if(!r.ok) throw new Error('box '+r.status); return r.arrayBuffer(); }).then(b=>new Promise((ok,no)=>{ const q=ac.decodeAudioData(b,ok,no); if(q&&q.catch) q.catch(no); }))
+  fetch('audio/box.mp3?v=4').then(r=>{ if(!r.ok) throw new Error('box '+r.status); return r.arrayBuffer(); }).then(b=>new Promise((ok,no)=>{ const q=ac.decodeAudioData(b,ok,no); if(q&&q.catch) q.catch(no); }))
     .then(b=>{ const d=b.getChannelData(0), n=Math.min(d.length,b.sampleRate*.45); let i=0; while(i<n&&Math.abs(d[i])<.4) i++; BXS.zero=(i<n?i/b.sampleRate:.2)-.002; BXS.buf=b; }).catch(()=>{ BXS.loading=false; }); }
 function bxsPlay(name,vol,rate){ const c=BXS.at[name], src=ac.createBufferSource(), g=ac.createGain(); src.buffer=BXS.buf; src.playbackRate.value=rate||1; g.gain.value=vol; src.connect(g); g.connect((typeof AU!=='undefined'&&AU&&(AU.master||AU.bus))||ac.destination); src.start(ac.currentTime+.002,Math.max(0,BXS.zero+c[0]),c[1]); }
 function tpBoxSfx(kind,arg){
