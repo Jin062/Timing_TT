@@ -35,7 +35,8 @@ export async function start(root = ROOT) {
     } catch { missing.push(name); r.writeHead(404).end(); }
   });
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-  const browser = await playwright().chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  // nothing outside this machine can be reached: a test must never join a room or write a record on the real game server
+  const browser = await playwright().chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const url = `http://127.0.0.1:${server.address().port}/index.html`;
   return { browser, url, missing, close: async () => { await browser.close(); server.closeAllConnections(); server.close(); } };
 }

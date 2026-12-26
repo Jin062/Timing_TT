@@ -18,7 +18,7 @@ Release: replace `public/` with the contents of `timing-tabletennis-<ver>.zip`, 
 
 ## Tests
 
-`npm test` plays the real `public/index.html` in a headless browser (about five minutes; the deploy workflow runs it in four parts): match rules, self-played points, every mode and venue, the weight of low quality, crowd sound, gamepad, vibration and colour-blind colours, an online match that is cut, reloaded and left, and the split copy that goes live. It needs Playwright with Chromium (`npm i --no-save playwright`, or a global install). `tests/tactics.test.mjs` is older and checks a copy of formulas that are no longer in the game.
+`npm test` plays the real `public/index.html` in a headless browser (about five minutes; the deploy workflow runs it in six parts): match rules, self-played points, every mode and venue, the weight of low quality, crowd sound, gamepad, vibration and colour-blind colours, an online match that is cut, reloaded and left, and the split copy that goes live. It needs Playwright with Chromium (`npm i --no-save playwright`, or a global install). `tests/tactics.test.mjs` is older and checks a copy of formulas that are no longer in the game.
 
 ## Preview copy
 
