@@ -9,11 +9,14 @@ after(async () => { await app?.close(); });
 
 test('the star heats up in a rally, bursts on its owner\'s point and leaves an ordinary ball alone', async () => {
   const r = await g.run(() => {
-    W.ballOwn = ['lx-nova']; GEAR[0].ball = 'lx-nova'; __begin({ mode: 'cpu', lv: 1 }); GEAR[1].ball = 'orange'; setupServe(); /* the computer's ball is drawn at random, and some have a skin of their own */ const first = ball.material.__sec || null, server = G.server; let hot = 0, bursts = 0, bad = 0, plain = 0;
-    for (let i = 0; i < 400 && (hot < .5 || !bursts); i++) { bad += __play(.25, () => SECX.boom.visible); hot = Math.max(hot, SECX.H.value); if (SECX.boom.visible) { bursts++; if (ball.material.__sec !== 'nova') bad++; bad += __play(1.3); } if (!ball.material.__sec) plain++; }
-    return { ok: hot >= .5 && bursts > 0 && plain > 0, first: server === 0 ? first === 'nova' : first === null, bad };
+    W.ballOwn = ['lx-nova']; GEAR[0].ball = 'lx-nova'; __begin({ mode: 'cpu', lv: 1 }); GEAR[1].ball = 'orange'; setupServe(); /* the computer's ball is drawn at random, and some have a skin of their own */ const first = ball.material.__sec || null, server = G.server; let hot = 0, bad = 0, plain = 0;
+    for (let i = 0; i < 800 && (hot < .5 || !plain); i++) { bad += __play(.25); hot = Math.max(hot, SECX.H.value); if (!ball.material.__sec) plain++; }
+    // the point is given out by hand: who wins one in self-play is luck
+    const point = (server, w) => { SECX.boom.visible = false; G.score = [0, 0]; G.firstServer = server; setupServe(); const skin = ball.material.__sec || null; G.pendingPoint = w; awardPoint(); const on = SECX.boom.visible; bad += __play(.3); return [skin, on]; };
+    const own = point(0, 0), lost = point(0, 1), other = point(1, 0);
+    return { ok: hot >= .5 && plain > 0, own, lost, other, first: server === 0 ? first === 'nova' : first === null, bad };
   });
-  assert.deepEqual(r, { ok: true, first: true, bad: 0 }); assert.deepEqual(g.errors, []);
+  assert.deepEqual(r, { ok: true, own: ['nova', true], lost: ['nova', false], other: [null, false], first: true, bad: 0 }); assert.deepEqual(g.errors, []);
 });
 
 test('the ring of a ball lies on the line of the ball, in the shop and in flight', async () => {

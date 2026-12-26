@@ -25763,7 +25763,7 @@ function achItems(id){ const L=[];
   return L; }
 const AFX={on:false};
 function achRevealMaybe(){ const q=(REC.pend||[]).filter(id=>ACH_BY[id]); if(!q.length||AFX.on) return;
-  if($('home').hidden||UNL.on||SK.on||!$('recs').hidden||!$('welcome').hidden||!$('gear').hidden||document.body.classList.contains('mtour')){ clearTimeout(AFX.t); AFX.t=setTimeout(achRevealMaybe,900); return; }
+  if($('home').hidden||UNL.on||SK.on||!$('recs').hidden||!$('welcome').hidden||!$('gear').hidden||!$('saveAsk').hidden||document.body.classList.contains('mtour')){ clearTimeout(AFX.t); AFX.t=setTimeout(achRevealMaybe,900); return; }
   AFX.on=true; AFX.n=q.length; AFX.i=0; achRevealShow(); }
 function achRevealShow(){ const id=(REC.pend||[])[0], a=ACH_BY[id]; if(!a){ achRevealEnd(); return; }
   const E=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
