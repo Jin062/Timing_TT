@@ -1128,3 +1128,12 @@ article[style*="fb923c"] .ch-head{background:#cf5a14} article[style*="38bdf8"] .
 }
 @media (min-width:1360px) and (min-height:780px) and (max-height:1000px){ #home .hpanel[data-scr="tour"] .hscreen>:not(.hhead){zoom:1.05} }
 @media (min-aspect-ratio:1/1){ #home .hpanel[data-scr="ranked"]{background:linear-gradient(90deg,#070b22 0%,rgba(7,11,34,.985) 68%,rgba(7,11,34,.7) 84%,rgba(7,11,34,0) 100%)} }
+/* round 8 */
+#home .hscreen[data-screen="ranked"]:not([hidden])::after{content:""; margin-bottom:auto}
+#home .hscreen[data-screen="ranked"] #rkSeason{align-self:auto; margin:0 0 0 auto} #home .hscreen[data-screen="ranked"] #rankOpen{margin-left:8px}
+#home .hscreen[data-screen="ranked"] .pcard .pcinfo{min-width:0}
+@media (max-aspect-ratio:1/1){ #home:has(>.hpanel:not([data-scr="main"])){background:linear-gradient(180deg,rgba(7,11,34,.93) 0,rgba(7,11,34,.8) 52px,rgba(7,11,34,0) 128px)}
+  #home .hpanel[data-scr="tour"]:has(.ws-run){background:linear-gradient(180deg,rgba(7,11,34,.5) 0,rgba(7,11,34,0) 10%,rgba(7,11,34,0) 27%,rgba(7,11,34,.92) 36%,rgba(7,11,34,.97) 46%)} }
+@media (min-aspect-ratio:1/1) and (min-height:620px){ #home .hscreen[data-screen="friend"]:not([hidden])>.hhead+*{margin-top:7vh} }
+#home .hscreen[data-screen="ranked"] .pcard{display:flex; align-items:center; flex-wrap:nowrap; gap:12px} #home .hscreen[data-screen="ranked"] .pcard .pcinfo{flex:1 1 auto} #home .hscreen[data-screen="ranked"] .pcard .chip{flex:none; margin-left:0; width:auto; padding-left:14px; padding-right:14px}
+@media (max-width:560px){ #home .hscreen[data-screen="ranked"] .pcard{gap:8px} #home .hscreen[data-screen="ranked"] .pcard .chip{padding-left:10px; padding-right:10px} }
