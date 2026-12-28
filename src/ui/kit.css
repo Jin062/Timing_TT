@@ -868,3 +868,11 @@ article[style*="fb923c"] .ch-head{background:#cf5a14} article[style*="38bdf8"] .
   .tw-dlg-in{padding:12px 14px} .tw-dlg-in>.ch-face{width:60px; height:58px} .tw-dlg-in h3{font-size:22px} .tw-dlg-boss{padding:5px 12px; margin:0 0 8px; font-size:14px} .tw-pick{min-height:0} .tw-dlg-ctx{margin:0 0 8px} .tw-dlg-sub{margin:0 0 4px} .tw-pick small{font-size:14px} .tw-pick .tw-pick-top{padding:5px 10px; margin:0 0 6px} .tw-pick>b{font-size:19px} .tw-dlg-foot{margin-top:10px}
   .tw-run{padding-right:16px; min-height:0} .tw-run>.ch-face{width:96px; height:92px; bottom:auto; top:0; right:4px} .tw-run-head{padding-right:92px} .tw-actions{margin-right:0; padding-right:0}
 }
+/* ---- menu tour bubble ---- */
+#mtour .mthole{box-shadow:0 0 0 4px var(--kG),0 0 0 200vmax rgba(6,10,34,.74)}
+#mtour .mtbub{width:360px; background:var(--kP); background-image:none; border:3px solid var(--kE); border-radius:18px; box-shadow:0 0 0 2px rgba(255,255,255,.12) inset,0 6px 0 var(--kE); color:#fff}
+#mtour .mtarr{background:var(--kP); border-radius:4px} #mtour .mttitle{font-size:26px; color:#fff; -webkit-text-stroke:5px var(--kE); paint-order:stroke fill} #mtour .mtbody{font-size:15.5px; line-height:1.55; color:#e3eaff}
+#mtour .mtstep{color:var(--kS); font-size:13px} #mtour .mtdots i{background:var(--kW)} #mtour .mtdots i.done{background:#6f83c9} #mtour .mtdots i.on{background:var(--kG); box-shadow:none}
+#mtour .mtskip{color:var(--kS); min-height:44px; font-size:15px} #mtour .mtprev,#mtour .mtnext{min-height:48px; border:3px solid var(--kE); border-radius:14px; box-shadow:0 4px 0 var(--kE); font-family:var(--hd); font-weight:400; font-size:18px} #mtour .mtprev{background:var(--kP2); color:#fff} #mtour .mtnext{background:var(--kO); background-image:none; color:#fff; -webkit-text-stroke:4px var(--kE); paint-order:stroke fill; min-width:104px}
+#mtour .mtbody .sthelp,#mtour .sthelp li span{color:#e3eaff} #mtour .sthelp li{background:var(--kW)} #mtour .sthelp li.s-sp,#mtour .sthelp .s-sp b{color:#ffa94d} #mtour .sthelp li.s-rt,#mtour .sthelp .s-rt b{color:#c4a1ff} #mtour .sthelp li.s-ct,#mtour .sthelp .s-ct b{color:#5fe0b0}
+#mtour .sthelp .sttrade{background:rgba(255,210,63,.16); color:var(--kG)} #mtour .sthelp .stnote{color:var(--kS); font-size:13px} #mtour .sthelp .stleg .lgb{background:#e9edf5}
