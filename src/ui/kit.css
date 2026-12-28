@@ -816,7 +816,7 @@ article[style*="fb923c"] .ch-head{background:#cf5a14} article[style*="38bdf8"] .
 /* ---- online result ---- */
 .vsd{background:var(--kP); background-image:none; border:3px solid var(--kE); border-radius:20px; box-shadow:0 0 0 2px rgba(255,255,255,.10) inset,0 6px 0 var(--kE)} .vsd h2{font-size:40px; -webkit-text-stroke:6px var(--kE); paint-order:stroke fill} .vsd h2.win{color:var(--kG)} .vsd h2.lose{color:#c3d0f5}
 #vsTable{background:var(--kW); border:2px solid var(--kE); border-radius:14px; padding:2px 12px} .vsrow{border-bottom:1px solid rgba(255,255,255,.09)} .vsrow:last-child{border:0} .vsrow span{font-size:15px; color:var(--kS)} .vsrow b{font-size:20px}
-.tw-lives,.tw-ctx-h{display:inline-flex; gap:4px} .tw-lives svg,.tw-ctx-h svg{width:26px; height:26px; fill:#ff5a5f; stroke:var(--kE); stroke-width:1.6; display:block} .tw-lives .off svg,.tw-ctx-h .off svg{fill:#1a2766}
+.tw-lives,.tw-ctx-h{display:inline-flex; gap:4px} .tw-lives svg,.tw-ctx-h svg{width:26px; height:26px; fill:#ff5a5f; stroke:var(--kE); stroke-width:1.6; display:block} .tw-lives .off svg,.tw-ctx-h .off svg{fill:rgba(26,39,102,.6); stroke:#8fa2e0}
 .pfph{overflow:hidden; border-radius:50%} .pfph img{width:170%; height:170%; max-width:none; object-fit:cover; object-position:50% 0; margin-top:52%}
 #pcAvatar{object-fit:cover; object-position:50% 0; background:var(--kB); border-radius:50%} #pcAvatar.face{object-view-box:inset(9% 20% 30% 22%)}
 /* ---- phones held sideways: windows fit the height ---- */
@@ -1079,6 +1079,11 @@ article[style*="fb923c"] .ch-head{background:#cf5a14} article[style*="38bdf8"] .
 /* the tower: one main button, three equal ones under it, the record inside the page */
 @media (min-aspect-ratio:1/1) and (min-height:481px){ .ws-tower .ws-a{max-width:470px; width:100%} .ws-tower .ws-a .ws-go{flex:1 1 100%} .ws-tower .ws-a .opt{flex:1 1 0; min-width:0} .ws-tower .ws-a .ws-go:nth-last-child(2){flex:1 1 60%} .ws-tower .ws-a .ws-go+.opt:last-child{flex:0 0 auto}
   #home .hscreen[data-screen="tower"] .ws-tower{min-height:calc(100vh/(var(--z)*var(--z2)) - 112px)} .ws-tower .twt{height:calc(100vh/(var(--z)*var(--z2)) - 112px)}
-  #home{--lv:clamp(150px,calc((100vh/(var(--z)*var(--z2)) - 346px)/2),206px)} #home .hscreen[data-screen="cpu"] .lvcard{min-height:var(--lv)} #home .hscreen[data-screen="cpu"] .lvcard .lvface{height:calc(var(--lv) - 6px)}
+  #home{--lv:clamp(140px,calc((100vh/(var(--z)*var(--z2)) - 396px)/2),206px)} #home .hscreen[data-screen="cpu"] .lvcard{min-height:var(--lv)} #home .hscreen[data-screen="cpu"] .lvcard .lvface{height:calc(var(--lv) - 6px)}
  
   #home .hscreen[data-screen="story"] #storyList{padding-bottom:44px} }
+@media (max-aspect-ratio:1/1){ #home:has(>.hpanel:not([data-scr="main"])){background:linear-gradient(180deg,rgba(7,11,34,.72) 0,rgba(7,11,34,0) 112px)} }
+.prspd>span,.onopt>span{color:#94a8e4; font-size:14px}
+#home .hscreen[data-screen="cpu"] .prspd>span{flex:1 0 100%; padding:5px 10px 2px; text-align:left; justify-content:flex-start; box-sizing:border-box} #home .hscreen[data-screen="cpu"] #cpuStyle>span{grid-column:1/-1; padding:5px 10px 2px; justify-content:flex-start; text-align:left}
+#home .hscreen[data-screen="story"] #storyList .srtop{overflow:visible} #home .hscreen[data-screen="story"] #storyList .srtop::after{content:""; position:absolute; left:0; right:0; top:100%; height:34px; background:linear-gradient(180deg,#0a1033,rgba(10,16,51,0)); pointer-events:none}
+@media (max-width:560px){ .ch-tabs .ch-tab-n{display:none} .ch-tabs .ch-tab{flex:1 1 auto; padding:6px 7px; font-size:13.5px} }
