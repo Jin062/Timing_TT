@@ -431,5 +431,13 @@ body .tutsay.me b{background:var(--kD2); color:#fff}
 .wkcard .kw,.recach .axt .kw{display:inline}
 
 /* the language row holds five names: give them the whole width */
-#settings .setrow:has([data-set="lang"]){flex-direction:column; align-items:stretch; gap:8px}
+#settings .setrow:has([data-set="lang"]){display:flex; flex-direction:column; align-items:stretch; gap:8px}
 @media (max-width:700px){ .limban small{font-size:12.5px; line-height:1.35} .limban{padding-top:12px; padding-bottom:12px; overflow:visible; min-height:128px} }
+/* no keyboard names on touch screens */
+@media (pointer:coarse){ .svq-pfire span,.svq-fire span,.svc-fire span{display:none} }
+/* English names on buttons start with a capital */
+body:lang(en) :is(.lvcard b,.seg button,.segrow button,.pq-row button,#cpuStyle>span,#cpuTg>span){text-transform:capitalize}
+/* a low window: the key hint gives way to the buttons */
+@media (max-height:780px){ #menu.isover #czEsc{display:none} }
+.lvcard b.kw{text-transform:none}
+#settings .setrow .segwrap[data-set="lang"]{max-width:none}
