@@ -1015,7 +1015,7 @@ article[style*="fb923c"] .ch-head{background:#cf5a14} article[style*="38bdf8"] .
 /* the head line already says how many stars */
 #home .hscreen[data-screen="story"] #storyList .srsb-v{display:none}
 @media (max-aspect-ratio:1/1){
-  #home .hpanel[data-scr="tour"]:has(.ws-run){background:linear-gradient(180deg,rgba(7,11,34,.5) 0,rgba(7,11,34,0) 10%,rgba(7,11,34,0) 20%,rgba(7,11,34,.82) 34%,rgba(7,11,34,.93) 46%)}
+  #home .hpanel[data-scr="tour"]:has(.ws-run){background:linear-gradient(180deg,rgba(7,11,34,.5) 0,rgba(7,11,34,0) 10%,rgba(7,11,34,0) 17%,rgba(7,11,34,.88) 31%,rgba(7,11,34,.96) 44%)}
 }
 #home .hscreen[data-screen="cpu"] .lvcard b{white-space:nowrap}
 .ws-f dt::first-letter{text-transform:uppercase}
@@ -1087,3 +1087,11 @@ article[style*="fb923c"] .ch-head{background:#cf5a14} article[style*="38bdf8"] .
 #home .hscreen[data-screen="cpu"] .prspd>span{flex:1 0 100%; padding:5px 10px 2px; text-align:left; justify-content:flex-start; box-sizing:border-box} #home .hscreen[data-screen="cpu"] #cpuStyle>span{grid-column:1/-1; padding:5px 10px 2px; justify-content:flex-start; text-align:left}
 #home .hscreen[data-screen="story"] #storyList .srtop{overflow:visible} #home .hscreen[data-screen="story"] #storyList .srtop::after{content:""; position:absolute; left:0; right:0; top:100%; height:34px; background:linear-gradient(180deg,#0a1033,rgba(10,16,51,0)); pointer-events:none}
 @media (max-width:560px){ .ch-tabs .ch-tab-n{display:none} .ch-tabs .ch-tab{flex:1 1 auto; padding:6px 7px; font-size:13.5px} }
+#home .prcard small b,#home .prcard small .kw{font-family:var(--ui); font-weight:800; font-size:inherit; color:#fff} #home .prcard small{text-wrap:pretty}
+@media (min-width:1000px) and (min-height:620px){ #home .prlist{grid-template-columns:repeat(2,minmax(0,1fr))} #home .prcard{min-height:0; padding:13px 18px 12px} }
+.ws-run .tbr{padding-left:4px; padding-right:4px} .ws-run .tcol h4 em{background:#fff; color:var(--kE); white-space:nowrap}
+@media (max-width:560px){ .ws-run .tcol h4{height:40px; flex-direction:row; align-items:center; justify-content:flex-start; padding:0; gap:6px} .ws-run .tcol h4 em{font-size:11.5px; padding:1px 5px; margin:0; display:inline} }
+.ch-tabs .ch-tab{justify-content:center; text-align:center}
+.ws-rk .mdtiers{max-width:560px; gap:5px} .ws-rk .mdtiers .tierb{font-size:12.5px; padding:4px 8px} #rkNote{max-width:34em; text-wrap:pretty}
+.ch-rw{white-space:nowrap}
+@media (max-width:560px){ .ch-daily-info p .ch-dot{display:none} .ch-daily-info p .ch-rw{display:block} }
