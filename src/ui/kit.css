@@ -1144,3 +1144,13 @@ article[style*="fb923c"] .ch-head{background:#cf5a14} article[style*="38bdf8"] .
   #home .hscreen[data-screen="story"] #storyList .srtop{background:#070b22; box-shadow:none} #home .hscreen[data-screen="story"] #storyList .srtop::after{background:linear-gradient(180deg,#070b22,rgba(7,11,34,0))}
 }
 .ws-foe .tw-lives{background:#0b1136; border:0} .ws-foe .tw-lives .off{opacity:1} .ws-foe .tw-lives .off svg{fill:#22317a; stroke:#8fa4ee; stroke-width:1.8}
+
+/* round 11: nothing of the hall shows through behind words; the story rail has no hard right edge */
+@media (min-aspect-ratio:1/1){
+  #home .hpanel[data-scr="ranked"]{background:linear-gradient(90deg,#070b22 0%,#070b22 76%,rgba(7,11,34,.72) 88%,rgba(7,11,34,0) 100%)}
+  #home .hscreen[data-screen="story"] #storyList .srtop{background:linear-gradient(90deg,#070b22 90%,rgba(7,11,34,0))}
+  #home .hscreen[data-screen="story"] #storyList .srtop::after{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent); mask-image:linear-gradient(90deg,#000 88%,transparent)}
+}
+@media (max-aspect-ratio:1/1){
+  #home .hpanel[data-scr="ranked"]{background:linear-gradient(180deg,rgba(7,11,34,.72) 0,rgba(7,11,34,0) 14%,rgba(7,11,34,0) 32%,rgba(7,11,34,.9) 41%,#070b22 48%)}
+}

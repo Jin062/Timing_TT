@@ -10786,6 +10786,7 @@ class Athlete{
       if(S.q>0&&!S.serve&&S.kind!=='smash'&&S.kind!=='chop') fol.lerp(handAtHit,.42*S.q);   // fast close-table counter: compact finish without erasing the swing
       if(S.jam>0&&!S.serve&&S.kind!=='smash') fol.lerp(handAtHit,.34*S.jam);   // body-jammed elbow-tuck: hurried compact finish
       if(!S.serve&&S.kind==='drive'&&S.stroke==='bh'&&this.shR) fol.y=Math.min(fol.y,this.shR.y+.08+.14*sBsK);   // (patch_bhmo) shoulder-high finish vs topspin, higher upward loop vs backspin
+      if(S.show&&S.kind==='drive'&&S.stroke==='fh') fol.copy(this.local(S.show[0],this.h+S.show[1],S.show[2]));   // on the menu stage: ends beside the forehead, in front, the face and the racket both in view
       if(!S.serve&&S.kind==='drive') tf=clamp(fol.distanceTo(handAtHit)/3.2,.25,.34);
       if(!S.serve&&S.tz==='rise'&&S.kind==='drive') tf=.18; if(!S.serve&&S.tz==='heavy'&&S.kind==='drive') tf=.38;
       if(S.q>0&&!S.serve) tf=Math.max(.14,tf*(1-.35*S.q));
@@ -11525,9 +11526,9 @@ class Athlete{
           pTg.y=Math.min(pTg.y,Math.min(sh[1].y,mid.y)-.16); poleR.lerp(pTg,w); } } }
     { const S=this.swing, P=this.prep, fhD=!this.serve&&!this.vpose&&!window.__NOARC&&((S&&!S.serve&&S.stroke==='fh'&&/^(drive|hookIn|hookOut)$/.test(S.kind))||(!S&&P&&P.stroke==='fh'&&!P.high&&!P.short&&!P.chopper&&!P.cb&&!(P.cutK>.5)));
       if(fhD){ const ts=S?t-S.t0:-1, tc=S?(S.tc||CONTACT_LAG):0, g=this.hand.clone(), fp=this.fhPower(S,P);   // (patch_fharc) Power (~130->78 deg) vs Control (~118->74 deg) forearm snap
-        if(S&&ts>tc){ const k=smooth(clamp((ts-tc)/.19,0,1)), F=sh[1].clone().addScaledVector(rT,-.16-.13*fp).addScaledVector(fT,.30-.06*fp).addScaledVector(UP,.08+.05*fp); g.lerp(F,(.82+.1*fp)*k*(1-.42*(S.q||0))); }
+        if(S&&ts>tc&&!S.show){ const k=smooth(clamp((ts-tc)/.19,0,1)), F=sh[1].clone().addScaledVector(rT,-.16-.13*fp).addScaledVector(fT,.30-.06*fp).addScaledVector(UP,.08+.05*fp); g.lerp(F,(.82+.1*fp)*k*(1-.42*(S.q||0))); }
         const d=g.clone().sub(sh[1]), dl=d.length(), kSnap=S&&ts>tc?smooth(clamp((ts-tc)/.18,0,1)):0;
-        const rPrep=.482+.04*fp, rFin=.345+.025*fp, rmin=rPrep+(rFin-rPrep)*kSnap;   // elbow opens ~130 deg (power) / ~118 deg (control) in backswing, snapping sharply to ~75-80 deg at finish
+        const rPrep=.482+.04*fp, rFin=S&&S.show?.44:.345+.025*fp, rmin=rPrep+(rFin-rPrep)*kSnap;   // elbow opens ~130 deg (power) / ~118 deg (control) in backswing, snapping sharply to ~75-80 deg at finish
         if(dl<rmin&&dl>1e-4){ const df=d.dot(fT); if(df<.05) d.addScaledVector(fT,.05-df); g.copy(sh[1]).addScaledVector(d.normalize(),dl+(rmin-dl)*smooth(clamp((rmin-dl)/.12,0,1))); }
         { const o=g.sub(this.hand), key=S||this.prep; if(!this._arcO||this._arcS!==key){ this._arcO=this._arcO&&S&&this._arcS===this.prep?this._arcO:V(); this._arcS=key; }   /* (patch_arcease) prep and swing alike: eased, never a jump */
           const dd=o.sub(this._arcO).multiplyScalar(Math.min(1,dt*(S?36:24))); if(dd.length()>.06) dd.setLength(.06); this._arcO.add(dd); this.hand.add(this._arcO); } }   // the swing sets the hand afresh each frame: the change is eased, never a jump
@@ -19808,7 +19809,7 @@ function ambPlay(P,t){
       if(!P.toss.swung&&k>=TOSS_HIT-stc/TOSS_T){ P.toss.swung=true; a.startSwing(a.serve.style||(a.serve.kind==='drive'?'drive':'cut'),'fh',at(TOSS_HIT),t,stc,true); }
       if(k>=TOSS_HIT) ambServeHit(P,t,at(TOSS_HIT)); }
     if(P.state==='rally'){
-      if(P.sw&&t>=P.swingAt){ const w=P.sw; P.sw=null; P.A[w.who].startSwing(w.kind,w.stroke,w.c,t,Math.max(CONTACT_LAG,w.at-t),true); if(P.pow) P.A[w.who].swing.power=P.pow; }
+      if(P.sw&&t>=P.swingAt){ const w=P.sw; P.sw=null; P.A[w.who].startSwing(w.kind,w.stroke,w.c,t,Math.max(CONTACT_LAG,w.at-t),true); if(P.pow) P.A[w.who].swing.power=P.pow; if(P.show) P.A[w.who].swing.show=P.show; }
       if(t>=P.nextAt) ambStart(P,t); }
     const f=P.fl; let bp=null;
     if(f){ bp=ambBallAt(f,t); if(!bp){ P.fl=null; if(P.state==='rest') P.ball.visible=false; } }
@@ -27577,19 +27578,19 @@ const MST={on:false,scr:'',ven:'',t0:0,from:null,cam:null,light:null,tour:0,foe:
 // play: the player's strokes in turn, f forehand, b backhand, s smash.
 // foe: who is across the table; false: nobody the camera would see. dim: how much of the hall sinks into the dark.
 const MST_SHOT={
-  main:{v:'champ',play:'fbs',w:{c:[-3.9,.95,.5],l:[0,1.0,2.6],f:31.5,at:[.505,.525]},t:{c:[-4.0,1.0,-.2],l:[0,1.1,2.6],f:39,at:[.55,.25]},dim:.3},
-  tour:{play:'fsb',w:{c:[-3.8,.75,.6],l:[0,1.0,2.6],f:32,at:[.75,.525]},t:{c:[-4.3,.85,0],l:[0,1.05,2.6],f:40,at:[.53,.2]},dim:.12},
+  main:{v:'champ',play:'fbs',w:{c:[-3.3,.95,-.6],l:[0,1.0,2.45],f:32,at:[.525,.53]},t:{c:[-3.4,1.0,-1.4],l:[0,1.1,2.45],f:39,at:[.57,.25]},dim:.3},
+  tour:{play:'fsb',w:{c:[-3.3,.75,-.5],l:[0,1.0,2.4],f:33,at:[.75,.53]},t:{c:[-3.6,.85,-1.3],l:[0,1.05,2.4],f:40,at:[.57,.2]},dim:.12},
   tower:{v:'palace',foe:true,play:'ffs',w:{c:[2.2,1.25,7.2],l:[.05,1.0,0],f:30,at:[.76,.54]},t:{c:[2.2,1.3,9.4],l:[-.05,1.1,0],f:36,at:[.54,.23]},dim:.2},
   ranked:{v:'esports',foe:true,shade:true,play:'fbf',w:{c:[-2.0,.5,6.2],l:[0,1.15,0],f:37,at:[.70,.56]},t:{c:[-2.3,.55,8.2],l:[0,1.15,0],f:45,at:[.46,.185]},dim:.35},
   versus:{v:'arena',foe:true,play:'bfs',w:{c:[-2.5,1.3,-6.6],l:[0,1.0,.2],f:32,at:[.74,.54]},t:{c:[-3.0,1.45,-8.6],l:[0,1.1,.2],f:38,at:[.60,.275]},dim:.3},
   duel:{foe:true,play:'fbs',w:{c:[-2.7,1.2,7.0],l:[.05,1.0,0],f:30,at:[.73,.55]},t:{c:[-3.6,1.25,10.2],l:[0,1.1,0],f:37,at:[.45,.165]},dim:.12},
-  train:{v:'hall',play:'ffs',ex:.74,w:{c:[-3.6,1.0,.3],l:[0,1.0,2.6],f:33,at:[.76,.53]},t:{c:[-4.1,1.0,-.3],l:[0,1.1,2.6],f:39,at:[.55,.22]},dim:.1},
+  train:{v:'hall',play:'ffs',ex:.74,w:{c:[-3.1,1.0,-.7],l:[0,1.0,2.4],f:33,at:[.75,.53]},t:{c:[-3.5,1.0,-1.4],l:[0,1.1,2.4],f:39,at:[.57,.22]},dim:.1},
   story:{v:'shabby',play:'sfb',w:{c:[2.7,1.05,-1.2],l:[0,1.0,2.3],f:33,at:[.70,.53]},t:{c:[1.4,1.2,-3.0],l:[0,1.2,2.35],f:38,at:[.5,.20]},s:{c:[3.4,1.2,-3.6],l:[0,1.25,2.35],f:38,at:[.46,.19]},dim:.15}};
 // the lists under 대전 and 연습 have a view of their own
 Object.assign(MST_SHOT,{
   cpu:{...MST_SHOT.versus,play:'fsf',w:{c:[-2.6,1.1,7.0],l:[.05,1.0,0],f:30,at:[.74,.55]},s:{c:[-3.6,1.3,9.8],l:[0,1.25,0],f:36,at:[.5,.185]}},
   friend:{...MST_SHOT.versus,play:'bfb',w:{c:[3.0,1.5,-6.9],l:[0,1.0,.3],f:30,at:[.735,.53]},s:{c:[-2.9,1.4,-9.8],l:[0,1.25,.2],f:36,at:[.55,.185]}},
-  practice:{...MST_SHOT.train,play:'fff',w:{c:[-3.0,.9,0],l:[0,1.0,2.45],f:36,at:[.77,.54]},s:{c:[-4.0,1.2,-.6],l:[0,1.2,2.45],f:37,at:[.55,.185]}},
+  practice:{...MST_SHOT.train,play:'fff',w:{c:[-3.0,.9,-.4],l:[0,1.0,2.4],f:36,at:[.78,.54]},s:{c:[-3.6,1.2,-1.4],l:[0,1.2,2.4],f:37,at:[.57,.185]}},
   scen:{v:'gym',play:'ssf',w:{c:[3.5,.75,.2],l:[0,1.05,2.25],f:33,at:[.72,.54]},s:{c:[4.2,1.0,-2.6],l:[0,1.2,2.35],f:38,at:[.48,.20]},dim:.2}});
 const MST_AS={local:'friend',season:'main',howto:'main',credits:'main'};
 const MST_SHEET=new Set(['cpu','friend','local','practice','scen','story']);
@@ -27609,7 +27610,7 @@ function mstClear(v){ for(const o of MST.hid||[]) o.visible=true; MST.hid=[]; if
 function mstShade(on){ const p=players[1]; if(!!p._shade===!!on) return; p._shade=!!on; if(ATB.members.length) atbUndo('stage'); ATB.pend=null; ATB.builds=0;   // the merged figure still wears the old materials
   p.root.traverse(o=>{ if(!o.isMesh||!o.material) return; if(on){ if(!MST.dark) MST.dark=new T.MeshStandardMaterial({color:0x1b2a66,roughness:.5,emissive:0x101c4c,emissiveIntensity:.6}); o.userData.m0=o.material; if(!(o.material.side===T.BackSide)) o.material=MST.dark; } else if(o.userData.m0){ o.material=o.userData.m0; delete o.userData.m0; } }); }
 // the two take their places in the middle of a rally
-function mstPlay(){ const t=now(); let P=MST.pair; if(!P){ P=MST.pair={x0:0,z0:0,A:players,R:Math.random,back:.42,side:.45,front:.3,low:1.1,pow:.7,pick:o=>{ const L=MST_SHOT[MST.k].play||'ffb'; return {f:'fh',b:'bh',s:'smash'}[o?'ffb'[Math.floor(Math.random()*3)]:L[P.i++%L.length]]; },ball:new T.Mesh(new T.SphereGeometry(.027,14,10),new T.MeshBasicMaterial({color:0xfff6e6})),tail:[]}; scene.add(P.ball);
+function mstPlay(){ const t=now(); let P=MST.pair; if(!P){ P=MST.pair={x0:0,z0:0,A:players,R:Math.random,back:.28,side:.45,front:.3,low:1.1,pow:.7,show:[.05,.5,.7],pick:o=>{ const L=MST_SHOT[MST.k].play||'ffb'; return {f:'fh',b:'bh',s:'smash'}[o?'ffb'[Math.floor(Math.random()*3)]:L[P.i++%L.length]]; },ball:new T.Mesh(new T.SphereGeometry(.027,14,10),new T.MeshBasicMaterial({color:0xfff6e6})),tail:[]}; scene.add(P.ball);
     for(let i=0;i<7;i++){ const m=new T.Mesh(P.ball.geometry,new T.MeshBasicMaterial({color:0xfff6e6,transparent:true,opacity:.34*(1-i/7),depthWrite:false})); m.scale.setScalar(1-i*.1); scene.add(m); P.tail.push(m); } }
   players.forEach((a,s)=>{ a.mc=null; a.swing=a.prep=a.serve=a.react=a.jump=a.vpose=null; a.ballInHand=null; a.move=null; a.pos.set(0,0,s?-2.37:2.37); a.vel.set(0,0,0); a.feet=[{p:a.local(-.34,0,.09),step:null},{p:a.local(.34,0,-.15),step:null}]; a.hand=a.local(.15,.95,.38); a.lookAt=V(0,1.0,0);
     for(let k=30;k>0;k--) a.update(t-k/60,1/60); });
@@ -35613,5 +35614,13 @@ body.mg-urgent .stage::before{content:'';position:absolute;inset:0;pointer-event
 :is(#_#_#_#_#_#_#_#_#_,html) .ws-foe .tw-lives{background:#0b1136!important;border:0!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .ws-foe .tw-lives .off{opacity:1!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .ws-foe .tw-lives .off svg{fill:#22317a!important;stroke:#8fa4ee!important;stroke-width:1.8!important}
+@media (min-aspect-ratio:1/1){
+:is(#_#_#_#_#_#_#_#_#_,html) #home .hpanel[data-scr="ranked"]{background:linear-gradient(90deg,#070b22 0%,#070b22 76%,rgba(7,11,34,.72) 88%,rgba(7,11,34,0) 100%)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #home .hscreen[data-screen="story"] #storyList .srtop{background:linear-gradient(90deg,#070b22 90%,rgba(7,11,34,0))!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #home .hscreen[data-screen="story"] #storyList .srtop::after{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)!important;mask-image:linear-gradient(90deg,#000 88%,transparent)!important}
+}
+@media (max-aspect-ratio:1/1){
+:is(#_#_#_#_#_#_#_#_#_,html) #home .hpanel[data-scr="ranked"]{background:linear-gradient(180deg,rgba(7,11,34,.72) 0,rgba(7,11,34,0) 14%,rgba(7,11,34,0) 32%,rgba(7,11,34,.9) 41%,#070b22 48%)!important}
+}
 </style>
 </body></html>
