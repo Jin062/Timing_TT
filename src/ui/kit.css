@@ -1019,3 +1019,53 @@ article[style*="fb923c"] .ch-head{background:#cf5a14} article[style*="38bdf8"] .
 }
 #home .hscreen[data-screen="cpu"] .lvcard b{white-space:nowrap}
 .ws-f dt::first-letter{text-transform:uppercase}
+/* one head line for every screen, at the same place as on the drawn screens; it never scrolls away */
+#home{--z:1; --hx:max(18px,3.4vw)}
+@media (min-width:1360px) and (min-height:780px){#home{--z:1.14}}
+#home .hpanel:not([data-scr="main"]) .hhead{position:fixed; top:0; left:0; margin:0; width:auto; height:auto; padding:calc(22px/var(--z)) calc(24px/var(--z)) calc(14px/var(--z)) calc(var(--hx)/var(--z)); gap:14px; background:none; z-index:30; box-sizing:border-box}
+#home .hpanel:not([data-scr="main"]) .hhead h2{font-size:28px}
+#home .hpanel:not([data-scr="main"]) .hhead .back{width:46px; height:44px; min-width:46px; min-height:44px; background-color:rgba(9,14,42,.66); border-radius:12px}
+#home .hpanel:not([data-scr="main"]){padding-top:96px; padding-left:var(--hx); scroll-padding-top:96px}
+@media (min-aspect-ratio:1/1){
+  #home .hpanel:is([data-scr="scen"],[data-scr="story"],[data-scr="practice"],[data-scr="cpu"]) {padding-top:0; margin-top:92px; height:calc(100vh - 92px); overflow-y:auto}
+  #home:has(>.hpanel:is([data-scr="scen"],[data-scr="story"],[data-scr="practice"],[data-scr="cpu"])){background:linear-gradient(90deg,rgba(7,11,34,.95) 0,rgba(7,11,34,.90) 40%,rgba(7,11,34,.5) 56%,rgba(7,11,34,0) 66%)}
+  #home .hpanel:is([data-scr="scen"],[data-scr="story"],[data-scr="practice"],[data-scr="cpu"]){background:none}
+  #home .hscreen[data-screen="story"] #storyList .srtop{top:0; background:#080c25}
+}
+@media (max-height:480px) and (min-aspect-ratio:1/1){
+  #home{--hx:14px} #home .hpanel:not([data-scr="main"]) .hhead{padding-top:9px; padding-bottom:6px} #home .hpanel:not([data-scr="main"]){padding-top:62px}
+  #home .hpanel:is([data-scr="scen"],[data-scr="story"],[data-scr="practice"],[data-scr="cpu"]){margin-top:60px; height:calc(100vh - 60px); padding-top:0}
+}
+/* upright phone: the player keeps a band of their own at the top, the page is a sheet under it */
+@media (max-aspect-ratio:1/1){
+  #home{--hx:12px} #home .hpanel:not([data-scr="main"]) .hhead{padding-top:calc(env(safe-area-inset-top,0px) + 9px); padding-bottom:8px}
+  #home .hpanel:not([data-scr="main"]){padding-top:64px; padding-left:18px}
+  #home .hpanel:is([data-scr="cpu"],[data-scr="friend"],[data-scr="local"],[data-scr="practice"],[data-scr="scen"],[data-scr="story"]){margin-top:calc(27vh/var(--pz)); height:calc(73vh/var(--pz)); height:calc(73dvh/var(--pz)); max-height:none; padding-top:18px; border-radius:22px 22px 0 0; background:rgba(10,16,51,.985); overflow-y:auto; overscroll-behavior:contain; box-shadow:0 -10px 34px rgba(7,11,34,.6)}
+  #home .hscreen[data-screen="story"] #storyList .srtop{top:-18px; background:#0a1033; padding-top:14px}
+}
+/* the bracket: lines lead from a pair to the next round, my way is lit */
+.ws-run .tbr{gap:26px} .ws-run .tcol{gap:10px} .ws-run .tm{position:relative; background:rgba(34,49,122,.8)}
+.ws-run .tcol:not(:last-child) .tm::after{content:""; position:absolute; left:100%; top:50%; width:13px; border-top:2px solid rgba(160,185,255,.45)}
+.ws-run .tcol:not(:first-child) .tm::before{content:""; position:absolute; right:100%; top:50%; width:13px; border-top:2px solid rgba(160,185,255,.45)}
+.ws-run .tm.me-now{background:#2f5be0; box-shadow:0 0 0 2px #fff} .ws-run .tm.me-now::after{border-top-color:#fff}
+.ws-run .tm .tp.me{color:#fff} .ws-run .tcol .tp.out{color:#9fb0dd; opacity:1} .ws-run .tcol:not(.cur) .tp{color:#c3d0f5}
+/* dark words on orange, as on the first screen */
+#home .hscreen[data-screen="story"] #storyList .smn.cur :is(.smlab small,.smlab em){color:var(--kE)}
+.ws-rk .ws-t{white-space:nowrap}
+@media (max-aspect-ratio:1/1){ .ws-run .tbr{gap:16px; box-sizing:border-box; max-width:100%; overflow:hidden} .ws-run .tcol:not(:last-child) .tm::after,.ws-run .tcol:not(:first-child) .tm::before{width:8px} .ws-run .tcol{min-width:0} }
+/* small screens: a step smaller, the head line keeps its size */
+#home{--pz:1}
+@media (max-aspect-ratio:1/1) and (max-width:560px){
+  #home{--pz:.86} #home .hpanel:not([data-scr="main"]){zoom:.86} #home .hpanel:not([data-scr="main"]) .hhead{zoom:1.163}
+  #home .hpanel:is([data-scr="tour"],[data-scr="tower"],[data-scr="ranked"]){height:calc(100vh/.86); height:calc(100dvh/.86); max-height:none}
+}
+@media (max-height:480px) and (min-aspect-ratio:1/1){
+  #home{--pz:.8} #home .hpanel:not([data-scr="main"]){zoom:.8; height:calc(100vh/.8); max-height:none} #home .hpanel:not([data-scr="main"]) .hhead{zoom:1.25}
+  #home .hpanel:is([data-scr="scen"],[data-scr="story"],[data-scr="practice"],[data-scr="cpu"]){margin-top:75px; height:calc(100vh/.8 - 75px)}
+  #home .hpanel:not([data-scr="main"]):not([data-scr="scen"]):not([data-scr="story"]):not([data-scr="practice"]):not([data-scr="cpu"]){padding-top:76px}
+  .ws-tower .twt{height:calc(100vh/.8 - 100px)}
+  #home .hscreen[data-screen="ranked"] .ws-rk .rk-tiers,#home .hscreen[data-screen="ranked"] .tiers{display:none}
+}
+.hhead h2{white-space:nowrap}
+@media (max-width:560px){ #home .hpanel[data-scr="story"] .hhead>:not(.back):not(h2){font-size:12.5px; white-space:nowrap; padding:7px 10px; margin-left:auto} }
+@media (hover:none){ #home .hscreen[data-screen="practice"] .prcard:hover{background:rgba(24,36,96,.70)} }
