@@ -1148,8 +1148,7 @@ article[style*="fb923c"] .ch-head{background:#cf5a14} article[style*="38bdf8"] .
 /* round 11: nothing of the hall shows through behind words; the story rail has no hard right edge */
 @media (min-aspect-ratio:1/1){
   #home .hpanel[data-scr="ranked"]{background:linear-gradient(90deg,#070b22 0%,#070b22 76%,rgba(7,11,34,.72) 88%,rgba(7,11,34,0) 100%)}
-  #home .hscreen[data-screen="story"] #storyList .srtop{background:linear-gradient(90deg,#070b22 90%,rgba(7,11,34,0))}
-  #home .hscreen[data-screen="story"] #storyList .srtop::after{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent); mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  #home:has(>.hpanel[data-scr="story"]){background:linear-gradient(90deg,#070b22 0,#070b22 51.5%,rgba(7,11,34,.8) 56%,rgba(7,11,34,.35) 62%,rgba(7,11,34,0) 70%)}
 }
 @media (max-aspect-ratio:1/1){
   #home .hpanel[data-scr="ranked"]{background:linear-gradient(180deg,rgba(7,11,34,.72) 0,rgba(7,11,34,0) 14%,rgba(7,11,34,0) 32%,rgba(7,11,34,.9) 41%,#070b22 48%)}

@@ -5595,7 +5595,7 @@ try{ new ResizeObserver(()=>{ STG.w=stage.clientWidth; STG.h=stage.clientHeight;
 // ceiling, cheaper shadow filtering, fewer spectators, no rallies at the other tables. 높음 stays the full picture.
 const LITE=(COARSE||LOW_HW)||SET.quality!=='high';
 const prCap=()=>Math.min(SET.quality==='high'?1.75:SET.quality==='mid'?(COARSE||LOW_HW?1.15:1.35):1,window.devicePixelRatio||1);
-const renderer=new T.WebGLRenderer({antialias:!LITE,powerPreference:'high-performance'});
+const renderer=new T.WebGLRenderer({antialias:!LOW_HW&&SET.quality!=='low',powerPreference:'high-performance'});
 renderer.setPixelRatio(prCap());
 renderer.shadowMap.enabled=SET.quality!=='low'&&!LOW_HW; renderer.shadowMap.type=LITE||SET.quality!=='high'?T.PCFShadowMap:T.PCFSoftShadowMap;
 renderer.domElement.addEventListener('webglcontextlost',e=>{ e.preventDefault(); try{ DYN.shadowOff=true; sun.castShadow=false; renderer.shadowMap.enabled=false; }catch(_){} },false);
@@ -11549,6 +11549,8 @@ class Athlete{
         if(fin_&&S_&&!S_.serve){ const q_=this.hand.clone().sub(hc), dn=.36-q_.dot(this.f), up=smooth(clamp((q_.y+.42)/.16,0,1)); if(dn>0&&up>0){ if(!dir||best<=0) dir=V(); dir.normalize().multiplyScalar(Math.max(0,best)).addScaledVector(this.f,dn*up).addScaledVector(UP,-.12*up); best=dir.length(); } } }
       const o_=this._hgO||(this._hgO=V()), tg_=best>0&&dir&&dir.lengthSq()>1e-8?dir.setY(dir.y*.3).normalize().multiplyScalar(Math.min(this.finale?.34:.12,best+.012)):V();
       o_.lerp(tg_,1-Math.exp(-dt*(tg_.lengthSq()>o_.lengthSq()?14:6))); if(o_.lengthSq()>1e-8) this.hand.add(o_); }
+    if(MST.on&&!this.serve){ const S=this.swing, k=S?clamp((t-S.t0-(S.tc||CONTACT_LAG))/.1,0,1):this.prep?0:1, o=this._tbO||0;   // menu rally: after a stroke the racket comes back above the height of the table, or a low camera shows it cutting through the end
+      const w=k*smooth(clamp((2.4-Math.abs(this.hand.z))/.25,0,1)), tg=Math.max(0,.93-this.hand.y)*w; this._tbO=o+(tg-o)*(1-Math.exp(-dt*(tg>o?22:9))); this.hand.y+=this._tbO; }
     { // (patch_snap) inertialization + steady idle damping so the racket hand never trembles or chatters
       const F=this._inr||(this._inr={raw:null,clean:null,rv:V(),off:V(),ov:V(),shown:V(),idle:null}), raw=this.hand.clone(), sw=this.swing;
       { const w=26, ex=Math.exp(-w*dt), tmp=F.ov.clone().addScaledVector(F.off,w).multiplyScalar(dt);   // last frame's offset dies away (critically damped)
@@ -27622,7 +27624,7 @@ function mstGo(scr){ if(!mstOn()) return; const k=mstKey(scr), v=mstVenue(k), si
     const S=MST_SHOT[k]; mstTurn(v,mstView(S,scr).c[2]<1); mstClear(v); mstShade(false); if(S.foe) mstFoe(k); players[1].root.visible=!!S.foe; if(!MST.pair||!MST.on) mstPlay(); if(S.shade||(k==='tower'&&!MST.foe)) mstShade(true); MST.t0=MST.c0=performance.now()/1000; MST.on=true; mstSharp(true); drawScreen(); };
   if(MST.on&&(VEN.cur!==v||(mstView(MST_SHOT[k],scr).c[2]<1)!==(VEN.groups[v].rotation.y!==0))){ MST.cut=true; const c=mstCurtain(); c.classList.add('on'); clearTimeout(MST.tm); MST.tm=setTimeout(()=>{ if(mstOn()) set(); requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.remove('on'))); },170); }
   else { MST.from=MST.on&&MST.cam?mstCamNow():null; set(); } }
-const mstPr=()=>MST.slow>=2||SET.quality==='low'?prCap():Math.min(SET.quality==='high'?2:LOW_HW?1.35:COARSE?2.5:1.8,Math.max((window.devicePixelRatio||1)*(LITE&&!LOW_HW?1.25:1),LOW_HW?1:1.5));   // LITE has no smoothing of edges: a few more pixels do it
+const mstPr=()=>MST.slow>=2||SET.quality==='low'?prCap():Math.min(SET.quality==='high'?2:LOW_HW?1.35:COARSE?2.25:1.8,Math.max(window.devicePixelRatio||1,LOW_HW?1:1.5));
 function mstSharp(on){ if(on&&MST.pr0==null){ MST.pr0=renderer.getPixelRatio(); if(MST.pr0<prCap()-.01) MST.slow=9; } const pr=on?Math.max(mstPr(),MST.pr0):MST.pr0; if(!on) MST.pr0=null;
   const ol=!LITE||(on&&!LOW_HW&&SET.quality!=='low'&&MST.slow<2); if(CEL.olOn!==ol){ CEL.olOn=ol; atbUndo('stage'); ATB.pend=null; }   // phones draw the ink line on the stage only, not in a match
   if(pr!=null&&Math.abs(renderer.getPixelRatio()-pr)>.01) renderer.setPixelRatio(pr); }
@@ -35616,8 +35618,7 @@ body.mg-urgent .stage::before{content:'';position:absolute;inset:0;pointer-event
 :is(#_#_#_#_#_#_#_#_#_,html) .ws-foe .tw-lives .off svg{fill:#22317a!important;stroke:#8fa4ee!important;stroke-width:1.8!important}
 @media (min-aspect-ratio:1/1){
 :is(#_#_#_#_#_#_#_#_#_,html) #home .hpanel[data-scr="ranked"]{background:linear-gradient(90deg,#070b22 0%,#070b22 76%,rgba(7,11,34,.72) 88%,rgba(7,11,34,0) 100%)!important}
-:is(#_#_#_#_#_#_#_#_#_,html) #home .hscreen[data-screen="story"] #storyList .srtop{background:linear-gradient(90deg,#070b22 90%,rgba(7,11,34,0))!important}
-:is(#_#_#_#_#_#_#_#_#_,html) #home .hscreen[data-screen="story"] #storyList .srtop::after{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)!important;mask-image:linear-gradient(90deg,#000 88%,transparent)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #home:has(>.hpanel[data-scr="story"]){background:linear-gradient(90deg,#070b22 0,#070b22 51.5%,rgba(7,11,34,.8) 56%,rgba(7,11,34,.35) 62%,rgba(7,11,34,0) 70%)!important}
 }
 @media (max-aspect-ratio:1/1){
 :is(#_#_#_#_#_#_#_#_#_,html) #home .hpanel[data-scr="ranked"]{background:linear-gradient(180deg,rgba(7,11,34,.72) 0,rgba(7,11,34,0) 14%,rgba(7,11,34,0) 32%,rgba(7,11,34,.9) 41%,#070b22 48%)!important}
