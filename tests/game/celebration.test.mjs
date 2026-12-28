@@ -8,7 +8,7 @@ let app, g;
 before(async () => { app = await start(); g = await open(app); await g.run(() => {
   renderer.render = () => {}; walInit(); __begin({ mode: 'cpu', lv: 1 }); __play(.3);
   window.__own = (on, id = 'flip') => { W.own = W.own.filter(x => !x.startsWith('acc:fin:')); if (on) W.own.push('acc:fin:' + id); GEAR[0].fin = id; delete GEAR[1].fin; };
-  window.__win = (w = 0) => { if (FIN.on) finEnd(); G.score = w ? [7, 11] : [11, 7]; G.phase = 'over'; G.winner = w; finStart('match', w); FIN.clip = null; return CLOCK; };
+  window.__win = (w = 0) => { if (FIN.on) finEnd(); if (VS.on) closeVS(true); $('menu').hidden = true; /* Space on the result card starts the next match */ G.score = w ? [7, 11] : [11, 7]; G.phase = 'over'; G.winner = w; finStart('match', w); FIN.clip = null; return CLOCK; };
   window.__to = t => { while (CLOCK < t) { CLOCK += 1 / 60; tick(); } };
 }); });
 after(() => app.close());
