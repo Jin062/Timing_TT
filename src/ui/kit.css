@@ -1153,3 +1153,6 @@ article[style*="fb923c"] .ch-head{background:#cf5a14} article[style*="38bdf8"] .
 @media (max-aspect-ratio:1/1){
   #home .hpanel[data-scr="ranked"]{background:linear-gradient(180deg,rgba(7,11,34,.72) 0,rgba(7,11,34,0) 14%,rgba(7,11,34,0) 32%,rgba(7,11,34,.9) 41%,#070b22 48%)}
 }
+/* longer words in other languages keep to their own cell */
+.ws-f:not(:lang(ko))>div{grid-template-columns:96px 1fr}
+@media (max-width:560px){ .ws-f:not(:lang(ko))>div{grid-template-columns:82px 1fr} #cpuStyle:not(:lang(ko)) button{font-size:12px; white-space:normal; line-height:1.25; min-width:0; padding-left:4px; padding-right:4px} }
