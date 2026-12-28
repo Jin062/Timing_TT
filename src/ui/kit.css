@@ -1079,7 +1079,7 @@ article[style*="fb923c"] .ch-head{background:#cf5a14} article[style*="38bdf8"] .
 /* the tower: one main button, three equal ones under it, the record inside the page */
 @media (min-aspect-ratio:1/1) and (min-height:481px){ .ws-tower .ws-a{max-width:470px; width:100%} .ws-tower .ws-a .ws-go{flex:1 1 100%} .ws-tower .ws-a .opt{flex:1 1 0; min-width:0} .ws-tower .ws-a .ws-go:nth-last-child(2){flex:1 1 60%} .ws-tower .ws-a .ws-go+.opt:last-child{flex:0 0 auto}
   #home .hscreen[data-screen="tower"] .ws-tower{min-height:calc(100vh/(var(--z)*var(--z2)) - 112px)} .ws-tower .twt{height:calc(100vh/(var(--z)*var(--z2)) - 112px)}
-  #home{--lv:clamp(140px,calc((100vh/(var(--z)*var(--z2)) - 396px)/2),206px)} #home .hscreen[data-screen="cpu"] .lvcard{min-height:var(--lv)} #home .hscreen[data-screen="cpu"] .lvcard .lvface{height:calc(var(--lv) - 6px)}
+  #home{--lv:clamp(140px,calc((100vh/(var(--z)*var(--z2)) - 430px)/2),206px)} #home .hscreen[data-screen="cpu"] .lvcard{min-height:var(--lv)} #home .hscreen[data-screen="cpu"] .lvcard .lvface{height:calc(var(--lv) - 6px)}
  
   #home .hscreen[data-screen="story"] #storyList{padding-bottom:44px} }
 @media (max-aspect-ratio:1/1){ #home:has(>.hpanel:not([data-scr="main"])){background:linear-gradient(180deg,rgba(7,11,34,.72) 0,rgba(7,11,34,0) 112px)} }
@@ -1098,3 +1098,18 @@ article[style*="fb923c"] .ch-head{background:#cf5a14} article[style*="38bdf8"] .
 #home .mdtiers{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; max-width:520px} #home .mdtiers .tierm{display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0}
 #home .mdtiers .tierm svg{width:38px; height:41px; display:block} #home .mdtiers .tierm i{font-style:normal; font-weight:700; font-size:12px; line-height:1.2; color:var(--kS); text-align:center; white-space:nowrap}
 @media (max-width:560px){ #home .mdtiers{grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px 4px} #home .mdtiers .tierm{flex-direction:row; justify-content:flex-start; gap:5px} #home .mdtiers .tierm svg{width:24px; height:26px; flex:none} #home .mdtiers .tierm i{font-size:11.5px} }
+/* the bar with the grades is one plain strip, the tower's hearts read on any wall, words never fight the lettering of a hall */
+#home .hscreen[data-screen="story"] #storyList .srtop{border-radius:0} #home .hscreen[data-screen="story"] #storyList .srtop>*{background:none; box-shadow:none}
+.ws-foe .tw-lives{background:rgba(7,11,34,.78); border-radius:99px; padding:4px 10px}
+@media (min-aspect-ratio:1/1){
+  #home .hpanel:is([data-scr="ranked"],[data-scr="tour"]){background:linear-gradient(90deg,rgba(7,11,34,.97) 0%,rgba(7,11,34,.92) 52%,rgba(7,11,34,.5) 80%,rgba(7,11,34,0) 100%)}
+  #home .hpanel[data-scr="tower"]{background:linear-gradient(90deg,rgba(7,11,34,.98) 0%,rgba(7,11,34,.95) 58%,rgba(7,11,34,.6) 82%,rgba(7,11,34,0) 100%)}
+  #home .hpanel[data-scr="tour"]{padding-bottom:40px}
+}
+@media (max-width:560px){
+  #home .hscreen[data-screen="cpu"]:not([hidden]){display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px} #home .hscreen[data-screen="cpu"]>:not(.lvcard){grid-column:1/-1} #home .hscreen[data-screen="cpu"]>.lvcard{margin:0; width:auto}
+  #home .hscreen[data-screen="cpu"] .lvcard{min-height:148px; padding:12px 12px 14px; align-content:start} #home .hscreen[data-screen="cpu"] .lvcard small{max-width:7.2em; font-size:13px; line-height:1.35}
+  #home .hscreen[data-screen="cpu"] .lvcard .lvface{height:104px; right:-8px}
+  .ws-run .ws-k{padding-top:max(30vh,220px)}
+}
+@media (max-width:560px){ .ws-foe{gap:8px} .ws-foe>b{font-size:18px} .ws-foe .tw-lives{padding:3px 6px; background:none} }
