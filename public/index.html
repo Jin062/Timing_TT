@@ -19757,7 +19757,7 @@ function ambBallAt(f,t){ let u=t-f.t0; for(let i=0;i<f.Ts.length;i++){ if(u<=f.T
 // match), then the forward swing a little before contact - not a stroke that appears out of nowhere at the ball
 function ambReceive(P,B,C1,tc,t,sg){
   B.jump=null;   // grounded split-step only
-  const st=P.shot||'fh', bh=st==='bh'; B.moveTo(V(C1.x-B.r.x*(bh?-.12:.45),0,P.z0-sg*(1.95+(P.back||0))),t,clamp(tc-t-.16,.34,.7));
+  const st=P.shot||'fh', bh=st==='bh'; B.moveTo(V(C1.x-B.r.x*(bh?-.12:P.side||.45),0,P.z0-sg*(1.95+(P.back||0)+(P.front||0))),t,clamp(tc-t-.16,.34,.7));
   B.startPrep(C1,bh?'bh':'fh',tc,t);
   P.sw={who:P.A.indexOf(B),kind:st==='smash'?'smash':'drive',stroke:bh?'bh':'fh',c:C1.clone(),at:tc}; P.swingAt=tc-CPU_TC; P.hit={at:tc,p:P.sw.c,side:P.sw.who};
 }
@@ -19766,7 +19766,7 @@ function ambStart(P,t){            // the hitter's contact now: launch the ball,
   const R=P.R, h=P.h, sg=h===0?1:-1, o=1-h, B=P.A[o], K=P.back||0; let T1=.29+K*.12, T2=.21+K*.1;   // measured on a national-team warm-up video (frame by frame pose tracking): each player hits about every 0.9-1.15 s
   const cx=P.x0+clamp(P.ballX,-.3,.3), C0=P.hit&&Math.abs(t-P.hit.at)<.05?P.hit.p.clone():V(cx,P.hitY||.95,P.z0+sg*(1.62+K)); const st=P.shot=P.pick?P.pick(o):'fh', hi=st==='smash';
   const bx=P.x0+B.r.x*.2+(R()-.5)*.08, Bp=V(bx,.782,P.z0-sg*.7);
-  const ex=P.x0+B.r.x*(st==='bh'?-.1:.24)+(R()-.5)*.06, C1=V(ex,P.hitY=hi?1.5:.93,P.z0-sg*(1.62+K)), up=hi?.34:.2; if(hi) T2+=.14;
+  const ex=P.x0+B.r.x*(st==='bh'?-.1:.24)+(R()-.5)*.06, C1=V(ex,P.hitY=hi?1.5:P.low||.93,P.z0-sg*(1.62+K)), up=hi?.34:.2; if(hi) T2+=.14;
   ambFlight(P,t,[C0,Bp,C1],[T1,T2],[P.pow&&(P.hitY0||0)>1.2?.02:.18,up]); P.hitY0=P.hitY; P.ballX=ex-P.x0;
   P.n++; const out=P.n>=P.len;       // a long rally, then it simply stops: nobody replies
   P.h=o;
@@ -27577,19 +27577,19 @@ const MST={on:false,scr:'',ven:'',t0:0,from:null,cam:null,light:null,tour:0,foe:
 // play: the player's strokes in turn, f forehand, b backhand, s smash.
 // foe: who is across the table; false: nobody the camera would see. dim: how much of the hall sinks into the dark.
 const MST_SHOT={
-  main:{v:'champ',play:'fsf',w:{c:[3.6,.9,-.3],l:[0,1.0,2.3],f:32,at:[.475,.54]},t:{c:[3.7,1.0,-1.6],l:[0,1.1,2.35],f:37,at:[.45,.26]},dim:.3},
-  tour:{play:'fsb',w:{c:[3.2,.8,-.2],l:[0,1.0,2.25],f:33,at:[.66,.54]},t:{c:[4.0,.9,-1.2],l:[0,1.05,2.35],f:39,at:[.48,.205]},dim:.12},
+  main:{v:'champ',play:'fbs',w:{c:[-3.9,.95,.5],l:[0,1.0,2.6],f:31.5,at:[.505,.525]},t:{c:[-4.0,1.0,-.2],l:[0,1.1,2.6],f:39,at:[.55,.25]},dim:.3},
+  tour:{play:'fsb',w:{c:[-3.8,.75,.6],l:[0,1.0,2.6],f:32,at:[.75,.525]},t:{c:[-4.3,.85,0],l:[0,1.05,2.6],f:40,at:[.53,.2]},dim:.12},
   tower:{v:'palace',foe:true,play:'ffs',w:{c:[2.2,1.25,7.2],l:[.05,1.0,0],f:30,at:[.76,.54]},t:{c:[2.2,1.3,9.4],l:[-.05,1.1,0],f:36,at:[.54,.23]},dim:.2},
-  ranked:{v:'esports',foe:true,shade:true,play:'fbf',w:{c:[-3.4,1.2,6.6],l:[.05,1.0,0],f:30,at:[.72,.55]},t:{c:[-3.5,1.3,9.4],l:[0,1.1,0],f:39,at:[.42,.20]},dim:.35},
+  ranked:{v:'esports',foe:true,shade:true,play:'fbf',w:{c:[-2.0,.5,6.2],l:[0,1.15,0],f:37,at:[.70,.56]},t:{c:[-2.3,.55,8.2],l:[0,1.15,0],f:45,at:[.46,.185]},dim:.35},
   versus:{v:'arena',foe:true,play:'bfs',w:{c:[-2.5,1.3,-6.6],l:[0,1.0,.2],f:32,at:[.74,.54]},t:{c:[-3.0,1.45,-8.6],l:[0,1.1,.2],f:38,at:[.60,.275]},dim:.3},
   duel:{foe:true,play:'fbs',w:{c:[-2.7,1.2,7.0],l:[.05,1.0,0],f:30,at:[.73,.55]},t:{c:[-3.6,1.25,10.2],l:[0,1.1,0],f:37,at:[.45,.165]},dim:.12},
-  train:{v:'hall',play:'ffs',ex:.74,w:{c:[3.2,1.0,-.9],l:[0,1.0,2.3],f:33,at:[.70,.54]},t:{c:[3.7,1.0,-1.4],l:[0,1.1,2.35],f:39,at:[.46,.225]},dim:.1},
+  train:{v:'hall',play:'ffs',ex:.74,w:{c:[-3.6,1.0,.3],l:[0,1.0,2.6],f:33,at:[.76,.53]},t:{c:[-4.1,1.0,-.3],l:[0,1.1,2.6],f:39,at:[.55,.22]},dim:.1},
   story:{v:'shabby',play:'sfb',w:{c:[2.7,1.05,-1.2],l:[0,1.0,2.3],f:33,at:[.70,.53]},t:{c:[1.4,1.2,-3.0],l:[0,1.2,2.35],f:38,at:[.5,.20]},s:{c:[3.4,1.2,-3.6],l:[0,1.25,2.35],f:38,at:[.46,.19]},dim:.15}};
 // the lists under 대전 and 연습 have a view of their own
 Object.assign(MST_SHOT,{
   cpu:{...MST_SHOT.versus,play:'fsf',w:{c:[-2.6,1.1,7.0],l:[.05,1.0,0],f:30,at:[.74,.55]},s:{c:[-3.6,1.3,9.8],l:[0,1.25,0],f:36,at:[.5,.185]}},
   friend:{...MST_SHOT.versus,play:'bfb',w:{c:[3.0,1.5,-6.9],l:[0,1.0,.3],f:30,at:[.735,.53]},s:{c:[-2.9,1.4,-9.8],l:[0,1.25,.2],f:36,at:[.55,.185]}},
-  practice:{...MST_SHOT.train,play:'fff',w:{c:[3.0,.9,-.6],l:[0,1.0,2.3],f:35,at:[.74,.54]},s:{c:[3.5,1.2,-3.2],l:[0,1.2,2.35],f:37,at:[.46,.185]}},
+  practice:{...MST_SHOT.train,play:'fff',w:{c:[-3.0,.9,0],l:[0,1.0,2.45],f:36,at:[.77,.54]},s:{c:[-4.0,1.2,-.6],l:[0,1.2,2.45],f:37,at:[.55,.185]}},
   scen:{v:'gym',play:'ssf',w:{c:[3.5,.75,.2],l:[0,1.05,2.25],f:33,at:[.72,.54]},s:{c:[4.2,1.0,-2.6],l:[0,1.2,2.35],f:38,at:[.48,.20]},dim:.2}});
 const MST_AS={local:'friend',season:'main',howto:'main',credits:'main'};
 const MST_SHEET=new Set(['cpu','friend','local','practice','scen','story']);
@@ -27609,7 +27609,7 @@ function mstClear(v){ for(const o of MST.hid||[]) o.visible=true; MST.hid=[]; if
 function mstShade(on){ const p=players[1]; if(!!p._shade===!!on) return; p._shade=!!on; if(ATB.members.length) atbUndo('stage'); ATB.pend=null; ATB.builds=0;   // the merged figure still wears the old materials
   p.root.traverse(o=>{ if(!o.isMesh||!o.material) return; if(on){ if(!MST.dark) MST.dark=new T.MeshStandardMaterial({color:0x1b2a66,roughness:.5,emissive:0x101c4c,emissiveIntensity:.6}); o.userData.m0=o.material; if(!(o.material.side===T.BackSide)) o.material=MST.dark; } else if(o.userData.m0){ o.material=o.userData.m0; delete o.userData.m0; } }); }
 // the two take their places in the middle of a rally
-function mstPlay(){ const t=now(); let P=MST.pair; if(!P){ P=MST.pair={x0:0,z0:0,A:players,R:Math.random,back:.42,pow:.9,pick:o=>{ const L=MST_SHOT[MST.k].play||'ffb'; return {f:'fh',b:'bh',s:'smash'}[o?'ffb'[Math.floor(Math.random()*3)]:L[P.i++%L.length]]; },ball:new T.Mesh(new T.SphereGeometry(.027,14,10),new T.MeshBasicMaterial({color:0xfff6e6})),tail:[]}; scene.add(P.ball);
+function mstPlay(){ const t=now(); let P=MST.pair; if(!P){ P=MST.pair={x0:0,z0:0,A:players,R:Math.random,back:.42,side:.45,front:.3,low:1.1,pow:.7,pick:o=>{ const L=MST_SHOT[MST.k].play||'ffb'; return {f:'fh',b:'bh',s:'smash'}[o?'ffb'[Math.floor(Math.random()*3)]:L[P.i++%L.length]]; },ball:new T.Mesh(new T.SphereGeometry(.027,14,10),new T.MeshBasicMaterial({color:0xfff6e6})),tail:[]}; scene.add(P.ball);
     for(let i=0;i<7;i++){ const m=new T.Mesh(P.ball.geometry,new T.MeshBasicMaterial({color:0xfff6e6,transparent:true,opacity:.34*(1-i/7),depthWrite:false})); m.scale.setScalar(1-i*.1); scene.add(m); P.tail.push(m); } }
   players.forEach((a,s)=>{ a.mc=null; a.swing=a.prep=a.serve=a.react=a.jump=a.vpose=null; a.ballInHand=null; a.move=null; a.pos.set(0,0,s?-2.37:2.37); a.vel.set(0,0,0); a.feet=[{p:a.local(-.34,0,.09),step:null},{p:a.local(.34,0,-.15),step:null}]; a.hand=a.local(.15,.95,.38); a.lookAt=V(0,1.0,0);
     for(let k=30;k>0;k--) a.update(t-k/60,1/60); });
@@ -27920,7 +27920,7 @@ const CUI=(()=>{
       if(e<70){ x.fillStyle='#070b22'; x.fillRect(0,0,W,58); } M={s:1,x:X,y:0}; x.save(); x.translate(X,0); logo(0,7,w-190); x.restore(); top(); M={s:1,x:X,y:0}; x.save(); x.translate(X,0); dock(H-dh-pad,w,dh); x.restore(); return; }
     // wide: where to go on the left, the player in the middle, who you are and today's rewards on the right
     duo=false; const small=H<560, VH=small?470:740, s=clamp(Math.min(H/VH,W/(small?900:1340)),.6,1.7), vw=W/s, vh=H/s, p=small?14:28, wl=small?300:380, wr=small?270:330, dh=small?58:72;
-    { const a=x.createLinearGradient(0,0,(wl+p+200)*s,0); a.addColorStop(0,'rgba(7,11,34,.98)'); a.addColorStop(.58,'rgba(7,11,34,.93)'); a.addColorStop(1,'rgba(7,11,34,0)'); x.fillStyle=a; x.fillRect(0,0,(wl+p+200)*s,H); const b=x.createLinearGradient(W-(wr+p+130)*s,0,W,0); b.addColorStop(0,'rgba(7,11,34,0)'); b.addColorStop(1,'rgba(7,11,34,.7)'); x.fillStyle=b; x.fillRect(W-(wr+p+130)*s,0,(wr+p+130)*s,H); const c=x.createLinearGradient(0,0,0,110*s); c.addColorStop(0,'rgba(7,11,34,.92)'); c.addColorStop(.5,'rgba(7,11,34,.6)'); c.addColorStop(1,'rgba(7,11,34,0)'); x.fillStyle=c; x.fillRect(0,0,W,110*s); }
+    { const a=x.createLinearGradient(0,0,(wl+p+200)*s,0); a.addColorStop(0,'#070b22'); a.addColorStop(.62,'rgba(7,11,34,.985)'); a.addColorStop(1,'rgba(7,11,34,0)'); x.fillStyle=a; x.fillRect(0,0,(wl+p+200)*s,H); const b=x.createLinearGradient(W-(wr+p+130)*s,0,W,0); b.addColorStop(0,'rgba(7,11,34,0)'); b.addColorStop(1,'rgba(7,11,34,.7)'); x.fillStyle=b; x.fillRect(W-(wr+p+130)*s,0,(wr+p+130)*s,H); const c=x.createLinearGradient(0,0,0,110*s); c.addColorStop(0,'rgba(7,11,34,.92)'); c.addColorStop(.5,'rgba(7,11,34,.6)'); c.addColorStop(1,'rgba(7,11,34,0)'); x.fillStyle=c; x.fillRect(0,0,W,110*s); }
     const cont=shown($('contGo'))?62:0, room=vh-p*2-44-(small?10:26)-cont; modeH=clamp((room-14)/7.42,38,70); const hm=modeH*7.42+14+cont, my=p+44+(small?10:Math.max(26,(vh-p*2-44-hm)*.62));
     column(p*s,p*s,wl,s,[title],0); column(p*s,my*s,wl,s,[modes],0);
     M={s,x:0,y:0}; x.save(); x.scale(s,s); sysRow(0,p-2,vw-p); x.restore();
@@ -35604,5 +35604,14 @@ body.mg-urgent .stage::before{content:'';position:absolute;inset:0;pointer-event
 :is(#_#_#_#_#_#_#_#_#_,html) #home .hscreen[data-screen="ranked"] .pcard{gap:8px!important}
 :is(#_#_#_#_#_#_#_#_#_,html) #home .hscreen[data-screen="ranked"] .pcard .chip{padding-left:10px!important;padding-right:10px!important}
 }
+@media (min-aspect-ratio:1/1){
+:is(#_#_#_#_#_#_#_#_#_,html) #home:has(>.hpanel:is([data-scr="scen"],[data-scr="story"],[data-scr="cpu"])){background:linear-gradient(90deg,#070b22 0,#070b22 46%,rgba(7,11,34,.86) 53%,rgba(7,11,34,.4) 61%,rgba(7,11,34,0) 70%)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #home .hpanel:is([data-scr="scen"],[data-scr="story"],[data-scr="cpu"]),:is(#_#_#_#_#_#_#_#_#_,html) #home .hpanel[data-scr="scen"] .hhead{background:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #home .hscreen[data-screen="story"] #storyList .srtop{background:#070b22!important;box-shadow:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #home .hscreen[data-screen="story"] #storyList .srtop::after{background:linear-gradient(180deg,#070b22,rgba(7,11,34,0))!important}
+}
+:is(#_#_#_#_#_#_#_#_#_,html) .ws-foe .tw-lives{background:#0b1136!important;border:0!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .ws-foe .tw-lives .off{opacity:1!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .ws-foe .tw-lives .off svg{fill:#22317a!important;stroke:#8fa4ee!important;stroke-width:1.8!important}
 </style>
 </body></html>

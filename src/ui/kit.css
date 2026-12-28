@@ -1137,3 +1137,10 @@ article[style*="fb923c"] .ch-head{background:#cf5a14} article[style*="38bdf8"] .
 @media (min-aspect-ratio:1/1) and (min-height:620px){ #home .hscreen[data-screen="friend"]:not([hidden])>.hhead+*{margin-top:7vh} }
 #home .hscreen[data-screen="ranked"] .pcard{display:flex; align-items:center; flex-wrap:nowrap; gap:12px} #home .hscreen[data-screen="ranked"] .pcard .pcinfo{flex:1 1 auto} #home .hscreen[data-screen="ranked"] .pcard .chip{flex:none; margin-left:0; width:auto; padding-left:14px; padding-right:14px}
 @media (max-width:560px){ #home .hscreen[data-screen="ranked"] .pcard{gap:8px} #home .hscreen[data-screen="ranked"] .pcard .chip{padding-left:10px; padding-right:10px} }
+/* round 9: no edges in the dark behind the words */
+@media (min-aspect-ratio:1/1){
+  #home:has(>.hpanel:is([data-scr="scen"],[data-scr="story"],[data-scr="cpu"])){background:linear-gradient(90deg,#070b22 0,#070b22 46%,rgba(7,11,34,.86) 53%,rgba(7,11,34,.4) 61%,rgba(7,11,34,0) 70%)}
+  #home .hpanel:is([data-scr="scen"],[data-scr="story"],[data-scr="cpu"]), #home .hpanel[data-scr="scen"] .hhead{background:none}
+  #home .hscreen[data-screen="story"] #storyList .srtop{background:#070b22; box-shadow:none} #home .hscreen[data-screen="story"] #storyList .srtop::after{background:linear-gradient(180deg,#070b22,rgba(7,11,34,0))}
+}
+.ws-foe .tw-lives{background:#0b1136; border:0} .ws-foe .tw-lives .off{opacity:1} .ws-foe .tw-lives .off svg{fill:#22317a; stroke:#8fa4ee; stroke-width:1.8}
