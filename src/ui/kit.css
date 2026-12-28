@@ -1113,3 +1113,18 @@ article[style*="fb923c"] .ch-head{background:#cf5a14} article[style*="38bdf8"] .
   .ws-run .ws-k{padding-top:max(30vh,220px)}
 }
 @media (max-width:560px){ .ws-foe{gap:8px} .ws-foe>b{font-size:18px} .ws-foe .tw-lives{padding:3px 6px; background:none} }
+/* round 7: a drill is a picture, a name and one line */
+#home .prcard{display:grid; grid-template-columns:auto 1fr; column-gap:16px; row-gap:3px; align-content:center; align-items:center}
+#home .prcard .prpic{grid-row:1/4; width:58px; height:68px; display:block}
+#home .prcard b{align-self:end} #home .prcard em{align-self:start}
+@media (max-width:560px){ #home .prcard{column-gap:14px; padding:11px 14px} #home .prcard .prpic{width:52px; height:61px} }
+#start[data-idle]{display:none}
+#home .hscreen[data-screen="friend"] :is(.frcard,.onbox){background:rgba(24,36,96,.70); box-shadow:none}
+@media (min-aspect-ratio:1/1){
+  #home .hpanel:is([data-scr="friend"],[data-scr="local"]){height:100%; max-height:100%; align-self:stretch}
+  #home:has(>.hpanel:is([data-scr="friend"],[data-scr="local"],[data-scr="practice"])){background:linear-gradient(90deg,#070b22 0,rgba(7,11,34,.99) 50%,rgba(7,11,34,.75) 57%,rgba(7,11,34,0) 70%)}
+  #home .hpanel:is([data-scr="ranked"],[data-scr="tour"]){background:linear-gradient(90deg,#070b22 0%,rgba(7,11,34,.98) 56%,rgba(7,11,34,.6) 80%,rgba(7,11,34,0) 100%)}
+  #home .hpanel[data-scr="tower"]{background:linear-gradient(90deg,#070b22 0%,rgba(7,11,34,.99) 64%,rgba(7,11,34,.6) 84%,rgba(7,11,34,0) 100%)}
+}
+@media (min-width:1360px) and (min-height:780px) and (max-height:1000px){ #home .hpanel[data-scr="tour"] .hscreen>:not(.hhead){zoom:1.05} }
+@media (min-aspect-ratio:1/1){ #home .hpanel[data-scr="ranked"]{background:linear-gradient(90deg,#070b22 0%,rgba(7,11,34,.985) 68%,rgba(7,11,34,.7) 84%,rgba(7,11,34,0) 100%)} }
