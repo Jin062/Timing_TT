@@ -441,3 +441,222 @@ body:lang(en) :is(.lvcard b,.seg button,.segrow button,.pq-row button,#cpuStyle>
 @media (max-height:780px){ #menu.isover #czEsc{display:none} }
 .lvcard b.kw{text-transform:none}
 #settings .setrow .segwrap[data-set="lang"]{max-width:none}
+
+/* ---- character window: a lit stage on the left, item cards on the right ---- */
+#gear#gear #pv.pv,.cspv.cspv{background:radial-gradient(ellipse 70% 46% at 50% 40%,#5d8cf0 0,#2f5bc4 46%,#1d3a92 74%,#162c74 100%); border:2px solid var(--kE); border-radius:16px; filter:none}
+#gear .gearbody .hrTitle,#gear .itemhead{display:flex; align-items:center; gap:8px; width:100%; margin:0; font-family:var(--hd); font-weight:400; font-size:18px; color:#fff; -webkit-text-stroke:4px var(--kE); paint-order:stroke fill}
+#gear .itemhead small{-webkit-text-stroke:0; font-family:var(--ui); font-weight:600; font-size:13px; color:var(--kS); opacity:1; margin:0}
+#gear .itemhead .k2cnt{background:var(--kE); color:#fff; border-radius:8px; padding:2px 8px; font-size:13px}
+#gear .peekall{margin-left:auto; -webkit-text-stroke:0; background:none; border:0; color:var(--kG); font-family:var(--ui); font-weight:700; font-size:14px; min-height:40px; padding:0 6px; text-decoration:underline; text-underline-offset:4px; cursor:pointer}
+#gear #gpChar{display:flex; flex-direction:column; gap:20px; align-items:stretch; padding:14px 18px 20px}
+#gear #gpChar[hidden]{display:none}
+#gear #gpChar .colorrow{display:flex; flex-wrap:wrap; gap:10px; background:none; border:0; padding:0; margin:0}
+#gear #gpChar .chip{min-width:112px; min-height:48px; font-size:16px}
+#gear.stylemode #gearItems{display:flex; flex-direction:column; gap:12px; padding:14px 18px 20px}
+#gear.stylemode #gearItems[hidden]{display:none}
+#gear.stylemode #gearItems>.itemhead:not(:first-child){margin-top:10px}
+#gear .scgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:12px; margin:0; width:100%}
+#gear button.item.scard{background:var(--kP2); background-image:none; border:2px solid var(--kE); border-radius:14px; box-shadow:var(--kLip); overflow:hidden; transform:none; padding:0; min-height:0}
+#gear button.item.scard .csimg{aspect-ratio:1/.86; background:#3f6fe0; background-image:radial-gradient(circle at 50% 42%,rgba(255,255,255,.28),rgba(255,255,255,0) 62%); border:0; border-bottom:2px solid var(--kE)}
+#gear button.item.scard.r-rare .csimg{background-color:#2a86e8}
+#gear button.item.scard.r-epic .csimg{background-color:#7a4be0}
+#gear button.item.scard.r-legend .csimg{background-color:#c98a1c; background-image:radial-gradient(circle at 50% 42%,rgba(255,255,255,.34),rgba(255,255,255,0) 62%)}
+#gear button.item.scard.r-myth .csimg{background-color:#cf2f86}
+#gear button.item.scard.r-common .csimg{background-color:#4a5fae}
+#gear button.item.scard .csimg::before{display:none}
+#gear button.item.scard .gcw{width:88%; height:88%}
+#gear button.item.scard .gcw>img,#gear button.item.scard .gcw>svg{width:100%; height:100%; object-fit:contain; filter:none}
+#gear button.item.scard .csname{padding:9px 12px 13px; gap:3px}
+#gear button.item.scard .csname b{font-size:15px; font-weight:700; color:#fff; white-space:normal; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+#gear button.item.scard .csname em{display:none}
+#gear button.item.scard .csname em.peekp{display:block; font-size:15px; font-weight:700; color:var(--kG)}
+#gear button.item.scard .csrar{right:7px; top:7px; background:var(--kE); color:#fff; font-size:12px; font-weight:700; padding:3px 8px; border-radius:7px; box-shadow:none; text-shadow:none; letter-spacing:0}
+#gear button.item.scard .scuse{left:7px; top:7px; background:var(--kD2); background-image:none; color:#fff; font-size:12px; font-weight:700; padding:3px 8px; border-radius:7px; box-shadow:none}
+#gear button.item.scard.on,#gear button.item.scard[aria-pressed="true"]{border-color:var(--kE); background:#fff; box-shadow:0 0 0 3px #fff}
+#gear button.item.scard.on .csname b{color:var(--kE)}
+#gear button.item.scard.buy .csimg{opacity:.92}
+#gear.stylemode .gearfoot{justify-content:flex-end; padding:10px 18px}
+#gear.stylemode .gearfoot p{display:none}
+#gear.stylemode .gearmain>.tabs{margin:12px 18px 0}
+#gear .pvhint{top:auto; bottom:12px}
+@media (max-width:560px){
+  #gear .scgrid{grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+  #gear.stylemode .gearmain>.tabs{margin:10px 12px 0}
+  #gear.stylemode .gearside{padding:10px 12px}
+  #gear.stylemode .gearside .pv{height:250px}
+  #gear.stylemode #gearItems,#gear #gpChar{padding:12px 12px 18px}
+  #gear button.item.scard .csname{padding:7px 8px 10px}
+  #gear button.item.scard .csname b{font-size:13px}
+  #gear button.item.scard :is(.csrar,.scuse){font-size:11px; padding:2px 6px; left:5px; top:5px; right:auto}
+  #gear button.item.scard .csrar{left:auto; right:5px}
+  #gear #gpChar .chip{min-width:96px}
+}
+
+/* ---- second pass: mode screens carry a picture, text is large enough, words are not cut in half ---- */
+body{word-break:keep-all; overflow-wrap:anywhere}
+.mdhead,.tw-start{position:relative; overflow:hidden; border:2px solid var(--kE); border-radius:18px; min-height:190px; padding:20px 22px; display:flex; flex-direction:column; justify-content:flex-end; gap:12px; background:var(--kE); box-shadow:none}
+.mdhero{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0}
+.mdhead::after,.tw-start::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(8,14,48,.05) 20%,rgba(8,14,48,.86) 100%); z-index:1}
+.mdhead>div,.tw-start>div{position:relative; z-index:2}
+.mdhead b,.tw-start h4{font-family:var(--hd); font-weight:400; font-size:30px; line-height:1.2; color:#fff; -webkit-text-stroke:6px var(--kE); paint-order:stroke fill}
+.mdtiers{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+.mdtiers .tierb{font-size:13px; font-weight:800; color:var(--kE); border-radius:8px; padding:4px 10px; border:0}
+#home .hscreen[data-screen="ranked"]:not([hidden]){display:flex; flex-direction:column; gap:14px}
+#home .hscreen[data-screen="ranked"] .rankgo{min-height:62px; font-size:24px}
+.tw-start .tw-run-k{font-size:15px; text-shadow:0 1px 3px var(--kE)}
+.tw-start-act{display:flex; justify-content:flex-start}
+.tw-start-act .eg-btn{order:-1; min-width:200px; min-height:58px; font-size:23px}
+.tw-start-act .ch-more{min-height:58px; font-size:16px; padding-left:20px; padding-right:20px}
+.tw-rules .ch-d-row{font-size:15px; padding:9px 0}
+.tw-rules .ch-d-row span{color:var(--kG); min-width:74px}
+/* levels: a face each */
+#home .hscreen[data-screen="cpu"] .lvcard{position:relative; overflow:hidden; min-height:176px; padding:18px 150px 20px 20px; grid-template-columns:1fr; align-content:end; row-gap:8px}
+#home .lvcard .lvface{position:absolute; right:-4px; bottom:-3px; height:168px; width:auto; image-rendering:auto; filter:drop-shadow(0 3px 0 rgba(8,14,48,.5))}
+#home .hscreen[data-screen="cpu"] .lvcard b{font-size:32px}
+#home .hscreen[data-screen="cpu"] .lvcard small{font-size:15px; line-height:1.4; grid-row:3}
+#home .hscreen[data-screen="cpu"] .lvcard .dots{grid-row:2; grid-column:1}
+#home .lvcard .kw{background:none; padding:0}
+/* the tour: a place each */
+#home .ttiers{grid-template-columns:1fr 1fr}
+#home .ttier{position:relative; overflow:hidden; padding:0 18px 18px; align-content:start; text-align:left}
+#home .ttier .ttpic{display:block; width:calc(100% + 36px); max-width:none; margin:0 -18px 6px; height:150px; object-fit:cover; border-bottom:2px solid var(--kE)}
+#home .ttier[disabled] .ttpic{filter:grayscale(.75) brightness(.55)}
+#home .ttier b{font-size:27px}
+#home .ttier small{font-size:14.5px}
+/* two players, one keyboard */
+#keyhelp2.keys{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+#home .hcard:has(>#keyhelp2){background:none; border:0; padding:0}
+.k2p{background:var(--kW); border:2px solid var(--kE); border-radius:16px; overflow:hidden; padding-bottom:10px}
+.k2p h4{margin:0 0 8px; padding:10px 16px 12px; font-family:var(--hd); font-weight:400; font-size:21px; color:#fff; background:#c93a46; -webkit-text-stroke:5px var(--kE); paint-order:stroke fill}
+.k2p.b h4{background:#2f5be0}
+.k2p p{display:flex; align-items:center; gap:14px; margin:0; padding:5px 16px; font-size:16px; font-weight:600; color:#fff}
+.k2p p span{min-width:86px; display:flex; gap:6px}
+.k2p kbd{min-width:36px; min-height:34px; display:grid; place-items:center; font-size:16px; font-weight:800; background:#fff; color:var(--kE); border:2px solid var(--kE); border-bottom-width:5px; border-radius:8px; box-shadow:none}
+/* drills and forms */
+#home .prcard b{font-size:21px}
+#home .prcard small{font-size:14.5px}
+.prnote,.onstatus,.onhint{font-size:15px; max-width:none; color:var(--kS)}
+.prspd>span,.onopt>span{font-size:15px}
+.prspd button,.segrow .opt{font-size:15px}
+/* the story road: closed opponents look closed, not broken */
+#home .hscreen[data-screen="story"] #storyList .smn.lock{background:#1a2660; padding:8px 14px 10px}
+#home .hscreen[data-screen="story"] #storyList .smn.lock .smpic{background:#0e1642; border-color:var(--kE)}
+#home .hscreen[data-screen="story"] #storyList .smn.lock .smclip i{color:#7f90cc; display:grid; place-items:center}
+#home .hscreen[data-screen="story"] #storyList .src.lock .srcard{background:#141d50; opacity:1; filter:none}
+#home .hscreen[data-screen="story"] #storyList .smn small{font-size:13px}
+#home .hscreen[data-screen="story"] #storyList .smn b{font-size:18px}
+#home .hscreen[data-screen="story"] #storyList .smn.cur .smnow{font-size:13px; padding:4px 10px}
+/* shop cards match the character window */
+.cscard .csimg{background:#4a5fae; background-image:radial-gradient(circle at 50% 42%,rgba(255,255,255,.28),rgba(255,255,255,0) 62%); border-bottom:2px solid var(--kE)}
+.cscard .csimg::before{display:none}
+.cscard.r-rare .csimg{background-color:#2a86e8}
+.cscard.r-epic .csimg{background-color:#7a4be0}
+.cscard.r-legend .csimg{background-color:#c98a1c}
+.cscard.r-myth .csimg{background-color:#cf2f86}
+.cscard .csrar{background:var(--kE); background-image:none; color:#fff; border-radius:7px; padding:3px 8px; box-shadow:none; text-shadow:none}
+.cscard.r-common .csrar{display:none}
+.cscard .csrib{background:var(--kR); background-image:none; color:#fff; font-size:14px; font-weight:800}
+.csbox{width:min(1320px,94vw); max-width:none; height:min(900px,92vh)}
+@media (max-width:760px){
+  .csbox{width:100%; height:100%}
+  .mdhead,.tw-start{min-height:160px; padding:14px 16px}
+  .mdhead b,.tw-start h4{font-size:24px}
+  .tw-start-act .eg-btn{min-width:0; flex:1 1 100%}
+  #home .hscreen[data-screen="cpu"] .lvcard{min-height:116px; padding:12px 112px 16px 16px}
+  #home .lvcard .lvface{height:112px}
+  #home .hscreen[data-screen="cpu"] .lvcard b{font-size:26px}
+  #home .hscreen[data-screen="cpu"] .lvcard small{font-size:14px}
+  #home .ttiers{grid-template-columns:1fr}
+  #home .ttier .ttpic{height:110px}
+  #keyhelp2.keys{gap:8px}
+  .k2p p{padding:4px 10px; font-size:14px; gap:8px}
+  .k2p p span{min-width:70px}
+  .k2p kbd{min-width:30px; min-height:30px; font-size:14px}
+}
+.kw{font-size:inherit; -webkit-text-stroke:0; font-family:inherit; font-weight:800}
+#home .hscreen[data-screen="cpu"] .lvcard small .kw{font-size:inherit; background:none; padding:0}
+.tw-start{display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; grid-template-columns:none; text-align:left}
+.tw-start-t{text-align:left}
+#keyhelp2.keys{width:100%; max-width:none; justify-self:stretch}
+#home .hscreen[data-screen="local"] .hcard:has(>#keyhelp2){grid-column:1/-1; width:100%; display:block}
+.k2p p span{flex:0 0 auto}
+.k2p p{white-space:nowrap}
+.tcnote,#home .hscreen[data-screen="tour"]>p{max-width:none; font-size:15px}
+/* a panel is as tall as what it holds */
+@media (min-width:1000px) and (min-height:620px){
+  #home .hpanel:is([data-scr="cpu"],[data-scr="practice"],[data-scr="friend"],[data-scr="local"],[data-scr="ranked"],[data-scr="tower"]){height:auto; max-height:100%; border-bottom:3px solid var(--kE); border-radius:0 0 26px 0; padding-bottom:26px}
+  #home .hpanel:is([data-scr="cpu"],[data-scr="practice"],[data-scr="friend"],[data-scr="local"],[data-scr="ranked"],[data-scr="tower"]) .hfoot{display:none}
+  #home .hpanel:not([data-scr="main"]) .hscreen{gap:16px}
+  #home .hscreen[data-screen="cpu"] .lvcard{min-height:206px}
+  #home .lvcard .lvface{height:198px}
+  #home .prcard{min-height:132px; padding:18px 18px 16px}
+  .prnote,.onstatus,.onhint{font-size:16px}
+  #home .hscreen[data-screen="ranked"] .mdhead,.tw-start{min-height:270px}
+}
+.cscard,.cscard b,.cscard span,.cscard small{font-family:inherit}
+.cscard .csbr{font-family:'Exo 2',sans-serif}
+#home .prcard small .kw{font-size:inherit; background:none; padding:0; color:#fff}
+#home .hscreen[data-screen="tour"] .prnote{max-width:none; text-wrap:balance}
+@media (min-width:1000px) and (min-height:620px){
+  #home .hpanel:is([data-scr="cpu"],[data-scr="practice"],[data-scr="friend"],[data-scr="local"],[data-scr="ranked"],[data-scr="tower"]){align-self:flex-start; min-height:0}
+}
+@media (max-width:760px){
+  .tcsroute text{font-size:22px}
+  #home .prlist{grid-template-columns:1fr}
+  #home .prcard{padding:12px 14px; gap:4px}
+  #home .prcard small{display:block; font-size:13.5px}
+  .tw-start{min-height:250px}
+  .tw-start-act{width:100%; flex-wrap:nowrap}
+  .tw-start-act .eg-btn{flex:1 1 auto}
+  .cshead{display:grid; grid-template-columns:1fr auto; gap:10px; padding:12px}
+  .cshead .cstabs{grid-column:1/-1; min-width:0}
+  .cslogo i,.cslogo svg{width:34px; height:34px}
+  .cslogo b{font-size:20px}
+  .csright .csgear{display:none}
+}
+@media (max-width:760px){
+  .csright{grid-column:2; grid-row:1; margin:0; flex-wrap:nowrap}
+  .cshead .cslogo{grid-column:1; grid-row:1; min-width:0}
+}
+
+/* the equipment window: my rackets first, the shop's under them */
+.peekrow{grid-column:1/-1; margin-top:10px}
+#gearNote{display:none}
+.gearfoot{justify-content:flex-start}
+.gearfoot #gearDone{margin-left:auto}
+#gear .gearmain{padding:14px 18px 18px}
+#gear .pvhint{font-size:12px}
+.sel>div,.sel p{font-size:15px}
+@media (max-width:760px) and (orientation:portrait){
+  /* what I can choose comes right under the picture; records and presets after it */
+  #gear:not(.stylemode) .gearbody{display:flex; flex-direction:column; overflow:auto}
+  #gear:not(.stylemode) .gearside{display:contents}
+  #gear:not(.stylemode) .gearside>*{margin-left:14px; margin-right:14px; flex:none}
+  #gear:not(.stylemode) .gearmain{order:2; overflow:visible; flex:none; padding:10px 14px}
+  #gear:not(.stylemode) :is(#gearSel,#gearPresets,#pstyleBox,#gearStats){order:3; margin-bottom:12px}
+  .gearfoot{flex-wrap:wrap}
+  .gearfoot #gearDone{flex:1 1 100%; margin:0}
+}
+.cardbtns>#pauseQuick{grid-column:1/-1; margin:4px 0}
+.tcsroute{width:100%; height:auto; max-width:620px}
+.csprice{flex-wrap:wrap; white-space:nowrap}
+.csprice s,.csprice b{white-space:nowrap}
+@media (max-width:1100px){ .csbcards .cscard .csprice s{font-size:12px} }
+@media (max-width:760px) and (orientation:portrait){
+  #gear .tabs{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none}
+  #gear .tabs .tab{flex:1 0 auto; padding-left:9px; padding-right:9px; font-size:14px}
+  #gear #gearItems.gcards{grid-template-columns:1fr 1fr; padding:6px 0 10px}
+}
+/* a phone held sideways */
+@media (max-height:480px){
+  #home .hpanel:is([data-scr="cpu"],[data-scr="tour"],[data-scr="tower"],[data-scr="practice"],[data-scr="friend"],[data-scr="local"],[data-scr="ranked"]){width:min(560px,66vw)}
+  #home .hscreen[data-screen="cpu"] .lvcard{min-height:92px; padding:10px 96px 14px 14px; row-gap:5px}
+  #home .lvcard .lvface{height:92px}
+  #home .hscreen[data-screen="cpu"] .lvcard b{font-size:23px}
+  #home .hscreen[data-screen="cpu"] .lvcard small{font-size:13px}
+  #home .ttier .ttpic{height:90px}
+  .mdhead,.tw-start{min-height:150px}
+  #home .prcard{min-height:0}
+}
+.tw-start::after,.mdhead::after{background:linear-gradient(180deg,rgba(8,14,48,0) 12%,rgba(8,14,48,.72) 58%,rgba(8,14,48,.92) 100%)}
+.tw-rules .ch-d-row span{min-width:96px}
