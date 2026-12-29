@@ -335,6 +335,7 @@
   // ---- Start Match ----
   function startMatch() {
     const spec = CHARS.find(c => c.id === S.selChar) || CHARS[0];
+    S.runNo = (S.runNo || 0) + 1;
     S.time = 0; S.kills = 0; S.bossKills = 0; S.dmgDealt = 0; S.bonusPing = 0;
     S.lvl = 1; S.xp = 0; S.xpNext = 8; S.pendingLvl = 0;
     S.shake = 0; S.spawnAcc = 0; S.swarmAcc = 0; S.crateAcc = 2.0;
@@ -1760,6 +1761,8 @@
   window.bsGame = {
     open,
     close,
+    phase: () => (S.open && S.phase !== 'lobby' ? S.phase : ''),   // for the music in index.html
+    run: () => S.runNo || 0,
     best: () => (REC.games ? `최고 ${fmtTime(REC.bestTime)} · ${REC.bestKills}처치` : '첫 도전'),
     stats: () => ({ ...REC })
   };
