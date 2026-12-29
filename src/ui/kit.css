@@ -71,8 +71,8 @@ kbd,.keys kbd{background:var(--k3); background-image:none; color:var(--ki); bord
 .gearhead .pingbal,.csbal{clip-path:none; background:var(--k2); border:1px solid var(--kl); border-radius:8px; padding:8px 12px; color:var(--kg); box-shadow:none}
 
 /* ---------- cards and rows ---------- */
-.hcard,.setrow,.gearbtn,.lvcard,.prcard,.ttier,.tbr,.tnext,.tchamp,.ch-top,.ch-daily,.ch-card,.tw-top,.tw-start,.tw-run,.tw-rules,.wkcard,.recach li.ax,.recstats>div,.recmast>*,.tech-grid>*,.rkown,.pstyle-box,.trbox,.shopbar,.csbanner,.limban,.cscard,#fbDlg .fbq,.pcard,.placebox,.onbox,.frcard,.hsbox,.tldrcard li,.stpdesc,.typenote,.brandnote,.csempty,.losstips,.rbox,#matchRep,.mgo-stats>div,.calc,.item,.cshp,.csinfo{clip-path:none; background:var(--k2); background-image:none; border:1px solid var(--kl); border-radius:8px; box-shadow:none; text-shadow:none; backdrop-filter:none; filter:none}
-:is(.hcard,.gearbtn,.lvcard,.prcard,.ttier,.ch-card,.ch-daily,.tw-top,.tw-start,.ch-top,.wkcard,.csbanner,.limban,.cscard,.tnext,.recach li.ax,.shopbar)::before,:is(.hcard,.gearbtn,.lvcard,.prcard,.ttier,.ch-card,.ch-daily,.tw-top,.tw-start,.ch-top,.wkcard,.csbanner,.limban,.tnext,.recach li.ax,.shopbar)::after{content:none}
+.hcard,.setrow,.gearbtn,.lvcard,.prcard,.ch-top,.ch-daily,.ch-card,.tw-top,.tw-start,.tw-run,.tw-rules,.wkcard,.recach li.ax,.recstats>div,.recmast>*,.tech-grid>*,.rkown,.pstyle-box,.trbox,.shopbar,.csbanner,.limban,.cscard,#fbDlg .fbq,.pcard,.placebox,.onbox,.frcard,.hsbox,.tldrcard li,.stpdesc,.typenote,.brandnote,.csempty,.losstips,.rbox,#matchRep,.mgo-stats>div,.calc,.item,.cshp,.csinfo{clip-path:none; background:var(--k2); background-image:none; border:1px solid var(--kl); border-radius:8px; box-shadow:none; text-shadow:none; backdrop-filter:none; filter:none}
+:is(.hcard,.gearbtn,.lvcard,.prcard,.ch-card,.ch-daily,.tw-top,.tw-start,.ch-top,.wkcard,.csbanner,.limban,.cscard,.recach li.ax,.shopbar)::before,:is(.hcard,.gearbtn,.lvcard,.prcard,.ch-card,.ch-daily,.tw-top,.tw-start,.ch-top,.wkcard,.csbanner,.limban,.recach li.ax,.shopbar)::after{content:none}
 /* in a dock or a window the big blocks use the panel colour, what lies inside them is a step lighter */
 .rkstat,.gp-slot,.ps-btn,.tm,.smn,.mrep-cell,.gitem,.stpinfo li,.tdrow,.keyrow{background:var(--k2); background-image:none; border:1px solid var(--kl); border-radius:6px; box-shadow:none; clip-path:none}
 /* progress */
@@ -99,7 +99,7 @@ kbd,.keys kbd{background:var(--k3); background-image:none; color:var(--ki); bord
 #home .hhead .hsub{grid-column:2; grid-row:2; font-family:var(--ui); font-size:12.5px; font-weight:500; line-height:16px; color:var(--ks); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 #home .hhead .hint{grid-column:3; grid-row:1/3; margin:0; font-size:13px; font-weight:700; color:var(--kg); background:none; border:0; padding:0; white-space:nowrap}
 #home .hhead::before,#home .hhead::after{content:none}
-#home .hpanel :is(.hcard,.prspd,.gearbtn,.lvcard,.prcard,.ttier,.tbr,.tnext,.tchamp,.ch-top,.ch-daily,.ch-card,.tw-top,.tw-start,.tw-run,.tw-rules,.pcard,.placebox,.onbox,.frcard){background:var(--k1); margin:0}
+#home .hpanel :is(.hcard,.prspd,.gearbtn,.lvcard,.prcard,.ch-top,.ch-daily,.ch-card,.tw-top,.tw-start,.tw-run,.tw-rules,.pcard,.placebox,.onbox,.frcard){background:var(--k1); margin:0}
 .prnote,.onstatus,.onhint,#home .prnote,#home .onstatus{background:none; border:0; padding:0; margin:0; color:var(--ks); font-size:13px; line-height:1.6; max-width:none; box-shadow:none; clip-path:none}
 .hcard{padding:14px 16px}
 @media (max-width:699px),(max-aspect-ratio:20/21){
@@ -125,25 +125,6 @@ kbd,.keys kbd{background:var(--k3); background-image:none; color:var(--ki); bord
 #home .prcard b{grid-column:1; font-family:var(--hd); font-weight:400; font-size:19px; line-height:1.3; color:var(--ki); margin:0}
 #home .prcard small{grid-column:1; grid-row:2; font-size:12.5px; line-height:1.45; font-weight:500; color:var(--ks); margin:0}
 #home .prcard em{grid-column:2; grid-row:1/3; font-size:12.5px; font-weight:700; font-style:normal; color:var(--kg); margin:0; white-space:nowrap}
-.ttiers{display:grid; grid-template-columns:1fr; gap:8px; width:100%; margin:0}
-#home .ttier{display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:14px; row-gap:2px; align-items:center; align-content:center; min-height:76px; height:auto; padding:12px 18px 12px 16px; text-align:left; color:var(--ki); opacity:1; transform:none}
-#home .ttier>*{grid-column:1; margin:0; position:static}
-#home .ttier b{font-family:var(--hd); font-weight:400; font-size:19px; line-height:1.3; color:var(--ki); text-shadow:none}
-#home .ttier small{font-size:12.5px; line-height:1.45; font-weight:500; color:var(--ks)}
-#home .ttier small:empty{display:none}
-#home .ttier .tpay{grid-column:2; grid-row:1/7; font-size:14px; font-weight:700; color:var(--kg); text-align:right; white-space:nowrap; background:none; border:0; padding:0}
-#home .ttier .ttro{grid-column:1; justify-self:start; font-size:12.5px; font-weight:700; color:var(--kg); background:none; border:0; padding:0}
-#home .ttier:disabled :is(b,small,.tpay){color:rgb(112,119,138)}
-.ttier .crl,.tnext .crl{color:var(--ki); font-weight:600}
-#tourBody{display:flex; flex-direction:column; gap:10px}
-#tourBody .hsh{margin:0} #tourBody .hsh h3{font-family:var(--hd); font-weight:400; font-size:19px; color:var(--ki)} #tourBody .hsh small{font-size:12.5px; color:var(--ks)}
-.tbr{padding:12px; gap:10px}
-.tcol h4{font-size:13px; font-weight:700; color:var(--ks)}
-.tcol h4 em{background:var(--kt); color:var(--kg); border:1px solid var(--kg); border-radius:5px; padding:0 5px; font-style:normal; font-size:11px}
-.tm.me-now{border-color:var(--kg); box-shadow:none}
-.tp{font-size:13.5px; color:var(--ki)} .tp.me{color:var(--kg)} .tp .rvt{background:none; color:var(--kr); border:1px solid var(--kr); border-radius:5px}
-.tnext,.tchamp{padding:14px 16px} .tnext b,.tchamp b{font-family:var(--hd); font-weight:400; font-size:19px; color:var(--ki)} .tnext small,.tchamp small{font-size:12.5px; color:var(--ks)}
-.tbtns{display:flex; flex-wrap:wrap; gap:8px}
 /* special challenges and the tower */
 #scenBody,#towerBody{gap:10px; color:var(--ki)}
 .ch-top,.tw-top,.ch-daily,.ch-card,.tw-start,.tw-run,.tw-rules{padding:14px 16px}
@@ -306,7 +287,7 @@ kbd,.keys kbd{background:var(--k3); background-image:none; color:var(--ki); bord
 
 /* ---------- in a match ---------- */
 .iconbtn,#stage .iconbtn{background:rgba(13,16,26,.93); border:1px solid var(--kl); border-radius:8px; box-shadow:none; color:var(--ki); font-family:var(--ui); font-weight:700; font-size:13px; clip-path:none; text-shadow:none; backdrop-filter:none}
-#board,#tactHud,#cueBar,.cbtools,#scoutPop,#flowBadge,#pcKeyHint,.svcard,.svquick .svq-pop,.svedit,#tut.tut,.mghud,#mgHud,.mgbar,#cityRule,.twhud,#twHud,.schud,#scHud,#tmBar .tmtrack{background:rgba(13,16,26,.93); background-image:none; border:1px solid var(--kl); border-radius:8px; box-shadow:none; clip-path:none; backdrop-filter:none; color:var(--ki)}
+#board,#tactHud,#cueBar,.cbtools,#scoutPop,#flowBadge,#pcKeyHint,.svcard,.svquick .svq-pop,.svedit,#tut.tut,.mghud,#mgHud,.mgbar,.twhud,#twHud,.schud,#scHud,#tmBar .tmtrack{background:rgba(13,16,26,.93); background-image:none; border:1px solid var(--kl); border-radius:8px; box-shadow:none; clip-path:none; backdrop-filter:none; color:var(--ki)}
 :is(#board,#tactHud,#cueBar,.svcard,#tut.tut,.mghud)::before,:is(#board,#tactHud,#cueBar,.svcard,#tut.tut,.mghud)::after{content:none}
 #board .name{font-weight:700; color:var(--ki); text-shadow:none} #board .score{background:rgb(196,58,72); background-image:none; border:0; border-radius:6px; box-shadow:none; color:#fff; text-shadow:none; clip-path:none} #board .side.r .score{background:rgb(52,104,206)}
 #tactHud .tact-lbl,#tactHud .tact-lbl span{color:var(--ks); font-weight:700; opacity:1; text-shadow:none} #tactHud .tact-bar{background:rgba(255,255,255,.12); border:0; border-radius:3px; box-shadow:none} #tactHud .tact-bar i{background:rgb(236,104,118); background-image:none; box-shadow:none; border-radius:3px} #tactHud .tact-side.l .tact-bar i{background:rgb(98,176,246)}
@@ -327,7 +308,6 @@ kbd,.keys kbd{background:var(--k3); background-image:none; color:var(--ki); bord
 #tut .tuthead b{background:none; border:0; color:var(--kg); padding:0; box-shadow:none} #tut .tuthead span,#tut h3{color:var(--ki); font-family:var(--hd); font-weight:400} #tut :is(#tutText,p){color:var(--ks)} #tut .tutprog i{background:rgba(255,255,255,.16)} #tut .tutprog i.on{background:var(--kg)} #tut .tutdemo{background:var(--k2); border:1px solid var(--kl); border-radius:8px; box-shadow:none} #tut .tutdemo b{background:var(--kg); color:var(--kgi); border:0; border-radius:5px; text-shadow:none}
 .tutsay{background:rgba(13,16,26,.95); border:1px solid var(--kg); box-shadow:none; color:var(--ki); border-radius:10px; text-shadow:none} .tutsay b{background:none; color:var(--kg); border:0; text-shadow:none; box-shadow:none}
 .mgo-card{padding:22px; gap:12px} .mgo-tag{background:none; border:0; padding:0; color:var(--kg); font-weight:700; border-radius:0} .mgo-rk{background:none; border:1px solid var(--kg); color:var(--kg); border-radius:8px; box-shadow:none; text-shadow:none} .mgo-card h3{font-family:var(--hd); font-weight:400; font-size:22px; color:var(--ki)} .mgo-score b{color:var(--ki); text-shadow:none} .mgo-score em{color:var(--ks); font-style:normal} .mgo-score .mgo-new{color:var(--kg); background:none; border:0} .mgo-stats span{color:var(--ks)} .mgo-stats b{color:var(--ki)} .mgo-pay{background:none; border:0; color:var(--kg); font-weight:700}
-#cityRule{color:var(--ki)}
 /* pause and result */
 #menuTitle{font-size:26px} #menu #menuText{background:none; border:0; color:var(--ks); font-size:14px; font-weight:700; box-shadow:none}
 .pq-row{background:none; border:0; border-bottom:1px solid var(--kl); border-radius:0; padding:8px 0} .pq-row>.pq-k{font-size:14px; font-weight:700; color:var(--ks)} .czesc,#czEsc{color:var(--ks); font-size:12.5px}
@@ -364,7 +344,6 @@ kbd,.keys kbd{background:var(--k3); background-image:none; color:var(--ki); bord
 .csbar i,.cdbar i{background:var(--kg); background-image:none}
 .plcard{background:var(--k2); background-image:none; border:1px solid var(--kl); color:var(--ki)} .plcbg{opacity:.35} .plcring{background:var(--kg); background-image:none; box-shadow:none} .plcard :is(small,span){text-shadow:none} #pcStats,#pcStats>div{border-color:var(--kl)}
 .tierl{background:none; border:1px solid var(--kl2); border-radius:5px; color:rgb(130,224,176)} .tierb{border-radius:5px}
-.tp.win{background:none; box-shadow:none}
 .mgh-mode{background:none; border:0; color:var(--kg); font-weight:700; padding-left:4px; box-shadow:none; border-radius:0} .mgs-dot{border-radius:6px; box-shadow:none} .mgs-dot.gold{border-color:var(--kg)} .mgs-dot.cur{border-color:#fff}
 #egHud{background:rgba(13,16,26,.93); border:1px solid var(--kl); border-radius:8px; box-shadow:none; color:var(--ki)} #egHud b{color:var(--kg)}
 .shot,.fc{border-left:1px solid var(--kl)} .shot b,.fc b{color:var(--ki)}
@@ -422,7 +401,6 @@ body:has(#bsRoot:not([hidden])) .langpick,body:has(#glueWS:not([hidden])) .langp
 #glueWS .gwsteps :is(.on,.now){background:var(--kt); border:1px solid var(--kg); color:var(--kg)} #glueWS :is(.gftlbl,.gfsub){background:rgba(13,16,26,.93); border:1px solid var(--kl); border-radius:6px; box-shadow:none} #glueWS .gwspec i{border-radius:5px; background:none}
 #vs .x3tag::before,#vs .x3tag::after,#vs .x3name::after,#vs [class*="x3line"],#vs .x3sub::before{background:var(--kg)}
 #home #storyList .srtop{border-radius:0}
-.tnext{display:flex; flex-wrap:wrap; gap:12px; align-items:center} .tnext>div:first-child{flex:1 1 260px; min-width:0} .tnext .tbtns{display:flex; flex-wrap:wrap; gap:8px; flex:0 1 auto}
 #stx.pro .prbadge b,#stx.pro .prbadge svg{color:var(--kg); text-shadow:none}
 @media (max-width:780px){ #mgHud.mghud{top:58px; flex-wrap:wrap; justify-content:space-between; gap:6px 10px} .mgh-c{flex:1 1 100%; flex-wrap:wrap; gap:6px 14px} #mgIntro{top:32%} }
 /* a phone on its side: everything fits in 390px of height */
