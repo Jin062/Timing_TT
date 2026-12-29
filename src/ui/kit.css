@@ -208,6 +208,12 @@ kbd,.keys kbd{background:var(--k3); background-image:none; color:var(--ki); bord
 
 /* ---------- windows, one by one ---------- */
 .setrow{background:none; border:0; border-bottom:1px solid var(--kl); border-radius:0; padding:12px 2px; margin:0}
+#settings .gearcard{width:min(1080px,94vw); max-width:none; height:auto; max-height:92vh} #settings .setbody{display:grid; grid-template-columns:1fr 1fr; gap:0 44px; padding:6px 26px 24px; align-items:start}
+.setcol{min-width:0} .setcol>.setrow:last-child{border-bottom:0} .setgrp{font-size:16px; margin:16px 0 2px; color:var(--kg)} .setrow{min-height:62px; grid-template-columns:minmax(0,1fr) auto; box-sizing:border-box}
+#settings .seg[hidden]{display:none} .setsel{height:38px; padding:0 30px 0 12px; border-radius:8px; border:1px solid var(--kl2); background-color:var(--k2); color:var(--ki); font-size:14px; font-weight:700; max-width:180px} .setrow .vol{display:flex; align-items:center; gap:10px} .setrow .vol .setsel{height:34px}
+.setmore>summary{list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; min-height:54px; font-size:15px; font-weight:700; color:var(--ks)} .setmore>summary::-webkit-details-marker{display:none} .setmore>summary::after{content:""; width:8px; height:8px; border-right:2px solid var(--ks); border-bottom:2px solid var(--ks); transform:rotate(45deg); margin-right:8px} .setmore[open]>summary::after{transform:rotate(225deg)} .setmore[open]>summary{border-bottom:1px solid var(--kl)}
+@media (max-width:820px){#settings .setbody{grid-template-columns:1fr; padding:0 16px 20px} .setsel{max-width:150px}}
+@media (max-width:520px){.setrow .vol{flex-wrap:wrap; justify-content:flex-end; max-width:200px} .setrow .vol .setsel{order:3; max-width:none; width:100%} .setrow{gap:10px}}
 .setrow>span:first-child{font-size:15px; font-weight:700; color:var(--ki)} .setrow small{font-size:12.5px; font-weight:500; color:var(--ks); line-height:1.5}
 .setgrp{color:var(--kg); margin-top:14px; border:0}
 .keyrow,.kbbtn{box-shadow:none} .kbbtn{background:var(--k3); font-weight:700; color:var(--ki)}
@@ -314,6 +320,11 @@ kbd,.keys kbd{background:var(--k3); background-image:none; color:var(--ki); bord
 #pads .pad{background:rgba(24,28,40,.9); background-image:none; border:1px solid var(--kl2); border-radius:10px; box-shadow:none; color:var(--ki); font-weight:700; text-shadow:none; backdrop-filter:none; clip-path:none} #pads .pad small{color:var(--ks); font-weight:600}
 #pads .pad.drive{border-color:rgb(240,97,109); color:rgb(255,150,158)} #pads .pad.cut{border-color:rgb(98,160,246); color:rgb(150,196,255)} #pads .pad.side{border-color:rgb(170,130,240); color:rgb(204,176,255)} #pads .pad[aria-pressed="true"]{background:var(--kt); border-color:var(--kg); color:var(--kg)} #pads .pad:active{background:var(--k3)}
 /* practice, tutorial, mini games */
+#tut .tutfoot{gap:8px; padding-top:10px; margin-top:4px; border-top:1px solid var(--kl)} #tut .tutfoot :is(#tutSkip,#tutQuit){height:40px; font-size:13.5px; font-weight:700; border-radius:8px; gap:7px; color:var(--ki); background:var(--k3); border:1px solid var(--kl2); white-space:nowrap} #tut .tutfoot svg{width:16px; height:16px; flex:none}
+#tut.prac .tutfoot #tutSkip{color:var(--kg); border-color:var(--kg); flex:1.5} #tut.mini .tutfoot{padding-top:8px} #tut .pspd-b{min-height:34px; font-size:12.5px} #tut #tutText{font-size:13px} #tut .pstats span{font-size:11px} #tut .pstats b{font-size:16px} #tut .tutfold{min-height:30px; font-size:12.5px} #tut .tutkeys .tk{font-size:12.5px} #tut .tuthead b{font-size:12px} #tut .tuthead span{font-size:17px}
+@media (min-width:900px){#tut.tut{width:300px; max-width:300px; padding:14px}}
+@media (max-width:520px),(max-height:480px){#tut .tutfoot :is(#tutSkip,#tutQuit){font-size:12.5px; padding:0 6px} #tut #tutText{font-size:12px}}
+.mgh-btn{min-height:36px; padding:0 14px; font-size:13.5px; font-weight:700}
 #tut .tuthead b{background:none; border:0; color:var(--kg); padding:0; box-shadow:none} #tut .tuthead span,#tut h3{color:var(--ki); font-family:var(--hd); font-weight:400} #tut :is(#tutText,p){color:var(--ks)} #tut .tutprog i{background:rgba(255,255,255,.16)} #tut .tutprog i.on{background:var(--kg)} #tut .tutdemo{background:var(--k2); border:1px solid var(--kl); border-radius:8px; box-shadow:none} #tut .tutdemo b{background:var(--kg); color:var(--kgi); border:0; border-radius:5px; text-shadow:none}
 .tutsay{background:rgba(13,16,26,.95); border:1px solid var(--kg); box-shadow:none; color:var(--ki); border-radius:10px; text-shadow:none} .tutsay b{background:none; color:var(--kg); border:0; text-shadow:none; box-shadow:none}
 .mgo-card{padding:22px; gap:12px} .mgo-tag{background:none; border:0; padding:0; color:var(--kg); font-weight:700; border-radius:0} .mgo-rk{background:none; border:1px solid var(--kg); color:var(--kg); border-radius:8px; box-shadow:none; text-shadow:none} .mgo-card h3{font-family:var(--hd); font-weight:400; font-size:22px; color:var(--ki)} .mgo-score b{color:var(--ki); text-shadow:none} .mgo-score em{color:var(--ks); font-style:normal} .mgo-score .mgo-new{color:var(--kg); background:none; border:0} .mgo-stats span{color:var(--ks)} .mgo-stats b{color:var(--ki)} .mgo-pay{background:none; border:0; color:var(--kg); font-weight:700}
@@ -428,3 +439,8 @@ body:has(#bsRoot:not([hidden])) .langpick,body:has(#glueWS:not([hidden])) .langp
 #unlockFx{gap:6px} #unlockFx .uncard{width:auto; height:min(250px,66vh)} #unlockFx .unhead b{font-size:22px} #unlockFx .untxt{padding:8px 10px} #unlockFx .untxt b{font-size:15px}
 }
 #menu.isover .cardbtns:has(#toHome:not([hidden])){display:flex; flex-wrap:wrap; gap:8px} #menu.isover .cardbtns #again{flex:1 1 100%} #menu.isover .cardbtns .go:not(#again):not([hidden]){flex:1 1 40%; width:auto}
+#tut .pstats{box-sizing:border-box; margin:0; width:100%}
+.rectitles .chip[data-tt]{background:none; background-image:none; border:0; padding:0; min-height:0; height:auto; box-shadow:none; border-radius:8px} .rectitles .chip[data-tt][aria-pressed="true"]{outline:2px solid var(--kg); outline-offset:2px}
+.axwear b{color:var(--ki)} .axwear small{color:var(--ks)}
+@media (max-height:480px){#tut.prac :is(#tutText,#tutKeys){display:none}}
+@media (max-width:520px){.rechead h3{font-size:18px} .rctabs button{font-size:12.5px; padding:0 9px}}

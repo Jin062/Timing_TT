@@ -3584,31 +3584,30 @@ SOFTWARE.</pre>
 <div class="demotag" id="demoTag" hidden>AI 시범 경기</div>
 
 <div class="gear" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
-  <div class="gearcard" style="max-width:520px">
+  <div class="gearcard" >
     <div class="gearhead"><h2 id="setTitle">환경설정</h2><button class="mclose" id="setClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
     <div class="setbody">
-      <div class="setrow"><span>언어 · Language<small>바꾸면 페이지를 다시 불러와요</small></span><span class="seg segwrap" data-set="lang"><button data-v="ko">한국어</button><button data-v="en">English</button><button data-v="ja">日本語</button><button data-v="zh">简体中文</button><button data-v="zht">繁體中文</button></span></div>
-      <div class="setrow"><span>효과음<small>공 튀는 소리, 타구음</small></span><span class="vol"><input type="range" id="setVol" min="0" max="100" step="5" aria-label="효과음 크기"><button class="switch" id="setSound" role="switch" aria-checked="true" aria-label="효과음"></button></span></div>
+      <div class="setrow"><span>언어 · Language</span><span class="seg segwrap" data-set="lang"><button data-v="ko">한국어</button><button data-v="en">English</button><button data-v="ja">日本語</button><button data-v="zh">简体中文</button><button data-v="zht">繁體中文</button></span></div>
+      <div class="setrow"><span>효과음</span><span class="vol"><input type="range" id="setVol" min="0" max="100" step="5" aria-label="효과음 크기"><button class="switch" id="setSound" role="switch" aria-checked="true" aria-label="효과음"></button></span></div>
       <div class="setrow" hidden style="display:none"><span>효과음 확인<small id="auStat">타구음이 안 들리면 눌러 보세요. 소리 장치를 다시 연결하고 타구음을 들려줘요</small></span><button class="hsbtn" id="auTest">소리 테스트</button></div>
       <div class="setrow" hidden style="display:none"><span>관중 소리<small>대회장에서 점수가 나면 치는 박수</small></span><span class="vol"><input type="range" id="setCrowd" min="0" max="100" step="5" aria-label="관중 소리 크기"></span></div>
-      <div class="setrow"><span>배경 음악<small>메뉴와 경기 소개, 결과 화면에서 나와요</small></span><span class="vol"><input type="range" id="setBgmVol" min="0" max="100" step="5" aria-label="배경 음악 크기"><button class="switch" id="setBgm" role="switch" aria-checked="true" aria-label="배경 음악"></button></span></div>
+      <div class="setrow"><span>배경 음악</span><span class="vol"><input type="range" id="setBgmVol" min="0" max="100" step="5" aria-label="배경 음악 크기"><button class="switch" id="setBgm" role="switch" aria-checked="true" aria-label="배경 음악"></button></span></div>
       <div class="setrow"><span>배경 음악 곡</span><span class="seg" data-set="bgmTrack"><button data-v="1">1번 곡</button><button data-v="2">2번 곡</button></span></div>
       <div class="setrow" hidden style="display:none"><span>득점 표시<small>점수가 날 때마다 화면 가운데에 크게 보여 줄지 골라요</small></span><span class="seg" data-set="scoreFx"><button data-v="big">크게 띄우기</button><button data-v="board">점수판만</button></span></div>
-      <div class="setrow"><span>그래픽 품질<small>낮추면 오래된 기기에서 더 부드러워요</small></span><span class="seg" data-set="quality"><button data-v="low">낮음</button><button data-v="mid">보통</button><button data-v="high">높음</button></span></div>
-      <div class="setrow"><span>경기장<small>셔플은 게임마다 바뀌어요. 스토리 모드는 단계에 맞는 곳에서 해요</small></span><span class="seg segwrap" data-set="venue"><button data-v="shuffle">셔플</button><button data-v="shabby">동네</button><button data-v="hall">클럽</button><button data-v="arena">대회장</button><button data-v="champ">챔피언십</button><button data-v="outdoor">야외</button><button data-v="roof">옥상</button><button data-v="subway">지하철역</button><button data-v="sauna">찜질방</button><button data-v="gym">체육관</button><button data-v="palace">고궁</button><button data-v="esports">e스포츠</button><button data-v="beach">해변</button><button data-v="busan">광안 해변</button><button data-v="shanghai">강변 체육관</button><button data-v="paris">유리 지붕 홀</button></span></div>
+      <div class="setrow"><span>그래픽 품질<small>화면이 끊기면 낮추세요</small></span><span class="seg" data-set="quality"><button data-v="low">낮음</button><button data-v="mid">보통</button><button data-v="high">높음</button></span></div>
+      <div class="setrow"><span>경기장<small>셔플은 경기마다 바뀝니다</small></span><span class="seg segwrap" data-set="venue"><button data-v="shuffle">셔플</button><button data-v="shabby">동네</button><button data-v="hall">클럽</button><button data-v="arena">대회장</button><button data-v="champ">챔피언십</button><button data-v="outdoor">야외</button><button data-v="roof">옥상</button><button data-v="subway">지하철역</button><button data-v="sauna">찜질방</button><button data-v="gym">체육관</button><button data-v="palace">고궁</button><button data-v="esports">e스포츠</button><button data-v="beach">해변</button><button data-v="busan">광안 해변</button><button data-v="shanghai">강변 체육관</button><button data-v="paris">유리 지붕 홀</button></span></div>
       <div class="setrow"><span>카메라 시점</span><span class="seg" data-set="cam"><button data-v="near">가까이</button><button data-v="base">기본</button><button data-v="high">높게</button><button data-v="pov">선수 시점</button></span></div>
-      <div class="setrow"><span>판정선 (타이밍 원)<small>공 둘레의 타이밍 원을 켜거나 꺼요 · 끄면 공만 보고 쳐야 해요</small></span><button class="switch" data-set="ring" role="switch" aria-label="판정선 (타이밍 원)"></button></div>
-      <div class="setrow"><span>타이밍 막대<small>공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요</small></span><span class="seg" data-set="tmBar"><button data-v="all">항상</button><button data-v="prac">연습만</button><button data-v="off">끔</button></span></div>
-      <div class="setrow"><span>회전 색 · 라벨 표시<small>끄면 리얼 아이 모드: 스윙·공 줄무늬·바운드로만 회전을 읽고 승리 시 핑 +20%</small></span><button class="switch" data-set="spin" role="switch" aria-label="회전 색 · 라벨 표시"></button></div>
-      <div class="setrow" id="set_cvd"><span>구별하기 쉬운 회전 색<small>색을 구별하기 어려우면 켜요 · 회전 색끼리 차이가 더 커져요</small></span><button class="switch" data-set="cvd" role="switch" aria-label="구별하기 쉬운 회전 색"></button></div>
+      <div class="setrow"><span>타이밍 원<small>공 둘레에 치는 순간을 표시</small></span><button class="switch" data-set="ring" role="switch" aria-label="타이밍 원"></button></div>
+      <div class="setrow"><span>타이밍 막대<small>내 타이밍이 빨랐는지 느렸는지 표시</small></span><span class="seg" data-set="tmBar"><button data-v="all">항상</button><button data-v="prac">연습만</button><button data-v="off">끔</button></span></div>
+      <div class="setrow"><span>회전 표시<small>끄면 회전을 눈으로 읽어야 하고, 이기면 핑을 20% 더 받습니다</small></span><button class="switch" data-set="spin" role="switch" aria-label="회전 표시"></button></div>
+      <div class="setrow" id="set_cvd"><span>구별하기 쉬운 회전 색<small>색을 구별하기 어려울 때</small></span><button class="switch" data-set="cvd" role="switch" aria-label="구별하기 쉬운 회전 색"></button></div>
       <div class="setrow" hidden style="display:none"><span>판정 문구<small>퍼펙트, 아웃 같은 글자</small></span><button class="switch" data-set="pops" role="switch" aria-label="판정 문구"></button></div>
-      <div class="setrow"><span>타격 연출<small>좋은 공에 화면 흔들림과 짧은 멈춤 · 어지러우면 꺼요</small></span><button class="switch" data-set="fx" role="switch" aria-label="타격 연출"></button></div>
-      <div class="setrow" id="set_vib"><span>타격 진동<small>내가 공을 칠 때 휴대폰이나 게임패드가 짧게 울려요</small></span><button class="switch" data-set="vib" role="switch" aria-label="타격 진동"></button></div>
+      <div class="setrow"><span>화면 흔들림<small>어지러우면 끄세요</small></span><button class="switch" data-set="fx" role="switch" aria-label="화면 흔들림"></button></div>
+      <div class="setrow" id="set_vib"><span>타격 진동</span><button class="switch" data-set="vib" role="switch" aria-label="타격 진동"></button></div>
       <div class="setrow" id="set_pad"><span>게임패드<small>스틱 코스 · A 드라이브 · B 커트 · X 너클 · LB RB 서브 종류 · LT RT 서브 위치 · Y 서브 모션 · START 일시정지</small></span></div>
-      <div class="setrow"><span>조작 키<small>키보드 키를 바꿔요 · 한 기기 2인 대전의 두 선수 키도 따로 정할 수 있어요</small></span><button class="opt" id="keysOpen">바꾸기</button></div>
-      <div class="setrow"><span>화면 조작 버튼<small>자동은 터치 화면에서만 보여요</small></span><span class="seg" data-set="pads"><button data-v="auto">자동</button><button data-v="on">항상</button><button data-v="off">숨김</button></span></div>
+      <div class="setrow"><span>조작 키</span><button class="opt" id="keysOpen">바꾸기</button></div>
+      <div class="setrow"><span>화면 조작 버튼</span><span class="seg" data-set="pads"><button data-v="auto">자동</button><button data-v="on">항상</button><button data-v="off">숨김</button></span></div>
     </div>
-    <div class="gearfoot"><p>설정은 이 브라우저에 저장돼요.</p></div>
   </div>
 </div>
 
@@ -16025,7 +16024,9 @@ function sClick(t,out,{f,q=.8,dur,v,type='bandpass'}){ const s=ac.createBufferSo
 // a little softer.
 function sTick(t,out,body,snap,v){ sClick(t,out,{f:snap,q:1.1,dur:.0045,v:v}); sMode(t,out,body,.007,v*.55,.93); }
 const UI_TONE={go:[820,2600],back:[560,1700],pad:[700,2300],tap:[680,2100]};
-function sUI(kind){
+// a press on a button already clicks (listener below): code that runs from that same click stays silent, or it sounds twice
+function sUI(kind,press){
+  const ev=window.event; if(!press&&ev&&ev.type==='click'&&ev.isTrusted&&ev.target&&ev.target.closest&&ev.target.closest('button,[role="switch"]')) return;
   if(!SET.sound) return; try{ sAudio(); }catch(e){ return; } if(!ac||!AU.master||!AU.noise) return;
   const t=ac.currentTime+.003, g=ac.createGain(); g.gain.value=.42; g.connect(AU.master); const [body,snap]=UI_TONE[kind]||UI_TONE.tap;
   sTick(t,g,body,snap,kind==='pad'?.6:.72);
@@ -26311,7 +26312,7 @@ function pracStart(k,tip){ const d=PRAC_DRILLS.find(x=>x.k===k); if(!d) return;
   TUT.on=true; TUT.prac=d; TUT.i=0; TUT.n=0; TUT.seen={}; TUT.fresh=true; TUT.demo=null; TUT.keep={ring:SET.ring,spin:SET.spin}; SET.spin=true;
   Object.assign(PRAC,{run:0,n:0,good:0,perf:0,alt:1,newBest:false,paused:false,tip:tip||null});
   $('tut').classList.remove('mini'); $('tutFold').textContent=trS('접기'); $('tutFold').setAttribute('aria-expanded','true');
-  $('tutSkip').textContent=trS('다른 연습'); $('tutQuit').textContent=trS('나가기'); $('tutQuit').setAttribute('aria-label',trS('연습 나가기'));
+  $('tutSkip').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'+trS('다른 연습하기'); $('tutQuit').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'+trS('나가기'); $('tutQuit').setAttribute('aria-label',trS('연습 나가기'));
   document.body.classList.add('pracmode'); $('tut').classList.add('intro'); clearTimeout(PRAC.introT); PRAC.introT=setTimeout(()=>$('tut').classList.remove('intro'),4500);
   pick={mode:'cpu',lv:0,tut:true}; startGame(d.serve?0:1); robotShow(!!d.robot); tgtShow(!!d.target); if(d.robot){ PRAC.next=now()+1.6; $('n1').textContent=trS('로봇'); } }
 function pracTogglePause(){ if(!TUT.prac||!TUT.prac.robot||TUT.prac.mini) return;
@@ -26324,10 +26325,9 @@ function pracRender(fb,good){ if(TUT.prac&&TUT.prac.blitz) return blitzRender(fb
   $('tutKeys').innerHTML=d.keys.map(k=>{ const v=TUT_KEYS[k], a=COARSE?trS(v[1]):tkLabel(k,v[0]), b={drive:'드라이브',cut:'커트',side:'횡회전',knuckle:'너클 서브',aim:'코스',depth:'길게 · 짧게',hold:'강하게',svopen:'모션 · 토스',svslot:'구질 고르기',svfire:'토스 · 타구',svedit:'슬롯 편집',svpos:'서브 위치'}[k];
     return `<span class="tk"><kbd>${a}</kbd><span>${trS(b||'')}</span></span>`; }).join('');
   const rate=PRAC.n?Math.round(100*PRAC.good/PRAC.n):0, best=pracBest(pracKey());
-  const swSel=`<select class="prac-sw" id="pracSw" aria-label="${trS('연습 종목 변경')}">${PRAC_DRILLS.filter(x=>!x.mini).map(x=>`<option value="${x.k}"${x.k===d.k?' selected':''}>${trS(x.title)}</option>`).join('')}</select>`;
   const spdBar=!d.serve?`<div class="pspd-live" role="group" aria-label="연습 속도">${['느림','보통','빠름'].map((l,i)=>`<button type="button" class="pspd-b${PRAC.spd===i?' on':''}" data-plive="${i}">${trS(l)}</button>`).join('')}</div>`:'';
-  const pauseBtn=d.robot?`<button type="button" class="pspd-b prac-pause${PRAC.paused?' on':''}" data-ppause="1">${trS(PRAC.paused?'로봇 재개':'로봇 일시정지')}${COARSE?'':' <kbd>Space</kbd>'}</button>`:'';
-  $('tutProg').innerHTML=`<div class="pstats"><span><b>${PRAC.run}</b>${trS('연속')}</span><span class="best"><b>${best}</b>${trS('최고')}</span><span><b>${rate}%</b>${trS('성공률')}</span>${d.target?'':`<span><b>${PRAC.good?Math.round(100*PRAC.perf/PRAC.good):0}%</b>${trS('퍼펙트')}</span>`}</div><div class="prac-ctl">${swSel}${spdBar}${pauseBtn}</div>`;
+  const pauseBtn=d.robot?`<button type="button" class="pspd-b prac-pause${PRAC.paused?' on':''}" data-ppause="1">${trS(PRAC.paused?'이어서 하기':'잠깐 멈추기')}${COARSE?'':' <kbd>Space</kbd>'}</button>`:'';
+  $('tutProg').innerHTML=`<div class="pstats"><span><b>${PRAC.run}</b>${trS('연속')}</span><span class="best"><b>${best}</b>${trS('최고')}</span><span><b>${rate}%</b>${trS('성공률')}</span>${d.target?'':`<span><b>${PRAC.good?Math.round(100*PRAC.perf/PRAC.good):0}%</b>${trS('퍼펙트')}</span>`}</div><div class="prac-ctl">${spdBar}${pauseBtn}</div>`;
   const f=$('tutFb'); f.textContent=fb?trS(fb):''; f.className='tutfb'+(good?' good':fb?' bad':'');
   $('tutBtns').hidden=true; $('tutDemoTag').hidden=true; $('tutSay').hidden=true; }
 if($('tutProg')){
@@ -26339,11 +26339,7 @@ if($('tutProg')){
     if(G.ai) Object.assign(G.ai,pracAI());
     PRAC.run=0; PRAC.newBest=false;
     try{ sUI('tap'); }catch(err){}
-    pracRender(`속도 변경: ${['느림','보통','빠름'][PRAC.spd]}`,true);
-  });
-  $('tutProg').addEventListener('change',e=>{
-    const sel=e.target.closest('#pracSw'); if(!sel||!TUT.prac||TUT.prac.mini) return;
-    const nk=sel.value; sel.blur(); if(nk&&nk!==TUT.prac.k){ try{ sUI('tap'); }catch(err){} pracStart(nk); }
+    pracRender(['느림','보통','빠름'][PRAC.spd],true);
   });
 }
 function pracGood(perfect){ if(TUT.prac&&TUT.prac.k==='surv'&&G.ai) G.ai.pace=Math.max(.7,G.ai.pace*.975); PRAC.n++; PRAC.good++; if(perfect) PRAC.perf++; PRAC.run++; if(wkAdd('prac',1)) recEvent(null);
@@ -26604,7 +26600,7 @@ function condRoulette(done){
 window.addEventListener('keydown',e=>{ if(!CR.on) return; e.preventDefault(); e.stopImmediatePropagation(); },true);
 // setting: 경기 조건 (Play group, after the timing-ring row)
 function condSetRow(){ try{ if(document.querySelector('#settings [data-set="cond"]')) return; const ring=document.querySelector('#settings [data-set="ring"]'); const row0=ring&&ring.closest('.setrow'); if(!row0) return;
-  const r=document.createElement('div'); r.className='setrow'; r.innerHTML=`<span>${trS('경기 조건')}<small>${trS('경기장마다 바람·바운드·회전이 달라요. 랭크전은 경기장 특성만 적용돼요')}</small></span><span class="seg" data-set="cond"><button data-v="all">${trS('경기장+카드')}</button><button data-v="venue">${trS('경기장만')}</button><button data-v="off">${trS('끔')}</button></span>`;
+  const r=document.createElement('div'); r.className='setrow'; r.innerHTML=`<span>${trS('경기 조건')}<small>${trS('바람, 바운드 같은 경기장 특성')}</small></span><span class="seg" data-set="cond"><button data-v="all">${trS('경기장+카드')}</button><button data-v="venue">${trS('경기장만')}</button><button data-v="off">${trS('끔')}</button></span>`;
   row0.after(r); r.querySelectorAll('button').forEach(b=>{ b.setAttribute('aria-pressed',String(SET.cond===b.dataset.v)); b.addEventListener('click',()=>setSetting('cond',b.dataset.v)); }); }catch(e){ console.warn('cond set',e); } }
 try{ const TX={
  en:{'표준 테이블':'Standard table','특성 없음':'No effect','낡은 테이블':'Worn table','바운드 낮음':'Low bounce','오래된 테이블':'Old table','바운드 높음':'High bounce','공식 테이블':'Official table','빠르고 회전 잘 먹음':'Fast, takes spin well','회전 잘 먹음':'Takes spin well','바람':'Wind','포인트마다 바뀜':'Changes every point','산들바람':'Breeze','약한 바람':'Light wind','돌풍':'Gusts','가끔 강한 바람':'Strong wind now and then','열차풍':'Train draft','열차가 지나갈 때 옆바람':'Side wind when a train passes','습기':'Humidity','회전 약함 · 공 무거움':'Less spin, heavier ball','바닷바람':'Sea breeze','앞뒤 바람 · 회전 조금 약함':'Head/tail wind, a bit less spin','강한 옆바람':'Strong crosswind','공이 옆으로 밀림':'Pushes the ball sideways','건조한 냉방':'Dry air-con','온실 열기':'Greenhouse heat','공이 빠름':'Faster ball','습한 날':'Humid day','회전 약함':'Less spin','건조한 날':'Dry day','추운 날':'Cold day','공이 딱딱해서 빠름':'Hard ball, faster','새 공':'New ball','헌 공':'Worn ball','느리고 회전 약함':'Slower, less spin','미끄러운 테이블':'Slick table','낮고 빠른 바운드':'Low, quick bounce','푹신한 테이블':'Soft table','높고 느린 바운드':'High, slow bounce','바람 없음':'Calm','강함':'strong','약함':'light','경기장 추첨':'VENUE DRAW','경기 조건':'Match conditions','경기장마다 바람·바운드·회전이 달라요. 랭크전은 경기장 특성만 적용돼요':'Each venue changes wind, bounce or spin. Ranked uses venue traits only','경기장+카드':'Venue + cards','경기장만':'Venue only','끔':'Off'},
@@ -28079,13 +28075,14 @@ setInterval(tbgmTick,80); document.addEventListener('visibilitychange',tbgmTick)
     const sec=h==='#secret'; setTimeout(()=>{ goHome('story'); playUnlock({i:sec?LAST_AMATEUR:2,next:sec?LAST_AMATEUR+1:3,challenge:sec,tier:-1}); },300); },200); })();
 function toggleMute(){ setSetting('sound',!SET.sound); bgmTick(); if(SET.sound) sUI('tap'); }
 function applySettings(first){
-  document.documentElement.classList.toggle('cvd',!!SET.cvd); $('set_vib').hidden=!(COARSE&&navigator.vibrate)&&!PADS.n;
+  document.documentElement.classList.toggle('cvd',!!SET.cvd); $('set_vib').hidden=!(COARSE&&navigator.vibrate)&&!PADS.n; $('set_pad').hidden=!PADS.n;
   syncMute();
   $('setVol').value=SET.vol; $('setVol').disabled=!SET.sound; $('setSound').setAttribute('aria-checked',String(!!SET.sound));
   $('setCrowd').value=SET.crowdVol??70; $('setCrowd').disabled=!SET.sound;
   $('setBgmVol').value=SET.bgmVol; $('setBgmVol').disabled=!SET.bgm||!SET.sound; $('setBgm').setAttribute('aria-checked',String(!!SET.bgm)); $('setBgm').disabled=!SET.sound;
   document.querySelectorAll('#settings .seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(SET[g.dataset.set]===b.dataset.v))));
   document.querySelectorAll('#settings .switch[data-set]').forEach(b=>b.setAttribute('aria-checked',String(!!SET[b.dataset.set])));
+  document.querySelectorAll('#settings .setsel').forEach(b=>{ b.value=SET[b.dataset.for]; });
   const autoMob=PDEV.mob!=null?PDEV.mob:(COARSE&&!(window.matchMedia&&matchMedia('(hover:hover) and (any-pointer:fine)').matches&&innerWidth>=900));
   $('pads').hidden=SET.pads==='off'||(SET.pads==='auto'&&!autoMob);
   { const tb=document.getElementById('tmBar'); if(tb&&typeof feelOn==='function'&&!feelOn(0)) tb.classList.remove('on'); }
@@ -28743,8 +28740,8 @@ $('boot').addEventListener('click',bootGo);
 { const UI_SEL='button,[role="switch"],input[type="checkbox"],select';
   const kindOf=b=>b.closest('.pads')?'pad':b.matches('.back,#toHome,#welLater,#rankClose,#tutQuit,#tutHome')?'back':b.matches('.go:not(.ghost),.mitem,.lvcard,.stg,#welGo,#tutStory')?'go':'tap';
   const ok=b=>b&&!b.disabled&&!b.closest('#boot')&&!b.classList.contains('mutebtn');
-  document.addEventListener('pointerdown',e=>{ const b=e.target.closest&&e.target.closest(UI_SEL+',.pads .pad'); if(ok(b)) sUI(kindOf(b)); },true);
-  document.addEventListener('click',e=>{ if(e.detail!==0) return; const b=e.target.closest&&e.target.closest(UI_SEL); if(!ok(b)||b.closest('.pads')) return; sUI(kindOf(b)); },true); }
+  document.addEventListener('pointerdown',e=>{ const b=e.target.closest&&e.target.closest(UI_SEL+',.pads .pad'); if(ok(b)) sUI(kindOf(b),true); },true);
+  document.addEventListener('click',e=>{ if(e.detail!==0) return; const b=e.target.closest&&e.target.closest(UI_SEL); if(!ok(b)||b.closest('.pads')) return; sUI(kindOf(b),true); },true); }
 // first visit: suggest the tutorial. Not shown once the tutorial is finished or after "don't show again".
 // (Release build with accounts: the tutorial starts by itself after sign-up instead; see the note above tutStart.)
 // First visit (nothing saved yet): no dialog and no menu. The tap on the loading screen starts a rally with one button
@@ -28789,8 +28786,16 @@ window.addEventListener('keydown',e=>{ if(!VS.on||VS.slim) return; e.preventDefa
 $('vs').addEventListener('pointerdown',e=>{ e.preventDefault(); closeVS(); });
 (function(){ const body=document.querySelector('#settings .setbody'); if(!body) return; try{ Object.assign(I18N.en.t,{"일반": "General", "소리": "Sound", "화면": "Display", "플레이": "Play", "타이밍 막대": "Timing Bar", "공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요": "Shows early, perfect, or late timing at the bottom on every hit", "연습만": "Practice", "항상": "Always", "끔": "Off"});Object.assign(I18N.ja.t,{"일반": "一般", "소리": "サウンド", "화면": "画面", "플레이": "プレイ", "타이밍 막대": "タイミングバー", "공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요": "打つたびに早い・パーフェクト・遅いのタイミングを画面下に表示します", "연습만": "練習のみ", "항상": "常に表示", "끔": "オフ"});Object.assign(I18N.zh.t,{"일반": "通用", "소리": "声音", "화면": "画面", "플레이": "游戏", "타이밍 막대": "时机条", "공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요": "每次击球在屏幕下方显示偏早、完美或偏晚的时机", "연습만": "仅练习", "항상": "始终显示", "끔": "关闭"});Object.assign(I18N.zht.t,{"일반": "一般", "소리": "聲音", "화면": "畫面", "플레이": "遊戲", "타이밍 막대": "時機條", "공을 칠 때마다 빠름·퍼펙트·느림 타이밍을 화면 아래에 보여 줘요": "每次擊球在畫面下方顯示偏早、完美或偏晚的時機", "연습만": "僅練習", "항상": "始終顯示", "끔": "關閉"}); }catch(e){}
   const row=q=>{ const e=body.querySelector(q); return e&&e.closest('.setrow'); };
-  for(const [h,qs] of [['일반',['[data-set="lang"]']],['소리',['#setVol','#setBgmVol','[data-set="bgmTrack"]']],['화면',['[data-set="quality"]','[data-set="venue"]','[data-set="cam"]','[data-set="fx"]']],['플레이',['[data-set="ring"]','[data-set="spin"]','[data-set="cvd"]','[data-set="tmBar"]','[data-set="vib"]','#keysOpen','#set_pad','[data-set="pads"]']]]){
-    const rs=qs.map(row).filter(Boolean); if(!rs.length) continue; const t=document.createElement('h3'); t.className='setgrp'; t.textContent=h; body.appendChild(t); rs.forEach(r=>body.appendChild(r)); }
+  try{ condSetRow(); }catch(e){}
+  // a long list of choices is a drop-down; its buttons stay behind it (they hold the names other screens read)
+  const drop=set=>{ const g=body.querySelector(`[data-set="${set}"]`); if(!g) return; const s=document.createElement('select'); s.className='setsel'; s.dataset.for=set; s.setAttribute('aria-label',g.closest('.setrow').querySelector('span').firstChild.textContent.trim());
+    s.innerHTML=[...g.children].map(b=>`<option value="${b.dataset.v}">${b.textContent}</option>`).join(''); g.hidden=true; g.before(s); s.addEventListener('change',()=>setSetting(set,s.value)); return s; };
+  drop('lang'); drop('venue'); { const t=drop('bgmTrack'), v=$('setBgmVol'); if(t&&v){ const r=t.closest('.setrow'); v.closest('.vol').prepend(t); r.hidden=true; r.style.display='none'; } }
+  const col=()=>{ const c=document.createElement('div'); c.className='setcol'; body.appendChild(c); return c; }, A=col(), B=col();
+  const put=(c,h,qs)=>{ const rs=qs.map(row).filter(Boolean); if(h){ const t=document.createElement('h3'); t.className='setgrp'; t.textContent=h; c.appendChild(t); } rs.forEach(r=>c.appendChild(r)); };
+  put(A,'소리',['#setVol','#setBgmVol']); put(A,'화면',['[data-set="quality"]','[data-set="cam"]','[data-set="venue"]','[data-set="lang"]']);
+  put(B,'플레이',['[data-set="ring"]','[data-set="tmBar"]','[data-set="cond"]','#keysOpen']);
+  { const m=document.createElement('details'); m.className='setmore'; m.innerHTML='<summary>세부 설정</summary>'; B.appendChild(m); put(m,'',['[data-set="spin"]','[data-set="cvd"]','[data-set="fx"]','[data-set="vib"]','[data-set="pads"]','#set_pad']); }
   { const sb=document.querySelector('#home .mitem.story'), cg=document.getElementById('contGo'); if(sb&&cg){ const box=document.createElement('div'); box.className='storybox'; sb.before(box); box.appendChild(sb); box.appendChild(cg); } }
   const hv=document.getElementById('hfootVer'); if(hv) hv.textContent=typeof APP_VERSION!=='undefined'?'v'+APP_VERSION:'';
 })();
@@ -34357,6 +34362,30 @@ body.mg-urgent .stage::before{content:'';position:absolute;inset:0;pointer-event
 :is(#_#_#_#_#_#_#_#_#_,html) #home #storyList .src.done .srmed{border-color:rgba(95,211,154,.6)!important;color:var(--kd)!important}
 :is(#_#_#_#_#_#_#_#_#_,html) #home #storyList .srgate,:is(#_#_#_#_#_#_#_#_#_,html) #home #storyList .srgate>*{background:var(--k1)!important;border-color:var(--kl)!important;color:var(--ks)!important;box-shadow:none!important;border-radius:6px!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .setrow{background:none!important;border:0!important;border-bottom:1px solid var(--kl)!important;border-radius:0!important;padding:12px 2px!important;margin:0!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #settings .gearcard{width:min(1080px,94vw)!important;max-width:none!important;height:auto!important;max-height:92vh!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #settings .setbody{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0 44px!important;padding:6px 26px 24px!important;align-items:start!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .setcol{min-width:0!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .setcol>.setrow:last-child{border-bottom:0!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .setgrp{font-size:16px!important;margin:16px 0 2px!important;color:var(--kg)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .setrow{min-height:62px!important;grid-template-columns:minmax(0,1fr) auto!important;box-sizing:border-box!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #settings .seg[hidden]{display:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .setsel{height:38px!important;padding:0 30px 0 12px!important;border-radius:8px!important;border:1px solid var(--kl2)!important;background-color:var(--k2)!important;color:var(--ki)!important;font-size:14px!important;font-weight:700!important;max-width:180px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .setrow .vol{display:flex!important;align-items:center!important;gap:10px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .setrow .vol .setsel{height:34px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .setmore>summary{list-style:none!important;cursor:pointer!important;display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:54px!important;font-size:15px!important;font-weight:700!important;color:var(--ks)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .setmore>summary::-webkit-details-marker{display:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .setmore>summary::after{content:""!important;width:8px!important;height:8px!important;border-right:2px solid var(--ks)!important;border-bottom:2px solid var(--ks)!important;transform:rotate(45deg)!important;margin-right:8px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .setmore[open]>summary::after{transform:rotate(225deg)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .setmore[open]>summary{border-bottom:1px solid var(--kl)!important}
+@media (max-width:820px){
+:is(#_#_#_#_#_#_#_#_#_,html) #settings .setbody{grid-template-columns:1fr!important;padding:0 16px 20px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .setsel{max-width:150px!important}
+}
+@media (max-width:520px){
+:is(#_#_#_#_#_#_#_#_#_,html) .setrow .vol{flex-wrap:wrap!important;justify-content:flex-end!important;max-width:200px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .setrow .vol .setsel{order:3!important;max-width:none!important;width:100%!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .setrow{gap:10px!important}
+}
 :is(#_#_#_#_#_#_#_#_#_,html) .setrow>span:first-child{font-size:15px!important;font-weight:700!important;color:var(--ki)!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .setrow small{font-size:12.5px!important;font-weight:500!important;color:var(--ks)!important;line-height:1.5!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .setgrp{color:var(--kg)!important;margin-top:14px!important;border:0!important}
@@ -34620,6 +34649,27 @@ body.mg-urgent .stage::before{content:'';position:absolute;inset:0;pointer-event
 :is(#_#_#_#_#_#_#_#_#_,html) #pads .pad.side{border-color:rgb(170,130,240)!important;color:rgb(204,176,255)!important}
 :is(#_#_#_#_#_#_#_#_#_,html) #pads .pad[aria-pressed="true"]{background:var(--kt)!important;border-color:var(--kg)!important;color:var(--kg)!important}
 :is(#_#_#_#_#_#_#_#_#_,html) #pads .pad:active{background:var(--k3)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #tut .tutfoot{gap:8px!important;padding-top:10px!important;margin-top:4px!important;border-top:1px solid var(--kl)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #tut .tutfoot :is(#tutSkip,#tutQuit){height:40px!important;font-size:13.5px!important;font-weight:700!important;border-radius:8px!important;gap:7px!important;color:var(--ki)!important;background:var(--k3)!important;border:1px solid var(--kl2)!important;white-space:nowrap!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #tut .tutfoot svg{width:16px!important;height:16px!important;flex:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #tut.prac .tutfoot #tutSkip{color:var(--kg)!important;border-color:var(--kg)!important;flex:1.5!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #tut.mini .tutfoot{padding-top:8px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #tut .pspd-b{min-height:34px!important;font-size:12.5px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #tut #tutText{font-size:13px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #tut .pstats span{font-size:11px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #tut .pstats b{font-size:16px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #tut .tutfold{min-height:30px!important;font-size:12.5px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #tut .tutkeys .tk{font-size:12.5px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #tut .tuthead b{font-size:12px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #tut .tuthead span{font-size:17px!important}
+@media (min-width:900px){
+:is(#_#_#_#_#_#_#_#_#_,html) #tut.tut{width:300px!important;max-width:300px!important;padding:14px!important}
+}
+@media (max-width:520px),(max-height:480px){
+:is(#_#_#_#_#_#_#_#_#_,html) #tut .tutfoot :is(#tutSkip,#tutQuit){font-size:12.5px!important;padding:0 6px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #tut #tutText{font-size:12px!important}
+}
+:is(#_#_#_#_#_#_#_#_#_,html) .mgh-btn{min-height:36px!important;padding:0 14px!important;font-size:13.5px!important;font-weight:700!important}
 :is(#_#_#_#_#_#_#_#_#_,html) #tut .tuthead b{background:none!important;border:0!important;color:var(--kg)!important;padding:0!important;box-shadow:none!important}
 :is(#_#_#_#_#_#_#_#_#_,html) #tut .tuthead span,:is(#_#_#_#_#_#_#_#_#_,html) #tut h3{color:var(--ki)!important;font-family:var(--hd)!important;font-weight:400!important}
 :is(#_#_#_#_#_#_#_#_#_,html) #tut :is(#tutText,p){color:var(--ks)!important}
@@ -34880,6 +34930,18 @@ body.mg-urgent .stage::before{content:'';position:absolute;inset:0;pointer-event
 :is(#_#_#_#_#_#_#_#_#_,html) #menu.isover .cardbtns:has(#toHome:not([hidden])){display:flex!important;flex-wrap:wrap!important;gap:8px!important}
 :is(#_#_#_#_#_#_#_#_#_,html) #menu.isover .cardbtns #again{flex:1 1 100%!important}
 :is(#_#_#_#_#_#_#_#_#_,html) #menu.isover .cardbtns .go:not(#again):not([hidden]){flex:1 1 40%!important;width:auto!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #tut .pstats{box-sizing:border-box!important;margin:0!important;width:100%!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .rectitles .chip[data-tt]{background:none!important;background-image:none!important;border:0!important;padding:0!important;min-height:0!important;height:auto!important;box-shadow:none!important;border-radius:8px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .rectitles .chip[data-tt][aria-pressed="true"]{outline:2px solid var(--kg)!important;outline-offset:2px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .axwear b{color:var(--ki)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .axwear small{color:var(--ks)!important}
+@media (max-height:480px){
+:is(#_#_#_#_#_#_#_#_#_,html) #tut.prac :is(#tutText,#tutKeys){display:none!important}
+}
+@media (max-width:520px){
+:is(#_#_#_#_#_#_#_#_#_,html) .rechead h3{font-size:18px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .rctabs button{font-size:12.5px!important;padding:0 9px!important}
+}
 </style>
 <style id="tierFx">
 /* item tiers: each one has its own backdrop (.tfx, .tfs), its own label and its own name style. Shared by the shop, the
