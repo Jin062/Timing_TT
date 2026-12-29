@@ -2,18 +2,18 @@
 -- wallet_prices.sql, right before the game version that uses it goes live. Safe to run again. The same numbers are in ECON in public/index.html.
 -- Also adds the rewards the server did not know and so took back: streak tower, special challenges, drills, gear mastery.
 insert into public.tt_earn_rule(reason, per_call, per_day, calls_per_day) values
-  ('match',    600,   600,  80),   -- wins, losses, tactics bonus and tour rounds together
+  ('match',    600,   600,  80),   -- wins, losses and tactics bonus together
   ('win1',     100,   100,   1),   -- first win of the day
   ('first',    400, 12000, 120),   -- story: first clear, stars, hard clear; each one once per account
   ('level',    200,  2000,  30),   -- 50 a level, 200 every fifth
-  ('tour',     300,   750,   4),   -- champion bonus, once a day per cup
   ('tower',    200,   200,  40),   -- streak tower
   ('scen',     120,  1500,  30),   -- special challenges: first clears and the daily one
   ('mastery', 1290,  2600,  20),   -- gear mastery: up to 430 for each blade or rubber, once
   ('surv',     100,   200,  30),   -- the drills share 200 a day
   ('blitz',    120,   200,  30),
-  ('sniper',   120,   200,  30)
+  ('sniper',   120,   200,  30)    -- removed from the game; kept for a page still open on an older version
 on conflict (reason) do update set per_call = excluded.per_call, per_day = excluded.per_day, calls_per_day = excluded.calls_per_day;
+delete from public.tt_earn_rule where reason = 'tour';   -- the World Tour is gone from the game
 
 -- as in season.sql, plus: story rewards once per account (ref '<stage>:c', ':h' or ':s<stars>'), and one shared limit for the drills
 create or replace function public.tt_wallet_earn(p_reason text, p_amt integer, p_ref text default null) returns jsonb
@@ -44,9 +44,6 @@ begin
   elsif p_reason = 'first' then
     if coalesce(p_ref, '') !~ '^[a-z0-9]{1,16}:(c|h|s[246])$' then return _tt_out(w, false, 'ref', 0); end if;
     if exists (select 1 from tt_ledger where user_id = w.user_id and kind = 'earn:first' and ref = p_ref) then return _tt_out(w, false, 'claimed', 0); end if;
-  elsif p_reason = 'tour' and p_ref like '% champ' then
-    if exists (select 1 from tt_ledger where user_id = w.user_id and kind = 'earn:tour' and ref = left(p_ref, 64) and at >= d0)
-      then return _tt_out(w, false, 'limit', 0); end if;
   end if;
   select count(*), coalesce(sum(amt), 0) into n_today, sum_today
     from tt_ledger where user_id = w.user_id and at >= d0
