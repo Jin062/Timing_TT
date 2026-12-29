@@ -13941,6 +13941,8 @@ function kitTex(k,num,name,cl){ const key=k.id+'|'+num+'|'+(name||'')+'|'+(cl||'
 // grid bump. Layout as before: u 0/512 = front centre, 256 = back centre, 128 / 384 = side seams, v 0 = collar, 256 = hem.
 // The wearer's left chest is u > 0 (front), the upper chest is v ~ 80-110, the shoulder blades on the back v ~ 90-130 ----
 const K2RAR={nat:['국가대표','#e5484d'],common:['일반','#9aa6b8'],rare:['레어','#3f9bff'],epic:['에픽','#b07cff'],legend:['전설','#e6cc86'],myth:['신화','#ff4fa0'],sec:['시크릿','#ff8fdc']};
+const TIERFX='<i class="tfx"></i><i class="tfs"></i>';   // the moving backdrop of an item's tier (css: tierFx)
+const tierLab=r=>K2RAR[r]?`<span class="csrar tlab">${trS(K2RAR[r][0])}</span>`:'';
 const K2D={};
 function k2rng(seed){ let q=(seed>>>0)%2147483646+1; return ()=>(q=(q*16807)%2147483647)/2147483647; }
 // (each copy gets the same seeded random numbers, so the two halves of the front meet cleanly at the seam)
@@ -20580,8 +20582,11 @@ function gearSwitch(m){ tryOff(); SHOP.pend=null; $('gear').hidden=true; pvStop(
 // cards with SALE / NEW / 보유 badges, a purchase confirm and a 구매 완료 dialog with 지금 장착. Trying things on never
 // changes your gear: it all goes back when you close the shop, unless you choose 지금 장착 ----
 var SHOP_RCOL_PREV=null;
-const CS={open:false,cat:'rec',sort:'',rar:'',ownF:'',typeF:'',cmpSide:'fh',tpKind:'e',tpGrp:'all',tpPool:'',setPart:null,sel:null,orig:null,timer:0,thumbs:{}};
+const CS={open:false,cat:'rec',sort:'',rar:'',ownF:'',typeF:'',cmpSide:'fh',last:{},tpKind:'e',tpGrp:'all',tpPool:'',setPart:null,sel:null,orig:null,timer:0,thumbs:{}};
 const CS_CATS=[['rec','추천'],['box','미스터리 박스'],['blade','블레이드'],['rubber','러버'],['rcol','컬러 러버'],['kit','유니폼'],['set','세트'],['trail','공 꼬리'],['hfx','타격 효과'],['fin','승리 세리머니'],['ent','입장 연출'],['snd','타구음'],['arena','코트 스킨'],['banner','배너']];
+const CS_GRP=[['rec','추천',['rec']],['box','미스터리 박스',['box']],['gear','라켓',['blade','rubber','rcol']],['wear','옷',['kit','set']],['fx','효과와 연출',['trail','hfx','fin','ent','snd']],['court','경기장',['arena','banner']]];   // six tabs; what is inside a tab is picked in the row under it
+const csGrp=c=>CS_GRP.find(g=>g[2].includes(BOX_CATS.includes(c)?'box':c))||CS_GRP[0];
+const csPick=(key,cur,opts)=>`<select class="cspk${cur?' set':''}" data-pick="${key}">${opts.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${trS(l)}</option>`).join('')}</select>`;
 const BOX_CATS=['mbox','swap'];   // the views inside the Mystery Box tab
 const CS_COL={box:'#ffd25c',lim:'#ff9a3d',ball:'#818cf8',hfx:'#ff4632',trail:'#ff8a5c',tape:'#94a3b8',rcol:'#3b82f6',snd:'#f59e0b',fin:'#e5484d',ent:'#a78bfa',cele:'#fb923c',arena:'#2dd4bf',banner:'#eab308',set:'#38bdf8',socks:'#38bdf8',blade:'#ffb347',rubber:'#ff5f8f',kit:'#f472b6',shoes:'#4fd1c5',band:'#a78bfa',wrist:'#60a5fa',shorts:'#34d399'};
 const SET_ORDER=['cat','bucket','ronin','pilot','halo','bear','high','slip','strap','racer'];
@@ -21061,31 +21066,34 @@ function csFlushThumbs(){
 }
 function csCard(it,big){ if(!it.rar&&(it.type==='blade'||it.type==='rubber')) it.rar=gearRar(it); const deal=it.price<it.base, sel=CS.sel===it.id;
   const cached=it.type==='set'?csSetThumb(it.sid):CS.thumbs[it.id];
-  return `<button class="cscard${it.own?' own':''}${sel?' sel':''}${big?' big':''}${it.rar?' r-'+it.rar:''}${it.soon?' soon':''}${it.cat==='kit'&&KFX_KIT[it.a.id]?' kfx':''}${it.cat==='kit'&&(KFX_KIT[it.a.id]||{}).op?' kfs':''}" data-cs="${it.id}" style="${it.cat==='kit'&&(KFX_KIT[it.a.id]||{}).op?`--ka:${KFX_KIT[it.a.id].a};--kb:${KFX_KIT[it.a.id].b};--kfin:url(kits/fx-${KFX_KIT[it.a.id].aura}-fin.webp?v=6);`:''}--cc:${CS_COL[it.cat]}${it.rar?';--rc:'+K2RAR[it.rar][1]:''}">${it.rar?`<span class="csrar">${trS(K2RAR[it.rar][0])}</span>`:''}${it.until?`<span class="cslim">~${kitDate(it.until)}</span>`:''}
-    <span class="csimg"><span class="gcw">${it.type==='set'?`<img data-setimg="${it.sid}" src="${cached}" alt="">`:cached?`<img src="${cached}" alt="">${gcHolo(it)}`:`<img data-cst="${it.id}" src="${CS_BLANK}" alt="">`}</span>${it.type!=='acc'&&it.type!=='set'&&it.type!=='tape'?`<img class="csmark" src="${brandMarkUrl(it.x.brand)}" alt="">`:''}</span>
+  return `<button class="cscard${it.own?' own':''}${sel?' sel':''}${big?' big':''}${it.rar?' r-'+it.rar+' t-'+it.rar:''}${it.soon?' soon':''}${it.cat==='kit'&&KFX_KIT[it.a.id]?' kfx':''}${it.cat==='kit'&&(KFX_KIT[it.a.id]||{}).op?' kfs':''}" data-cs="${it.id}" style="${it.cat==='kit'&&(KFX_KIT[it.a.id]||{}).op?`--ka:${KFX_KIT[it.a.id].a};--kb:${KFX_KIT[it.a.id].b};--kfin:url(kits/fx-${KFX_KIT[it.a.id].aura}-fin.webp?v=6);`:''}--cc:${CS_COL[it.cat]}${it.rar?';--rc:'+K2RAR[it.rar][1]:''}">${tierLab(it.rar)}${it.until?`<span class="cslim">~${kitDate(it.until)}</span>`:''}
+    <span class="csimg">${it.rar?TIERFX:''}<span class="gcw">${it.type==='set'?`<img data-setimg="${it.sid}" src="${cached}" alt="">`:cached?`<img src="${cached}" alt="">${gcHolo(it)}`:`<img data-cst="${it.id}" src="${CS_BLANK}" alt="">`}</span>${it.type!=='acc'&&it.type!=='set'&&it.type!=='tape'?`<img class="csmark" src="${brandMarkUrl(it.x.brand)}" alt="">`:''}</span>
     ${deal&&!it.own?`<span class="csrib">-${Math.round(100-100*it.price/it.base)}%</span>`:''}${it.isNew&&!it.own&&!deal?'<span class="csnew">NEW</span>':''}${it.own?`<span class="csown">${trS('보유')}</span>`:(it.type==='set'&&it.info.ownedCount>0?`<span class="csown part">${it.info.ownedCount}/${it.info.items.length}</span>`:'')}
-    <span class="csname">${it.brand?`<small>${it.x&&BRAND_LOGO[it.x.brand]?`<img class="bwm2 blk" src="${brandLockUrl(it.x.brand)}" style="--k:${brandLockK(it.x.brand)}" alt="${it.brand}">`:it.brand}</small>`:''}<b>${it.name}</b><em>${it.sub}</em>${gearTagHtml(it)}</span>
+    <span class="csname">${it.brand?`<small>${it.x&&BRAND_LOGO[it.x.brand]?`<img class="bwm2 blk" src="${brandLockUrl(it.x.brand)}" style="--k:${brandLockK(it.x.brand)}" alt="${it.brand}">`:it.brand}</small>`:''}<b class="tname">${it.name}</b><em>${it.sub}</em>${gearTagHtml(it)}</span>
     <span class="csprice">${it.own?trS('보유 중'):it.soon?`<em class="cssoon">📅 ${kitDate(it.soon)} ${trS('판매 시작')}</em>`:`${deal?`<s>${fmtP(it.base)}</s>`:''}<i>${fmtP(it.price)}</i>`}</span></button>`; }
 function csRender(){ if(!CS.open) return; walInit(); try{ tpBoxSync(); }catch(e){}
   $('csBal').textContent=fmtP(W.bal);
   const bxTot=mbFree();
-  $('csTabs').innerHTML=CS_CATS.map(([k,l])=>`<button class="cstab${CS.cat===k||k==='box'&&BOX_CATS.includes(CS.cat)?' on':''}${k==='box'?' box':''}" data-cat="${k}" style="--cc:${CS_COL[k]||'#ffd25c'}">${trS(l)}${k==='box'&&bxTot>0?`<i class="cstbdot">${bxTot}</i>`:''}</button>`).join('');
+  const grp=csGrp(CS.cat); CS.last[grp[0]]=CS.cat;
+  $('csTabs').innerHTML=CS_GRP.map(([id,l,k])=>`<button class="cstab${grp[0]===id?' on':''}${id==='box'?' box':''}" data-cat="${CS.last[id]&&id!=='box'?CS.last[id]:k[0]}">${trS(l)}${id==='box'&&bxTot>0?`<i class="cstbdot">${bxTot}</i>`:''}</button>`).join('');
+  const subs=grp[2].length>1?`<div class="cssubs">${grp[2].map(k=>`<button class="cssub${CS.cat===k?' on':''}" data-cat="${k}">${trS(CS_CATS.find(c=>c[0]===k)[1])}</button>`).join('')}</div>`:'';
   { const tb=$('csTabs'), on=tb.querySelector('.on'); if(on&&tb.scrollWidth>tb.clientWidth+2){ const a=on.getBoundingClientRect(), b=tb.getBoundingClientRect(); tb.scrollLeft+=a.left+a.width/2-b.left-b.width/2; } tb.dispatchEvent(new Event('scroll')); }
+  const SORTS=[['','기본 순서'],['lo','낮은 가격순'],['hi','높은 가격순']];
   const all=csAll(); let h=BOX_CATS.includes(CS.cat)?boxShelfHtml():'';
   if(CS.cat==='rec'){ const deals=dealsToday().map(csItem).filter(Boolean);
-    h+=mbBannerHtml()+`<div class="csbanner"><div class="csbtxt"><span class="csbtag">WEEKLY DEAL</span><b>${trS('이번 주 특가')} <em>-30%</em></b><span class="cstime">⏰ <i id="csTime">${csUntilMidnight()}</i> ${trS('남음')}</span></div><div class="csbcards">${deals.map(it=>csCard(it,true)).join('')}</div></div>`;
+    h+=mbBannerHtml()+`<div class="csbanner"><div class="csbtxt"><span class="csbtag">WEEKLY DEAL</span><b>${trS('이번 주 특가')} <em>-30%</em></b><span class="cstime"><i id="csTime">${csUntilMidnight()}</i> ${trS('남음')}</span></div><div class="csbcards">${deals.map(it=>csCard(it,true)).join('')}</div></div>`;
     const setsRec=SET_ORDER.map(s=>csItem('set:'+s)).filter(i=>i&&!i.own).slice(0,4);
     const ord={kit:0,trail:.2,fin:.25,rcol:.4,snd:.45,cele:.5,arena:.55,banner:.6}, fresh=all.filter(i=>i.type==='acc'&&!i.own&&!(/^(shoes|socks|band|shorts)$/.test(i.cat))).sort((a,b)=>(ord[a.cat]??9)-(ord[b.cat]??9)||b.price-a.price).filter((it,i,A)=>A.findIndex(z=>z.cat===it.cat)===i||i%3===0).slice(0,8), can=all.filter(i=>i.type!=='acc'&&i.type!=='tape'&&!i.own&&i.price<=W.bal).sort((a,b)=>b.price-a.price).slice(0,8), soon=all.filter(i=>i.type!=='tape'&&!i.own&&i.price>W.bal&&!(/^(shoes|socks|band|shorts)$/.test(i.cat))).sort((a,b)=>a.price-b.price).slice(0,4);
-    if(setsRec.length) h+=`<h3 class="cssec">👕 ${trS('추천 세트')} <em>-20%</em></h3><div class="csgrid">${setsRec.map(i=>csCard(i)).join('')}</div>`;
-    if(fresh.length) h+=`<h3 class="cssec">✨ ${trS('새로 나온 액세서리')}</h3><div class="csgrid">${fresh.map(i=>csCard(i)).join('')}</div>`;
-    if(can.length) h+=`<h3 class="cssec">🎯 ${trS('지금 살 수 있는 장비')}</h3><div class="csgrid">${can.map(i=>csCard(i)).join('')}</div>`;
-    if(soon.length) h+=`<h3 class="cssec">🔜 ${trS('조금만 더 모으면')}</h3><div class="csgrid">${soon.map(i=>csCard(i)).join('')}</div>`; }
+    if(setsRec.length) h+=`<h3 class="cssec">${trS('추천 세트')} <em>-20%</em></h3><div class="csgrid">${setsRec.map(i=>csCard(i)).join('')}</div>`;
+    if(fresh.length) h+=`<h3 class="cssec">${trS('새로 나온 액세서리')}</h3><div class="csgrid">${fresh.map(i=>csCard(i)).join('')}</div>`;
+    if(can.length) h+=`<h3 class="cssec">${trS('지금 살 수 있는 장비')}</h3><div class="csgrid">${can.map(i=>csCard(i)).join('')}</div>`;
+    if(soon.length) h+=`<h3 class="cssec">${trS('조금만 더 모으면')}</h3><div class="csgrid">${soon.map(i=>csCard(i)).join('')}</div>`; }
   else if(CS.cat==='set'){
     let L=SET_ORDER.map(s=>csItem('set:'+s)).filter(Boolean);
     if(CS.sort==='lo') L.sort((a,b)=>a.price-b.price); else if(CS.sort==='hi') L.sort((a,b)=>b.price-a.price);
     L.sort((a,b)=>a.own-b.own);
-    h+=`<div class="cssetbanner"><b>🎁 ${trS('풀세트 묶음 할인 -20%')}</b><span>${trS('유니폼 · 머리 장식 · 반바지 · 신발 · 양말 5종을 세트로 묶어 개별보다 20% 싸게 살 수 있어요. 원하는 파츠만 골라 살 수도 있어요.')}</span></div>`;
-    h+=`<div class="cssort">${[['','기본순'],['lo','낮은 가격순'],['hi','높은 가격순']].map(([v,l])=>`<button class="${CS.sort===v?'on':''}" data-sort="${v}">${trS(l)}</button>`).join('')}<span>${L.filter(i=>!i.own).length} ${trS('개 판매 중')}</span></div><div class="csgrid">${L.map(i=>csCard(i)).join('')}</div>`;
+    h+=`<div class="cssetbanner"><b>${trS('풀세트 묶음 할인 -20%')}</b><span>${trS('유니폼 · 머리 장식 · 반바지 · 신발 · 양말 5종을 세트로 묶어 개별보다 20% 싸게 살 수 있어요. 원하는 파츠만 골라 살 수도 있어요.')}</span></div>`;
+    h+=`<div class="csbar">${subs}<div class="cspicks">${csPick('sort',CS.sort,SORTS)}</div></div><div class="csgrid">${L.map(i=>csCard(i)).join('')}</div>`;
   }
   else if(CS.cat==='mbox') h+=mbHtml();
   else if(CS.cat==='swap') h+=swapHtml();
@@ -21110,11 +21118,9 @@ function csRender(){ if(!CS.open) return; walInit(); try{ tpBoxSync(); }catch(e)
       return true; };
     let L=L0.filter(i=>(!CS.rar||i.rar===CS.rar)&&(!CS.ownF||(CS.ownF==='own'?i.own:!i.own))&&matchType(i));
     if(CS.sort==='lo') L.sort((a,b)=>a.price-b.price); else if(CS.sort==='hi') L.sort((a,b)=>b.price-a.price); L.sort((a,b)=>a.own-b.own);
-    const rarBar=hasRar&&rarKeys.length>1?`<span class="csfsep"></span>`+[['','전체 등급'],...rarKeys.map(r=>[r,K2RAR[r][0]])].map(([v,l])=>`<button class="csf${CS.rar===v?' on':''}${v?' r-'+v:''}" data-rar="${v}"${v?` style="--rc:${K2RAR[v][1]}"`:''}>${trS(l)}</button>`).join(''):'';
-    const ownBar=`<span class="csfsep"></span>`+[['','전체'],['unown','미보유'],['own','보유']].map(([v,l])=>`<button class="csf${CS.ownF===v?' on':''}" data-ownf="${v}">${trS(l)}</button>`).join('');
-    const typeRow=typeOpts.length?`<div class="cssort cstypes">${typeOpts.map(([v,l])=>`<button class="csf${CS.typeF===v?' on':''}" data-typef="${v}">${trS(l)}</button>`).join('')}</div>`:'';
-    h+=`<div class="cssort">${[['','기본순'],['lo','낮은 가격순'],['hi','높은 가격순']].map(([v,l])=>`<button class="${CS.sort===v?'on':''}" data-sort="${v}">${trS(l)}</button>`).join('')}${rarBar}${ownBar}<span>${L.length} ${trS('개 표시')}</span></div>${typeRow}<div class="csgrid">${L.length?L.map(i=>csCard(i)).join(''):`<p class="csempty" style="grid-column:1/-1;padding:24px 0">${trS('조건에 맞는 상품이 없어요.')}</p>`}</div>`; if(CS.cat==='trail'||CS.cat==='hfx') h+=limColorsHtml(CS.cat); }
+    h+=`<div class="csbar">${subs}<div class="cspicks">${typeOpts.length?csPick('typeF',CS.typeF,typeOpts):''}${hasRar&&rarKeys.length>1?csPick('rar',CS.rar,[['','전체 등급'],...rarKeys.map(r=>[r,K2RAR[r][0]])]):''}${csPick('sort',CS.sort,SORTS)}<button class="cshave${CS.ownF==='unown'?' on':''}" data-ownf="${CS.ownF==='unown'?'':'unown'}" aria-pressed="${CS.ownF==='unown'}">${trS('안 가진 것만')}</button></div></div><div class="csgrid">${L.length?L.map(i=>csCard(i)).join(''):`<p class="csempty" style="grid-column:1/-1;padding:24px 0">${trS('조건에 맞는 상품이 없어요.')}</p>`}</div>`; if(CS.cat==='trail'||CS.cat==='hfx') h+=limColorsHtml(CS.cat); }
   h+=`<p class="csfoot">${trS('핑은 경기, 랠리 버티기, 도전 과제로 모을 수 있어요. 실제 돈으로는 살 수 없어요.')}</p>`;
+  $('cshop').classList.toggle('wide',BOX_CATS.includes(CS.cat)&&!CS.sel);   // nothing to try on: the box gets the whole window
   $('csList').innerHTML=h; csDetail(); csFlushThumbs(); mbImgs(); }
 function csDetail(){ const el=$('csDetail'), it=CS.sel&&csItem(CS.sel);
   if(!it){ el.innerHTML=`<p class="csempty">${trS('상품을 누르면 여기서 입혀 보거나 라켓에 붙여 볼 수 있어요.')}</p>`; return; }
@@ -21147,7 +21153,8 @@ function csDetail(){ const el=$('csDetail'), it=CS.sel&&csItem(CS.sel);
   const accHint=it.cat==='kit'?'캐릭터 · 유니폼 › 유니폼에서 언제든 갈아입을 수 있어요.':it.cat==='trail'?'장비 › 공 · 꼬리에서 언제든 바꿀 수 있어요. 컴퓨터와 할 때는 공 바로 뒤 색이 회전을 알려 줘요.':it.cat==='hfx'?'장비 › 공 · 꼬리에서 언제든 바꿀 수 있어요. 센 타구에서 터져요.':it.cat==='rcol'?'장비 › 러버 색상에서 모든 러버에 자유롭게 고를 수 있어요.':it.cat==='snd'||it.cat==='cele'||it.cat==='fin'||it.cat==='ent'||it.cat==='arena'||it.cat==='banner'?'캐릭터 · 유니폼 › 포즈 · 연출에서 언제든 바꿀 수 있어요.':'유니폼 › 옷차림에서 언제든 바꿔 입을 수 있어요.';
   const st=it.type==='acc'?`<p class="csdesc">${it.a.desc?trS(it.a.desc)+'<br>':''}${it.until?`<b class="cswin">⏳ ${kitDate(it.until)}${trS('까지 판매')}</b><br>`:''}${it.a.kit&&it.a.kit.glow?`<b class="cswin glow">✨ ${trS('은은하게 빛나는 효과')}</b><br>`:''}${it.a.kit?kfxList(it.a.kit):''}<small>${trS(accHint)}</small></p>${it.a.set?csSetRow(it.a):''}`:`<p class="csdesc">${trS(styleOf(it.x))}</p>${cmt?`<p class="cscmt">${trS(cmt)}</p>`:''}${cmpBar}${bar('속도',rkTX(it).speed,'speed')}${it.type==='rubber'?bar('회전',rkTX(it).spin,'spin'):''}${bar('안정성',rkTX(it).ctrl,'ctrl')}${itemTraitBox(it.x)}`;
   const ok=W.bal>=it.price;
-  el.innerHTML=`<div class="csdh">${it.cat==='fin'||it.cat==='ent'?'':`<img src="${csThumb(it)}" alt="">`}<div><small>${it.brand&&it.x&&BRAND_LOGO[it.x.brand]?`<img class="bwm2 blk" src="${brandLockUrl(it.x.brand)}" style="--k:${brandLockK(it.x.brand)}" alt="${it.brand}">`:(it.brand||it.sub)}</small><b>${it.name}</b>${it.type!=='acc'?`<em>${it.sub}</em>`:''}</div></div>${st}`+(it.cat==='fin'||it.cat==='ent'?`<button class="csreset" data-finreplay="${it.a.id}">↻ ${trS('다시 보기')}</button>`:'')+(it.cat==='snd'?`<button class="csreset" data-sndprev="${it.a.id}">🔊 ${trS('타구음 미리 듣기')}</button>`:'')+(it.type==='rubber'?rubThkPick(it):'')+
+  const tr_=it.rar||(it.type==='blade'||it.type==='rubber'?gearRar(it):'');
+  el.innerHTML=`<div class="csdh${tr_?' tcard t-'+tr_:''}">${tr_?TIERFX:''}${it.cat==='fin'||it.cat==='ent'?'':`<img src="${csThumb(it)}" alt="">`}<div><small>${it.brand&&it.x&&BRAND_LOGO[it.x.brand]?`<img class="bwm2 blk" src="${brandLockUrl(it.x.brand)}" style="--k:${brandLockK(it.x.brand)}" alt="${it.brand}">`:(it.brand||it.sub)}</small><b class="tname">${it.name}</b>${it.type!=='acc'?`<em>${it.sub}</em>`:''}${tierLab(tr_)}</div></div>${st}`+(it.cat==='fin'||it.cat==='ent'?`<button class="csreset" data-finreplay="${it.a.id}">↻ ${trS('다시 보기')}</button>`:'')+(it.cat==='snd'?`<button class="csreset" data-sndprev="${it.a.id}">🔊 ${trS('타구음 미리 듣기')}</button>`:'')+(it.type==='rubber'?rubThkPick(it):'')+
     (it.soon?`<button class="csbuy" disabled>📅 ${kitDate(it.soon)} ${trS('판매 시작')}</button>`:it.own?`<button class="csbuy own" data-equip="1">${trS('장착하기')}</button>`:`<button class="csbuy" data-buy="1" ${ok?'':'disabled'}>${fmtP(it.price)} ${trS('구매하기')}</button>${ok?'':`<small class="cslack">${fmtP(it.price-W.bal)} ${trS('부족')}</small>`}`)+(it.type==='rubber'?rubShopNote(it):'')+
     `<button class="csreset" data-reset="1">↺ ${trS('원래대로')}</button>`; }
 // a set: its five pieces as small pictures, and shortcuts to try all or view the -20% bundle
@@ -21294,16 +21301,15 @@ function closeShop(toGear){ if(!CS.open) return; if(window.__pvSetExp) window.__
   syncExp();
 })();
 $('csTabs').addEventListener('click',e=>{ const b=e.target.closest('[data-cat]'); if(!b) return; CS.cat=b.dataset.cat==='box'?CS.box||'mbox':b.dataset.cat; CS.sort=''; CS.rar=''; CS.ownF=''; CS.typeF=''; CS.tpGrp='all'; CS.setPart=null; csRender(); $('csList').scrollTop=0; });
+$('csList').addEventListener('change',e=>{ const k=e.target.closest('[data-pick]'); if(k){ CS[k.dataset.pick]=k.value; csRender(); } });
 $('csList').addEventListener('click',e=>{
+  const sc=e.target.closest('.cssub'); if(sc){ if(CS.cat!==sc.dataset.cat){ CS.cat=sc.dataset.cat; CS.sort=CS.rar=CS.ownF=CS.typeF=''; CS.setPart=null; csRender(); $('csList').scrollTop=0; } return; }
   const bv=e.target.closest('[data-boxview]'); if(bv){ CS.cat=CS.box=bv.dataset.boxview; CS.sel=null; csPreview(null); csRender(); $('csList').scrollTop=0; return; }
   const bo=e.target.closest('[data-boxopen]'); if(bo){ tpBoxOpenUI(+bo.dataset.n||1); return; }
   const sv=e.target.closest('[data-salvagedup]'); if(sv){ csConfirmSalvage(); return; }
   const tk=e.target.closest('[data-tpk]'); if(tk){ CS.tpKind=tk.dataset.tpk; CS.tpGrp='all'; csRender(); return; }
   const tg=e.target.closest('[data-tpg]'); if(tg){ CS.tpGrp=tg.dataset.tpg; csRender(); return; }
-  const s=e.target.closest('[data-sort]'); if(s){ CS.sort=s.dataset.sort; csRender(); return; }
-  const rf=e.target.closest('[data-rar]'); if(rf){ CS.rar=rf.dataset.rar; csRender(); return; }
   const of=e.target.closest('[data-ownf]'); if(of){ CS.ownF=of.dataset.ownf; csRender(); return; }
-  const tf=e.target.closest('[data-typef]'); if(tf){ CS.typeF=tf.dataset.typef; csRender(); return; }
   const c=e.target.closest('[data-cs]'); if(!c) return;
   CS.sel=c.dataset.cs; CS.setPart=null; csPreview(CS.sel); csRender();
 });
@@ -21311,9 +21317,9 @@ $('csList').addEventListener('click',e=>{
 
 
 // ---- gear lists as picture cards (1.4.231, patch_gearcards) ----
-function gcImg(x){ let src='', rc='#8a97ba'; try{ const it=csItem(x.id); src=csThumb(it); const r=gearRar(it); if(r&&K2RAR[r]) rc=K2RAR[r][1]; }catch(e){}
+function gcImg(x){ let src='', rc='#8a97ba', tr='common'; try{ const it=csItem(x.id); src=csThumb(it); const r=gearRar(it); if(r&&K2RAR[r]){ rc=K2RAR[r][1]; tr=r; } }catch(e){}
   let cnt=''; try{ if(RUBBERS.includes(x)&&gearMode==='main'&&gearWho===0){ const n=rubCount(x.id); cnt=`<span class="gcnt${RK_FREE(x.id)?' inf':n?'':' zero'}">${RK_FREE(x.id)?trS('무제한'):rkFmt('{a}장',{a:n})}</span>`; } }catch(e){}
-  return `<span class="gimg" style="--rc:${rc}">${src?`<img src="${src}" alt="" loading="lazy">`:''}${cnt}</span>`; }
+  return `<span class="gimg t-${tr}" style="--rc:${rc}">${TIERFX}${src?`<img src="${src}" alt="" loading="lazy">`:''}${cnt}</span>`; }
 { const st=document.createElement('style'); st.textContent=`
 #gearItems.gcards{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px;padding:6px 12px 14px}
 #gear #gearItems.gcards button.item{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0 0 10px;overflow:hidden;transition:transform .12s,box-shadow .12s}
@@ -21492,7 +21498,8 @@ window.__rk={view:()=>rkView,setRub:(id,n,u,t)=>{ walInit(); rubRec(id,t).n=n; r
 
 // ---- the Mystery Box: one box for balls, tapes, trail and hit colours; what is already owned turns into shards, and shards buy anything in the box ----
 const MBOX_PRICE=280, MBOX_PRICE5=1250;
-const MBOX_ODDS=[['common',.47,'일반','#9fb0cf'],['rare',.34,'희귀','#5ba4ff'],['epic',.157,'에픽','#c084fc'],['leg',.03,'전설','#e6cc86'],['sec',.003,'시크릿','#ff8fdc']];
+const MBOX_ODDS=[['common',.47,'일반','#9fb0cf'],['rare',.34,'레어','#5ba4ff'],['epic',.157,'에픽','#c084fc'],['leg',.03,'전설','#e6cc86'],['sec',.003,'시크릿','#ff8fdc']];
+const MB_TIER={common:'common',rare:'rare',epic:'epic',leg:'legend',sec:'sec'};   // the box's rarities, named as the shop's tiers
 const TP_BOX_RAR_INFO=Object.fromEntries(MBOX_ODDS.map(([k,p,l,c])=>[k,{p,l,c}]));
 const BX_DUP={common:25,rare:60,epic:150,leg:400,sec:2000};      // shards for a repeat
 const BX_SWAP={common:90,rare:220,epic:550,leg:1400,sec:8000};   // shards for the item you choose
@@ -21618,61 +21625,7 @@ const tpLim=(k,id)=>{ const x=(k==='e'?EDGE_BY:GRIP_BY)[id]; return !!(x&&x.lim)
 function tpHave(k,id){ if(id==='none') return 99; if(tpLim(k,id)) return limHas(k+':'+id)?1:0; walInit(); return Math.max(0,+((W.tp||{})[k+':'+id])||0); }
 function tpTake(k,id){ if(id==='none') return true; if(tpLim(k,id)) return limHas(k+':'+id); tpSync(); const key=k+':'+id; if(!(W.tp[key]>0)) return false; W.tp[key]--; return true; }
 function tpBuy(k,id,n){ tpSync(); const x=tpBy(k,id); if(!tpOpen(x)) return false; const pr=tpPrice(x)*(n||1); if(W.bal<pr) return false; W.bal-=pr; W.tp[k+':'+id]=(+W.tp[k+':'+id]||0)+(n||1); if(!(W.tpSeen||[]).includes(k+':'+id)) (W.tpSeen=W.tpSeen||[]).push(k+':'+id); walSave(); wsOp('buy',{p_item:'tp:'+k+':'+id,p_n:n||1}); try{ updPing&&updPing(); }catch(e){} pingUI(); return true; }
-let MB_SVG=0;
-function tpBoxCrateSvg(){
-  const k='m'+(++MB_SVG), a1='#ffd98a', a2='#ff9a3d', tag='MYSTERY', sub='ONE BOX, EVERYTHING';
-  return `<svg class="tpbcrate" viewBox="0 0 220 156" aria-hidden="true">
-    <defs>
-      <linearGradient id="tbc_sh_${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b375c"/><stop offset="48%" stop-color="#18213c"/><stop offset="100%" stop-color="#0d1326"/></linearGradient>
-      <linearGradient id="tbc_lid_${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#36446f"/><stop offset="55%" stop-color="#1d2746"/><stop offset="100%" stop-color="#121930"/></linearGradient>
-      <linearGradient id="tbc_ac_${k}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${a2}"/><stop offset="50%" stop-color="${a1}"/><stop offset="100%" stop-color="${a2}"/></linearGradient>
-      <linearGradient id="tbc_mt_${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d7e1f7"/><stop offset="50%" stop-color="#7c8cae"/><stop offset="100%" stop-color="#384461"/></linearGradient>
-      <radialGradient id="tbc_gl_${k}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${a1}" stop-opacity=".55"/><stop offset="100%" stop-color="${a2}" stop-opacity="0"/></radialGradient>
-    </defs>
-    <!-- floor ambient glow -->
-    <ellipse cx="110" cy="142" rx="82" ry="11" fill="url(#tbc_gl_${k})"/>
-    <!-- recessed carry handle -->
-    <path d="M84,26 L90,14 Q92,10 97,10 L123,10 Q128,10 130,14 L136,26" fill="none" stroke="url(#tbc_mt_${k})" stroke-width="4.5" stroke-linejoin="round"/>
-    <path d="M90,22 L130,22" stroke="#0d1326" stroke-width="5" stroke-linecap="round"/>
-    <!-- outer chamfered hardcase body -->
-    <polygon points="30,26 190,26 202,38 202,126 190,138 30,138 18,126 18,38" fill="url(#tbc_sh_${k})" stroke="#3f507d" stroke-width="1.8"/>
-    <!-- top lid bevel panel -->
-    <polygon points="32,28 188,28 198,38 198,64 22,64 22,38" fill="url(#tbc_lid_${k})"/>
-    <!-- structural reinforcement ribs on lid -->
-    <g fill="#0e1529" opacity=".62">
-      <rect x="46" y="34" width="12" height="24" rx="2"/><rect x="66" y="34" width="12" height="24" rx="2"/>
-      <rect x="142" y="34" width="12" height="24" rx="2"/><rect x="162" y="34" width="12" height="24" rx="2"/>
-    </g>
-    <!-- luminous energy seal seam -->
-    <rect x="19" y="63" width="182" height="5" fill="#070b16"/>
-    <rect class="tpbseam" x="22" y="64.5" width="176" height="2.6" rx="1.3" fill="url(#tbc_ac_${k})"/>
-    <!-- lower shell structural ribs -->
-    <g fill="#0b1021" opacity=".58">
-      <rect x="34" y="80" width="9" height="44" rx="2"/><rect x="177" y="80" width="9" height="44" rx="2"/>
-    </g>
-    <!-- heavy corner bumpers -->
-    <path d="M18,46 L18,38 L30,26 L40,26 L40,31 L32,31 L23,40 L23,46 Z" fill="#0b1020" stroke="#536596" stroke-width="1"/>
-    <path d="M202,46 L202,38 L190,26 L180,26 L180,31 L188,31 L197,40 L197,46 Z" fill="#0b1020" stroke="#536596" stroke-width="1"/>
-    <path d="M18,118 L18,126 L30,138 L40,138 L40,133 L32,133 L23,124 L23,118 Z" fill="#0b1020" stroke="#536596" stroke-width="1"/>
-    <path d="M202,118 L202,126 L190,138 L180,138 L180,133 L188,133 L197,124 L197,118 Z" fill="#0b1020" stroke="#536596" stroke-width="1"/>
-    <!-- brushed metallic twin security latches -->
-    <g>
-      <rect x="50" y="54" width="18" height="24" rx="3" fill="#0a0f1f" stroke="#5c6e9e" stroke-width="1.2"/>
-      <rect x="53" y="57" width="12" height="10" rx="1.5" fill="url(#tbc_mt_${k})"/>
-      <rect x="53" y="69" width="12" height="6" rx="1" fill="${a1}"/>
-      <rect x="152" y="54" width="18" height="24" rx="3" fill="#0a0f1f" stroke="#5c6e9e" stroke-width="1.2"/>
-      <rect x="155" y="57" width="12" height="10" rx="1.5" fill="url(#tbc_mt_${k})"/>
-      <rect x="155" y="69" width="12" height="6" rx="1" fill="${a1}"/>
-    </g>
-    <!-- center laser-etched metallic nameplate -->
-    <polygon points="78,80 142,80 148,86 148,118 142,124 78,124 72,118 72,86" fill="#0b1123" stroke="url(#tbc_ac_${k})" stroke-width="1.4"/>
-    <path d="M84,88 L136,88" stroke="rgba(255,255,255,.14)" stroke-width="1"/>
-    <text x="110" y="106" text-anchor="middle" fill="#f3f7ff" font-size="14.5" font-weight="900" letter-spacing="1.2" font-family="Oswald,sans-serif">${tag}</text>
-    <text x="110" y="117" text-anchor="middle" fill="${a1}" font-size="5.6" font-weight="700" letter-spacing=".8" font-family="Oswald,sans-serif">${sub}</text>
-    <!-- top specular rim -->
-    <path d="M32,29 L188,29" stroke="rgba(255,255,255,.28)" stroke-width="1.2"/>
-  </svg>`;
-}
+function tpBoxCrateSvg(){ return '<img class="tpbcrate" src="kits/mbox.webp" width="260" height="260" alt="">'; }   // drawn by tools/mysterybox.mjs
 // ---- Mystery Box Theater Stage: heartbeat crate charge, tension roulette (1x), interactive pack flips (5x) ----
 const TPBX={el:null,cv:null,ctx:null,raf:0,timers:[],parts:[],rings:[],mode:'idle',rc:'#ffb84d',phase:0,skip:null,res:null,flipped:null,open:false,rot:0,nbuf:null,nctx:null,lastTickAt:0};
 const TPBX_RANK={common:0,rare:1,epic:2,leg:3,sec:4};
@@ -21894,43 +21847,7 @@ function tpBoxStageOpen(){
   if(!TPBX.raf) TPBX.raf=requestAnimationFrame(tpBoxFxTick);
 }
 function tpBoxCrateStageHtml(){
-  const k='m', a1='#ffd98a', a2='#ff9a3d', tag='MYSTERY', sub='ONE BOX, EVERYTHING';
-  return `<div class="tpbx-cratebox" id="tpbxCrate" style="--ca:${a1};--cb:${a2}">
-    <div class="tpbx-halo"></div>
-    <div class="tpbx-lid">
-      <svg viewBox="0 0 240 76" aria-hidden="true">
-        <defs>
-          <linearGradient id="stlid_${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3c4c7a"/><stop offset="55%" stop-color="#1f2a4b"/><stop offset="100%" stop-color="#121a33"/></linearGradient>
-          <linearGradient id="stmt_${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3ecff"/><stop offset="55%" stop-color="#8495ba"/><stop offset="100%" stop-color="#3a4768"/></linearGradient>
-        </defs>
-        <path d="M90,26 L96,12 Q99,7 105,7 L135,7 Q141,7 144,12 L150,26" fill="none" stroke="url(#stmt_${k})" stroke-width="5" stroke-linejoin="round"/>
-        <polygon points="28,24 212,24 226,38 226,72 14,72 14,38" fill="url(#stlid_${k})" stroke="#4c6094" stroke-width="2"/>
-        <g fill="#0c1224" opacity=".62">
-          <rect x="44" y="32" width="14" height="30" rx="2"/><rect x="66" y="32" width="14" height="30" rx="2"/>
-          <rect x="160" y="32" width="14" height="30" rx="2"/><rect x="182" y="32" width="14" height="30" rx="2"/>
-        </g>
-        <rect x="52" y="54" width="20" height="18" rx="3" fill="url(#stmt_${k})"/>
-        <rect x="168" y="54" width="20" height="18" rx="3" fill="url(#stmt_${k})"/>
-        <path d="M30,27 L210,27" stroke="rgba(255,255,255,.32)" stroke-width="1.4"/>
-      </svg>
-    </div>
-    <div class="tpbx-seam"></div>
-    <div class="tpbx-body">
-      <svg viewBox="0 0 240 106" aria-hidden="true">
-        <defs>
-          <linearGradient id="stbdy_${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#222e52"/><stop offset="100%" stop-color="#0c1226"/></linearGradient>
-          <linearGradient id="stac_${k}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${a2}"/><stop offset="50%" stop-color="${a1}"/><stop offset="100%" stop-color="${a2}"/></linearGradient>
-        </defs>
-        <polygon points="14,4 226,4 226,84 212,98 28,98 14,84" fill="url(#stbdy_${k})" stroke="#425484" stroke-width="2"/>
-        <rect x="52" y="4" width="20" height="14" rx="2" fill="${a1}"/>
-        <rect x="168" y="4" width="20" height="14" rx="2" fill="${a1}"/>
-        <polygon points="82,22 158,22 166,30 166,72 158,80 82,80 74,72 74,30" fill="#090e1e" stroke="url(#stac_${k})" stroke-width="1.8"/>
-        <text x="120" y="55" text-anchor="middle" fill="#fff" font-size="18" font-weight="900" letter-spacing="1.6" font-family="Oswald,sans-serif">${tag}</text>
-        <text x="120" y="69" text-anchor="middle" fill="${a1}" font-size="6.4" font-weight="700" letter-spacing="1" font-family="Oswald,sans-serif">${sub}</text>
-      </svg>
-    </div>
-    <div class="tpbx-ped"></div>
-  </div>`;
+  return `<div class="tpbx-cratebox" id="tpbxCrate"><div class="tpbx-halo"></div><div class="tpbx-ped"></div><img class="tpbx-body" src="kits/mbox-body.webp" alt=""><i class="tpbx-seam"></i><img class="tpbx-lid" src="kits/mbox-lid.webp" alt=""></div>`;
 }
 function tpBoxBindTilt(card){
   if(!card) return;
@@ -21965,11 +21882,11 @@ function tpBoxShowSingleReveal(res){
   const tape=it.t==='e'||it.t==='g';
   const subTxt=`${mbType(it)} · ${p.scrap>0?rkFmt('이미 있어서 조각 {a}개로 받았어요',{a:p.scrap.toLocaleString()}):res.swap?trS('조각으로 교환했어요'):tape?rkFmt('보유 ×{a}',{a:tpHave(it.t,it.id)}):trS('새로 얻었어요')}`;
   $('tpbxMain').innerHTML=`<div class="tpbx-hero r-${p.rar}${p.foil?' foil':''}" style="--rc:${ri.c}">
-    <div class="tpbx-hcard" id="tpbxHCard">
+    <div class="tpbx-hcard t-${MB_TIER[p.rar]}" id="tpbxHCard">${TIERFX}
       <div class="tpbx-sheen"></div>
-      <div class="tpbx-hrar"><b>${trS(ri.l)}</b>${p.isNew?`<span class="tpbx-new">NEW!</span>`:''}${p.foil?`<span class="tpbx-foil">✦ HOLO</span>`:''}</div>
+      <div class="tpbx-hrar">${tierLab(MB_TIER[p.rar])}${p.isNew?`<span class="tpbx-new">NEW!</span>`:''}${p.foil?`<span class="tpbx-foil">✦ HOLO</span>`:''}</div>
       <div class="tpbx-hvis${isB?' ball':''}"><img src="${mbImg(it)}" alt=""></div>
-      <h2 class="tpbx-hname">${mbName(it)}</h2>
+      <h2 class="tpbx-hname tname">${mbName(it)}</h2>
       <p class="tpbx-hsub">${subTxt}</p>
     </div>
   </div>`;
@@ -22160,7 +22077,7 @@ function tpBoxOpenUI(n){
       crate&&crate.classList.add('pop');
       tpBoxBurst(window.innerWidth/2,window.innerHeight*0.46,TPBX.rc,28,false);
     },calm?200:590);
-    tpBoxLater(()=>tpBoxStartReel(res),calm?280:780);
+    tpBoxLater(()=>tpBoxStartReel(res),calm?280:1080);
 }
 // ---- everything in the Mystery Box as {t,id,rar}. t: b ball, e edge tape, g grip tape, s tape set (edge + grip, never used up), trail, hfx ----
 const mbHi=r=>r==='leg'||r==='sec', mbKey=it=>it.t+':'+it.id, mbPct=p=>+(p*100).toFixed(1)+'%', mbInfo=rar=>TP_BOX_RAR_INFO[rar]||TP_BOX_RAR_INFO.common;
@@ -22225,12 +22142,12 @@ function boxShelfHtml(){ CS.box=CS.cat; try{ sAudio(); bxsLoad(); }catch(e){} co
   return `<div class="bxshelf" role="group" aria-label="${trS('미스터리 박스')}">${[['mbox',trS('박스 열기'),free?`<i class="cstbdot">${free}</i>`:''],['swap',trS('교환소'),`<small>${trS('조각')} ${bxScrap().toLocaleString()}</small>`]].map(([v,n,x])=>`<button type="button" data-boxview="${v}" aria-pressed="${CS.cat===v}"><b>${n}</b>${x}</button>`).join('')}</div>`; }
 function mbCard(it,view){ const c=mbInfo(it.rar), own=mbOwned(it), key=mbKey(it), src=MB_IMG[key], cost=BX_SWAP[it.rar], n=it.t==='e'||it.t==='g'?tpHave(it.t,it.id):0;
   const tag=mbWorn(it)?trS('장착 중'):n?`${trS('보유')} ×${n}`:own?trS('보유 중'):view==='list'?`<i class="mbsh${bxScrap()>=cost?' ok':''}">${rkFmt('조각 {a}',{a:cost.toLocaleString()})}</i>`:mbHid(it)?mbType(it):'';
-  return `<button type="button" class="cscard limc${it.t==='b'?' mbball':(it.t==='e'||it.t==='g'||it.t==='s')?' mbtape':''}${own?' own':''}${CS.sel==='mb:'+key?' sel':''}" data-mb="${key}" style="--cc:${c.c};--rc:${c.c}"><span class="csrar">${trS(c.l)}</span><span class="csimg"><span class="gcw">${mbHid(it)?mbPic(it):`<img ${src?`src="${src}"`:`src="${CS_BLANK}" data-mbi="${key}"`} alt="">`}</span></span><span class="csname"><b>${mbLabel(it)}</b></span>${tag?`<span class="csprice">${tag}</span>`:''}</button>`; }
+  return `<button type="button" class="cscard limc${it.t==='b'?' mbball':(it.t==='e'||it.t==='g'||it.t==='s')?' mbtape':''}${own?' own':''}${CS.sel==='mb:'+key?' sel':''} t-${MB_TIER[it.rar]}" data-mb="${key}" style="--cc:${c.c};--rc:${c.c}">${tierLab(MB_TIER[it.rar])}<span class="csimg">${TIERFX}<span class="gcw">${mbHid(it)?mbPic(it):`<img ${src?`src="${src}"`:`src="${CS_BLANK}" data-mbi="${key}"`} alt="">`}</span></span><span class="csname"><b class="tname">${mbLabel(it)}</b></span>${tag?`<span class="csprice">${tag}</span>`:''}</button>`; }
 function mbHtml(){ const L=mbPool(), free=mbFree(), pity=mbPity(), left=BX_PITY_LEG-pity, epic=BX_PITY_EPIC-pity%BX_PITY_EPIC, seen=L.filter(mbSeen).length;
   const btn=(n,pr)=>{ const f=free>=n; return `<button type="button" class="csbuy${f?' own':n===5?' mb5':''}" data-boxopen="m" data-n="${n}" ${f||W.bal>=pr?'':'disabled'}><span>${f?rkFmt('무료로 {a}개 열기',{a:n}):rkFmt('{a}개 열기',{a:n})}</span><b>${f?`${trS('남은 무료')} ${free}`:fmtP(pr)}</b></button>`; };
   const sec=r=>{ const S=L.filter(x=>x.rar===r), c=mbInfo(r); return `<h3 class="cssec" style="--rc:${c.c}">${trS(c.l)} <em>${S.filter(mbOwned).length}/${S.length}</em></h3><div class="csgrid">${S.map(x=>mbCard(x,'mbox')).join('')}</div>`; };
   return `<div class="mbox"><div class="mbcase">${tpBoxCrateSvg()}</div><div class="mbinfo"><h3>${trS('미스터리 박스')}</h3><p>${trS('공, 테이프, 꼬리와 타격 색이 모두 여기서 나와요. 이미 있는 것이 나오면 조각으로 바뀌고, 조각은 교환소에서 원하는 것과 바꿀 수 있어요.')}</p>
-    <ul class="mbodds">${MBOX_ODDS.map(([r,p,l,c])=>`<li style="--rc:${c}"><small>${trS(l)}</small><b>${mbPct(p)}</b></li>`).join('')}</ul>
+    <ul class="mbodds">${MBOX_ODDS.map(([r,p,l,c])=>`<li class="t-${MB_TIER[r]}">${TIERFX}${tierLab(MB_TIER[r])}<b>${mbPct(p)}</b></li>`).join('')}</ul>
     <div class="mbpity"><span>${left<=epic?rkFmt('전설 이상 확정까지 {a}개',{a:left}):rkFmt('에픽 이상 확정까지 {a}개, 전설 이상 확정까지 {b}개',{a:epic,b:left})}</span><i><b style="width:${pity/BX_PITY_LEG*100}%"></b></i></div>
     <div class="mbact">${btn(1,MBOX_PRICE)}${btn(5,MBOX_PRICE5)}</div></div></div>${sec('sec')}${sec('leg')}
     <button type="button" class="mball" data-boxview="swap">${rkFmt('나오는 것 {a}가지 모두 보기',{a:L.length})} <small>${rkFmt('{a}가지 모음',{a:seen})}</small></button>`; }
@@ -22245,7 +22162,7 @@ function mbBannerHtml(){ const L=['b:world','b:bx-blackhole','trail:v-fire-black
 function limColorsHtml(t){ const L=mbPool().filter(x=>x.t===t); return `<h3 class="cssec">${trS('미스터리 박스에서 나오는 색')} <em>${L.filter(mbOwned).length}/${L.length}</em></h3><div class="csgrid">${L.map(x=>mbCard(x,'list')).join('')}</div>`; }
 function mbDetail(it){ const c=mbInfo(it.rar), own=mbOwned(it), on=mbWorn(it), cost=BX_SWAP[it.rar], sh=bxScrap(), key=mbKey(it), tape=it.t==='e'||it.t==='g', b=it.t==='b'&&BALL_BY[it.id];
   const hid=mbHid(it), feat=hid?'':b?b.sec==='nova'?'랠리마다 달아오르는 공 · 득점 폭발':b.sec?'빛에 따라 변하는 특수 표면':it.rar==='leg'?'3D 궤도 링 · 림 오라 · 전용 버스트':it.rar==='epic'?'림 오라 · 비행 입자 · 타격 버스트':it.rar==='rare'?'고광택 특수 마감':'':'';
-  $('csDetail').innerHTML=`<div class="csdh">${mbPic(it,b?'rnd':'')}<div><small>${mbType(it)} · <b style="color:${c.c}">${trS(c.l)}</b>${bxHasFoil(key)?' · <b style="color:#ffd25c">✦ HOLO</b>':''}</small><b>${mbLabel(it)}</b></div></div>${feat?`<div class="bltierfx" style="--rc:${c.c}">✦ ${trS(feat)}</div>`:''}<p class="csdesc">${trS(hid?'무엇인지는 뽑거나 교환하면 알 수 있어요.':mbDesc(it))}</p>${tape&&own?`<p class="rkhave">${rkFmt('가진 개수: {a}',{a:tpHave(it.t,it.id)})}</p>`:''}
+  $('csDetail').innerHTML=`<div class="csdh tcard t-${MB_TIER[it.rar]}">${TIERFX}${mbPic(it,b?'rnd':'')}<div><small>${mbType(it)}${bxHasFoil(key)?' · <b style="color:#ffd25c">✦ HOLO</b>':''}</small><b class="tname">${mbLabel(it)}</b>${tierLab(MB_TIER[it.rar])}</div></div>${feat?`<div class="bltierfx" style="--rc:${c.c}">✦ ${trS(feat)}</div>`:''}<p class="csdesc">${trS(hid?'무엇인지는 뽑거나 교환하면 알 수 있어요.':mbDesc(it))}</p>${tape&&own?`<p class="rkhave">${rkFmt('가진 개수: {a}',{a:tpHave(it.t,it.id)})}</p>`:''}
     ${own?`<button class="csbuy own" data-mbwear="${key}" ${on?'disabled':''}>${trS(on?'장착 중':tape?'지금 감기':'지금 장착')}</button>`:`<button class="csbuy craft" data-mbswap="${key}" ${sh>=cost?'':'disabled'}>${rkFmt('조각 {a}개로 교환',{a:cost.toLocaleString()})}</button>${sh>=cost?'':`<small class="cslack">${rkFmt('조각 {a}개 부족',{a:(cost-sh).toLocaleString()})}</small>`}${CS.cat==='mbox'?'':`<button class="csbuy" data-golim="1">${trS('박스 열러 가기')}</button>`}`}<button class="csreset" data-reset="1">↺ ${trS('원래대로')}</button>`; }
 function mbAsk(key){ const it=mbOf(key); if(!it||mbOwned(it)) return; const c=mbInfo(it.rar), cost=BX_SWAP[it.rar], cur=bxScrap(), left=cur-cost;
   csModal(`<h4 class="bxfm-h">${trS('조각으로 교환할까요?')}</h4><div class="csmitem">${mbPic(it,it.t==='b'?'rnd':'')}<div><small style="color:${c.c};font-weight:800">${mbType(it)} · ${trS(c.l)}</small><b>${mbLabel(it)}</b></div></div>
@@ -22428,7 +22345,7 @@ rkDlg.addEventListener('click',e=>{ const b=e.target.closest('[data-tp]'); if(!b
 { const cd=csDetail; csDetail=function(){ const it=/^mb:/.test(CS.sel||'')&&mbOf(CS.sel); return it?mbDetail(it):cd(); }; }
 { const st=document.createElement('style'); st.textContent=`
 .tpbsep{font-style:normal;color:rgba(165,182,220,.38);font-weight:400}
-.tpbcrate{width:172px;height:122px;flex:none;display:block;filter:drop-shadow(0 12px 18px rgba(0,0,0,.55));transition:transform .22s cubic-bezier(.16,1,.3,1),filter .22s}
+.tpbcrate{width:150px;height:150px;flex:none;display:block;object-fit:contain}
 .tpbx{position:fixed;inset:0;z-index:220;display:grid;grid-template-rows:auto 1fr auto;padding:22px 28px 28px;background:radial-gradient(ellipse 66% 56% at 50% 46%,color-mix(in srgb,var(--rc,#ffb84d) 20%,#121b36) 0%,#070b18 62%,#03050c 100%);color:#fff;overflow:hidden;user-select:none;transition:background .35s ease}
 .tpbx[hidden]{display:none}
 .tpbx.shake{animation:tpbxImpact .42s cubic-bezier(.22,1,.36,1)}
@@ -22456,24 +22373,24 @@ rkDlg.addEventListener('click',e=>{ const b=e.target.closest('[data-tp]'); if(!b
 .tpbx-btn.again{background:linear-gradient(180deg,#ffd166,#e5941d);color:#261302}
 .tpbx-btn.sub{background:#182344;box-shadow:inset 0 0 0 1.5px #384a7c;color:#e2ebff}
 .tpbx-hint{margin:16px 0 0;font-size:13.5px;color:#a5b6da;text-align:center;letter-spacing:.01em}
-/* Stage 1: Sealed Pro Hardcase on Pedestal */
-.tpbx-cratebox{position:relative;width:270px;height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:tpbxDrop .34s cubic-bezier(.22,1.28,.36,1) both}
+/* the box on its stage: the body, the light inside it and the lid are three pictures of one drawing, one on another */
+.tpbx-cratebox{position:relative;width:min(380px,78vw,62vh);aspect-ratio:1;animation:tpbxDrop .34s cubic-bezier(.22,1.28,.36,1) both}
+.tpbx-cratebox>*{position:absolute}.tpbx-body,.tpbx-lid{inset:0;width:100%;height:100%;display:block}
 @keyframes tpbxDrop{0%{opacity:0;transform:translateY(-64px) scale(.84)}100%{opacity:1;transform:translateY(0) scale(1)}}
-.tpbx-halo{position:absolute;width:300px;height:240px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rc,#ffb84d) 42%,transparent),transparent 70%);opacity:.65;transition:transform .2s,opacity .2s}
-.tpbx-lid{position:relative;z-index:3;width:240px;margin-bottom:-6px;transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .22s}
-.tpbx-seam{position:relative;z-index:2;width:214px;height:6px;border-radius:999px;background:var(--rc,#ffb84d);box-shadow:0 0 24px 6px var(--rc,#ffb84d);opacity:.3;transition:opacity .18s,box-shadow .18s,transform .18s}
-.tpbx-body{position:relative;z-index:2;width:240px;filter:drop-shadow(0 22px 28px rgba(0,0,0,.68))}
-.tpbx-ped{position:absolute;bottom:2px;width:236px;height:26px;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--rc,#ffb84d) 38%,rgba(0,0,0,.78)),transparent 72%)}
+.tpbx-halo{inset:-22%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rc,#ffb84d) 46%,transparent),transparent 66%);opacity:.5;transition:transform .3s,opacity .3s}
+.tpbx-ped{left:8%;right:8%;bottom:-3%;height:16%;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.8),transparent 70%)}
+.tpbx-seam{left:6%;right:6%;bottom:56%;height:88%;opacity:0;transform-origin:50% 100%;transform:scaleY(.15);clip-path:polygon(20% 100%,80% 100%,100% 0,0 0);background:linear-gradient(0deg,#fff6d8,color-mix(in srgb,var(--rc,#ffb84d) 70%,transparent) 30%,transparent 92%);filter:blur(7px);mix-blend-mode:screen;transition:transform .34s cubic-bezier(.16,1,.3,1),opacity .2s}
+.tpbx-lid{transition:transform .5s cubic-bezier(.16,1,.3,1),opacity .4s .1s}
 .tpbx-cratebox.beat1{animation:tpbxBeat1 .24s ease-in-out}
-.tpbx-cratebox.beat1 .tpbx-seam{opacity:.88;transform:scaleX(1.04)}
-.tpbx-cratebox.beat1 .tpbx-lid{transform:translateY(-5px) rotate(-1.5deg)}
+.tpbx-cratebox.beat1 .tpbx-lid{transform:translateY(-2.5%) rotate(-1.5deg)}
+.tpbx-cratebox.beat1 .tpbx-seam{opacity:.5}
 .tpbx-cratebox.beat2{animation:tpbxBeat2 .28s ease-in-out}
-.tpbx-cratebox.beat2 .tpbx-seam{opacity:1;box-shadow:0 0 38px 12px var(--rc,#ffb84d);transform:scaleX(1.12)}
-.tpbx-cratebox.beat2 .tpbx-lid{transform:translateY(-11px) rotate(2.5deg)}
-.tpbx-cratebox.beat2 .tpbx-halo{transform:scale(1.24);opacity:.95}
-.tpbx-cratebox.pop .tpbx-lid{transform:translateY(-86px) rotate(-12deg) scale(1.06);opacity:0}
-.tpbx-cratebox.pop .tpbx-body{transform:scale(1.08);opacity:0;transition:transform .24s,opacity .22s}
-.tpbx-cratebox.pop .tpbx-seam{transform:scale(2.8);opacity:0;transition:transform .24s,opacity .22s}
+.tpbx-cratebox.beat2 .tpbx-lid{transform:translateY(-5%) rotate(2.5deg)}
+.tpbx-cratebox.beat2 .tpbx-seam{opacity:.75;transform:scaleY(.3)}
+.tpbx-cratebox.beat2 .tpbx-halo{transform:scale(1.16);opacity:.85}
+.tpbx-cratebox.pop .tpbx-lid{transform:translate(16%,-74%) rotate(24deg);opacity:0}
+.tpbx-cratebox.pop .tpbx-seam{opacity:1;transform:scaleY(1)}
+.tpbx-cratebox.pop .tpbx-halo{transform:scale(1.4);opacity:1}
 @keyframes tpbxBeat1{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.07,.94) rotate(-4deg)}65%{transform:scale(.97,1.05) rotate(3.5deg)}}
 @keyframes tpbxBeat2{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1.12,.90) rotate(6deg)}55%{transform:scale(.95,1.08) rotate(-6deg)}80%{transform:scale(1.05,.97) rotate(3deg)}}
 /* Stage 2: CS-Style High-Tension Roulette Reel */
@@ -22552,8 +22469,8 @@ rkDlg.addEventListener('click',e=>{ const b=e.target.closest('[data-tp]'); if(!b
 #edgeRow .tpfoot .tpallbtn,#gripRow .tpfoot .tpallbtn{margin:0}
 #edgeRow .tpfoot .tpboxgo,#gripRow .tpfoot .tpboxgo{height:30px;padding:0 14px;border-radius:9px;border:1px solid rgba(255,212,102,.55);background:linear-gradient(180deg,#ffe074,#e59c24);color:#241202;font-size:12px;font-weight:900;cursor:pointer}
 #edgeRow .chip .tpn.box,#gripRow .chip .tpn.box{color:#ffd25c;border-color:rgba(255,210,92,.4);background:rgba(24,20,12,.88)}
-.afitem .tpbcrate{width:68px;height:48px}
-.wkpv .tpbcrate{width:54px;height:39px}
+.afitem .tpbcrate{width:60px;height:60px}
+.wkpv .tpbcrate{width:46px;height:46px}
 /* Ball Mystery Box, Pity, Forge Bar, Ball Gallery & Holo Foil */
 .cstbdot.bl{background:#8b5cf6}
 @media(max-width:680px){.tpbball-lay{grid-template-columns:1fr}}
@@ -25164,11 +25081,11 @@ function styleCosThumb(key,id,obj){
 function styleCard({cat,rar,name,sub,img,svg,on,locked,title,attrs,kitId}){
   const r=K2RAR[rar]?rar:'common', rc=K2RAR[r][1], fx=kitId&&KFX_KIT[kitId];
   const st=`${fx&&fx.op?`--ka:${fx.a};--kb:${fx.b};--kfin:url(kits/fx-${fx.aura}-fin.webp?v=6);`:''}--cc:${CS_COL[cat]||'#60a5fa'};--rc:${rc}`;
-  return `<button class="item scard${on?' on sel':''}${locked?' locked':''} r-${r}${fx?' kfx':''}${fx&&fx.op?' kfs':''}" ${attrs||''} aria-pressed="${!!on}" ${locked?`disabled title="${title||''}"`:''} style="${st}">`+
-    `<span class="csrar">${trS(K2RAR[r][0])}</span>`+
-    `<span class="csimg"><span class="gcw">${svg?svg:`<img src="${img}" alt="">`}</span></span>`+
+  return `<button class="item scard${on?' on sel':''}${locked?' locked':''} r-${r} t-${r}${fx?' kfx':''}${fx&&fx.op?' kfs':''}" ${attrs||''} aria-pressed="${!!on}" ${locked?`disabled title="${title||''}"`:''} style="${st}">`+
+    tierLab(r)+
+    `<span class="csimg">${TIERFX}<span class="gcw">${svg?svg:`<img src="${img}" alt="">`}</span></span>`+
     `${on?`<span class="scuse">${trS('장착 중')}</span>`:''}`+
-    `<span class="csname"><b>${locked?'🔒 ':''}${name}</b>${sub?`<em>${sub}</em>`:''}</span></button>`;
+    `<span class="csname"><b class="tname">${locked?'🔒 ':''}${name}</b>${sub?`<em>${sub}</em>`:''}</span></button>`;
 }
 function renderPoseTab(g){
   try{ if(PV.ath&&!PV.ath.react){ const pz=g.pose&&poseOpen(g.pose)?g.pose:null; PV.ath.vpose=pz&&POSES[pz]||null; } PV.cele=g.cele&&CELE[g.cele]?g.cele:null; }catch(e){}
@@ -34206,7 +34123,8 @@ body.mg-urgent .stage::before{content:'';position:absolute;inset:0;pointer-event
 :is(#_#_#_#_#_#_#_#_#_,html) :is(select,input,textarea):focus-visible{outline:2px solid #fff!important;outline-offset:1px!important}
 :is(#_#_#_#_#_#_#_#_#_,html) input[type=range],:is(#_#_#_#_#_#_#_#_#_,html) input[type=checkbox]{accent-color:var(--kg)!important}
 :is(#_#_#_#_#_#_#_#_#_,html) kbd,:is(#_#_#_#_#_#_#_#_#_,html) .keys kbd{background:var(--k3)!important;background-image:none!important;color:var(--ki)!important;border:1px solid var(--kl2)!important;border-radius:6px!important;box-shadow:none!important;font-family:var(--ui)!important;font-weight:700!important;text-shadow:none!important}
-:is(#_#_#_#_#_#_#_#_#_,html) .gear,:is(#_#_#_#_#_#_#_#_#_,html) .cshop,:is(#_#_#_#_#_#_#_#_#_,html) #stPop,:is(#_#_#_#_#_#_#_#_#_,html) #recs,:is(#_#_#_#_#_#_#_#_#_,html) #guide,:is(#_#_#_#_#_#_#_#_#_,html) #profEd,:is(#_#_#_#_#_#_#_#_#_,html) #tldr,:is(#_#_#_#_#_#_#_#_#_,html) #saveAsk,:is(#_#_#_#_#_#_#_#_#_,html) #loginFx,:is(#_#_#_#_#_#_#_#_#_,html) #achFx,:is(#_#_#_#_#_#_#_#_#_,html) .csmodal,:is(#_#_#_#_#_#_#_#_#_,html) #trailDlg,:is(#_#_#_#_#_#_#_#_#_,html) .mgover,:is(#_#_#_#_#_#_#_#_#_,html) #menu.overlay,:is(#_#_#_#_#_#_#_#_#_,html) #vsDlg.overlay{background:rgba(4,5,10,.72)!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gear,:is(#_#_#_#_#_#_#_#_#_,html) .cshop,:is(#_#_#_#_#_#_#_#_#_,html) #recs{background:var(--k0)!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #stPop,:is(#_#_#_#_#_#_#_#_#_,html) #guide,:is(#_#_#_#_#_#_#_#_#_,html) #profEd,:is(#_#_#_#_#_#_#_#_#_,html) #tldr,:is(#_#_#_#_#_#_#_#_#_,html) #saveAsk,:is(#_#_#_#_#_#_#_#_#_,html) #loginFx,:is(#_#_#_#_#_#_#_#_#_,html) #achFx,:is(#_#_#_#_#_#_#_#_#_,html) .csmodal,:is(#_#_#_#_#_#_#_#_#_,html) #trailDlg,:is(#_#_#_#_#_#_#_#_#_,html) .mgover,:is(#_#_#_#_#_#_#_#_#_,html) #menu.overlay,:is(#_#_#_#_#_#_#_#_#_,html) #vsDlg.overlay{background:rgba(4,5,10,.72)!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .gearcard,:is(#_#_#_#_#_#_#_#_#_,html) .recard,:is(#_#_#_#_#_#_#_#_#_,html) .stpcard,:is(#_#_#_#_#_#_#_#_#_,html) .pfcard,:is(#_#_#_#_#_#_#_#_#_,html) .tldrcard,:is(#_#_#_#_#_#_#_#_#_,html) .gdcard,:is(#_#_#_#_#_#_#_#_#_,html) .csbox,:is(#_#_#_#_#_#_#_#_#_,html) .afcard,:is(#_#_#_#_#_#_#_#_#_,html) #menu>.card,:is(#_#_#_#_#_#_#_#_#_,html) #vsDlg>.card,:is(#_#_#_#_#_#_#_#_#_,html) .csmbox,:is(#_#_#_#_#_#_#_#_#_,html) .lgbox,:is(#_#_#_#_#_#_#_#_#_,html) .mgo-card,:is(#_#_#_#_#_#_#_#_#_,html) .twcd,:is(#_#_#_#_#_#_#_#_#_,html) .trcard{clip-path:none!important;background:var(--k1)!important;background-image:none!important;border:1px solid var(--kl2)!important;border-radius:10px!important;box-shadow:0 18px 60px rgba(0,0,0,.55)!important;color:var(--ki)!important;backdrop-filter:none!important}
 :is(#_#_#_#_#_#_#_#_#_,html) :is(.gearcard,.recard,.stpcard,.pfcard,.tldrcard,.gdcard,.csbox,.afcard,.lgbox,.mgo-card)::before,:is(#_#_#_#_#_#_#_#_#_,html) :is(.gearcard,.recard,.stpcard,.pfcard,.tldrcard,.gdcard,.csbox,.lgbox,.mgo-card)::after{content:none!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .gearhead,:is(#_#_#_#_#_#_#_#_#_,html) .rechead,:is(#_#_#_#_#_#_#_#_#_,html) .cshead{background:none!important;border:0!important;border-bottom:1px solid var(--kl)!important;box-shadow:none!important;padding:12px 14px 12px 20px!important;min-height:64px!important;box-sizing:border-box!important;align-items:center!important}
@@ -34412,19 +34330,13 @@ body.mg-urgent .stage::before{content:'';position:absolute;inset:0;pointer-event
 :is(#_#_#_#_#_#_#_#_#_,html) .csbtxt .cstimer,:is(#_#_#_#_#_#_#_#_#_,html) .csbtxt em{background:var(--k3)!important;color:var(--ki)!important;border:0!important;border-radius:6px!important;box-shadow:none!important;clip-path:none!important;transform:none!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .cscard,:is(#_#_#_#_#_#_#_#_#_,html) .item.scard,:is(#_#_#_#_#_#_#_#_#_,html) .item{background:var(--k2)!important;overflow:hidden!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .cscard:hover,:is(#_#_#_#_#_#_#_#_#_,html) .item:hover{transform:none!important;box-shadow:none!important}
-:is(#_#_#_#_#_#_#_#_#_,html) .cscard .csimg,:is(#_#_#_#_#_#_#_#_#_,html) .item.scard .csimg{background:radial-gradient(circle at 50% 45%,rgb(48,55,77) 0,rgb(25,29,42) 78%)!important;border:0!important;border-bottom:2px solid var(--kl)!important;box-shadow:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cscard .csimg,:is(#_#_#_#_#_#_#_#_#_,html) .item.scard .csimg{background:var(--k3)!important;border:0!important;border-bottom:1px solid var(--kl)!important;box-shadow:none!important;overflow:hidden!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .cscard .csimg::before,:is(#_#_#_#_#_#_#_#_#_,html) .item.scard .csimg::before,:is(#_#_#_#_#_#_#_#_#_,html) .cscard .csimg::after,:is(#_#_#_#_#_#_#_#_#_,html) .item.scard .csimg::after{display:none!important}
-:is(#_#_#_#_#_#_#_#_#_,html) :is(.cscard,.item.scard).r-rare .csimg{border-bottom-color:rgb(82,150,232)!important}
-:is(#_#_#_#_#_#_#_#_#_,html) :is(.cscard,.item.scard).r-epic .csimg{border-bottom-color:rgb(160,112,232)!important}
-:is(#_#_#_#_#_#_#_#_#_,html) :is(.cscard,.item.scard).r-legend .csimg{border-bottom-color:var(--kg)!important}
-:is(#_#_#_#_#_#_#_#_#_,html) :is(.cscard,.item.scard).r-myth .csimg{border-bottom-color:rgb(230,96,160)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) :is(.cscard,.item.scard).kfs .csimg{background:var(--kfin) 50% 50%/auto 104% no-repeat,radial-gradient(circle,color-mix(in srgb,var(--kb) 55%,#10152b),#0b0e20 85%)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) :is(.cscard,.item.scard).kfs .tfx{display:none!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .cscard.sel,:is(#_#_#_#_#_#_#_#_#_,html) .item[aria-pressed="true"],:is(#_#_#_#_#_#_#_#_#_,html) .item.on,:is(#_#_#_#_#_#_#_#_#_,html) .item.sel{border-color:var(--kg)!important;background:var(--kt)!important;box-shadow:none!important;color:var(--ki)!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .item[aria-pressed="true"]>*,:is(#_#_#_#_#_#_#_#_#_,html) .item.on>*{color:inherit!important}
-:is(#_#_#_#_#_#_#_#_#_,html) .csrar,:is(#_#_#_#_#_#_#_#_#_,html) .cscard .csrar,:is(#_#_#_#_#_#_#_#_#_,html) .item.scard .csrar,:is(#_#_#_#_#_#_#_#_#_,html) .tagr{background:rgba(9,11,18,.85)!important;background-image:none!important;color:var(--ki)!important;border:1px solid var(--kl)!important;border-radius:5px!important;box-shadow:none!important;text-shadow:none!important;font-size:11px!important;font-weight:700!important;letter-spacing:0!important;clip-path:none!important;padding:2px 7px!important}
-:is(#_#_#_#_#_#_#_#_#_,html) :is(.cscard,.item.scard).r-rare .csrar{color:rgb(140,190,250)!important}
-:is(#_#_#_#_#_#_#_#_#_,html) :is(.cscard,.item.scard).r-epic .csrar{color:rgb(200,165,255)!important}
-:is(#_#_#_#_#_#_#_#_#_,html) :is(.cscard,.item.scard).r-legend .csrar{color:var(--kg)!important}
-:is(#_#_#_#_#_#_#_#_#_,html) :is(.cscard,.item.scard).r-myth .csrar{color:rgb(255,150,200)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .tagr{background:rgba(9,11,18,.85)!important;background-image:none!important;color:var(--ki)!important;border:1px solid var(--kl)!important;border-radius:5px!important;box-shadow:none!important;text-shadow:none!important;font-size:11px!important;font-weight:700!important;letter-spacing:0!important;clip-path:none!important;padding:2px 7px!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .scuse,:is(#_#_#_#_#_#_#_#_#_,html) .gtag,:is(#_#_#_#_#_#_#_#_#_,html) .cscard .csown{background:var(--kg)!important;background-image:none!important;color:var(--kgi)!important;border:0!important;border-radius:5px!important;box-shadow:none!important;font-size:11px!important;font-weight:700!important;padding:2px 7px!important;clip-path:none!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .cscard .csrib{background:var(--kr)!important;background-image:none!important;color:#fff!important;box-shadow:none!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .cscard .csname b,:is(#_#_#_#_#_#_#_#_#_,html) .item .csname b{color:var(--ki)!important;font-size:14px!important;font-weight:700!important}
@@ -34433,6 +34345,83 @@ body.mg-urgent .stage::before{content:'';position:absolute;inset:0;pointer-event
 :is(#_#_#_#_#_#_#_#_#_,html) .csprice s{color:var(--ks)!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .cssort span,:is(#_#_#_#_#_#_#_#_#_,html) .sortrow :is(label,.sortlbl),:is(#_#_#_#_#_#_#_#_#_,html) .filt>span{font-size:12.5px!important;font-weight:700!important;color:var(--ks)!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .boxhero,:is(#_#_#_#_#_#_#_#_#_,html) .bxcard,:is(#_#_#_#_#_#_#_#_#_,html) .bxbig,:is(#_#_#_#_#_#_#_#_#_,html) .csbx,:is(#_#_#_#_#_#_#_#_#_,html) [class^="mbx"],:is(#_#_#_#_#_#_#_#_#_,html) [class^="bxh"]{background-image:none!important;box-shadow:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cshop{padding:18px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csbox{width:min(1500px,100%)!important;height:100%!important;max-height:960px!important;margin:auto!important;box-shadow:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cstabs{flex-wrap:nowrap!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cshead .cstabs{order:0!important;flex:1 1 0!important;min-width:0!important;border:0!important;padding:0!important;overflow-x:auto!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csright{margin-left:auto!important;flex:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csmain{grid-template-columns:minmax(290px,26%) minmax(0,1fr)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csfit{min-height:0!important;overflow:hidden!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cspv{flex:1 1 0!important;min-height:170px!important;max-height:none!important;margin:10px 14px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csdetail{flex:0 1 auto!important;min-height:0!important;max-height:66%!important;overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:thin!important;padding:2px 14px 0!important;gap:9px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csdetail::after{content:""!important;flex:none!important;height:6px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csdetail .csbuy{position:sticky!important;bottom:0!important;flex:none!important;z-index:3!important;min-height:46px!important;box-shadow:0 0 0 6px var(--k1)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csdetail>*{flex:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csdh img:not(.bwm2){width:62px!important;height:62px!important;object-fit:contain!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csdh b{font-size:18px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csdh em,:is(#_#_#_#_#_#_#_#_#_,html) .csdh small{font-style:normal!important;color:var(--ks)!important;font-size:12.5px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csbar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 14px!important;position:sticky!important;top:-14px!important;z-index:5!important;margin:-14px -16px 12px!important;padding:12px 16px!important;background:var(--k1)!important;border-bottom:1px solid var(--kl)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cssubs{display:flex!important;flex-wrap:wrap!important;gap:2px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cssub{min-height:38px!important;padding:5px 12px!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:none!important;color:var(--ks)!important;font-family:var(--ui)!important;font-weight:700!important;font-size:15px!important;box-shadow:none!important;white-space:nowrap!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cssub:hover{color:var(--ki)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cssub.on{color:var(--kg)!important;border-bottom-color:var(--kg)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cspicks{display:flex!important;gap:8px!important;margin-left:auto!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cspk{min-height:38px!important;padding:4px 30px 4px 11px!important;font-size:13.5px!important;font-weight:700!important;width:auto!important;max-width:160px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cspk.set{border-color:var(--kg)!important;color:var(--kg)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cshave{min-height:38px!important;padding:4px 13px!important;border:1px solid var(--kl2)!important;border-radius:8px!important;background:var(--k0)!important;color:var(--ki)!important;font-family:var(--ui)!important;font-weight:700!important;font-size:13.5px!important;white-space:nowrap!important;box-shadow:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cshave.on{background:var(--kt)!important;border-color:var(--kg)!important;color:var(--kg)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csgrid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))!important}
+@media (max-width:760px){
+:is(#_#_#_#_#_#_#_#_#_,html) .cshop{padding:0!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csbox{border:0!important;border-radius:0!important;max-height:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cshead{padding:10px 12px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cshead .cstabs{order:3!important;flex:1 0 100%!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csmain{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csfit{max-height:48vh!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cspv{flex:0 0 150px!important;min-height:120px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csdetail{max-height:none!important;flex:1 1 auto!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csbar{padding:8px 12px!important;margin:-14px -16px 10px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cspicks{margin-left:0!important;overflow-x:auto!important;max-width:100%!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cspk{padding-right:26px!important}
+}
+@media (max-height:560px){
+:is(#_#_#_#_#_#_#_#_#_,html) .cshop{padding:0!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csbox{border:0!important;border-radius:0!important;max-height:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cshead{min-height:0!important;padding:6px 12px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cspv{min-height:96px!important;margin:6px 10px!important}
+}
+:is(#_#_#_#_#_#_#_#_#_,html) .cshop.wide .csfit{display:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cshop.wide .csmain{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cshop.wide .cslist{padding-left:clamp(16px,6%,90px)!important;padding-right:clamp(16px,6%,90px)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbox{grid-template-columns:minmax(0,340px) minmax(0,1fr)!important;gap:32px!important;padding:22px 30px!important;background:radial-gradient(ellipse 46% 90% at 20% 52%,rgb(74,52,20) 0,rgb(28,25,34) 60%,var(--k2) 100%)!important;border:1px solid var(--kl)!important;border-radius:10px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbcase .tpbcrate{max-width:320px!important;width:100%!important;height:auto!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbinfo h3{font-family:var(--hd)!important;font-weight:400!important;font-size:30px!important;color:var(--ki)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbinfo p{font-size:14.5px!important;color:var(--ks)!important;max-width:60ch!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbodds{gap:8px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbodds li{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:86px!important;padding:8px 4px!important;border:1px solid var(--kl)!important;border-radius:8px!important;overflow:hidden!important;background:var(--k3)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbodds li>:not(.tfx):not(.tfs){position:relative!important;z-index:1!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbodds b{font-size:21px!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.7)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbpity{background:none!important;border:0!important;padding:0!important;font-size:13.5px!important;color:var(--ks)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbpity i{background:var(--k0)!important;border-radius:3px!important;overflow:hidden!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbpity i b{background:var(--kg)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbact .csbuy{min-height:58px!important;border-radius:8px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbact .mb5:not(:disabled){background:var(--k3)!important;color:var(--kg)!important;border:1px solid var(--kg)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .limc .csimg .mbq{background:none!important;color:#ffd3f2!important;font-size:52px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .tpbx-hcard .csrar{position:static!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .tpbx-hcard{overflow:hidden!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .tpbx-hcard>:not(.tfx):not(.tfs):not(.tpbx-sheen){position:relative!important;z-index:2!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .tpbx-hcard .tfx{opacity:.8!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbodds .csrar{position:static!important}
+@media (max-width:760px){
+:is(#_#_#_#_#_#_#_#_#_,html) .mbox{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;padding:14px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbcase .tpbcrate{max-width:170px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbodds{gap:4px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbodds li{min-height:64px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbodds b{font-size:15px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbodds .tlab{font-size:10px!important;padding:1px 4px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .mbodds .tlab::before{display:none!important}
+}
 :is(#_#_#_#_#_#_#_#_#_,html) .gearside .sel,:is(#_#_#_#_#_#_#_#_#_,html) .sel div{font-size:13.5px!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .rkstat small,:is(#_#_#_#_#_#_#_#_#_,html) .gp-h small,:is(#_#_#_#_#_#_#_#_#_,html) .gp-slot span,:is(#_#_#_#_#_#_#_#_#_,html) .ps-hd small{font-size:12px!important;color:var(--ks)!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .rkown-ttl,:is(#_#_#_#_#_#_#_#_#_,html) .ps-ttl,:is(#_#_#_#_#_#_#_#_#_,html) .gp-h b{font-size:14.5px!important;font-weight:700!important;color:var(--ki)!important}
@@ -34726,7 +34715,9 @@ body.mg-urgent .stage::before{content:'';position:absolute;inset:0;pointer-event
 :is(#_#_#_#_#_#_#_#_#_,html) .rk-rl i{box-shadow:none!important}
 :is(#_#_#_#_#_#_#_#_#_,html) #gear .item .rk-rl em{color:var(--ks)!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .rk-rubs .rk-rl b i.rkt{width:auto!important}
-:is(#_#_#_#_#_#_#_#_#_,html) .mbpity,:is(#_#_#_#_#_#_#_#_#_,html) .mbodds li{background:var(--k1)!important;border-color:var(--kl2)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .cscard::after{content:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csdh{align-items:center!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .csdh>div{gap:2px!important}
 :is(#_#_#_#_#_#_#_#_#_,html) #unlockFx{background:rgb(9,11,18)!important;background-image:none!important}
 :is(#_#_#_#_#_#_#_#_#_,html) #unlockFx :is(.unrays,.unglow){display:none!important}
 :is(#_#_#_#_#_#_#_#_#_,html) #unlockFx .unhead b{font-family:var(--hd)!important;font-weight:400!important;background:none!important;color:var(--ki)!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;filter:none!important}
@@ -34792,5 +34783,62 @@ body.mg-urgent .stage::before{content:'';position:absolute;inset:0;pointer-event
 :is(#_#_#_#_#_#_#_#_#_,html) #menu.isover .cardbtns:has(#toHome:not([hidden])){display:flex!important;flex-wrap:wrap!important;gap:8px!important}
 :is(#_#_#_#_#_#_#_#_#_,html) #menu.isover .cardbtns #again{flex:1 1 100%!important}
 :is(#_#_#_#_#_#_#_#_#_,html) #menu.isover .cardbtns .go:not(#again):not([hidden]){flex:1 1 40%!important;width:auto!important}
+</style>
+<style id="tierFx">
+/* item tiers: each one has its own backdrop (.tfx, .tfs), its own label and its own name style. Shared by the shop, the
+   character window, the racket window and the box. Only transform, opacity and background-position move. */
+.tfx,.tfs{position:absolute;inset:0;display:block;pointer-events:none;overflow:hidden;z-index:0}
+.csimg>.gcw,.gimg>img,.csimg>.csmark,.csimg>.csholo{position:relative;z-index:1}
+.csimg>.csmark{position:absolute}
+.tfx::before,.tfx::after,.tfs::before,.tfs::after{content:'';position:absolute;pointer-events:none}
+.t-common .tfx{background:linear-gradient(180deg,#2b3040,#1c202c)}
+.t-nat .tfx{background:linear-gradient(180deg,#22304f,#151d33)}
+.t-nat .tfx::before{inset:0;background:linear-gradient(118deg,transparent 0 58%,rgba(229,72,77,.85) 58% 66%,transparent 66% 69%,rgba(255,255,255,.75) 69% 71.5%,transparent 71.5% 74%,rgba(64,118,220,.85) 74% 82%,transparent 82%);opacity:.6}
+.t-rare .tfx{background:radial-gradient(circle at 50% 42%,#2f6fc4 0,#1a3a70 46%,#101a33 100%)}
+.t-rare .tfx::before{inset:0;background:linear-gradient(rgba(150,205,255,.2) 1px,transparent 1px) 0 0/100% 16px,linear-gradient(90deg,rgba(150,205,255,.2) 1px,transparent 1px) 0 0/16px 100%;-webkit-mask:linear-gradient(180deg,transparent 30%,#000);mask:linear-gradient(180deg,transparent 30%,#000)}
+.t-epic .tfx{background:radial-gradient(circle at 50% 44%,#8a4fe0 0,#46227f 44%,#190f33 100%)}
+.t-epic .tfx::before{left:50%;top:44%;width:220%;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(rgba(214,176,255,.26) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 52%);mask:radial-gradient(circle,#000 8%,transparent 52%);animation:tfSpin 46s linear infinite}
+.t-legend .tfx{background:radial-gradient(circle at 50% 44%,#d99a22 0,#7a4b10 40%,#24160a 100%)}
+.t-legend .tfx::before{left:50%;top:44%;width:230%;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(rgba(255,226,140,.5) 0 5deg,transparent 5deg 12deg,rgba(255,226,140,.28) 12deg 15deg,transparent 15deg 30deg);-webkit-mask:radial-gradient(circle,#000 6%,transparent 56%);mask:radial-gradient(circle,#000 6%,transparent 56%);animation:tfSpin 30s linear infinite}
+.t-legend .tfx::after{inset:0;background:linear-gradient(112deg,transparent 40%,rgba(255,244,205,.6) 50%,transparent 60%);transform:translateX(-120%);animation:tfSweep 4.6s ease-in-out infinite}
+.t-myth .tfx{background:radial-gradient(circle at 50% 44%,#e0308a 0,#5d1c86 44%,#120b35 100%)}
+.t-myth .tfx::before{inset:-40%;background:radial-gradient(ellipse 34% 22% at 32% 38%,rgba(72,214,255,.85),transparent),radial-gradient(ellipse 30% 26% at 70% 62%,rgba(255,150,70,.8),transparent),radial-gradient(ellipse 36% 18% at 62% 30%,rgba(255,92,190,.9),transparent);animation:tfAurora 9s ease-in-out infinite alternate}
+.t-myth .tfx::after{inset:0;background:linear-gradient(112deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-120%);animation:tfSweep 3.8s ease-in-out infinite}
+.t-sec .tfx{background:radial-gradient(circle at 50% 44%,#4a2350 0,#160d1e 72%)}
+.t-sec .tfx::before{left:50%;top:44%;width:150%;aspect-ratio:1;translate:-50% -50%;background:conic-gradient(#ff5fa8,#ffd66b,#69f5b4,#5cc8ff,#b57cff,#ff5fa8);-webkit-mask:radial-gradient(circle,transparent 27%,#000 29%,transparent 47%);mask:radial-gradient(circle,transparent 27%,#000 29%,transparent 47%);opacity:.6;animation:tfSpin 14s linear infinite}
+/* rising sparks: two layers of dots that climb by exactly one tile */
+:is(.t-legend,.t-myth,.t-sec) .tfs::before,:is(.t-legend,.t-myth,.t-sec) .tfs::after{left:0;right:0;top:0;height:calc(100% + 96px);background:radial-gradient(circle at 18% 22%,var(--sp) 0 1.3px,transparent 2px),radial-gradient(circle at 64% 58%,var(--sp) 0 1.6px,transparent 2.4px),radial-gradient(circle at 86% 12%,var(--sp) 0 1px,transparent 1.7px),radial-gradient(circle at 40% 84%,var(--sp) 0 1.1px,transparent 1.8px);background-size:118px 96px;animation:tfRise 7s linear infinite}
+:is(.t-legend,.t-myth,.t-sec) .tfs::after{background-position:47px 0;opacity:.55;animation-duration:11s}
+.t-legend{--sp:#ffe6a0}.t-myth{--sp:#fff}.t-sec{--sp:#ffc9f1}
+@keyframes tfSpin{to{transform:rotate(360deg)}}
+@keyframes tfSweep{0%,45%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+@keyframes tfAurora{0%{transform:translate(-6%,-4%) rotate(0)}100%{transform:translate(7%,6%) rotate(24deg)}}
+@keyframes tfRise{to{transform:translateY(-96px)}}
+@keyframes tfHue{to{background-position:300% 0}}
+/* labels: the number of bars says the step, so the tier reads without its colour too */
+.tlab:not(#_#_#_#_#_#_#_#_#_#_#_){display:inline-flex!important;align-items:center!important;gap:5px!important;padding:2px 7px!important;border-radius:5px!important;border:1px solid transparent!important;font-size:11px!important;font-weight:800!important;line-height:1.45!important;letter-spacing:0!important;background:rgba(9,11,18,.86)!important;color:#aeb6c8!important;text-shadow:none!important;box-shadow:none!important}
+.tlab::before{content:'';flex:none;height:8px;width:calc(var(--n,1)*4px - 1.5px);background:repeating-linear-gradient(90deg,currentColor 0 2.5px,transparent 2.5px 4px)}
+.t-common{--n:1}.t-nat{--n:1}.t-rare{--n:2}.t-epic{--n:3}.t-legend{--n:4}.t-myth{--n:5}.t-sec{--n:5}
+.t-nat .tlab:not(#_#_#_#_#_#_#_#_#_#_#_){background:#1d3f8f!important;color:#fff!important;border-color:rgba(255,255,255,.35)!important}
+.t-rare .tlab:not(#_#_#_#_#_#_#_#_#_#_#_){background:#0f2a55!important;color:#8cc4ff!important;border-color:rgba(98,166,255,.7)!important}
+.t-epic .tlab:not(#_#_#_#_#_#_#_#_#_#_#_){background:#8d52e6!important;color:#fff!important;border-color:rgba(255,255,255,.3)!important}
+.t-legend .tlab:not(#_#_#_#_#_#_#_#_#_#_#_){background:#f2c14e!important;color:#2a1a00!important;border-color:#fff0c2!important}
+.t-myth .tlab:not(#_#_#_#_#_#_#_#_#_#_#_){background:linear-gradient(90deg,#ff3f97,#a35cff,#2fb4ff,#ff3f97) 0 0/300% 100%!important;color:#fff!important;border-color:rgba(255,255,255,.55)!important;animation:tfHue 7s linear infinite}
+.t-sec .tlab:not(#_#_#_#_#_#_#_#_#_#_#_){background:#0b0710!important;color:#ffb0ec!important;border-color:#ff8fdc!important}
+/* names */
+.t-rare .tname:not(#_#_#_#_#_#_#_#_#_#_#_){color:#a9d2ff!important}
+.t-epic .tname:not(#_#_#_#_#_#_#_#_#_#_#_){color:#d3b2ff!important}
+.t-legend .tname:not(#_#_#_#_#_#_#_#_#_#_#_){color:#ffd970!important}
+:is(.t-myth,.t-sec) .tname:not(#_#_#_#_#_#_#_#_#_#_#_){color:transparent!important;-webkit-text-fill-color:transparent!important;background:linear-gradient(90deg,#ff7dbb,#c79bff,#7fd4ff,#ffd66b,#ff7dbb) 0 0/300% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;animation:tfHue 8s linear infinite}
+/* the card's own edge */
+.cscard.t-rare:not(.sel):not(#_#_#_#_#_#_#_#_#_#_#_),.scard.t-rare:not(.on):not(#_#_#_#_#_#_#_#_#_#_#_){border-color:rgba(86,148,232,.55)!important}
+.cscard.t-epic:not(.sel):not(#_#_#_#_#_#_#_#_#_#_#_),.scard.t-epic:not(.on):not(#_#_#_#_#_#_#_#_#_#_#_){border-color:rgba(160,104,240,.7)!important}
+.cscard.t-legend:not(.sel):not(#_#_#_#_#_#_#_#_#_#_#_),.scard.t-legend:not(.on):not(#_#_#_#_#_#_#_#_#_#_#_){border-color:rgba(242,193,78,.8)!important}
+:is(.cscard,.scard):is(.t-myth,.t-sec):not(.sel):not(.on):not(#_#_#_#_#_#_#_#_#_#_#_){border-color:#ff6ab0!important}
+.csdh.tcard{position:relative;overflow:hidden;border-radius:8px;padding:10px;isolation:isolate}
+.csdh.tcard>*:not(.tfx):not(.tfs){position:relative;z-index:1}
+.csdh.tcard .tfx{opacity:.55}
+@media (prefers-reduced-motion:reduce){.tfx::before,.tfx::after,.tfs::before,.tfs::after,.tlab,.tname{animation:none!important}}
+.csdh .tlab:not(#_#_#_#_#_#_#_#_#_#_#_){position:static!important;width:max-content!important;margin-top:5px!important;color:var(--tlc,#aeb6c8)}
 </style>
 </body></html>
