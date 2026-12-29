@@ -34,3 +34,8 @@ test('every fifth floor is the city rival, in the right place, with their own sh
   assert.deepEqual(seen.won, { nation: 3, city: 2, asia: 1, world: 1 }); assert.deepEqual(JSON.parse(seen.saved), { won: seen.won }); assert.deepEqual(seen.ach, [true, true]);
   assert.deepEqual(g.errors, []);
 });
+
+test('the climb paints its whole picture, so no earlier frame shows through', async () => {
+  const seen = await g.run(() => { window.__stop = true; G.tower._act = 'pickCard'; document.getElementById('menu').hidden = true; towerAgain(); const c = document.querySelector('.twk canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let clear = 0; for (let i = 3; i < d.length; i += 4) if (d[i] < 255) clear++; return clear; });
+  assert.equal(seen, 0);
+});

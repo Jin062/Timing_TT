@@ -31591,7 +31591,7 @@ function previewUnlockAll(){
       run.streak = (run.streak||0) + 1;
       if(tw.boss) run.bossesCleared = (run.bossesCleared||0) + 1;
       const beaten = tw.boss && TW_CITY[tw.rival];   // (a run saved before the cities has none)
-      if(beaten){ const first = !CUPS.won[beaten.id]; CUPS.won[beaten.id] = (+CUPS.won[beaten.id]||0) + 1; cupSave(); if(first) notes.push(`🏆 ${twL(beaten.city)} 트로피 획득`); }
+      if(beaten){ const first = !CUPS.won[beaten.id]; CUPS.won[beaten.id] = (+CUPS.won[beaten.id]||0) + 1; cupSave(); if(first) notes.push(`${twL(beaten.city)} 트로피 획득`); }
       run.runPing = (run.runPing||0) + addPing;
       run.runScrap = (run.runScrap||0) + addScrap;
       if(run.streak > TOWER.bestStreak) TOWER.bestStreak = run.streak;
@@ -31721,7 +31721,8 @@ function previewUnlockAll(){
   const TW_PX = {0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001010010010',8:'111101111101111',9:'111101111001111',F:'111100110100100'};   // 3x5 digits
   function twDraw(c, at, lit, boss5){   // at: floor the camera stands on (may be between two), lit: how bright the new floor is
     const {W, H, FH} = TWP, R = (x, y, w, h, f)=>{ c.fillStyle = f; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-    const sky = [['#0b0f1f','#0e1530','#141d42','#1b2752'],['#3a2150','#7a3558','#c25a4e','#f0954e'],['#0a1a22','#0f2c36','#16424a','#1f5c5c'],['#1a2030','#28334a','#3b4a66','#556887']][twCityAt(Math.max(1, Math.round(at)))];   // Seoul by night, Busan at sunset, Shanghai, Paris in the rain sky.forEach((f, i)=>R(0, i*H/4, W, H/4 + 1, f));
+    const sky = [['#0b0f1f','#0e1530','#141d42','#1b2752'],['#3a2150','#7a3558','#c25a4e','#f0954e'],['#0a1a22','#0f2c36','#16424a','#1f5c5c'],['#1a2030','#28334a','#3b4a66','#556887']][twCityAt(Math.max(1, Math.round(at)))];   // Seoul by night, Busan at sunset, Shanghai, Paris in the rain
+    sky.forEach((f, i)=>R(0, i*H/4, W, H/4 + 1, f));
     for(let i = 0; i < 26; i++){ const x = (i*53)%W, y = ((i*37 + at*9)%(H + 8)) - 4; R(x, y, 1, 1, i%5 ? '#5a6796' : '#dfe6ff'); }
     const top = Math.ceil(at) + 2, L = 27, TW = 96;
     for(let f = Math.max(0, Math.floor(at) - 2); f <= top; f++){
@@ -31894,7 +31895,7 @@ function previewUnlockAll(){
           </div>
           <div class="tw-ms-line">${msLine}</div>
         </div>
-        <div class="tw-cities">${TW_CITY.map((c,i)=>{ const n = +CUPS.won[c.id]||0, here = run && twCityAt(run.floor) === i; return `<span class="tw-city${n?' won':''}${here?' here':''}"><b>${twL(c.city)}</b><small>${n ? `🏆 ${twL(c.rival)}${n>1?` ×${n}`:''}` : `${i*5+1}~${i*5+5}층`}</small></span>`; }).join('')}</div>
+        <div class="tw-cities">${TW_CITY.map((c,i)=>{ const n = +CUPS.won[c.id]||0, here = run && twCityAt(run.floor) === i; return `<span class="tw-city${n?' won':''}${here?' here':''}"><b>${twL(c.city)}</b><small>${n ? `트로피 ${n}개` : `${i*5+1}~${i*5+5}층`}</small></span>`; }).join('')}</div>
         <div class="tw-prog-track"><div class="tw-prog-fill" style="width:${pct}%"></div></div>
       </section>
 
