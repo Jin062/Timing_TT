@@ -3071,7 +3071,7 @@ body.finale header,body.finale .board,body.finale .pads,body.finale #stage>*:not
             <span class="tabbr"></span><span class="tabgrp tg2">꾸미기</span><button class="tab" role="tab" data-tab="deco" aria-selected="false">라켓 꾸미기</button><button class="tab" role="tab" data-tab="char" aria-selected="false">캐릭터</button><button class="tab" role="tab" data-tab="kit" aria-selected="false">유니폼</button><button class="tab" role="tab" data-tab="outfit" aria-selected="false">옷차림</button><button class="tab" role="tab" data-tab="pose" aria-selected="false">포즈 · 연출</button>
           </div>
           <div class="rubside" id="rubSide" hidden></div><div class="chips" id="gearBrands"></div>
-          <div class="sortrow"><label for="gearType">종류</label><select id="gearType"></select><span class="sortlbl">등급</span><div class="grar-btns" id="gearRar" role="group" aria-label="등급 필터"></div><label for="gearSort">정렬</label><select id="gearSort"><option value="">기본 순서</option><option value="speed:-1">속도 높은 순</option><option value="speed:1">속도 낮은 순</option><option value="spin:-1">회전 높은 순</option><option value="spin:1">회전 낮은 순</option><option value="ctrl:-1">안정성 높은 순</option><option value="ctrl:1">안정성 낮은 순</option></select></div>
+          <div class="sortrow"><select id="gearType" aria-label="종류"></select><div id="gearRar" role="group" aria-label="등급 필터"></div><select id="gearSort" aria-label="정렬"><option value="">기본 순서</option><option value="speed:-1">속도 높은 순</option><option value="speed:1">속도 낮은 순</option><option value="spin:-1">회전 높은 순</option><option value="spin:1">회전 낮은 순</option><option value="ctrl:-1">안정성 높은 순</option><option value="ctrl:1">안정성 낮은 순</option></select></div>
           <p class="typenote" id="storyGearNote" hidden></p>
           <p class="typenote" id="gearTypeNote" hidden></p>
           <p class="brandnote" id="brandNote" hidden></p><div class="deals" id="dealRow" hidden></div><div class="shopbar" id="shopBar" hidden></div><div class="gpanel" id="gpDeco" hidden>
@@ -3090,8 +3090,7 @@ body.finale header,body.finale .board,body.finale .pads,body.finale #stage>*:not
         </div>
       </div>
       <div class="gearfoot">
-        <p id="gearNote">브랜드와 제품은 모두 이 게임을 위해 만든 가상의 것이고, 수치는 게임 밸런스 값이에요. 핑은 경기를 해서만 모을 수 있어요.</p>
-        <button class="go" id="gearDone" style="padding:10px 22px">선택 완료</button>
+        <p id="gearNote">브랜드와 제품은 모두 이 게임을 위해 만든 가상의 것이고, 수치는 게임 밸런스 값이에요.</p>
       </div>
     </div>
   </div>
@@ -13122,8 +13121,7 @@ function saveGear(){try{const g0=(typeof G!=='undefined'&&G&&G.mainGear0)?G.main
 // ---- 핑: the in-game currency (1.4.72). Earned by playing, spent on equipment for your own set. No payments ----
 const GEAR_PRICE={"ARDEN Pine 5": 0, "ARDEN Dawn": 400, "ARDEN Oak 7": 900, "ARDEN Balsa Air": 1300, "KAZEN Sora": 1200, "BASTION Wall DEF": 700, "BASTION Aegis DEF+": 1600, "VELTRA Spark": 1000, "OBLIQ Fjord Inner": 1600, "VELTRA Pulse ALC": 2000, "TORQUE Long Bow": 2100, "OBLIQ Aurora Inner": 2600, "OBLIQ Hexa Carbon": 2400, "VELTRA Zero ZLC": 3400, "ARDEN Pine CS": 0, "OBLIQ Fjord CS": 1700, "VELTRA Pulse CS": 2100, "TORQUE Long Bow CS": 2400, "KAZEN Hinoki CS": 2100, "ARDEN Pine JP": 0, "KAZEN Kaku 7": 1100, "KAZEN Hinoki 8": 2000, "KAZEN Hinoki 10": 3200, "KAZEN Hayabusa JP": 2100, "VELTRA Flash JP": 2800, "OBLIQ Hexa CS": 2500, "VELTRA Zero CS": 3400, "BASTION Wall CS": 900, "ARDEN Soft": 0, "ARDEN Classic 40": 300, "OBLIQ Easy": 500, "TORQUE Coil 3": 600, "VELTRA Bolt 47": 800, "BASTION Long Pips": 700, "BASTION Long Pips OX": 900, "BASTION Medium Pips": 1000, "BASTION Short Pips": 700, "BASTION Mirror Anti": 1100, "VELTRA Short Pips Pro": 1700, "BASTION Long Pips Pro": 1600, "BASTION Long OX Pro": 1900, "BASTION Medium Pro": 1800, "BASTION Mirror Pro": 1900, "TORQUE Coil 3 Neo": 1400, "OBLIQ Grip": 1600, "VELTRA Bolt 50": 1600, "KAZEN Hayate": 1800, "TORQUE Coil Blue": 2600, "OBLIQ Grip Pro": 3000, "VELTRA Bolt X": 3000, "KAZEN Shiden": 3000};
 const priceOf=id=>{ const x=BY_ID[id]; const p=x&&GEAR_PRICE[x.id]!=null?GEAR_PRICE[x.id]:1000; return x?dealOff(x.id,p):p; };   // today's deal price (1.4.101)
-const BRAND_NOTE={ARDEN:'원목 공방 · 목판과 클래식 러버. 느리지만 다루기 쉽고, 짧은 공과 회전 대응에 강해요',VELTRA:'스피드 · 아우터 카본과 고탄성 텐션. 빠르고 블록이 단단한 대신 판정이 빡빡해요',OBLIQ:'회전과 각도 · 이너 카본과 회전형 텐션. 강하게 걸면 회전이 묵직하게 실려요',TORQUE:'파워 드라이브 · 점착 러버와 무거운 카본. 서브와 강타 회전이 최고지만 세게 휘둘러야 나가요',KAZEN:'일본 장인 · 일펜 히노키와 하이브리드 러버. 포핸드 한 방과 서브에 특화됐어요',BASTION:'수비·이질 전문 · 커트용 블레이드와 롱·미디엄·숏핌플, 안티스핀'};
-const BRAND_MOTTO={ARDEN:'쓸수록 손에 붙는다',VELTRA:'가장 먼저 꽂힌다',OBLIQ:'예상 못 한 각도로',TORQUE:'회전으로 눌러 버린다',KAZEN:'한 치의 오차도 없이',BASTION:'절대 뚫리지 않는다'};
+const BRAND_NOTE={ARDEN:'나무 블레이드와 클래식 러버 전문. 느린 대신 짧은 공과 회전 처리가 편합니다.',VELTRA:'가장 빠른 카본 블레이드와 텐션 러버. 블록이 단단하고, 타이밍은 까다롭습니다.',OBLIQ:'회전이 잘 걸리는 러버와 이너 카본 블레이드. 강하게 걸수록 공이 묵직해집니다.',TORQUE:'점착 러버와 묵직한 카본 블레이드. 서브와 드라이브 회전이 가장 많지만 세게 휘둘러야 합니다.',KAZEN:'히노키로 만든 일본식 펜홀더와 하이브리드 러버. 포핸드 한 방과 서브에 강합니다.',BASTION:'수비수를 위한 블레이드와 러버. 커트용 블레이드, 롱핌플, 숏핌플, 안티 러버가 있습니다.'};
 const W={limOwn:[],lim:null,bal:0,own:[],day:'',dayWin:false,fr:0,init:false,scrap:0,ballBox:0,ballOwn:[],bxPity:{e:0,g:0,b:0},bxFoil:[]};
 function walSave(){ try{ const o={bal:W.bal,own:W.own,day:W.day,dayWin:W.dayWin,fr:W.fr,rub:W.rub,rk:W.rk,rkv:W.rkv,tp:W.tp,tpg:W.tpg,tpBox:W.tpBox,tpBoxG:W.tpBoxG,tpSeen:W.tpSeen,scrap:Math.max(0,Math.floor(+W.scrap||0)),ballBox:Math.max(0,Math.floor(+W.ballBox||0)),ballOwn:Array.isArray(W.ballOwn)?W.ballOwn:[],bxPity:W.bxPity||{e:0,g:0,b:0},bxFoil:Array.isArray(W.bxFoil)?W.bxFoil:[],limOwn:Array.isArray(W.limOwn)?W.limOwn:[],lim:W.lim||null}, body=JSON.stringify(o);
   let pts=0, same=false; try{ const q=JSON.parse(localStorage.getItem('tt3d-ping')||'null'); if(q){ pts=+q.ts||0; delete q.ts; same=JSON.stringify(q)===body; } }catch(e){}
@@ -20438,7 +20436,7 @@ function openGear(two,mode){ gearMode=mode==='story'?'story':mode==='shop'?'shop
   $('gear').classList.toggle('shopmode',gearMode==='shop'); $('gear').classList.toggle('stylemode',gearMode==='style');
   if(gearMode==='shop'&&!['blade','fh','bh','acc'].includes(gearTab)) gearTab='blade'; if(gearMode!=='shop'&&gearTab==='acc') gearTab=gearMode==='style'?'kit':'blade'; if(gearMode==='style'&&!STYLE_TABS.includes(gearTab)) gearTab='kit'; if(gearMode==='main'&&STYLE_TABS.includes(gearTab)) gearTab='blade'; if(gearMode==='story'&&!['blade','fh','bh','deco','char'].includes(gearTab)) gearTab='blade'; $('storyGearNote').hidden=gearMode!=='story';
   if(gearMode==='story') $('storyGearNote').innerHTML=`지금은 <b>${TIER_NAME.slice(0,storyTier()+1).join(' · ')}</b> 장비를 쓸 수 있어요. 다음 등급: ${storyTier()<3?TIER_NAME[storyTier()+1]+' ('+TIER_UNLOCK[storyTier()+1]+')':'모두 열렸어요'}`;
-  lastFocus=document.activeElement; if(COMMERCIAL_NAMES) $('gearNote').textContent='모든 장비 이름은 가상의 이름이에요. 수치는 게임 밸런스를 위한 값이에요.'; gearWho=0; $('gearWho').hidden=two!==true; $('gear').hidden=false; renderGear(); pvStart(); $('gearDone').focus(); }
+  lastFocus=document.activeElement; if(COMMERCIAL_NAMES) $('gearNote').textContent='모든 장비 이름은 가상의 이름이에요. 수치는 게임 밸런스를 위한 값이에요.'; gearWho=0; $('gearWho').hidden=two!==true; $('gear').hidden=false; renderGear(); pvStart(); document.querySelector('#gear .gearfoot').hidden=gearMode==='style'; $('gearX').focus(); }
 
 const SHOP={pend:null,try:null,acc:null};
 // ---- shop (1.4.101): the gear screen shows what you own; everything for sale lives in the shop, with a daily deal row,
@@ -21440,12 +21438,13 @@ function rkAsk(g,sides,id,after,inShop,use,t){ walInit(); const sides0=sides.sli
     rkDlg.innerHTML=`<div class="rkbox"><h4>${trS('러버가 모자라요')}</h4>${thRow}<p>${rkFmt('{r} 러버({t})가 {a}장 있어요. 양면에 붙이려면 2장이 필요해요',{r:rkName(id),t:isOx?'OX':t,a:have})}</p><div class="rkbtn">`+
       (one?`<button data-rk="side:fh">${trS('포핸드에만 붙이기')}</button><button data-rk="side:bh">${trS('백핸드에만 붙이기')}</button>`:'')+(!inShop?`<button data-rk="shop">${trS('상점에서 사기')}</button>`:'')+`<button data-rk="x">${trS('닫기')}</button></div></div>`;
     if(!one&&inShop&&!TH.some(th=>cnt(th)>0)) { rkClose(); return; } rkDlg.hidden=false; return; }
+  const face=sides0.length>1?'both':sides0[0], faceRow=gripOf(g.blade)==='jp'?'':`<div class="rkpick rkthk"><span>${trS('붙일 면')}</span>${[['both','양면'],['fh','포핸드'],['bh','백핸드']].map(([v,l])=>`<button data-rk="face:${v}" aria-pressed="${v===face}">${trS(l)}</button>`).join('')}</div>`;
   const lines=sides.map(s=>`<div class="rkrow"><span>${trS(SN[s])}</span><b>${rkOf(g.blade).bare?trS('없음'):rkNT(g[s],g[s+'T'])} → ${rkNT(id,t)}</b></div>`).join('');
   const offs=[...new Set(sides.map(s=>g[s]))].filter(o=>!RK_FREE(o)).map(o=>{ const life=sides.filter(s=>g[s]===o).map(s=>rack[s==='fh'?'fl':'bl']||2); const gone=life.some(l=>l<2);
       return `<p class="${gone?'warn':''}">${rkFmt(gone?'떼어 낸 러버({r})는 이미 한 번 다시 붙인 거라 버려져요':'떼어 낸 러버({r})는 보관함에 돌아와요. 한 번 더 붙일 수 있어요',{r:rkName(o)})}</p>`; }).join('');
   const pick=!free&&r.n>0&&r.u>0?`<div class="rkpick"><button data-rk="use:n" aria-pressed="${RKQ.use==='n'}">${trS('새 러버')} · ${rkFmt('{a}장',{a:r.n})}</button><button data-rk="use:u" aria-pressed="${RKQ.use==='u'}">${trS('한 번 쓴 러버')} · ${rkFmt('{a}장',{a:r.u})}</button></div>`:'';
   const useNote=free?'':`<p class="rkuse">${trS(r.n>0&&(RKQ.use==='n'||!r.u)?'새 러버를 써요. 나중에 떼도 한 번 더 붙일 수 있어요':'한 번 쓴 러버를 써요. 다음에 떼면 버려져요')}</p>`;
-  rkDlg.innerHTML=`<div class="rkbox"><h4>${trS('러버 교체')}</h4>${lines}${thRow}${isOx?'':`<p class="rkthn">${trS(RK_THN[t])}</p>`}${pick}${useNote}${offs}<div class="rkbtn">`+
+  rkDlg.innerHTML=`<div class="rkbox"><h4>${trS('러버 교체')}</h4>${faceRow}${thRow}${lines}${isOx?'':`<p class="rkthn">${trS(RK_THN[t])}</p>`}${pick}${useNote}${offs}<div class="rkbtn">`+
     (!inShop&&window.__glue?`<button class="${RKQ.preferGlue?'go ':'rkgluebtn'}" data-rk="glue">✂️ ${trS('직접 붙이기')}</button>`:'')+`<button class="${!inShop&&window.__glue&&RKQ.preferGlue?'':'go'}" data-rk="go">${trS(inShop?'붙이기':'바로 붙이기')}</button><button data-rk="x">${trS('취소')}</button></div></div>`;
   rkDlg.hidden=false; const go=rkDlg.querySelector(RKQ.preferGlue?'[data-rk="glue"]':'.go')||rkDlg.querySelector('.go'); if(go) go.focus(); }
 const RK_THN={'1.8':'얇은 스펀지: 덜 빠르고 회전도 조금 덜 걸리지만, 다루기 쉬워요','2.0':'보통 두께: 이 러버 원래 성능 그대로예요','MAX':'두꺼운 스펀지: 더 빠르고 회전이 잘 걸리지만, 다루기 어려워요'};
@@ -21459,6 +21458,7 @@ rkDlg.addEventListener('click',e=>{ const b=e.target.closest('[data-rk]'); if(!b
   if(v==='x'){ rkClose(); return; }
   if(v.startsWith('use:')){ rkPreferGlueNext=!!Q.preferGlue; rkAsk(Q.g,Q.sides0,Q.id,Q.after,Q.inShop,v.slice(4),Q.t); return; }
   if(v.startsWith('t:')){ rkPreferGlueNext=!!Q.preferGlue; rkAsk(Q.g,Q.sides0,Q.id,Q.after,Q.inShop,null,v.slice(2)); return; }
+  if(v.startsWith('face:')){ const k=Q, fc=v.slice(5); rkPreferGlueNext=!!Q.preferGlue; rkAsk(k.g,fc==='both'?['fh','bh']:[fc],k.id,k.after,k.inShop,null,k.t); return; }
   if(v.startsWith('side:')){ const k=Q; rkPreferGlueNext=!!Q.preferGlue; rkAsk(k.g,[v.slice(5)],k.id,k.after,k.inShop,null,k.t); return; }
   if(v==='shop'){ const id=Q.id, t=Q.t; rkClose(); try{ closeGear(); CS.cat='rubber'; CS.sort=''; openShop(); CS.sel=id; CS.thk=t; csPreview(id); csRender(); }catch(e){} return; }
   if(v==='glue'){ const job={g:Q.g,sides:Q.sides.slice(),sides0:Q.sides0.slice(),id:Q.id,t:Q.t,use:Q.use,after:Q.after,bladeId:Q.g.blade,wasBare:!!rkOf(Q.g.blade).bare,col:Q.g[(Q.sides[0]||'fh')+'Col']||((Q.sides[0]||'fh')==='bh'?'black':'red')}; rkClose(); try{ window.__glue.open(job); }catch(e){ console.warn('glue open',e); } return; }
@@ -22561,9 +22561,8 @@ function rkDetail(id){ walInit(); const x=BY_ID[id]; if(!x) return; const g=GEAR
   const bar=(l,v)=>`<div class="csstat"><span>${trS(l)}</span><i><b style="width:${Math.max(0,Math.min(10,v))*10}%"></b></i><em>${(+v).toFixed(1)}</em></div>`;
   const st=styleOf(x), cmt=gearCmt(x); let info='', btn='';
   if(bl){ const r=(W.rk||{})[id], built=rkBuilt(id), xj=x.grip==='jp';
-    const ps=gearPresetsLoad();
-    const psHtml=built?`<div class="rd-ps"><span class="rd-psl">프리셋에 저장</span><div class="rd-psb">${[0,1,2].map(i=>{ const curP=ps[i], same=curP&&curP.blade===id; return `<button type="button" class="rd-psbtn${same?' on':''}" data-rdps="${i}">세트 ${i+1}${same?' ✓':curP?' 덮기':''}</button>`; }).join('')}</div></div>`:'';
-    info=built?`<p class="rdinfo on">${xj?rkNT(r.fh,r.fhT):`${trS('포')} ${rkNT(r.fh,r.fhT)} · ${trS('백')} ${rkNT(r.bh,r.bhT)}`}<br>${rkFmt('{d} 조립 · {m}전 {w}승',{d:rkDate(r.t||Date.now()),m:+r.m||0,w:+r.w||0})}</p>${psHtml}`:`<p class="rdinfo">${trS('아직 러버를 붙이지 않은 블레이드예요')}</p>`;
+
+    info=built?`<p class="rdinfo on">${xj?rkNT(r.fh,r.fhT):`${trS('포')} ${rkNT(r.fh,r.fhT)} · ${trS('백')} ${rkNT(r.bh,r.bhT)}`}<br>${rkFmt('{d} 조립 · {m}전 {w}승',{d:rkDate(r.t||Date.now()),m:+r.m||0,w:+r.w||0})}</p>`:`<p class="rdinfo">${trS('아직 러버를 붙이지 않은 블레이드예요')}</p>`;
     btn=built?(g.blade===id?`<button disabled>${trS('사용 중')}</button><button class="go" data-rd="rub">${trS('러버 바꾸기')}</button>`:`<button class="go" data-rd="use">${trS('이 라켓 쓰기')}</button>`):`<button class="go" data-rd="glue">${LANG==='ko'?'러버 붙이기':trS('러버 붙이기(버튼)')}</button>`; }
   else { const free=RK_FREE(id), canStick=free||rubCount(id)>=1, on=[g.fh===id&&!rkOf(g.blade).bare?trS('포'):null,!jp&&g.bh===id&&!rkOf(g.blade).bare?trS('백'):null].filter(Boolean);
     info=`<p class="rdinfo">${free?trS('기본 러버 · 얼마든지 붙여요'):rubDrawer(id)}${on.length?`<br><span class="on">${rkFmt('지금 라켓에 붙어 있어요: {s}',{s:on.join(' · ')})}</span>`:''}</p>`;
@@ -22573,8 +22572,7 @@ function rkDetail(id){ walInit(); const x=BY_ID[id]; if(!x) return; const g=GEAR
     `<small class="rdbr">${BRAND_LOGO[x.brand]?`<img class="bwm2 blk" src="${brandLockUrl(x.brand)}" style="--k:${brandLockK(x.brand)}" alt="${brName(x)}">`:brName(x)}</small><h4>${prName(x)}</h4><em class="rdsub">${sub}</em>`+
     `<p class="csdesc">${trS(st)}</p>${cmt?`<p class="cscmt">${trS(cmt)}</p>`:''}${bar('속도',S.speed)}${bl?'':bar('회전',S.spin)}${bar('안정성',S.ctrl)}${itemTraitBox(x)}${info}<div class="rdbtn">${btn}</div></div></div>`;
   RKD={id,bl}; rkDet.hidden=false; const go=rkDet.querySelector('.go'); if(go) go.focus(); }
-rkDet.addEventListener('click',e=>{ const psb=e.target.closest('[data-rdps]'); if(psb&&RKD&&RKD.bl){ const idx=+psb.dataset.rdps, id=RKD.id, r=(W.rk||{})[id], g=GEAR[0]; if(r){ const a=gearPresetsLoad(); a[idx]={blade:id,fh:r.fh,bh:r.bh,fhT:r.fhT||'2.0',bhT:r.bhT||'2.0',fhCol:r.fhCol||(g.blade===id?g.fhCol:'red'),bhCol:r.bhCol||(g.blade===id?g.bhCol:'black'),hd:r.hd||(g.blade===id?g.hd:'FL')||'FL',edge:r.edge||(g.blade===id?g.edge:'none')||'none',grip:r.grip||(g.blade===id?g.grip:'none')||'none'}; gearPresetsSave(a); try{ sUI('ok'); }catch(err){} if(typeof toast2==='function') toast2(`${prName(BY_ID[id])} → 세트 ${idx+1} 저장 완료`); rkDet.querySelectorAll('[data-rdps]').forEach((el,i)=>{ const same=i===idx; el.classList.toggle('on',same); el.textContent=`세트 ${i+1}${same?' ✓':a[i]?' 덮기':''}`; }); renderGear(); } return; }
-  const b=e.target.closest('[data-rd]'); if(!b){ if(e.target===rkDet) rkDetClose(); return; } const v=b.dataset.rd, Q=RKD, g=GEAR[0]; rkDetClose(); if(!Q||v==='x') return; const id=Q.id;
+rkDet.addEventListener('click',e=>{   const b=e.target.closest('[data-rd]'); if(!b){ if(e.target===rkDet) rkDetClose(); return; } const v=b.dataset.rd, Q=RKD, g=GEAR[0]; rkDetClose(); if(!Q||v==='x') return; const id=Q.id;
   if(v==='use'){ rkSwitch(g,id); rkStore(g); walSave(); try{ recEvent('gearCh'); }catch(e){} rkView='rk'; renderGear(); return; }
   if(v==='glue'){ rkSwitch(g,id); walSave(); const jp=gripOf(id)==='jp'; rubSide=jp?'fh':'both'; gearTab='fh'; gearBrand='전체'; renderGear(); return; }
   if(v==='rub'){ gearTab=rubSide==='bh'?'bh':'fh'; gearBrand='전체'; renderGear(); return; }
@@ -22657,7 +22655,7 @@ const GT_STEPS=[
   {q:'#gearTourBtn', t:'다시 보기', b:'이 안내는 언제든 ? 버튼으로 다시 볼 수 있어요.'}];
 const ASM_STEPS=[
   {q:'#gear .tab[data-rkv="bl"]', t:'1. 블레이드 고르기', b:'먼저 블레이드 탭에서 러버를 붙일 블레이드를 골라요. 상점에서 새 블레이드를 살 수도 있어요.'},
-  {q:'#gear .tab[data-tab="fh"]', t:'2. 러버와 면 선택', b:'러버 탭에서 붙일 면(포핸드 · 백핸드 · 양면)과 스펀지 두께(1.8 · 2.0 · MAX)를 골라요.', prep:()=>{ try{ if(gearTab!=='fh'&&gearTab!=='bh') setGearTab('fh'); }catch(e){} }},
+  {q:'#gear .tab[data-tab="fh"]', t:'2. 러버와 면 선택', b:'러버를 누르면 붙일 면(포핸드 · 백핸드 · 양면)과 스펀지 두께(1.8 · 2.0 · MAX)를 고를 수 있어요.', prep:()=>{ try{ if(gearTab!=='fh'&&gearTab!=='bh') setGearTab('fh'); }catch(e){} }},
   {q:'#gearItems', t:'3. 직접 붙이기 · 바로 붙이기', b:'원하는 러버를 누르면 바로 붙이거나 직접 붙이기 공방으로 들어갈 수 있어요. 직접 붙이기에서는 접착제 도포, 기포 제거, 커팅, 테이프까지 손수 완성해요.', prep:()=>{ try{ if(gearTab!=='fh'&&gearTab!=='bh') setGearTab('fh'); }catch(e){} }},
   {q:'#gear .tab[data-tab="deco"]', t:'4. 테이프 & 꾸미기', b:'라켓 꾸미기 탭에서 엣지 테이프, 그립 테이프, 러버 색상을 꾸밀 수 있어요.'},
   {q:'#gearSel', t:'5. 내 라켓 기록 · 관리', b:'완성한 라켓은 내 라켓에서 이름을 지어 주고, 전적·최고 속도를 확인하거나 러버를 닦아 관리할 수 있어요.'}];
@@ -22681,7 +22679,6 @@ const GW_SCIS_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" s
 { const st=document.createElement('style'); st.textContent=`
 #gear .gearfoot{justify-content:flex-start;gap:8px}
 #gear .gearfoot #gearNote{flex:1;min-width:180px;margin:0 12px 0 8px}
-#gear .gearfoot #gearDone{margin-left:auto;flex:none}
 #gear .gearfoot .gtq{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(255,210,92,.6);background:rgba(255,210,92,.12);color:#ffd25c;font:inherit;font-size:18px;font-weight:900;cursor:pointer;margin:0}
 #gear .gearfoot .gtq:hover{background:rgba(255,210,92,.25)} #gear .gearfoot .gtq[hidden]{display:none}
 #gear .gearfoot .gtasm{flex:none;height:36px;padding:0 13px;border-radius:99px;border:1.5px solid rgba(255,210,92,.4);background:rgba(255,210,92,.08);color:#ffe49c;font:inherit;font-size:13px;font-weight:800;cursor:pointer;margin:0;white-space:nowrap;transition:background .15s,border-color .15s}
@@ -24819,7 +24816,7 @@ function tryOn(id){ tryOff(); const slot=gearTab==='blade'?'blade':gearTab, g=ed
 
 const shopLock=x=>gearMode!=='story'&&gearWho===0&&!pingOwn(x.id);
 function brandNote(){ const n=document.getElementById('brandNote'); if(!n) return; const b=gearBrand, t=b!=='전체'&&BRAND_NOTE[b]; n.hidden=!t; if(!t) return;
-  n.style.setProperty('--bc',BRAND_COL[b]||'#ffd25c'); n.innerHTML=`<img src="${brandMarkUrl(b)}" alt=""><span><b><img class="bwm" src="${brandWordUrl(b)}" alt="${b}"></b><em>“${trS(BRAND_MOTTO[b]||'')}”</em><small>${trS(BRAND_NOTE[b])}</small></span>`; }
+  n.style.setProperty('--bc',BRAND_COL[b]||'#ffd25c'); n.innerHTML=`<img src="${brandMarkUrl(b)}" alt=""><span><b><img class="bwm" src="${brandWordUrl(b)}" alt="${b}"></b><small>${trS(BRAND_NOTE[b])}</small></span>`; }
 function shopBar(){ const b=document.getElementById('shopBar'); if(!b) return; const x=SHOP.pend&&BY_ID[SHOP.pend];
   if(x&&gearMode==='story'&&tierOfItem(x.id)>storyTier()&&gearTab!=='ball'&&gearTab!=='kit'){ b.hidden=false; b.innerHTML=`<span><b>${fullName(x.id)}</b> <small>${trS(styleOf(x))}</small><br><small>${trS('미리 보기')} · 🔒 ${trS(TIER_UNLOCK[tierOfItem(x.id)])}</small></span>`; return; }
   if(!x||!shopLock(x)||gearTab==='ball'||gearTab==='kit'){ b.hidden=true; return; } const pr=priceOf(x.id), ok=W.bal>=pr;
@@ -25165,9 +25162,7 @@ function renderKitTab(g){
   const sw=(key,x)=>key==='shorts'?(x.id==='kit'?(KIT_BY[g.kit]||KITS[0]).shorts:(x.c||x.id)):key==='shoes'?x.up:key==='band'||key==='wristCol'?({kit:(KIT_BY[g.kit]||KITS[0]).band,band:(KIT_BY[g.kit]||KITS[0]).band,white:'#f4f5f8',black:'#17181d',none:'transparent'})[x.id]||x.c:key==='socks'?(x.c||'#f3f4f7'):null;
   const row=(label,key)=>`<div class="ofrow"><span class="oflab">${label}</span><div class="ofopts">${OUTFIT[key].filter(x=>accOwn(x)).map(x=>{ const c=sw(key,x);
     return `<button class="chip ofchip" data-of="${key}" data-v="${x.id}" aria-pressed="${o[key]===x.id||(key==='hair'&&o.hair==='std'&&x.id===(handGear().body==='F'?'pony':'short'))}">${c?`<i class="ofsw${c==='transparent'?' none':''}" style="--c:${c}${key==='shoes'?`;--c2:${x.flash==='kit'?acc:x.flash}`:''}"></i>`:''}${x.name}</button>`; }).join('')}</div></div>`;
-  $('gearItems').innerHTML=kitGrid2(g)+
-    `
-<p class="typenote">실제 경기처럼 두 선수의 옷 색이 비슷하면 <b>상대 쪽</b>이 흰색 보조 유니폼으로 바뀌어 보여요. 내 화면에서는 늘 내가 고른 유니폼을 입어요. 로고와 나라 이름은 넣지 않았어요.</p>`;
+  $('gearItems').innerHTML=kitGrid2(g)+`<p class="typenote">${trS('두 선수의 옷 색이 비슷한 경기에서는 상대가 흰색 보조 유니폼을 입습니다.')}</p>`;
 }
 
 // ---------- equipment preview: a rotatable racket, ball or player in their own little scene ----------
@@ -25502,7 +25497,7 @@ function renderGear(){
   // Japanese penhold: one rubber only, so there is no backhand rubber to pick (the tab is greyed out, not hidden)
   { if(jp&&rubSide!=='fh') rubSide='fh';
     if(jp&&gearTab==='bh') gearTab='fh'; }
-  { const rs=$('rubSide'), on=gearTab==='fh'||gearTab==='bh'; rs.hidden=!on;
+  { const rs=$('rubSide'), own=gearMode==='main'&&gearWho===0, on=!own&&(gearTab==='fh'||gearTab==='bh'); rs.hidden=!on; if(own&&!jp){ rubSide='both'; if(gearTab==='bh') gearTab='fh'; }
     if(on) rs.innerHTML=`<span>${trS('붙일 면')}</span>`+[['both','양면'],['fh','포핸드'],['bh','백핸드']].filter(([v])=>!jp||v==='fh').map(([v,l])=>`<button class="chip" data-rs="${v}" aria-pressed="${v===rubSide}">${trS(l)}</button>`).join('')+(jp?`<small>${trS('일본식 펜홀더는 한 면에만 붙여요')}</small>`:''); }
   const bd=handGear().body==='F'?'F':'M';
   $('bodyRow').innerHTML='캐릭터'+[['M','남자'],['F','여자']].map(([v,l])=>`<button class="chip" data-body="${v}" aria-pressed="${v===bd}">${l}</button>`).join('');
@@ -25566,11 +25561,13 @@ function renderGear(){
   { const pe=$('gearPresets'), showP=gearMode==='main'&&gearWho===0;
     if(pe){ pe.hidden=!showP;
       if(showP){ const ps=gearPresetsLoad();
-        pe.innerHTML=`<div class="gp-h"><span>라켓 프리셋</span><small>내 라켓에서 라켓을 눌러 저장하세요</small></div><div class="gp-row">${[0,1,2].map(i=>{
+        const okNow=!rkOf(g.blade).bare;
+        pe.innerHTML=`<div class="gp-h"><span>${trS('라켓 프리셋')}</span><small>${trS('지금 쓰는 라켓을 저장해 두고 한 번에 바꾸세요')}</small></div><div class="gp-row">${[0,1,2].map(i=>{
           const p=ps[i], on=p&&p.blade===g.blade&&p.fh===g.fh&&p.bh===g.bh;
-          const bNm=p&&BY_ID[p.blade]?(rkNm(p.blade)||BY_ID[p.blade].name):'비어 있음';
-          const rSum=p&&BY_ID[p.fh]?(gripOf(p.blade)==='jp'?BY_ID[p.fh].name:`${BY_ID[p.fh].name} / ${(BY_ID[p.bh]||{}).name||''}`):'내 라켓에서 저장';
-          return `<div class="gp-slot${on?' on':''}${p?'':' empty'}"><button type="button" class="gp-load" data-gpl="${i}" title="${p?`${fullName(p.blade)} / ${fullName(p.fh)}`:'내 라켓에서 라켓을 눌러 저장하세요'}"><b>세트 ${i+1}</b><span>${E2(bNm)}</span><small>${E2(rSum)}</small></button>${p?`<button type="button" class="gp-del" data-gpd="${i}" title="프리셋 비우기" aria-label="프리셋 비우기">×</button>`:''}</div>`;
+          if((!p||!BY_ID[p.blade])&&[0,1,2].find(j=>!ps[j]||!BY_ID[ps[j].blade])!==i) return '';   // one free place is enough
+          if(!p||!BY_ID[p.blade]) return `<div class="gp-slot empty"><button type="button" class="gp-load gp-save" data-gps="${i}" ${okNow?'':'disabled'}><i>+</i><span>${trS('지금 라켓 저장')}</span></button></div>`;
+          const bNm=rkNm(p.blade)||BY_ID[p.blade].name, rSum=BY_ID[p.fh]?(gripOf(p.blade)==='jp'?BY_ID[p.fh].name:`${BY_ID[p.fh].name} / ${(BY_ID[p.bh]||{}).name||''}`):'';
+          return `<div class="gp-slot${on?' on':''}"><div class="gp-load"><span>${E2(bNm)}</span><small>${E2(rSum)}</small></div><button type="button" class="gp-use" data-gpl="${i}" ${on?'disabled':''}>${trS(on?'사용 중':'이 라켓 쓰기')}</button><button type="button" class="gp-del" data-gpd="${i}" aria-label="${trS('프리셋 비우기')}">${trS('비우기')}</button></div>`;
         }).join('')}</div>`; } } }
   { const pb=$('pstyleBox'), showPs=gearWho===0&&(gearMode==='main'||gearMode==='story');
     if(pb){ pb.hidden=!showPs;
@@ -25590,7 +25587,7 @@ function renderGear(){
   let list=gearTab==='blade'?BLADES:RUBBERS;
   const types=[...new Set(list.map(x=>x.type))], grips=gearTab==='blade'?['sh','cs','jp']:[];
   if(!types.includes(gearType)&&!grips.map(x=>'grip:'+x).includes(gearType)) gearType='';
-  $('gearType').innerHTML='<option value="">전체</option>'+types.map(t=>`<option value="${t}">${TYPE_NAME[t]} (${list.filter(x=>x.type===t).length})</option>`).join('')
+  $('gearType').innerHTML=`<option value="">${trS('전체 타입')}</option>`+types.map(t=>`<option value="${t}">${TYPE_NAME[t]} (${list.filter(x=>x.type===t).length})</option>`).join('')
     +(grips.length?'<optgroup label="그립">'+grips.map(gp=>`<option value="grip:${gp}">${GRIP_NAME[gp]} (${list.filter(x=>x.grip===gp).length})</option>`).join('')+'</optgroup>':'');
   $('gearType').value=gearType;
   const gp=gearType.startsWith('grip:')?gearType.slice(5):null;
@@ -25617,7 +25614,8 @@ function renderGear(){
   const rarOfG=x=>{ try{ return gearRar(csItem(x.id)||{price:priceOf(x.id),base:priceOf(x.id)}); }catch(e){ return 'common'; } };
   const gRars=['myth','legend','epic','rare','common'].filter(r=>list.some(x=>rarOfG(x)===r));
   if(gearRarF&&!gRars.includes(gearRarF)) gearRarF='';
-  if($('gearRar')) $('gearRar').innerHTML=[['','전체'],...gRars.map(r=>[r,K2RAR[r][0]])].map(([v,l])=>`<button type="button" class="csf${gearRarF===v?' on':''}${v?' r-'+v:''}" data-grar="${v}"${v?` style="--rc:${K2RAR[v][1]}"`:''}>${trS(l)}</button>`).join('');
+  if($('gearRar')) $('gearRar').innerHTML=csPick('grar',gearRarF,[['','전체 등급'],...gRars.map(r=>[r,K2RAR[r][0]])]);
+  { const few=list.length<9&&!gearType&&!gearRarF&&!gearSort&&gearBrand==='전체'; $('gearBrands').hidden=few; document.querySelector('#gear .sortrow').hidden=few; }   // a short list needs no filters
   if(gearRarF) list=list.filter(x=>rarOfG(x)===gearRarF);
   const brands=['전체',...new Set(list.map(x=>x.brand))];
   if(!brands.includes(gearBrand)) gearBrand='전체';
@@ -25637,7 +25635,7 @@ $('gearOpen').addEventListener('click',()=>openGear(false)); $('styleOpen').addE
 $('gearShopSw').addEventListener('click',()=>{ closeGear(); openShop(); });
 $('dealRow').addEventListener('click',e=>{ if(e.target.closest('[data-shop]')){ closeGear(); openShop(); return; } const d=e.target.closest('[data-deal]'); if(!d) return; const id=d.dataset.deal;
   if(id.startsWith('acc:')){ gearTab='acc'; accTry(id); return; } const x=BY_ID[id]; if(!x) return; tryOff(); SHOP.pend=null; gearTab=BLADES.includes(x)?'blade':(rubSide==='bh'?'bh':'fh'); gearBrand='전체'; gearType=''; if(pingOwn(id)){ renderGear(); return; } tryOn(id); }); $('gearOpen2').addEventListener('click',()=>openGear(true)); $('styleOpen2').addEventListener('click',()=>openGear(true,'style'));
-$('gearDone').addEventListener('click',closeGear); $('gearX').addEventListener('click',closeGear);
+$('gearX').addEventListener('click',closeGear);
 $('gear').addEventListener('click',e=>{if(e.target.id==='gear')closeGear()});
 window.addEventListener('keydown',e=>{if(e.key!=='Escape') return; const td=document.getElementById('trailDlg'); if(td&&!td.hidden){ e.preventDefault(); e.stopImmediatePropagation(); stopTrailDlgAnim(); td.hidden=true; return; } if(!$('gear').hidden){ e.preventDefault(); e.stopImmediatePropagation(); closeGear(); }},true);
 document.querySelectorAll('#gearWho .opt').forEach(o=>o.addEventListener('click',()=>{gearWho=+o.dataset.who;renderGear()}));
@@ -25659,19 +25657,21 @@ $('rubSide').addEventListener('click',e=>{ const c=e.target.closest('[data-rs]')
 var gearRarF='';
 function gearPresetsLoad(){ try{ const a=JSON.parse(localStorage.getItem('tt3d-gear-presets')||'[]'); return Array.isArray(a)?a.slice(0,3):[]; }catch(e){ return []; } }
 function gearPresetsSave(a){ try{ localStorage.setItem('tt3d-gear-presets',JSON.stringify(a.slice(0,3))); }catch(e){} }
-if($('gearRar')) $('gearRar').addEventListener('click',e=>{const b=e.target.closest('[data-grar]');if(!b)return;gearRarF=b.dataset.grar||'';renderGear()});
+if($('gearRar')) $('gearRar').addEventListener('change',e=>{ gearRarF=e.target.value||''; renderGear(); });
 if($('gearPresets')) $('gearPresets').addEventListener('click',e=>{
+  const sv=e.target.closest('[data-gps]');
+  if(sv){ const g=GEAR[0], a=gearPresetsLoad(); while(a.length<3) a.push(null); a[+sv.dataset.gps]={blade:g.blade,fh:g.fh,bh:g.bh,fhT:g.fhT||'2.0',bhT:g.bhT||'2.0',fhCol:g.fhCol,bhCol:g.bhCol,hd:g.hd||'FL',edge:g.edge||'none',grip:g.grip||'none'}; gearPresetsSave(a); renderGear(); return; }
   const del=e.target.closest('[data-gpd]');
-  if(del){ const idx=+del.dataset.gpd, a=gearPresetsLoad(); a[idx]=null; gearPresetsSave(a); renderGear(); if(typeof toast2==='function') toast2(`라켓 세트 ${idx+1} 비움`); return; }
+  if(del){ const idx=+del.dataset.gpd, a=gearPresetsLoad(); a[idx]=null; gearPresetsSave(a); renderGear(); return; }
   const ld=e.target.closest('[data-gpl]');
   if(ld){ const idx=+ld.dataset.gpl, p=gearPresetsLoad()[idx];
-    if(!p){ gearTab='blade'; rkView='rk'; gearBrand='전체'; renderGear(); if(typeof toast2==='function') toast2(`내 라켓에서 라켓을 눌러 세트 ${idx+1}에 저장하세요`); return; }
+    if(!p) return;
     const g=GEAR[0];
     if(BY_ID[p.blade]&&pingOwn(p.blade)) g.blade=p.blade;
     if(BY_ID[p.fh]&&pingOwn(p.fh)) g.fh=p.fh;
     if(BY_ID[p.bh]&&pingOwn(p.bh)) g.bh=p.bh;
     ['fhCol','bhCol','hd','edge','grip','fhT','bhT'].forEach(k=>{ if(p[k]!==undefined) g[k]=p[k]; });
-    fixColors(g); saveGear(); try{ sUI('tap'); }catch(err){} if(typeof toast2==='function') toast2(`라켓 세트 ${idx+1} 장착!`); renderGear(); }
+    fixColors(g); saveGear(); try{ sUI('tap'); }catch(err){} renderGear(); }
 });
 if($('pstyleBox')) $('pstyleBox').addEventListener('click',e=>{
   const b=e.target.closest('[data-pstyle]'); if(!b) return;
@@ -28693,7 +28693,7 @@ $('boot').addEventListener('click',bootGo);
 // every button clicks when pressed. A button worked from the keyboard (Enter / Space) has no press event, so it
 // clicks from its click event instead.
 { const UI_SEL='button,[role="switch"],input[type="checkbox"],select';
-  const kindOf=b=>b.closest('.pads')?'pad':b.matches('.back,#toHome,#welLater,#rankClose,#tutQuit,#tutHome')?'back':b.matches('.go:not(.ghost),.mitem,.lvcard,.stg,#welGo,#gearDone,#tutStory')?'go':'tap';
+  const kindOf=b=>b.closest('.pads')?'pad':b.matches('.back,#toHome,#welLater,#rankClose,#tutQuit,#tutHome')?'back':b.matches('.go:not(.ghost),.mitem,.lvcard,.stg,#welGo,#tutStory')?'go':'tap';
   const ok=b=>b&&!b.disabled&&!b.closest('#boot')&&!b.classList.contains('mutebtn');
   document.addEventListener('pointerdown',e=>{ const b=e.target.closest&&e.target.closest(UI_SEL+',.pads .pad'); if(ok(b)) sUI(kindOf(b)); },true);
   document.addEventListener('click',e=>{ if(e.detail!==0) return; const b=e.target.closest&&e.target.closest(UI_SEL); if(!ok(b)||b.closest('.pads')) return; sUI(kindOf(b)); },true); }
@@ -34421,6 +34421,54 @@ body.mg-urgent .stage::before{content:'';position:absolute;inset:0;pointer-event
 :is(#_#_#_#_#_#_#_#_#_,html) .mbodds b{font-size:15px!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .mbodds .tlab{font-size:10px!important;padding:1px 4px!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .mbodds .tlab::before{display:none!important}
+}
+:is(#_#_#_#_#_#_#_#_#_,html) .gear{padding:18px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gearcard:has(#pv){max-width:1500px!important;width:100%!important;height:100%!important;max-height:960px!important;margin:auto!important;box-shadow:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .gearbody{grid-template-columns:minmax(300px,30%) minmax(0,1fr)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .gearside{padding:14px 16px 18px!important;gap:12px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .gearmain{padding:0!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .gearmain>.tabs{padding:14px 18px 10px!important;flex:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .gearmain>:is(.chips,.sortrow,.rubside,.typenote,.brandnote,.shopbar,#dealRow){margin:0 18px 10px!important;padding-left:0!important;padding-right:0!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .gearmain>:is(.typenote,.brandnote,.shopbar){padding:10px 14px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .sortrow{display:flex!important;gap:8px!important;border:0!important;background:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .sortrow[hidden],:is(#_#_#_#_#_#_#_#_#_,html) #gear .chips[hidden]{display:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .sortrow select{min-height:38px!important;font-size:13.5px!important;font-weight:700!important;padding:4px 11px!important;width:auto!important;max-width:200px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear #gearItems{padding:4px 18px 20px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .gpanel{padding:4px 18px 20px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear #gearItems>.typenote{margin:12px 0 0!important;max-width:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .scgrid{grid-template-columns:repeat(auto-fill,minmax(142px,1fr))!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .itemhead{margin:16px 0 8px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .itemhead:first-child{margin-top:4px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear #gearItems.gcards .gimg{position:relative!important;background:var(--k3)!important;border:0!important;border-bottom:1px solid var(--kl)!important;overflow:hidden!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gp-row{grid-template-columns:minmax(0,1fr)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gp-slot{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;align-items:center!important;gap:6px!important;min-height:48px!important;padding:5px 6px 5px 0!important;border-radius:8px!important;opacity:1!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gp-slot.empty{border-style:dashed!important;padding:0!important;grid-template-columns:minmax(0,1fr)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gp-slot.on{border-color:var(--kg)!important;background:var(--kt)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gp-load{padding:4px 12px!important;cursor:default!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gp-load span{font-size:14px!important;font-weight:700!important;color:var(--ki)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gp-load small{font-size:12px!important;color:var(--ks)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gp-save{flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:46px!important;cursor:pointer!important;background:none!important;border:0!important;border-radius:8px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gp-save span{color:var(--ki)!important;font-weight:700!important;font-size:14px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gp-save i{font-style:normal!important;font-size:20px!important;line-height:1!important;color:var(--kg)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gp-save:hover{background:var(--kt)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gp-use,:is(#_#_#_#_#_#_#_#_#_,html) .gp-del{width:auto!important;min-height:36px!important;padding:4px 12px!important;border:1px solid var(--kl2)!important;border-radius:6px!important;background:var(--k3)!important;color:var(--ki)!important;font-family:var(--ui)!important;font-size:13px!important;font-weight:700!important;white-space:nowrap!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gp-use:not(:disabled){background:var(--kg)!important;border-color:var(--kg)!important;color:var(--kgi)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gp-use:disabled{background:none!important;border-color:transparent!important;color:var(--kg)!important;opacity:1!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gp-del{background:none!important;border-color:transparent!important;color:var(--ks)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gp-del:hover{color:var(--kr)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .pv .pvhint{top:auto!important;bottom:10px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .gearmain>#dealRow{width:auto!important;padding:0 14px!important}
+@media (max-width:760px){
+:is(#_#_#_#_#_#_#_#_#_,html) .gear{padding:0!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gearcard:has(#pv){max-height:none!important;border:0!important;border-radius:0!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .gearbody{grid-template-columns:minmax(0,1fr)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .gearmain>.tabs{padding:10px 12px!important;overflow-x:auto!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear #gearItems{padding:4px 12px 16px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #gear .gearmain>:is(.chips,.sortrow,.rubside,.typenote,.brandnote,.shopbar){margin-left:12px!important;margin-right:12px!important}
+}
+@media (max-height:560px){
+:is(#_#_#_#_#_#_#_#_#_,html) .gear{padding:0!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .gearcard:has(#pv){max-height:none!important;border:0!important;border-radius:0!important}
 }
 :is(#_#_#_#_#_#_#_#_#_,html) .gearside .sel,:is(#_#_#_#_#_#_#_#_#_,html) .sel div{font-size:13.5px!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .rkstat small,:is(#_#_#_#_#_#_#_#_#_,html) .gp-h small,:is(#_#_#_#_#_#_#_#_#_,html) .gp-slot span,:is(#_#_#_#_#_#_#_#_#_,html) .ps-hd small{font-size:12px!important;color:var(--ks)!important}
