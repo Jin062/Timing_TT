@@ -373,3 +373,19 @@ body:has(#bsRoot:not([hidden])) .langpick,body:has(#glueWS:not([hidden])) .langp
 #glueWS .gwsteps :is(.on,.now){background:var(--kt); border:1px solid var(--kg); color:var(--kg)} #glueWS :is(.gftlbl,.gfsub){background:rgba(13,16,26,.93); border:1px solid var(--kl); border-radius:6px; box-shadow:none} #glueWS .gwspec i{border-radius:5px; background:none}
 #vs .x3tag::before,#vs .x3tag::after,#vs .x3name::after,#vs [class*="x3line"],#vs .x3sub::before{background:var(--kg)}
 #home #storyList .srtop{border-radius:0}
+.tnext{display:flex; flex-wrap:wrap; gap:12px; align-items:center} .tnext>div:first-child{flex:1 1 260px; min-width:0} .tnext .tbtns{display:flex; flex-wrap:wrap; gap:8px; flex:0 1 auto}
+#stx.pro .prbadge b,#stx.pro .prbadge svg{color:var(--kg); text-shadow:none}
+@media (max-width:780px){ #mgHud.mghud{top:58px; flex-wrap:wrap; justify-content:space-between; gap:6px 10px} .mgh-c{flex:1 1 100%; flex-wrap:wrap; gap:6px 14px} #mgIntro{top:32%} }
+/* a phone on its side: everything fits in 390px of height */
+@media (max-height:500px) and (orientation:landscape){
+#mgHud.mghud{top:8px; left:8px; transform:none; width:calc(100vw - 192px); padding:6px 10px; gap:10px; flex-wrap:nowrap} #mgHud .mgh-c{flex:1 1 auto; flex-wrap:nowrap; gap:12px} #mgHud .mgh-best{display:none}
+#mgHud .mgs-dot{width:17px; height:17px; font-size:9px} #mgHud .mgh-btn{padding:6px 9px}
+.tldrcard{padding:12px 16px; max-height:calc(100vh - 12px); overflow:auto; box-sizing:border-box} .tldrcard .gearhead.winhead{margin:-12px -16px 6px; padding:8px 16px} .tldrcard ol{gap:8px} .tldrcard ol li{padding:7px 12px} .tldrcard ol svg{width:44px; height:44px} .tldrcard .tldrb{margin-top:8px}
+.stpcard{padding:12px 16px; gap:8px; max-height:calc(100vh - 12px)} .stpcard .stppic{width:72px; height:72px} .stpcard .stpdesc{padding:8px 12px; margin:6px 0} .stpcard .stpbtns{margin-top:6px}
+#menu.isover:not(.more) #matchRep{display:none}
+#menu.isover>.card{padding:12px 16px} #menu.isover .cardbtns{display:flex; flex-wrap:wrap; gap:8px} #menu.isover .cardbtns .go:not([hidden]){flex:1 1 130px; width:auto; min-height:42px} #menu.isover .cardbtns #again{flex:1 1 100%}
+#achFx .afcard{padding:12px 18px; max-height:calc(100vh - 12px); overflow:auto; box-sizing:border-box; gap:4px} #achFx .afbadge{display:none} #achFx .afitems{margin:4px 0} #achFx .afitems>*{padding:6px 10px} #achFx .afbtns{margin-top:4px; background:var(--k1)}
+#trailDlg .td-box{display:grid; grid-template-columns:290px 1fr; gap:8px 16px; width:min(720px,94vw); max-width:none; max-height:calc(100vh - 12px); overflow:auto; padding:14px 16px; box-sizing:border-box; align-content:start} #trailDlg .td-hd{grid-column:1/-1} #trailDlg .td-prev{grid-row:2/5; margin:0; align-self:start} #trailDlg .td-prev canvas{width:100%; height:auto} #trailDlg :is(.td-desc,.td-note){margin:0; grid-column:2} #trailDlg .td-acts{grid-column:2; margin:0; align-self:end}
+#unlockFx{gap:6px} #unlockFx .uncard{width:auto; height:min(250px,66vh)} #unlockFx .unhead b{font-size:22px} #unlockFx .untxt{padding:8px 10px} #unlockFx .untxt b{font-size:15px}
+}
+#menu.isover .cardbtns:has(#toHome:not([hidden])){display:flex; flex-wrap:wrap; gap:8px} #menu.isover .cardbtns #again{flex:1 1 100%} #menu.isover .cardbtns .go:not(#again):not([hidden]){flex:1 1 40%; width:auto}
