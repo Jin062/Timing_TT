@@ -10,7 +10,7 @@ let app, g, prices; before(async () => {
   prices = Object.fromEntries([...(await read('supabase/wallet_prices.sql')).matchAll(/^\s*\('([^']+)','\w+',(\d+),/gm)].map(m => [m[1], +m[2]]));
   await g.run(() => {
     renderer.render = () => {}; window.__stop = true;
-    window.__pay = (won, o = {}) => { Object.assign(G, { mode: 'cpu', lv: 3, story: null, tour: null, scen: null, tower: null, tut: false, target: 11, winner: won ? 0 : 1, mt: { courseHits: 40 } }, o); return pingAward(); };
+    window.__pay = (won, o = {}) => { Object.assign(G, { mode: 'cpu', lv: 3, story: null, scen: null, tower: null, tut: false, target: 11, winner: won ? 0 : 1, mt: { courseHits: 40 } }, o); return pingAward(); };
     window.__fresh = () => { walInit(); DAYP.day = ''; W.day = ''; W.bal = 0; SET.spin = true; };
   });
 }); after(() => app.close());
@@ -55,6 +55,6 @@ test('the server knows every reward the game asks for', async () => {
   const html = await read('public/index.html'), sql = (await read('supabase/wallet.sql')) + (await read('supabase/season.sql')) + (await read('supabase/economy.sql'));
   const known = new Set([...sql.matchAll(/^\s*\('(\w+)',\s*\d+,\s*\d+,\s*\d+\)/gm)].map(m => m[1]));
   const asked = [...html.matchAll(/p_reason:'(\w+)',p_amt/g)].map(m => m[1]).concat([...html.matchAll(/grantWallet\(add\w+, add\w+, add\w+, '(\w+)'/g)].map(m => m[1]), ['win1', 'first', 'pass', 'rank']);
-  const spend = new Set(['tpbox', 'tour_retry']); for (const k of new Set(asked)) if (!spend.has(k)) assert.ok(known.has(k), k);
+  const spend = new Set(['tpbox']); for (const k of new Set(asked)) if (!spend.has(k)) assert.ok(known.has(k), k);
   assert.ok(asked.includes('tower') && asked.includes('scen')); assert.deepEqual(g.errors, []);
 });
