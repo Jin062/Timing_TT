@@ -5777,6 +5777,12 @@ function crowdPoses(C,t){
     if(want!==C.pose[i]){ C.pose[i]=want; ch=true; } }
   return ch;
 }
+let STAND_GLOW=null;
+function standGlow(){ if(STAND_GLOW) return STAND_GLOW; const c=document.createElement('canvas'); c.width=1024; c.height=256; const x=c.getContext('2d');
+  const q=x.createLinearGradient(0,256,0,0); q.addColorStop(0,'rgb(0,0,0)'); q.addColorStop(.18,'rgb(52,66,140)'); q.addColorStop(.55,'rgb(34,30,86)'); q.addColorStop(1,'rgb(0,0,0)'); x.fillStyle=q; x.fillRect(0,0,1024,256);
+  for(let i=0;i<7;i++){ const cx=73+i*146, r=x.createRadialGradient(cx,150,4,cx,150,120); r.addColorStop(0,i%2?'rgba(120,70,200,.34)':'rgba(60,120,220,.34)'); r.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=r; x.fillRect(cx-120,30,240,226); }
+  const e=x.createLinearGradient(0,0,1024,0); e.addColorStop(0,'#000'); e.addColorStop(.1,'rgba(0,0,0,0)'); e.addColorStop(.9,'rgba(0,0,0,0)'); e.addColorStop(1,'#000'); x.fillStyle=e; x.fillRect(0,0,1024,256);
+  return STAND_GLOW=new T.MeshBasicMaterial({map:new T.CanvasTexture(c),blending:T.AdditiveBlending,transparent:true,depthWrite:false,fog:false}); }
 function addStands(g,sides,standM,stepM,rows=8,opt={}){
   const R=seeded(opt.seed||7), seats=[], chairs=[], aisleM=opt.aisleM||mat(0x3a3f52,{roughness:.9});
   const front=opt.front||null, railM=mat(0x9aa0aa,{metalness:.6,roughness:.35});
@@ -5799,6 +5805,8 @@ function addStands(g,sides,standM,stepM,rows=8,opt={}){
       const d0=(sd.ax==='x'?.4:1.2)-.45; if(sd.ax==='x') w.position.set(sd.cx,.45,sd.cz+sd.out*d0); else w.position.set(sd.cx+sd.out*d0,.45,sd.cz); g.add(w);
       const rail=new T.Mesh(new T.CylinderGeometry(.025,.025,L,8),railM); rail.rotation.set(sd.ax==='x'?0:Math.PI/2,0,sd.ax==='x'?Math.PI/2:0); rail.position.set(w.position.x,1.12,w.position.z); g.add(rail); }
   }
+  if(!opt.solid) for(const sd of sides){ const L=sd.len+rows*1.2, w=new T.Mesh(new T.PlaneGeometry(L,3.4),standGlow()), d=(sd.ax==='x'?.4:1.2)-.35;
+    w.rotation.y=sd.ax==='x'?(sd.out<0?0:Math.PI):(sd.out<0?Math.PI/2:-Math.PI/2); if(sd.ax==='x') w.position.set(sd.cx,2.6,sd.cz+sd.out*d); else w.position.set(sd.cx+sd.out*d,2.6,sd.cz); g.add(w); }
   const F=fanGeos(), col=new T.Color();
   const chairI=new T.InstancedMesh(F.chair,mat(0xffffff,{vertexColors:true,roughness:.6}),chairs.length);
   const seatCols=opt.seatCols||[0x2453a8];
@@ -9538,31 +9546,6 @@ function skullPt(x,y,z,o){ const sm=(a,b,v)=>{ const t=clamp((v-a)/(b-a),0,1); r
   Y*=1-.07*lo*fr;                                                              // a shorter jaw than the egg
   return (o||new T.Vector3()).set(X,Y,Z); }
 let SKULL_GEO=null;
-// the face: eyes, brows, nose and mouth drawn in comic ink on a patch that lies just over the skull's front
-const FACE_A=[-52,52], FACE_B=[-45,22];   // degrees round (left, right) and up (chin, brow) that the patch covers
-let FACE_GEO=null; const FACE_MAT={};
-function faceGeo(){ if(FACE_GEO) return FACE_GEO; const nx=20, ny=16, P=[], U=[], I=[], v=new T.Vector3(), rad=Math.PI/180;
-  for(let j=0;j<=ny;j++) for(let i=0;i<=nx;i++){ const a=(FACE_A[0]+(FACE_A[1]-FACE_A[0])*i/nx)*rad, b=(FACE_B[0]+(FACE_B[1]-FACE_B[0])*j/ny)*rad;
-    skullPt(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b),v).multiplyScalar(1.012); P.push(v.x,v.y,v.z); U.push(i/nx,j/ny); }
-  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const a=j*(nx+1)+i, b=a+1, c=a+nx+1, d=c+1; I.push(a,b,c, b,d,c); }
-  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('uv',new T.Float32BufferAttribute(U,2)); g.setIndex(I); g.computeVertexNormals(); return FACE_GEO=g; }
-function faceMat(F){ const key=F?'F':'M'; if(FACE_MAT[key]) return FACE_MAT[key];
-  const W=512, H=384, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
-  const X=a=>(a-FACE_A[0])/(FACE_A[1]-FACE_A[0])*W, Y=b=>(FACE_B[1]-b)/(FACE_B[1]-FACE_B[0])*H, ink='#1d1210';
-  x.lineCap=x.lineJoin='round';
-  for(const s of [-1,1]){ x.save(); x.translate(X(s*19),Y(-6)); x.scale(s*1.16,1.2);   // drawn for the eye on the right of the picture, mirrored for the other
-    const eye=()=>{ x.beginPath(); x.moveTo(-34,4); x.quadraticCurveTo(-10,F?-27:-21,36,F?-10:-7); x.quadraticCurveTo(14,F?22:18,-18,17); x.closePath(); };
-    eye(); x.fillStyle='#fbf8f4'; x.fill(); x.save(); eye(); x.clip();
-    x.fillStyle='#4a2a1c'; x.beginPath(); x.arc(0,0,F?19:17,0,7); x.fill(); x.fillStyle=ink; x.beginPath(); x.arc(0,0,9,0,7); x.fill(); x.restore();
-    x.fillStyle='#fff'; x.beginPath(); x.arc(-6*s,-7,5,0,7); x.fill();
-    x.strokeStyle=ink; x.lineWidth=F?11:9; x.beginPath(); x.moveTo(-35,4); x.quadraticCurveTo(-10,F?-28:-22,37,F?-11:-7); if(F) x.lineTo(47,-18); x.stroke();
-    x.lineWidth=F?9:15; x.beginPath(); x.moveTo(-34,F?-40:-31); x.quadraticCurveTo(6,F?-58:-44,44,F?-40:-40); x.stroke(); x.restore(); }
-  x.strokeStyle='rgba(120,62,44,.75)'; x.lineWidth=6; x.beginPath(); x.moveTo(X(2),Y(-14)); x.lineTo(X(4.5),Y(-20)); x.lineTo(X(.5),Y(-21)); x.stroke();
-  x.strokeStyle=F?'#a63d46':'#6d2f2a'; x.lineWidth=F?10:8; x.beginPath(); x.moveTo(X(-9),Y(-30.5)); x.quadraticCurveTo(X(1),Y(-33),X(10),Y(-29.5)); x.stroke();
-  if(F){ x.lineWidth=7; x.beginPath(); x.moveTo(X(-4),Y(-34.5)); x.quadraticCurveTo(X(0),Y(-36),X(4),Y(-34.5)); x.stroke();
-    x.fillStyle='rgba(232,92,92,.2)'; for(const s of [-1,1]){ x.beginPath(); x.ellipse(X(s*29),Y(-19),30,17,0,0,7); x.fill(); } }
-  const t=new T.CanvasTexture(c); t.anisotropy=8;
-  return FACE_MAT[key]=new T.MeshStandardMaterial({map:t,transparent:true,alphaTest:.04,depthWrite:false,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}); }
 function skullGeo(){ if(SKULL_GEO) return SKULL_GEO; const g=new T.SphereGeometry(1,28,20), P=g.attributes.position, v=new T.Vector3();
   for(let i=0;i<P.count;i++){ skullPt(P.getX(i),P.getY(i),P.getZ(i),v); P.setXYZ(i,v.x,v.y,v.z); }
   g.computeVertexNormals(); return SKULL_GEO=g; }
@@ -10064,8 +10047,7 @@ class Athlete{
       const face=new T.Group(); h.add(face); this.face=face;
       for(const sx of [-1,1]){
         const ear=new T.Mesh(SH.ear,skin); ear.castShadow=false; ear.position.set(sx*.0935,-.016,-.006); ear.scale.set(.0095,.027,.0175); ear.rotation.set(-.1,sx*.28,sx*-.08); face.add(ear);
-        const lobe=new T.Mesh(SH.ear,skin); lobe.castShadow=false; lobe.position.set(-sx*.55,-.25,.25); lobe.scale.setScalar(.55); ear.add(lobe); }
-      this.faceM=faceMat(false); this.faceDecal=new T.Mesh(faceGeo(),this.faceM); this.faceDecal.renderOrder=1; face.add(this.faceDecal); }
+        const lobe=new T.Mesh(SH.ear,skin); lobe.castShadow=false; lobe.position.set(-sx*.55,-.25,.25); lobe.scale.setScalar(.55); ear.add(lobe); } }
     const hair=new T.Mesh(hairGeo('std',false),hairM); hair.castShadow=true; h.add(hair);
     const back=new T.Group(); h.add(back); this.hairBack=back;   // (the old back slab: the shell above covers the back now)
     const bandM=accent.clone(), band=new T.Mesh(bandGeo('shortB',false),bandM); this.bandMat=bandM; bandM.side=T.DoubleSide; h.add(band); this.band=band;   // (patch_head) hugs the hair (see bandGeo)
@@ -10139,7 +10121,7 @@ class Athlete{
   setBody(b){
     const F=b==='F'; this.fem=F; this.m.torso.geometry=F?GEO.torsoF:GEO.torso;
     this.shW=F?.178:.2; this.hpW=F?.124:.12; this.armK=F?.86:1; this.legK=F?.92:1; this.torsoX=F?1.05:1.12;
-    this.m.head.scale.setScalar((F?.96:1)*CEL.headK); this.applyHair(); if(this.faceM) this.faceDecal.material=this.faceM=faceMat(F);
+    this.m.head.scale.setScalar((F?.96:1)*CEL.headK); this.applyHair();
   }
   // the outfit beyond the shirt: collar shape, shoes, socks, headband, wristbands (see OUTFIT); the kit supplies colours
   setOutfit(o,k){
@@ -19731,10 +19713,10 @@ function hqInit(){
   HQ.quad=new T.Mesh(new T.PlaneGeometry(2,2)); HQ.quad.frustumCulled=false; HQ.sc=new T.Scene(); HQ.sc.add(HQ.quad); HQ.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);
   HQ.ao=pass({tD:{value:null},px:{value:V2()},near:{value:.05},far:{value:110},k:{value:1}},`uniform sampler2D tD; uniform vec2 px; uniform float near,far,k;
     float Z(vec2 u){ float d=texture2D(tD,u).x; return near*far/(far-d*(far-near)); }
-    void main(){ float c=Z(vUv), o=0., r=clamp(.11*k/c,3.,60.), a=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*3.14159;
-      for(int i=0;i<8;i++){ float t=a+float(i)*.7854*.5, l=r*(.25+.75*fract(float(i)*.618)); vec2 v=vec2(cos(t),sin(t))*l*px;
+    void main(){ float c=Z(vUv), o=0., r=clamp(.08*k/c,3.,40.);
+      for(int i=0;i<16;i++){ float t=float(i)*2.39996, l=r*sqrt((float(i)+.5)/16.); vec2 v=vec2(cos(t),sin(t))*l*px;
         float d=c-.5*(Z(vUv+v)+Z(vUv-v)); o+=smoothstep(.004,.035,d)*(1.-smoothstep(.12,.3,d)); }
-      gl_FragColor=vec4(vec3(1.-o/8.),1.); }`);
+      gl_FragColor=vec4(vec3(1.-o/16.),1.); }`);
   HQ.bright=pass({tC:{value:null},px:{value:V2()}},`uniform sampler2D tC; uniform vec2 px;
     void main(){ vec3 s=vec3(0.); for(int i=0;i<4;i++){ vec2 o=vec2(mod(float(i),2.)*2.-1.,floor(float(i)/2.)*2.-1.); vec3 c=min(texture2D(tC,vUv+o*px).rgb,1.);
         float l=dot(c,vec3(.299,.587,.114)); s+=c*smoothstep(.8,1.,l); } gl_FragColor=vec4(s*.25,1.); }`);
@@ -19743,10 +19725,10 @@ function hqInit(){
   HQ.out=pass({tC:{value:null},tA:{value:null},tB1:{value:null},tB2:{value:null},tB3:{value:null},px:{value:V2()}},`uniform sampler2D tC,tA,tB1,tB2,tB3; uniform vec2 px;
     void main(){ vec3 c=min(texture2D(tC,vUv).rgb,1.);   // the screen's own ceiling: the light beams add up far past white
       float ao=.25*(texture2D(tA,vUv+px*vec2(1.,.5)).r+texture2D(tA,vUv+px*vec2(-.5,1.)).r+texture2D(tA,vUv+px*vec2(-1.,-.5)).r+texture2D(tA,vUv+px*vec2(.5,-1.)).r);
-      c*=mix(1.,ao,.75*(1.-smoothstep(.75,1.1,dot(c,vec3(.299,.587,.114)))));
-      c+=(texture2D(tB1,vUv).rgb*.5+texture2D(tB2,vUv).rgb*.35+texture2D(tB3,vUv).rgb*.25)*.16;
-      vec3 h=max(c-.7,0.); c=min(c,vec3(.7))+h/(1.+h/.3);                        // roll-off above .7: the table and floor keep their colour
-      float l=dot(c,vec3(.299,.587,.114)); c=mix(vec3(l),c,1.1); c=mix(c,c*c*(3.-2.*c),.18);   // a touch more colour and contrast
+      c*=mix(1.,ao,.35*(1.-smoothstep(.75,1.1,dot(c,vec3(.299,.587,.114)))));
+      c+=(texture2D(tB1,vUv).rgb*.5+texture2D(tB2,vUv).rgb*.35+texture2D(tB3,vUv).rgb*.25)*.09;
+      float l=dot(c,vec3(.299,.587,.114)), h=max(l-.77,0.); if(h>0.) c*=(.77+h/(1.+h/.22))/l;   // bright parts come down, their colour stays
+      l=dot(c,vec3(.299,.587,.114)); c=clamp(mix(vec3(l),c,1.05),0.,1.);
       vec2 q=vUv-.5; c*=1.-.3*smoothstep(.18,.55,dot(q,q));
       c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
       gl_FragColor=vec4(c,1.); }`);
@@ -19756,7 +19738,7 @@ function hqSize(w,h){
   HQ.w=w; HQ.h=h;
   HQ.main=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:4}); HQ.main.depthTexture=new T.DepthTexture(w,h); HQ.main.depthTexture.type=T.UnsignedIntType;
   const rt=(W,H)=>new T.WebGLRenderTarget(Math.max(1,W|0),Math.max(1,H|0),{type:T.HalfFloatType,depthBuffer:false});
-  HQ.aoT=rt(w/2,h/2); HQ.bl=[4,8,16].map(d=>[rt(w/d,h/d),rt(w/d,h/d)]);
+  HQ.aoT=rt(w,h); HQ.bl=[4,8,16].map(d=>[rt(w/d,h/d),rt(w/d,h/d)]);
 }
 function hqPass(m,target){ HQ.quad.material=m; renderer.setRenderTarget(target); HQ.base.call(renderer,HQ.sc,HQ.cam); }
 function hqRender(){
@@ -19768,7 +19750,7 @@ function hqRender(){
   U=HQ.bright.uniforms; U.tC.value=HQ.main.texture; U.px.value.set(1/s.x,1/s.y); hqPass(HQ.bright,HQ.bl[0][0]);
   let src=HQ.bl[0][0].texture;
   for(const [a,b] of HQ.bl){ U=HQ.blur.uniforms; U.tC.value=src; U.d.value.set(1/a.width,0); hqPass(HQ.blur,b); U.tC.value=b.texture; U.d.value.set(0,1/a.height); hqPass(HQ.blur,a); src=a.texture; }
-  U=HQ.out.uniforms; U.tC.value=HQ.main.texture; U.tA.value=HQ.aoT.texture; U.tB1.value=HQ.bl[0][0].texture; U.tB2.value=HQ.bl[1][0].texture; U.tB3.value=HQ.bl[2][0].texture; U.px.value.set(2/s.x,2/s.y); hqPass(HQ.out,null);
+  U=HQ.out.uniforms; U.tC.value=HQ.main.texture; U.tA.value=HQ.aoT.texture; U.tB1.value=HQ.bl[0][0].texture; U.tB2.value=HQ.bl[1][0].texture; U.tB3.value=HQ.bl[2][0].texture; U.px.value.set(1.5/s.x,1.5/s.y); hqPass(HQ.out,null);
   renderer.shadowMap.autoUpdate=shadow;
 }
 HQ.base=renderer.render;
