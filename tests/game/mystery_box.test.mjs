@@ -83,5 +83,5 @@ test('one tab: open, exchange and wear; the reel shows what was already saved', 
     const got = [W.limOwn.slice(), W.scrap]; tpBoxStageClose(); CS.cat = 'hfx'; csRender(); const colors = document.querySelectorAll('[data-mb]').length; tpBoxSfx = sfx; closeShop(false);
     return { gone: ['lim', 'ball', 'tape'].some(k => tabs.includes(k)), views, saved, win, worn, all: all === mbPool().length, trails, dear, got, colors, ticks: heard.includes('tick') };
   });
-  assert.deepEqual(r, { gone: false, views: ['mbox', 'swap'], saved: ['lx-nova'], win: '???', worn: 'lx-nova', all: true, trails: 10, dear: true, got: [['trail:v-fire-black'], 100], colors: 10, ticks: true }); assert.deepEqual(g.errors, []);
+  assert.deepEqual(r, { gone: false, views: ['mbox', 'swap'], saved: ['lx-nova'], win: '???', worn: 'lx-nova', all: true, trails: 10, dear: true, got: [['trail:v-fire-black'], 100], colors: 0, ticks: true }); assert.deepEqual(g.errors, []);
 });

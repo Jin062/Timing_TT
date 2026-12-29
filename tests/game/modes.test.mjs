@@ -29,9 +29,9 @@ test('serve sniper is gone, the other practice games are not', async () => {
   assert.deepEqual(await g.run(() => ['sniper', 'blitz', 'survival'].map(k => PRAC_DRILLS.some(d => d.k === k || d[k]))).then(a => a.slice(0, 2)), [false, true]);
 });
 
-test('rally survival climbs gently to twice the speed', async () => {
+test('rally survival climbs gently to three times the speed', async () => {
   const s = await g.run(() => ({ a: SURV.pace0, k: SURV.step, m: SURV.min }));
-  const hits = Math.ceil(Math.log(s.m / s.a) / Math.log(s.k)); assert.ok(1.25 / s.m >= 1.95); assert.ok(hits > 30 && hits < 50, String(hits));
+  const hits = Math.ceil(Math.log(s.m / s.a) / Math.log(s.k)); assert.ok(1.25 / s.m >= 2.9); assert.ok(hits > 60 && hits < 85, String(hits));
 });
 
 test('the tower: a floor is climbed, a card is picked, and giving up says the ping stays', async () => {
@@ -47,4 +47,45 @@ test('the tower: a floor is climbed, a card is picked, and giving up says the pi
   await g.page.waitForFunction(() => document.getElementById('twCardDlg').hidden, null, { timeout: 20000 });
   assert.equal(await g.run(() => !!G.tower && G.tower.floor), 2);
   assert.deepEqual(g.errors, []);
+});
+
+test('the menu guide points at the drawn menu, with the old menu markup kept out of sight', async () => {
+  await g.run(() => { window.__stop = false; if (!$('twCardDlg').hidden) $('twCardDlg').hidden = true; goHome('main'); });
+  await g.page.waitForFunction(() => document.body.classList.contains('cui'), null, { timeout: 10000 });
+  const r = await g.run(() => { mtourStart(); const seen = []; while (MT.on) { seen.push([$('mtT').textContent, getComputedStyle($('home')).visibility, MT.tg.getBoundingClientRect().width > 0]); mtourGo(1); } return seen; });
+  assert.equal(r.length, 9); for (const s of r) assert.deepEqual(s.slice(1), ['hidden', true], s[0]);
+});
+
+test('a court skin dresses the table, answers a bounce, and comes off again', async () => {
+  const r = await g.run(() => { const was = GEAR[0].arena, n = W.own.length, out = {}; walInit(); W.own.push('acc:arena:midnight'); GEAR[0].arena = 'midnight'; applyArenaSkin();
+    out.on = [COURT_FX.id, !!topMat.map, COURT_NET.material !== netMat]; const near = () => mainTable.children.at(-1).children.filter(m => m.renderOrder === 3 && m.visible).length;
+    COURT_FX.hit(5, 0); out.off = near(); COURT_FX.hit(.2, .5); out.hit = near(); GEAR[0].arena = was; W.own.length = n; applyArenaSkin(); out.std = [COURT_FX.id, !!topMat.map, COURT_NET.material === netMat]; return out; });
+  assert.deepEqual(r, { on: ['midnight', true, true], off: 0, hit: 1, std: [null, false, true] });
+});
+
+test('what the Mystery Box gives is listed in the exchange and nowhere else in the shop', async () => {
+  const r = await g.run(() => { openShop(); const n = {}; for (const c of CS_CATS.map(x => x[0]).concat('mbox', 'swap')) { if (c === 'box') continue; CS.cat = c; csRender(); n[c] = $('csList').querySelectorAll('[data-mb]').length; } closeShop(); return n; });
+  assert.ok(r.swap > 50); for (const c in r) if (c !== 'swap') assert.equal(r[c], 0, c);
+});
+
+test('the way drawn on the serve card is the way the serve goes', async () => {
+  const r = await g.run(async () => {
+    const out = []; goHome('main');
+    for (const [kind, aim, dep] of [['cut', 0, -1], ['drive', 1, 1], ['cut', -1, 0], ['knuckle', 1, -1]]) {
+      __begin({ mode: 'cpu', lv: 1 }); G.server = 0; G.receiver = 1; G.phase = 'serveWait'; Object.assign(SVC, { kind, aim, dep, roll: null }); svcRoll();
+      const m = svcMot(), from = svcFrom(m), a = svcPath(); G.toss = { side: 0, motion: m }; const b = svcSeeded(() => servePath(0, from, kind, aim, dep > 0 ? 'long' : dep < 0 ? 'short' : null, 0, 0, G.sFocus[0])); if (MC.on) condFlight(b); tunePath(b, 0); G.toss = null;
+      const x = posAt(a, a.segs[0].T + a.segs[1].T).x; out.push([Math.abs(posAt(a, a.tHit).x - posAt(b, b.tHit).x) < 1e-6, Math.round(x / .51) === aim]);
+    } return out;
+  });
+  assert.deepEqual(r, [[true, true], [true, true], [true, true], [true, true]]);
+});
+
+test('a challenge guide does not stay on the pause card of the next match', async () => {
+  const r = await g.run(() => { $('starNote').hidden = false; __begin({ mode: 'cpu', lv: 1 }); showCard('pause', 'x', ''); const o = [$('starNote').hidden, !!document.querySelector('[data-pq-tog]')]; closePause(); return o; });
+  assert.deepEqual(r, [true, false]);
+});
+
+test('the opponent on the VS screen has a drawn picture in every match against the computer', async () => {
+  const r = await g.run(() => { const bad = []; for (let i = 0; i < 40; i++) { __begin({ mode: 'cpu', lv: i % 4 }); if (!artSrc(vsOpp().id)) bad.push(i); } __begin({ mode: '2p', lv: 1 }); return [bad, !!artSrc(vsOpp().id)]; });
+  assert.deepEqual(r, [[], true]);
 });
