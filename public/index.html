@@ -14933,6 +14933,8 @@ const COUNTRIES=[['KOR','대한민국'],['JPN','일본'],['CHN','중국'],['TPE'
   ['GBR','영국'],['FRA','프랑스'],['GER','독일'],['ESP','스페인'],['ITA','이탈리아'],['POR','포르투갈'],['NED','네덜란드'],['BEL','벨기에'],['SUI','스위스'],['AUT','오스트리아'],['SWE','스웨덴'],['DEN','덴마크'],
   ['NOR','노르웨이'],['FIN','핀란드'],['POL','폴란드'],['CZE','체코'],['SLO','슬로베니아'],['CRO','크로아티아'],['HUN','헝가리'],['ROU','루마니아'],['UKR','우크라이나'],['EGY','이집트'],['NGR','나이지리아'],['RSA','남아프리카공화국']];
 function myName(){ let g=''; try{ const md=(ACC.user&&ACC.user.user_metadata)||{}; g=md.full_name||md.name||''; }catch(e){} return String(PROF.name||g||ME.name||'').slice(0,20); }
+// no picture chosen: a small player bust (blank face, like the players)
+const DEF_AV='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="192" height="192"><rect width="96" height="96" fill="#242a3c"/><path d="M12 96C13 74 28 66 48 66S83 74 84 96Z" fill="#d3242f"/><path d="M38 60H58V70Q48 78 38 70Z" fill="#c98f62"/><ellipse cx="48" cy="42" rx="19" ry="23" fill="#dca576"/><path d="M27 42C24 18 36 11 49 11C64 11 72 20 69 42C66 33 62 30 48 30S30 33 27 42Z" fill="#3a281c"/><path d="M28 30H68V37Q48 32 28 37Z" fill="#e8323c"/></svg>');
 function myAvatar(){ let g=''; try{ const md=(ACC.user&&ACC.user.user_metadata)||{}; g=md.avatar_url||md.picture||''; }catch(e){} return PROF.avatar||g||ME.avatar||''; }
 // a name as printed on a tour shirt: given-name initial and family name ("J. SMITH"); family-first names keep that order
 // ("WANG C."); a name in Hangul or a single word stays as it is
@@ -18694,11 +18696,11 @@ async function meInit(){
 }
 function renderMe(){
   $('pcName').textContent=myName()||'나';
-  if(myAvatar()) $('pcAvatar').src=myAvatar();
+  $('pcAvatar').src=myAvatar()||DEF_AV;
   $('pcTier').innerHTML=!ME.uid?(ACC.on&&RK.ok?'구글로 로그인하면 랭크전을 할 수 있어요':'로그인 정보가 없어서 랭크전을 쓸 수 없어요'):
     `${tierBadge(ME.rating)}${Math.round(ME.rating)}점 · ${ME.wins}승 ${ME.losses}패`;
   $('mmBtn').disabled=!rankReady(); $('rkNote').hidden=!RK.ok; rankUnlock(); try{ aiRankUI(); }catch(e){} try{ rsSync(); }catch(e){}
-  $('homeName').textContent=myName()||'나'; try{ const tt=myTitle(); if(tt){ const c=document.createElement('span'); c.className='titlechip'; ttFill(c,trS(tt)); $('homeName').appendChild(c); } }catch(e){} try{ applyFrame(); }catch(e){} if(myAvatar()) $('homeAvatar').src=myAvatar();
+  $('homeName').textContent=myName()||'나'; try{ const tt=myTitle(); if(tt){ const c=document.createElement('span'); c.className='titlechip'; ttFill(c,trS(tt)); $('homeName').appendChild(c); } }catch(e){} try{ applyFrame(); }catch(e){} $('homeAvatar').src=myAvatar()||DEF_AV;
   $('homeTier').innerHTML=!ME.uid?(ACC.on&&ACC.google!==false?trS('이 기기에 저장 중 · 로그인하면 어디서든 이어서'):'게스트 · 컴퓨터 대전과 한 기기 대전을 할 수 있어요'):`${tierBadge(ME.rating)}${Math.round(ME.rating)}점 · ${ME.wins}승 ${ME.losses}패`;
   if(typeof accRender==='function') accRender();
 }
@@ -18727,7 +18729,7 @@ function accRender(){
   b.hidden=false; const u=ACC.user;
   if(u){ const md=u.user_metadata||{}; b.className='accbtn out'; b.textContent='로그아웃'; b.disabled=false;
     $('homeName').textContent=myName()||(u.email||'').split('@')[0]||'나'; { const tt=myTitle(); if(tt){ const c=document.createElement('span'); c.className='titlechip'; ttFill(c,trS(tt)); $('homeName').appendChild(c); } }
-    try{ applyFrame(); }catch(e){} if(myAvatar()) $('homeAvatar').src=myAvatar();
+    try{ applyFrame(); }catch(e){} $('homeAvatar').src=myAvatar()||DEF_AV;
     if(!ACC.err&&RK.uid&&ME.games>0) $('homeTier').innerHTML=`${tierBadge(ME.rating)}${Math.round(ME.rating)}점 · ${ME.wins}승 ${ME.losses}패`; else $('homeTier').textContent=ACC.err||'구글 계정 · 기록이 계정에 저장돼요'; }
   else { b.className='accbtn'; b.innerHTML=ICON_G+'<span></span>'; b.querySelector('span').textContent=ACC.google===false?'구글 로그인 준비 중':'구글로 로그인'; b.disabled=ACC.google===false;
     if(ACC.google!==false){ $('homeTier').textContent=trS('이 기기에 저장 중 · 로그인하면 어디서든 이어서'); b.classList.add('guest');   /* (patch_weak5) */
@@ -21406,7 +21408,8 @@ function rkDate(ts){ const L=typeof LANG==='string'?LANG:'ko'; try{ return new D
 // the question asked before a rubber goes on: which sheet, what happens to the one coming off, and how to glue it
 const rkDlg=document.createElement('div'); rkDlg.id='rkDlg'; rkDlg.hidden=true; rkDlg.setAttribute('role','dialog'); rkDlg.setAttribute('aria-modal','true'); document.body.appendChild(rkDlg);
 { const st=document.createElement('style'); st.textContent=`#rkDlg{position:fixed;inset:0;z-index:300;background:rgba(6,8,12,.62);display:flex;align-items:center;justify-content:center}
-#rkDlg[hidden]{display:none} #rkDlg .rkbox{width:min(460px,92vw);background:#121722;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:22px 24px;color:#fff;box-shadow:0 24px 70px rgba(0,0,0,.55);animation:gwIn2 .3s ease-out}
+#rkDlg[hidden]{display:none} #rkDlg .rkbox{width:min(460px,92vw);background:#121722;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:22px 24px;color:#fff;box-shadow:0 24px 70px rgba(0,0,0,.55);animation:dlgUp .22s ease-out}
+@keyframes dlgUp{from{opacity:0;transform:translateY(10px)}}
 #rkDlg h4{margin:0 0 14px;font-size:18px} #rkDlg .rkrow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px}
 #rkDlg .rkrow span{color:rgba(255,255,255,.6);flex:none} #rkDlg .rkrow b{text-align:right;font-weight:600}
 #rkDlg p{margin:10px 0 0;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.78)} #rkDlg p.warn{color:#ffc46b}
@@ -22584,7 +22587,7 @@ window.addEventListener('keydown',e=>{ if(!rkDet.hidden&&e.key==='Escape'){ e.st
 { const st=document.createElement('style'); st.textContent=`
 #rkDet{position:fixed;inset:0;z-index:250;background:rgba(6,8,12,.55);display:flex;align-items:center;justify-content:center}
 #rkDet[hidden]{display:none}
-#rkDet .rdbox{position:relative;display:grid;grid-template-columns:250px 1fr;width:min(680px,94vw);max-height:90vh;overflow:auto;background:#121722;border:1px solid rgba(255,255,255,.12);border-radius:18px;color:#fff;box-shadow:0 24px 70px rgba(0,0,0,.55);animation:gwIn2 .25s ease-out}
+#rkDet .rdbox{position:relative;display:grid;grid-template-columns:250px 1fr;width:min(680px,94vw);max-height:90vh;overflow:auto;background:#121722;border:1px solid rgba(255,255,255,.12);border-radius:18px;color:#fff;box-shadow:0 24px 70px rgba(0,0,0,.55);animation:dlgUp .22s ease-out}
 #rkDet .rdimg{display:grid;place-items:center;background:radial-gradient(circle at 50% 44%,#3a4675 0%,#1e2850 62%,#161e3c 100%);border-radius:18px 0 0 18px;padding:18px}
 #rkDet .rdimg img{width:100%;height:auto;filter:drop-shadow(0 10px 16px rgba(0,0,0,.45))}
 #rkDet .rdbody{padding:22px 24px 20px;display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -27141,7 +27144,7 @@ function profOpen(){ PFE.avatar=PROF.avatar||''; $('pfName').value=PROF.name||my
   // titles earned from achievements (the same choice as in 도전 과제 · 기록)
   PFE.title=REC.title&&REC.ach[REC.title]?REC.title:''; pfTitleDraw();
   PFE.frame=PROF.frame||''; pfFrameDraw(); profAvDraw(); pcDraw(); $('profEd').hidden=false; setTimeout(()=>$('pfName').focus({preventScroll:true}),30); }
-function profAvDraw(){ const u=PFE.avatar||(!PROF.avatar?myAvatar():''); $('pfImg').hidden=!u; $('pfPh').hidden=!!u; if(u) $('pfImg').src=u; try{ pcDraw(); }catch(e){} }
+function profAvDraw(){ const u=PFE.avatar||(!PROF.avatar?myAvatar():'')||DEF_AV; $('pfImg').hidden=false; $('pfPh').hidden=true; $('pfImg').src=u; try{ pcDraw(); }catch(e){} }
 
 // ---- player card (profile) ----
 const FR_NAME={cm:'기본 테두리',rk:'연두빛',bz:'구리빛',sv:'은빛',gd:'황금빛',pf:'청록빛',pf2:'보라빛',df:'강철빛',sp:'불꽃빛',tm:'국기빛',ch:'무지개빛',fn:'분홍빛',wk:'파스텔'};
@@ -27171,14 +27174,14 @@ $('pfTitle').addEventListener('click',e=>{ const c=e.target.closest('[data-title
 $('profOpen').addEventListener('click',profOpen); $('pfCancel').addEventListener('click',profClose);
 $('profEd').addEventListener('click',e=>{ if(e.target.id==='profEd') profClose(); });
 $('pfPick').addEventListener('click',()=>$('pfFile').click());
-$('pfClear').addEventListener('click',()=>{ PFE.avatar=''; PFE.cleared=true; $('pfImg').hidden=true; $('pfPh').hidden=false; pcDraw(); });
+$('pfClear').addEventListener('click',()=>{ PFE.avatar=''; PFE.cleared=true; $('pfImg').src=DEF_AV; $('pfImg').hidden=false; $('pfPh').hidden=true; pcDraw(); });
 $('pfFile').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const r=new FileReader();
   r.onload=()=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'), s0=Math.min(im.width,im.height);
       x.drawImage(im,(im.width-s0)/2,(im.height-s0)/2,s0,s0,0,0,128,128); PFE.avatar=c.toDataURL('image/jpeg',.85); PFE.cleared=false; profAvDraw(); }; im.src=r.result; };
   r.readAsDataURL(f); e.target.value=''; });
 $('pfSave').addEventListener('click',()=>{ PROF.name=$('pfName').value.replace(/\s+/g,' ').trim().slice(0,16); PROF.country=$('pfCountry').value; PROF.avatar=PFE.avatar||''; PROF.frame=PFE.frame||'';
   if(PFE.title!==undefined&&(PFE.title===''||REC.ach[PFE.title])){ REC.title=PFE.title; recSave(); try{ recHome(); }catch(e){} }
-  profSave(); profClose(); try{ applyFrame(); }catch(e){} try{ renderMe(); applyKits(); renderGearSummary(); }catch(e){} if(!myAvatar()) $('homeAvatar').removeAttribute('src'); });
+  profSave(); profClose(); try{ applyFrame(); }catch(e){} try{ renderMe(); applyKits(); renderGearSummary(); }catch(e){} if(!myAvatar()) $('homeAvatar').src=DEF_AV; });
 window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('profEd').hidden){ e.stopImmediatePropagation(); profClose(); } },true);
 function recNoteShow(r){ const el=$('recNote'); if(!el) return; el.innerHTML='';
   if(!r||(!r.goals.length&&!r.ach.length)){ el.hidden=true; return; }
@@ -34941,6 +34944,24 @@ body.mg-urgent .stage::before{content:'';position:absolute;inset:0;pointer-event
 @media (max-width:520px){
 :is(#_#_#_#_#_#_#_#_#_,html) .rechead h3{font-size:18px!important}
 :is(#_#_#_#_#_#_#_#_#_,html) .rctabs button{font-size:12.5px!important;padding:0 9px!important}
+}
+:is(#_#_#_#_#_#_#_#_#_,html) .lgbox{box-sizing:border-box!important}
+@media (max-width:640px){
+:is(#_#_#_#_#_#_#_#_#_,html) #rkDet .rdbox{grid-template-columns:minmax(0,1fr)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #rkDet .rdimg{min-height:0!important;height:230px!important;border-right:0!important;border-bottom:1px solid var(--kl)!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #rkDet .rdbody{padding:16px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) #recs .recstats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+:is(#_#_#_#_#_#_#_#_#_,html) .rectitles{grid-auto-rows:max-content!important;align-content:start!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .rectitles .chip[data-tt]{line-height:0!important;aspect-ratio:4/1!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .pfcard{grid-auto-rows:max-content!important;max-height:calc(100vh - 28px)!important;max-height:calc(100dvh - 28px)!important;overflow:auto!important;box-sizing:border-box!important;border-radius:10px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .pv .pvhint{top:10px!important;bottom:auto!important;left:12px!important;right:auto!important;width:auto!important;text-align:left!important;transform:none!important}
+@media (max-width:900px),(max-height:480px){
+:is(#_#_#_#_#_#_#_#_#_,html) .pv .pvhint{display:none!important}
+}
+:is(#_#_#_#_#_#_#_#_#_,html) .pfcard .pfbtns{position:sticky!important;bottom:-20px!important;margin:0 -20px -20px!important;padding:12px 20px!important;background:var(--k1)!important;border-top:1px solid var(--kl)!important;z-index:2!important}
+@media (max-height:900px){
+:is(#_#_#_#_#_#_#_#_#_,html) .pv .pvhint{display:none!important}
 }
 </style>
 <style id="tierFx">

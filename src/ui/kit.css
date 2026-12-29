@@ -444,3 +444,9 @@ body:has(#bsRoot:not([hidden])) .langpick,body:has(#glueWS:not([hidden])) .langp
 .axwear b{color:var(--ki)} .axwear small{color:var(--ks)}
 @media (max-height:480px){#tut.prac :is(#tutText,#tutKeys){display:none}}
 @media (max-width:520px){.rechead h3{font-size:18px} .rctabs button{font-size:12.5px; padding:0 9px}}
+.lgbox{box-sizing:border-box}
+@media (max-width:640px){#rkDet .rdbox{grid-template-columns:minmax(0,1fr)} #rkDet .rdimg{min-height:0; height:230px; border-right:0; border-bottom:1px solid var(--kl)} #rkDet .rdbody{padding:16px} #recs .recstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rectitles{grid-auto-rows:max-content; align-content:start} .rectitles .chip[data-tt]{line-height:0; aspect-ratio:4/1}
+.pfcard{grid-auto-rows:max-content; max-height:calc(100vh - 28px); max-height:calc(100dvh - 28px); overflow:auto; box-sizing:border-box; border-radius:10px}
+.pv .pvhint{top:10px; bottom:auto; left:12px; right:auto; width:auto; text-align:left; transform:none} @media (max-width:900px),(max-height:480px){.pv .pvhint{display:none}}
+.pfcard .pfbtns{position:sticky; bottom:-20px; margin:0 -20px -20px; padding:12px 20px; background:var(--k1); border-top:1px solid var(--kl); z-index:2} @media (max-height:900px){.pv .pvhint{display:none}}
