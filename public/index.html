@@ -13145,6 +13145,12 @@ const fmtP=n=>'◆ '+Math.round(n).toLocaleString('en-US');
 function pingUI(){ walInit(); document.querySelectorAll('.pingbal').forEach(e=>e.textContent=fmtP(W.bal)); }
 function pingBuy(id){ walInit(); const x=BY_ID[id], pr=priceOf(id); const rb=RUBBERS.includes(x); if(!x||(!rb&&W.own.includes(x.id))||W.bal<pr) return false;
   W.bal-=pr; if(!W.own.includes(x.id)) W.own.push(x.id); if(rb) rubAdd(x.id,'n',1,x.ox?'2.0':rkBuyT()); walSave(); wsOp('buy',{p_item:x.id,p_n:1,p_price:pr}); try{ recEvent('gearBuy'); }catch(e){} try{ buyFx(fullName(x.id)); }catch(e){} try{ sChime(); }catch(e){} pingUI(); return true; }
+// ---- what a day of play may pay (2026-12-29). The same limits are on the server (supabase/economy.sql) ----
+// match: wins and losses, tactics bonus and tour rounds together; mode: the arcade drills together. Goals, first win, first clears, champion bonus come on top
+const ECON={match:600,mode:200,tower:200,tact:30,short:.5};
+const DAYP=(()=>{ try{ const v=JSON.parse(localStorage.getItem('tt3d-daypay')||'null'); if(v&&typeof v==='object') return {day:v.day||'',match:+v.match||0,mode:+v.mode||0}; }catch(e){} return {day:'',match:0,mode:0}; })();
+function dayLeft(k){ const d=dayKey(); if(DAYP.day!==d){ DAYP.day=d; DAYP.match=DAYP.mode=0; } return Math.max(0,ECON[k]-DAYP[k]); }
+function dayTake(k,v){ const n=Math.max(0,Math.min(Math.floor(v),dayLeft(k))); DAYP[k]+=n; try{ localStorage.setItem('tt3d-daypay',JSON.stringify(DAYP)); }catch(e){} return n; }
 // what a finished match pays. Read before the story state moves on to the next stage
 
 // ---- stars (1.4.120). Three per stage: 1 = win, 2 = the stage goal, 3 = a dominant win. The goal numbers are first guesses ----
@@ -13159,8 +13165,8 @@ function starEval(st){ const g=starGoal(st), S=G.stat||{}, ok=g[0]==='perf'?(S.p
 function starGain(){ // called once per finished story match; returns {id,now,add,hard}
   if(!G.story||G.mode!=='cpu'||G.winner!==0) return null; const st=STORY[G.story.i]; if(!st) return null; if(st.lineup&&G.story.sub<st.lineup.length-1) return null;
   const i=G.story.i;
-  if(G.hard){ if(SP.hardDone[st.id]) return {id:st.id,hard:true,add:0}; SP.hardDone[st.id]=1; saveStory(); return {id:st.id,hard:true,add:80+15*i}; }
-  const was=SP.stars[st.id]||0, now=was|starEval(st), nw=starN(now&~was&6), add=nw?(now&~was&2?40+4*i:0)+(now&~was&4?60+6*i:0):0;
+  if(G.hard){ if(SP.hardDone[st.id]) return {id:st.id,hard:true,add:0}; SP.hardDone[st.id]=1; saveStory(); return {id:st.id,hard:true,add:40+8*i}; }
+  const was=SP.stars[st.id]||0, now=was|starEval(st), nw=starN(now&~was&6), add=nw?(now&~was&2?20+2*i:0)+(now&~was&4?30+3*i:0):0;
   if(now!==was){ SP.stars[st.id]=now; saveStory(); } return {id:st.id,now,was,add,hard:false}; }
 function starNoteShow(r){ const el=$('starNote'); if(!el) return; el.classList.remove('eg-fail'); if(!r){ el.hidden=true; return; }
   if(r.hard){ el.innerHTML=r.add?`<b>◆ ${trS('강화 클리어')}</b> <span>+${r.add} ${trS('핑')}</span>`:`<b>◆ ${trS('강화 클리어')}</b>`; el.hidden=false; return; }
@@ -13168,24 +13174,29 @@ function starNoteShow(r){ const el=$('starNote'); if(!el) return; el.classList.r
   el.innerHTML=`<b>${starStr(r.now)}</b>${r.add?` <span>+${r.add} ${trS('핑')}</span>`:''}<ul>${row(1,trS('이기기'))}${row(2,starText(g))}${row(4,trS('상대 득점을 내 점수의 40% 이하로'))}</ul>`; el.hidden=false; }
 function pingAward(){
   walInit(); if(G.mode==='demo'||G.tut||G.mode==='2p'||G.scen||G.tower) return null;
-  const won=G.winner===0, parts=[]; let a=0; const today=new Date().toISOString().slice(0,10);
+  const won=G.winner===0, parts=[], once=[]; const today=dayKey();   // parts share the day's limit; once: paid one time only, [name, Ping, reason, ref]
   if(W.day!==today){ W.day=today; W.dayWin=false; W.fr=0; }
-  if(G.story){ const i=G.story.i, st=STORY[i]; a+=won?40+8*i:10+2*i; parts.push([won?'스토리 승리':'스토리 도전',won?40+8*i:10+2*i]);
-    const last=!st.lineup||G.story.sub>=st.lineup.length-1; if(won&&last&&i>SP.cleared){ parts.push(['첫 격파',100+20*i]); a+=100+20*i; }
-    try{ const sg=starGain(); G.starRes=sg; if(sg&&sg.add){ a+=sg.add; parts.push([sg.hard?'강화 첫 클리어':'별 보너스',sg.add]); } }catch(e){ console.warn(e); } }
-  else if(G.mode==='cpu'){ const v=won?[30,50,80,120][G.lv]||50:[8,12,16,20][G.lv]||10; a+=v; parts.push([won?'컴퓨터 대전 승리':'컴퓨터 대전',v]); }
-  else if(G.mode==='online'){ if(NET.ranked&&!NET.rated){ const v=won?100:30; a+=v; parts.push([won?'랭크전 승리':'랭크전',v]); }
-    else { const v=Math.max(0,Math.min(won?40:20,400-W.fr)); W.fr+=v; a+=v; parts.push([v?(won?'친선전 승리':'친선전'):'오늘 친선전 보상 끝',v]); } }
-  if(won&&!W.dayWin&&a>0){ W.dayWin=true; a+=100; parts.push(['오늘 첫 승리',100]); }
-  if(won&&!SET.spin&&(G.mode==='cpu'||G.story)&&a>0){ const bonus=Math.max(10,Math.round(a*.2)); a+=bonus; parts.push(['리얼 아이 보너스',bonus]); }
-  if((G.mode==='cpu'||G.story)&&G.mt){
-    const sb=Math.min(80,(G.mt.courseHits||0)*6+(G.mt.breaks||0)*12+(G.mt.odWins||0)*10);
-    if(sb>0){ a+=sb; parts.push(['전술 플레이 보너스',sb]); }
-  }
-  W.bal+=a; walSave(); if(a>0) wsOp('earn',{p_reason:'match',p_amt:a,p_ref:G.mode}); return {a,parts};
+  if(G.story){ const i=G.story.i, st=STORY[i]; parts.push([won?'스토리 승리':'스토리 도전',won?40+8*i:10+2*i]);
+    const last=!st.lineup||G.story.sub>=st.lineup.length-1; if(won&&last&&i>SP.cleared) once.push(['첫 격파',50+10*i,'first',st.id+':c']);
+    try{ const sg=starGain(); G.starRes=sg; if(sg&&sg.add) once.push([sg.hard?'강화 첫 클리어':'별 보너스',sg.add,'first',st.id+(sg.hard?':h':':s'+(sg.now&~sg.was&6))]); }catch(e){ console.warn(e); } }
+  else if(G.mode==='cpu'){ const v=won?[30,50,80,120][G.lv]||50:[8,12,16,20][G.lv]||10; parts.push([won?'컴퓨터 대전 승리':'컴퓨터 대전',(G.target||11)<7?Math.round(v*ECON.short):v]); }
+  else if(G.mode==='online'){ if(NET.ranked&&!NET.rated) parts.push([won?'랭크전 승리':'랭크전',won?100:30]);
+    else { const v=Math.max(0,Math.min(won?40:20,400-W.fr)); W.fr+=v; parts.push([v?(won?'친선전 승리':'친선전'):'오늘 친선전 보상 끝',v]); } }
+  const base=parts.reduce((n,x)=>n+x[1],0);
+  if(won&&!SET.spin&&(G.mode==='cpu'||G.story)&&base>0) parts.push(['리얼 아이 보너스',Math.max(5,Math.round(base*.2))]);
+  if(won&&(G.mode==='cpu'||G.story)&&G.mt){   // only for a win: a lost match used to pay this in full
+    const sb=Math.min(ECON.tact,(G.mt.courseHits||0)*2+(G.mt.breaks||0)*4+(G.mt.odWins||0)*4);
+    if(sb>0) parts.push(['전술 플레이 보너스',sb]); }
+  let a=0, cut=false; const paid=[];
+  for(const [k,v] of parts){ const n=dayTake('match',v); if(n<v) cut=true; if(n||!v) paid.push([k,n]); a+=n; }
+  if(a>0) wsOp('earn',{p_reason:'match',p_amt:a,p_ref:G.mode});
+  if(won&&!W.dayWin&&base>0){ W.dayWin=true; once.push(['오늘 첫 승리',100,'win1',null]); }
+  for(const [k,v,why,ref] of once){ a+=v; paid.push([k,v]); wsOp('earn',{p_reason:why,p_amt:v,p_ref:ref}); }
+  if(cut) paid.push(['오늘 경기 보상은 다 받았어요',0]);
+  W.bal+=a; walSave(); return {a,parts:paid};
 }
-function pingShow(r){ const el=document.getElementById('pingGain'); if(!el) return; if(!r||!r.a){ el.hidden=true; return; }
-  el.innerHTML=`<b>+${r.a.toLocaleString('en-US')} ${trS('핑')}</b> <span>${r.parts.filter(x=>x[1]).map(x=>trS(x[0])+' +'+x[1]).join(' · ')}</span> <i class="pingbal"></i>`; el.hidden=false; pingUI(); }
+function pingShow(r){ const el=document.getElementById('pingGain'); if(!el) return; if(!r||(!r.a&&!r.parts.length)){ el.hidden=true; return; }
+  el.innerHTML=`<b>+${r.a.toLocaleString('en-US')} ${trS('핑')}</b> <span>${r.parts.map(x=>trS(x[0])+(x[1]?' +'+x[1]:'')).join(' · ')}</span> <i class="pingbal"></i>`; el.hidden=false; pingUI(); }
 // combined feel of blade + the rubber used for this stroke
 function combo(g,stroke){
   const b=SX(BY_ID[g.blade]), r=rkThX(SX(BY_ID[stroke==='bh'&&b.grip!=='jp'?g.bh:g.fh]),stroke==='bh'&&b.grip!=='jp'?g.bhT:g.fhT);   // Japanese penhold: one rubber for both sides
@@ -20534,6 +20545,11 @@ Object.keys(BANNERS).filter(id=>BANNERS[id].price>0).forEach(id=>ACC_LIST.push({
 try{ if(!CELE_ON&&!localStorage.getItem('tt3d-mig110c')){ walInit(); let back=0; W.own=W.own.filter(id=>{ const m=/^acc:cele:(.+)$/.exec(id); if(!m) return true; if(CELE[m[1]]) back+=CELE[m[1]].price; return false; }); W.bal+=back; GEAR.forEach(g=>{ delete g.cele; }); walSave(); saveGear(); localStorage.setItem('tt3d-mig110c','1'); } }catch(e){}
 // 1.4.279: national and epic uniforms got cheaper. A guest's wallet gets the difference back once (signed-in wallets: supabase/refund_1_4_279.sql)
 try{ if(!localStorage.getItem('tt3d-mig279')){ walInit(); let back=0; for(const k of KITS) if(k.price&&!SS_IS(k.id)&&W.own.includes('acc:kit:'+k.id)) back+=k.rar==='nat'?2300:k.rar==='epic'&&/^k3-/.test(k.id)?100:0; if(back){ W.bal+=back; walSave(); } localStorage.setItem('tt3d-mig279','1'); } }catch(e){}
+// ---- every price of the shop's looks, in one place (2026-12-29). By slot, then by rarity (or by the old price where a slot has none).
+// Worked out from the daily income in ECON: about 960 Ping for five matches and all goals. After a change run tools/wallet_prices.cjs
+const LOOK_PRICE={kit:{nat:3000,epic:4500,legend:9000,myth:18000},trail:{epic:3500,legend:6500},hfx:{epic:3500,legend:6500},fin:{epic:5500,legend:8000,myth:12000},ent:{legend:9000},
+  band:{2000:1600,1800:1400,1600:1200},shorts:{1500:700},shoes:{1800:600,1600:500,1400:400},socks:{800:200}};   // small on the player: cheap
+for(const a of ACC_LIST){ const t=LOOK_PRICE[a.key]; if(!t||!a.price||(!t[a.rar||(a.kit&&a.kit.rar)]&&!a.set)) continue; const v=t[a.rar||(a.kit&&a.kit.rar)]||t[a.price]; if(!v) continue; a.price=v; if(a.kit) a.kit.price=v; if(a.key==='trail') TRAIL_BY[a.id].price=v; if(a.key==='hfx') HFX[a.id].price=v; if(a.key==='fin') FIN_SHOP[a.id].price=v; if(a.key==='ent') ENT_SHOP[a.id].price=v; }
 // off sale (1.4.279): the recoloured shoes, headbands, shorts and socks from before the sets. Owned ones can still be worn, and the server keeps their prices for older clients
 function accOff(a){ return /^(shoes|band|shorts|socks)$/.test(a.key)&&!a.set; }
 function accId(a){ return 'acc:'+a.key+':'+a.id; }
@@ -20592,9 +20608,9 @@ function setBundleInfo(sid){
   const fullSum=items.reduce((s,a)=>s+accPrice(a),0);
   const remSum=unowned.reduce((s,a)=>s+accPrice(a),0);
   const disc=unowned.length>=2?SET_DISC:0;
-  const price=disc?Math.round(remSum*(1-disc)/10)*10:remSum;
-  const fullPrice=Math.round(fullSum*(1-SET_DISC)/10)*10;
-  return {id:sid,name:SET_NAME[sid]||sid,items,unowned,ownedCount:items.length-unowned.length,allOwn:unowned.length===0,fullSum,fullPrice,remSum,price,save:Math.max(0,remSum-price),disc};
+  const each=unowned.map(a=>disc?Math.min(accPrice(a),Math.round((a.price||0)*(1-disc)/10)*10):accPrice(a)), price=each.reduce((n,v)=>n+v,0);   // what each part costs in the set: never under the server's 30% floor
+  const fullPrice=items.reduce((n,a)=>n+Math.min(accPrice(a),Math.round((a.price||0)*(1-SET_DISC)/10)*10),0);
+  return {id:sid,name:SET_NAME[sid]||sid,items,unowned,ownedCount:items.length-unowned.length,allOwn:unowned.length===0,fullSum,fullPrice,remSum,price,each,save:Math.max(0,remSum-price),disc};
 }
 function setBuy(sid){
   walInit(); const info=setBundleInfo(sid);
@@ -20602,7 +20618,7 @@ function setBuy(sid){
   W.bal-=info.price;
   for(const a of info.unowned){ const id=accId(a); if(!W.own.includes(id)) W.own.push(id); }
   walSave();
-  try{ wsOp('buy',{p_item:'set:'+sid,p_n:info.unowned.length,p_price:info.price}); }catch(e){}
+  try{ info.unowned.forEach((a,i)=>wsOp('buy',{p_item:accId(a),p_n:1,p_price:info.each[i]})); }catch(e){}   // the server's price list has the parts, not the set
   try{ recEvent('gearBuy'); }catch(e){}
   try{ sChime(); }catch(e){}
   pingUI();
@@ -26188,7 +26204,7 @@ function survRender(fb,good){
 function survOver(){
   SURV.over=true; const sc=PRAC.good, nb=sc>(SURV.best||0); if(nb) SURV.best=sc;
   const today=new Date().toDateString(); if(SURV.day!==today){ SURV.day=today; SURV.got=0; }
-  let pay=0; try{ walInit(); pay=Math.max(0,Math.min(sc*2,100,300-SURV.got)); SURV.got+=pay; W.bal+=pay; walSave(); if(pay>0) wsOp('earn',{p_reason:'surv',p_amt:pay}); pingUI(); }catch(e){}
+  let pay=0; try{ walInit(); pay=dayTake('mode',Math.min(sc*2,100)); SURV.got+=pay; W.bal+=pay; walSave(); if(pay>0) wsOp('earn',{p_reason:'surv',p_amt:pay}); pingUI(); }catch(e){}
   survSave(); survSub(); pauseClock();
   mgOverShow({title:'랠리 버티기 종료',badge:'SURVIVAL ARCADE',score:sc,best:SURV.best,isNew:nb,pay,rank:mgRank(sc,[30,18,8]),
     stats:[['생존 구수',`${sc}구`],['최고 속도',`×${survX().toFixed(2)}`],['퍼펙트',`${PRAC.perf}회`]],onAgain:survStart});
@@ -26276,7 +26292,7 @@ function blitzOver(){
   BLITZ.over=true; document.body.classList.remove('mg-fever','mg-urgent');
   const sc=BLITZ.score, nb=sc>(BLITZ.best||0); if(nb) BLITZ.best=sc;
   const today=new Date().toDateString(); if(BLITZ.day!==today){ BLITZ.day=today; BLITZ.got=0; }
-  let pay=0; try{ walInit(); pay=Math.max(0,Math.min(Math.floor(sc/20),120,300-BLITZ.got)); BLITZ.got+=pay; W.bal+=pay; walSave(); if(pay>0) wsOp('earn',{p_reason:'blitz',p_amt:pay}); pingUI(); }catch(e){}
+  let pay=0; try{ walInit(); pay=dayTake('mode',Math.min(Math.floor(sc/20),120)); BLITZ.got+=pay; W.bal+=pay; walSave(); if(pay>0) wsOp('earn',{p_reason:'blitz',p_amt:pay}); pingUI(); }catch(e){}
   blitzSave(); pauseClock();
   mgOverShow({title:'타임 오버!',badge:'TARGET BLITZ',score:sc,best:BLITZ.best,isNew:nb,pay,rank:mgRank(sc,[2400,1500,700]),
     stats:[['명중 (정중앙)',`${BLITZ.hits} (${BLITZ.bulls})`],['최대 콤보',`${BLITZ.maxCombo}연속`],['시간 보너스',`+${BLITZ.bonus}초`]],onAgain:blitzStart});
@@ -26372,7 +26388,7 @@ function sniperOver(){
   SNIPER.over=true; document.body.classList.remove('mg-fever');
   const sc=SNIPER.score, nb=sc>(SNIPER.best||0); if(nb) SNIPER.best=sc;
   const today=new Date().toDateString(); if(SNIPER.day!==today){ SNIPER.day=today; SNIPER.got=0; }
-  let pay=0; try{ walInit(); pay=Math.max(0,Math.min(Math.floor(sc/15),120,300-SNIPER.got)); SNIPER.got+=pay; W.bal+=pay; walSave(); if(pay>0) wsOp('earn',{p_reason:'sniper',p_amt:pay}); pingUI(); }catch(e){}
+  let pay=0; try{ walInit(); pay=dayTake('mode',Math.min(Math.floor(sc/15),120)); SNIPER.got+=pay; W.bal+=pay; walSave(); if(pay>0) wsOp('earn',{p_reason:'sniper',p_amt:pay}); pingUI(); }catch(e){}
   sniperSave(); pauseClock();
   mgOverShow({title:'10구 사격 완료!',badge:'SERVE SNIPER',score:sc,best:SNIPER.best,isNew:nb,pay,rank:mgRank(sc,[1500,950,450]),
     stats:[['명중 (정중앙)',`${SNIPER.hits}/${SNIPER.total} (${SNIPER.bulls})`],['최대 연속',`${SNIPER.maxCombo}구`],['명중률',`${Math.round(SNIPER.hits/SNIPER.total*100)}%`]],onAgain:sniperStart});
@@ -28932,7 +28948,7 @@ function lvRwSwatch(r){ const x=lvRwItem(r); if(!x) return ''; const c=r[1]==='b
 function lvRwNext(lv){ return LV_RW.find(r=>r[0]>lv)||null; }
 function progSave(){ try{ localStorage.setItem('tt3d-prog',JSON.stringify(PROG)); }catch(e){} }
 const xpNeed=lv=>120+30*(lv-1);
-const lvReward=lv=>40+10*lv+(lv%5===0?200:0);
+const lvReward=lv=>50+(lv%5===0?150:0);
 function xpAdd(n){ try{ ssAdd(n); }catch(e){ console.warn('[season]',e); } const from={lv:PROG.lv,xp:PROG.xp}, ups=[]; PROG.xp+=Math.max(0,Math.round(n));
   while(PROG.xp>=xpNeed(PROG.lv)){ PROG.xp-=xpNeed(PROG.lv); PROG.lv++; const r=lvReward(PROG.lv); ups.push({lv:PROG.lv,ping:r}); try{ walInit(); W.bal+=r; walSave(); wsOp('earn',{p_reason:'level',p_amt:r,p_ref:'lv'+PROG.lv}); }catch(e){} }
   progSave(); return {from,to:{lv:PROG.lv,xp:PROG.xp},ups,gain:Math.round(n)}; }
@@ -29094,7 +29110,7 @@ function metaAfter(rm,ctx){
   // pings (the game's own match pay) + goals + XP
   const pr=G.pingRes||{a:0,parts:[]}; const gp=goalPayout(); const xp=matchXp()+gp.xp; const ss0=ssTier(); const res=xpAdd(xp);
   RES.ping=pr.a; RES.dbl=false;
-  const why=(pr.parts||[]).map(([k,v])=>`${trS(k)} +${v}`); if(gp.ping) why.push(`${trS('오늘의 목표')} +${gp.ping}`);
+  const why=(pr.parts||[]).map(([k,v])=>trS(k)+(v?` +${v}`:'')); if(gp.ping) why.push(`${trS('오늘의 목표')} +${gp.ping}`);
   $('resPing').textContent='+'+(pr.a+gp.ping); $('resPingWhy').innerHTML=why.join('<br>');
   $('resAd').hidden=!(ADS.can()&&pr.a>0); $('resAd').disabled=false;
   $('resAd').querySelector('span').textContent=`${trS('광고 보고 핑 2배')} (+${pr.a})`;
@@ -29124,10 +29140,10 @@ setTimeout(()=>ADS.init(),0);
 
 // ---- 1.4.158: World Tour ----
 const TOURS=[
-  {id:'city',name:'시티 오픈',sub:'쉬움 · 8강·4강 7점, 결승 11점',lv:0,tg:[7,7,11],bo:[1,1,1],pay:[40,60,90],champ:150,c:'#36d1c4'},
-  {id:'nation',name:'내셔널 컵',sub:'보통 · 8강·4강 7점, 결승 11점',lv:1,tg:[7,7,11],bo:[1,1,1],pay:[60,90,130],champ:300,c:'#4fb3ff'},
-  {id:'asia',name:'아시아 챔피언십',sub:'어려움 · 모두 11점',lv:2,tg:[11,11,11],bo:[1,1,1],pay:[90,130,180],champ:500,c:'#c58bff'},
-  {id:'world',name:'월드 파이널',sub:'프로 · 11점, 결승 3판 2선승',lv:3,tg:[11,11,11],bo:[1,1,3],pay:[130,180,260],champ:800,c:'#ffb43a'}];
+  {id:'city',name:'시티 오픈',sub:'쉬움 · 8강·4강 7점, 결승 11점',lv:0,tg:[7,7,11],bo:[1,1,1],pay:[40,60,90],champ:100,c:'#36d1c4'},
+  {id:'nation',name:'내셔널 컵',sub:'보통 · 8강·4강 7점, 결승 11점',lv:1,tg:[7,7,11],bo:[1,1,1],pay:[60,90,130],champ:150,c:'#4fb3ff'},
+  {id:'asia',name:'아시아 챔피언십',sub:'어려움 · 모두 11점',lv:2,tg:[11,11,11],bo:[1,1,1],pay:[90,130,180],champ:200,c:'#c58bff'},
+  {id:'world',name:'월드 파이널',sub:'프로 · 11점, 결승 3판 2선승',lv:3,tg:[11,11,11],bo:[1,1,3],pay:[130,180,260],champ:300,c:'#ffb43a'}];
 const ROUND_NAME=['8강','4강','결승'];
 const TC_L=(ko,en)=>LANG==='ko'?ko:((LANG!=='en'&&I18N[LANG]&&I18N[LANG].t[ko])||en);   // 1.4.181: ja/zh from the I18N table
 Object.assign(I18N.en.t,{"관중 소리는 Freesound의 CC0 녹음이에요: SpliceSound, eguobyte, Adam_N, phmiller42, jayfrosting, jentlemen, FoolBoyMedia, Sandermotions.":"Crowd sounds are CC0 recordings from Freesound by SpliceSound, eguobyte, Adam_N, phmiller42, jayfrosting, jentlemen, FoolBoyMedia, Sandermotions."});
@@ -29279,10 +29295,10 @@ Object.assign(I18N.en.t,{"{n}단계": "Tier {n}", "{n}일 남음": "{n} days lef
 Object.assign(I18N.ja.t,{"{n}단계": "ティア{n}", "{n}일 남음": "残り{n}日", "{n}판 완료": "{n}試合達成", "{t} 레이팅 {n}점부터": "{t}：レート{n}から", "검은 바탕에 민트빛 물결이 지나가요.": "黒地をミントの波が横切ります。", "검은 바탕을 붉은 불티가 가르며 올라가요. 득점하면 불꽃 날개가 펼쳐져요.": "黒地を赤い火の粉が駆け上がります。得点すると炎の翼が広がります。", "겨울 니트": "冬ニット", "공": "ボール", "구리 공": "銅ボール", "그립 테이프": "グリップテープ", "그을린 나무": "焦がし木", "깊은 얼음": "ディープアイス", "꽃 문장 공": "花の紋章ボール", "꽃바람": "花嵐", "꽃비 공": "花の雨ボール", "꽃잎 줄": "花びらライン", "노을 리본": "夕焼けリボン", "눈꽃 날개": "スノーウィング", "눈보라 공": "吹雪ボール", "다음 단계까지 {n}점": "次のティアまで{n}点", "다이아 선수만 입는 유니폼이에요. 득점하면 금빛 문장이 떠올라요.": "ダイヤの選手だけが着るユニフォーム。得点すると金の紋章が浮かびます。", "달 문장 공": "月の紋章ボール", "랭크 보상": "ランク報酬", "랭크 보상은 준비 중이에요": "ランク報酬は準備中です", "랭크전 {a} / {b}판을 하면 최고 티어까지의 보상이 모두 열려요": "ランク戦{a} / {b}試合。{b}試合で最高ティアまでの報酬がすべて開きます", "랭크전 정상에 오른 증표예요. 월계관과 별의 고리가 함께해요.": "ランク戦の頂点の証。月桂冠と星の輪が付きます。", "랭크전에서 골드에 오른 선수의 유니폼이에요.": "ランク戦でゴールドに到達した選手のユニフォームです。", "로그인하면 랭크 보상을 받을 수 있어요": "ログインするとランク報酬を受け取れます", "마그마": "マグマ", "먹구름": "雨雲", "모두 받기 {n}": "すべて受取 {n}", "모든 단계를 열었어요": "全ティア達成", "미드나잇": "ミッドナイト", "미드나잇 골드": "ミッドナイト ゴールド", "미드나잇 그랜드마스터": "ミッドナイト グランドマスター", "미드나잇 다이아": "ミッドナイト ダイヤ", "미드나잇 마스터": "ミッドナイト マスター", "민트 네온 공": "ミントネオンボール", "민트 물결": "ミントウェーブ", "받음": "獲得済み", "밤하늘": "夜空", "벚나무": "桜の木", "벽난로": "暖炉", "별밤 공": "星夜ボール", "보랏빛 바탕을 분홍 바람이 가로질러요. 득점하면 꽃잎 날개가 활짝 펼쳐져요.": "紫の地を桃色の風が横切ります。得点すると花びらの翼が広がります。", "보상 {n}개": "報酬{n}個", "보상을 받았어요": "報酬を受け取りました", "봄 체크": "春チェック", "불 문장 공": "炎の紋章ボール", "불씨 줄": "残り火ライン", "불티": "火の粉", "블로섬": "ブロッサム", "블로섬 골드": "ブロッサム ゴールド", "블로섬 그랜드마스터": "ブロッサム グランドマスター", "블로섬 다이아": "ブロッサム ダイヤ", "블로섬 마스터": "ブロッサム マスター", "빙하": "氷河", "상점에서 쓰는 핑이에요.": "ショップで使えるピンです。", "새벽 줄": "夜明けライン", "새싹 공": "若葉ボール", "서리 문장 공": "霜の紋章ボール", "서리 줄": "霜ライン", "설원": "雪原", "숯불 공": "炭火ボール", "시즌": "シーズン", "시즌 {n}": "シーズン{n}", "시즌 랭크 보상 보기": "シーズンのランク報酬を見る", "시즌 패스": "シーズンパス", "시즌 패스 {n}단계 도착!": "シーズンパス ティア{n}到達！", "시즌 포인트 {n}점 더 모으면 열려요": "あと{n}シーズンポイントで開きます", "시즌 한정 보상이에요.": "シーズン限定の報酬です。", "심해 공": "深海ボール", "아직 이번 시즌 랭크전 기록이 없어요": "今シーズンのランク戦記録はまだありません", "어둠 속에 청록 초승달이 떠 있어요. 득점하면 등 뒤로 거대한 초승달이 떠올라요.": "闇に青緑の三日月が浮かびます。得点すると背後に巨大な三日月が昇ります。", "얼음 결정 공": "氷晶ボール", "엠버": "エンバー", "엠버 골드": "エンバー ゴールド", "엠버 그랜드마스터": "エンバー グランドマスター", "엠버 다이아": "エンバー ダイヤ", "엠버 마스터": "エンバー マスター", "엣지 테이프": "サイドテープ", "오로라 공": "オーロラボール", "올리브빛 바탕에 노을색 리본이 감겨요.": "オリーブ地に夕焼け色のリボン。", "용암 공": "溶岩ボール", "유니폼": "ユニフォーム", "은빛 날개 무늬 사이로 눈꽃이 흩날려요. 득점하면 얼음 날개가 활짝 펼쳐져요.": "銀の翼模様の間を雪の結晶が舞います。得点すると氷の翼が広がります。", "이번 시즌 최고": "今シーズン最高", "자두 공": "プラムボール", "자두꽃": "プラムの花", "자두색 바탕에 꽃잎 같은 줄무늬가 흘러요.": "プラム色に花びらのような縞が流れます。", "자줏빛": "マゼンタ", "지난 시즌에 받지 않은 보상을 모두 넣어 드렸어요.": "前シーズンの未受取報酬をすべてお渡ししました。", "짙은 물빛 위로 파란 날개가 펼쳐져요.": "深い水色に青い翼が広がります。", "착용 중": "装着中", "착용하기": "着用する", "첫 화면의 시즌에서 보상을 받을 수 있어요.": "最初の画面の「シーズン」で受け取れます。", "청록 빛": "ティールの光", "초승달": "三日月", "컴퓨터와 하는 랭크전도 판수에 들어가요. 시즌이 끝나면 다음 시즌 보상으로 바뀌고, 받은 보상은 계속 남아요.": "コンピューターとのランク戦も試合数に入ります。シーズンが終わると報酬が変わり、受け取った報酬はずっと残ります。", "프로스트": "フロスト", "프로스트 골드": "フロスト ゴールド", "프로스트 그랜드마스터": "フロスト グランドマスター", "프로스트 다이아": "フロスト ダイヤ", "프로스트 마스터": "フロスト マスター"});
 Object.assign(I18N.zh.t,{"{n}단계": "第{n}级", "{n}일 남음": "剩余{n}天", "{n}판 완료": "完成{n}局", "{t} 레이팅 {n}점부터": "{t}：积分{n}起", "검은 바탕에 민트빛 물결이 지나가요.": "薄荷色波浪掠过黑底。", "검은 바탕을 붉은 불티가 가르며 올라가요. 득점하면 불꽃 날개가 펼쳐져요.": "红色火星划过黑底球衣。得分时展开火焰之翼。", "겨울 니트": "冬日针织", "공": "球", "구리 공": "铜球", "그립 테이프": "手胶", "그을린 나무": "焦木", "깊은 얼음": "深冰", "꽃 문장 공": "花纹章球", "꽃바람": "花风", "꽃비 공": "花雨球", "꽃잎 줄": "花瓣线", "노을 리본": "晚霞丝带", "눈꽃 날개": "雪花之翼", "눈보라 공": "暴雪球", "다음 단계까지 {n}점": "距下一级还需{n}分", "다이아 선수만 입는 유니폼이에요. 득점하면 금빛 문장이 떠올라요.": "只有钻石选手才能穿的球衣。得分时浮现金色纹章。", "달 문장 공": "月纹章球", "랭크 보상": "排位奖励", "랭크 보상은 준비 중이에요": "排位奖励正在准备中", "랭크전 {a} / {b}판을 하면 최고 티어까지의 보상이 모두 열려요": "排位赛{a} / {b}局，打满后开放至最高段位的全部奖励", "랭크전 정상에 오른 증표예요. 월계관과 별의 고리가 함께해요.": "登顶排位赛的证明，带有月桂冠和星环。", "랭크전에서 골드에 오른 선수의 유니폼이에요.": "排位赛达到黄金的选手球衣。", "로그인하면 랭크 보상을 받을 수 있어요": "登录后可领取排位奖励", "마그마": "岩浆", "먹구름": "乌云", "모두 받기 {n}": "全部领取 {n}", "모든 단계를 열었어요": "已开启全部等级", "미드나잇": "午夜", "미드나잇 골드": "午夜黄金", "미드나잇 그랜드마스터": "午夜宗师", "미드나잇 다이아": "午夜钻石", "미드나잇 마스터": "午夜大师", "민트 네온 공": "薄荷霓虹球", "민트 물결": "薄荷波浪", "받음": "已获得", "밤하늘": "夜空", "벚나무": "樱木", "벽난로": "壁炉", "별밤 공": "星夜球", "보랏빛 바탕을 분홍 바람이 가로질러요. 득점하면 꽃잎 날개가 활짝 펼쳐져요.": "粉色的风掠过紫色球衣。得分时展开花瓣之翼。", "보상 {n}개": "奖励{n}个", "보상을 받았어요": "已领取奖励", "봄 체크": "春日格纹", "불 문장 공": "火纹章球", "불씨 줄": "火星线", "불티": "火花", "블로섬": "繁花", "블로섬 골드": "花季黄金", "블로섬 그랜드마스터": "花季宗师", "블로섬 다이아": "花季钻石", "블로섬 마스터": "花季大师", "빙하": "冰川", "상점에서 쓰는 핑이에요.": "可在商店使用的Ping。", "새벽 줄": "黎明线", "새싹 공": "新芽球", "서리 문장 공": "霜纹章球", "서리 줄": "霜线", "설원": "雪原", "숯불 공": "炭火球", "시즌": "赛季", "시즌 {n}": "第{n}赛季", "시즌 랭크 보상 보기": "查看赛季排位奖励", "시즌 패스": "赛季通行证", "시즌 패스 {n}단계 도착!": "赛季通行证达到第{n}级！", "시즌 포인트 {n}점 더 모으면 열려요": "再获得{n}赛季积分后开启", "시즌 한정 보상이에요.": "赛季限定奖励。", "심해 공": "深海球", "아직 이번 시즌 랭크전 기록이 없어요": "本赛季还没有排位赛记录", "어둠 속에 청록 초승달이 떠 있어요. 득점하면 등 뒤로 거대한 초승달이 떠올라요.": "青绿色的新月悬于黑暗。得分时身后升起巨大的新月。", "얼음 결정 공": "冰晶球", "엠버": "余烬", "엠버 골드": "余烬黄金", "엠버 그랜드마스터": "余烬宗师", "엠버 다이아": "余烬钻石", "엠버 마스터": "余烬大师", "엣지 테이프": "护边胶带", "오로라 공": "极光球", "올리브빛 바탕에 노을색 리본이 감겨요.": "橄榄底上缠绕晚霞色丝带。", "용암 공": "熔岩球", "유니폼": "球衣", "은빛 날개 무늬 사이로 눈꽃이 흩날려요. 득점하면 얼음 날개가 활짝 펼쳐져요.": "雪花在银翼图案间飘舞。得分时展开冰之翼。", "이번 시즌 최고": "本赛季最高", "자두 공": "李子球", "자두꽃": "李花", "자두색 바탕에 꽃잎 같은 줄무늬가 흘러요.": "李子色底上流动的花瓣条纹。", "자줏빛": "紫红", "지난 시즌에 받지 않은 보상을 모두 넣어 드렸어요.": "已发放上赛季未领取的全部奖励。", "짙은 물빛 위로 파란 날개가 펼쳐져요.": "深邃水色上展开的蓝色羽翼。", "착용 중": "已装备", "착용하기": "穿戴", "첫 화면의 시즌에서 보상을 받을 수 있어요.": "可在首页的赛季中领取奖励。", "청록 빛": "青绿光", "초승달": "新月", "컴퓨터와 하는 랭크전도 판수에 들어가요. 시즌이 끝나면 다음 시즌 보상으로 바뀌고, 받은 보상은 계속 남아요.": "与电脑的排位赛也计入局数。赛季结束后奖励会更换，已领取的奖励永久保留。", "프로스트": "霜寒", "프로스트 골드": "霜寒黄金", "프로스트 그랜드마스터": "霜寒宗师", "프로스트 다이아": "霜寒钻石", "프로스트 마스터": "霜寒大师"});
 Object.assign(I18N.zht.t,{"{n}단계": "第{n}級", "{n}일 남음": "剩餘{n}天", "{n}판 완료": "完成{n}局", "{t} 레이팅 {n}점부터": "{t}：積分{n}起", "검은 바탕에 민트빛 물결이 지나가요.": "薄荷色波浪掠過黑底。", "검은 바탕을 붉은 불티가 가르며 올라가요. 득점하면 불꽃 날개가 펼쳐져요.": "紅色火星劃過黑底球衣。得分時展開火焰之翼。", "겨울 니트": "冬日針織", "공": "球", "구리 공": "銅球", "그립 테이프": "手膠", "그을린 나무": "焦木", "깊은 얼음": "深冰", "꽃 문장 공": "花紋章球", "꽃바람": "花風", "꽃비 공": "花雨球", "꽃잎 줄": "花瓣線", "노을 리본": "晚霞絲帶", "눈꽃 날개": "雪花之翼", "눈보라 공": "暴雪球", "다음 단계까지 {n}점": "距下一級還需{n}分", "다이아 선수만 입는 유니폼이에요. 득점하면 금빛 문장이 떠올라요.": "只有鑽石選手才能穿的球衣。得分時浮現金色紋章。", "달 문장 공": "月紋章球", "랭크 보상": "排位獎勵", "랭크 보상은 준비 중이에요": "排位獎勵正在準備中", "랭크전 {a} / {b}판을 하면 최고 티어까지의 보상이 모두 열려요": "排位賽{a} / {b}局，打滿後開放至最高段位的全部獎勵", "랭크전 정상에 오른 증표예요. 월계관과 별의 고리가 함께해요.": "登頂排位賽的證明，帶有月桂冠和星環。", "랭크전에서 골드에 오른 선수의 유니폼이에요.": "排位賽達到黃金的選手球衣。", "로그인하면 랭크 보상을 받을 수 있어요": "登入後可領取排位獎勵", "마그마": "岩漿", "먹구름": "烏雲", "모두 받기 {n}": "全部領取 {n}", "모든 단계를 열었어요": "已開啟全部等級", "미드나잇": "午夜", "미드나잇 골드": "午夜黃金", "미드나잇 그랜드마스터": "午夜宗師", "미드나잇 다이아": "午夜鑽石", "미드나잇 마스터": "午夜大師", "민트 네온 공": "薄荷霓虹球", "민트 물결": "薄荷波浪", "받음": "已獲得", "밤하늘": "夜空", "벚나무": "櫻木", "벽난로": "壁爐", "별밤 공": "星夜球", "보랏빛 바탕을 분홍 바람이 가로질러요. 득점하면 꽃잎 날개가 활짝 펼쳐져요.": "粉色的風掠過紫色球衣。得分時展開花瓣之翼。", "보상 {n}개": "獎勵{n}個", "보상을 받았어요": "已領取獎勵", "봄 체크": "春日格紋", "불 문장 공": "火紋章球", "불씨 줄": "火星線", "불티": "火花", "블로섬": "繁花", "블로섬 골드": "花季黃金", "블로섬 그랜드마스터": "花季宗師", "블로섬 다이아": "花季鑽石", "블로섬 마스터": "花季大師", "빙하": "冰川", "상점에서 쓰는 핑이에요.": "可在商店使用的Ping。", "새벽 줄": "黎明線", "새싹 공": "新芽球", "서리 문장 공": "霜紋章球", "서리 줄": "霜線", "설원": "雪原", "숯불 공": "炭火球", "시즌": "賽季", "시즌 {n}": "第{n}賽季", "시즌 랭크 보상 보기": "查看賽季排位獎勵", "시즌 패스": "賽季通行證", "시즌 패스 {n}단계 도착!": "賽季通行證達到第{n}級！", "시즌 포인트 {n}점 더 모으면 열려요": "再獲得{n}賽季積分後開啟", "시즌 한정 보상이에요.": "賽季限定獎勵。", "심해 공": "深海球", "아직 이번 시즌 랭크전 기록이 없어요": "本賽季還沒有排位賽記錄", "어둠 속에 청록 초승달이 떠 있어요. 득점하면 등 뒤로 거대한 초승달이 떠올라요.": "青綠色的新月懸於黑暗。得分時身後升起巨大的新月。", "얼음 결정 공": "冰晶球", "엠버": "餘燼", "엠버 골드": "餘燼黃金", "엠버 그랜드마스터": "餘燼宗師", "엠버 다이아": "餘燼鑽石", "엠버 마스터": "餘燼大師", "엣지 테이프": "護邊膠帶", "오로라 공": "極光球", "올리브빛 바탕에 노을색 리본이 감겨요.": "橄欖底上纏繞晚霞色絲帶。", "용암 공": "熔岩球", "유니폼": "球衣", "은빛 날개 무늬 사이로 눈꽃이 흩날려요. 득점하면 얼음 날개가 활짝 펼쳐져요.": "雪花在銀翼圖案間飄舞。得分時展開冰之翼。", "이번 시즌 최고": "本賽季最高", "자두 공": "李子球", "자두꽃": "李花", "자두색 바탕에 꽃잎 같은 줄무늬가 흘러요.": "李子色底上流動的花瓣條紋。", "자줏빛": "紫紅", "지난 시즌에 받지 않은 보상을 모두 넣어 드렸어요.": "已發放上賽季未領取的全部獎勵。", "짙은 물빛 위로 파란 날개가 펼쳐져요.": "深邃水色上展開的藍色羽翼。", "착용 중": "已裝備", "착용하기": "穿戴", "첫 화면의 시즌에서 보상을 받을 수 있어요.": "可在首頁的賽季中領取獎勵。", "청록 빛": "青綠光", "초승달": "新月", "컴퓨터와 하는 랭크전도 판수에 들어가요. 시즌이 끝나면 다음 시즌 보상으로 바뀌고, 받은 보상은 계속 남아요.": "與電腦的排位賽也計入局數。賽季結束後獎勵會更換，已領取的獎勵永久保留。", "프로스트": "霜寒", "프로스트 골드": "霜寒黃金", "프로스트 그랜드마스터": "霜寒宗師", "프로스트 다이아": "霜寒鑽石", "프로스트 마스터": "霜寒大師"});
-Object.assign(I18N.en.t,{"오늘 우승 보너스 받음":"Bonus paid today","오늘 우승 보너스는 이미 받았어요":"Today's champion bonus is already paid"});
-Object.assign(I18N.ja.t,{"오늘 우승 보너스 받음":"本日のボーナス受取済み","오늘 우승 보너스는 이미 받았어요":"本日の優勝ボーナスは受取済みです"});
-Object.assign(I18N.zh.t,{"오늘 우승 보너스 받음":"今日奖金已领取","오늘 우승 보너스는 이미 받았어요":"今天的夺冠奖金已经领取"});
-Object.assign(I18N.zht.t,{"오늘 우승 보너스 받음":"今日獎金已領取","오늘 우승 보너스는 이미 받았어요":"今天的奪冠獎金已經領取"});
+Object.assign(I18N.en.t,{"오늘 경기 보상은 다 받았어요":"That's all the match Ping for today","오늘 우승 보너스 받음":"Bonus paid today","오늘 우승 보너스는 이미 받았어요":"Today's champion bonus is already paid"});
+Object.assign(I18N.ja.t,{"오늘 경기 보상은 다 받았어요":"本日の試合報酬はすべて受け取りました","오늘 우승 보너스 받음":"本日のボーナス受取済み","오늘 우승 보너스는 이미 받았어요":"本日の優勝ボーナスは受取済みです"});
+Object.assign(I18N.zh.t,{"오늘 경기 보상은 다 받았어요":"今天的比赛奖励已全部领取","오늘 우승 보너스 받음":"今日奖金已领取","오늘 우승 보너스는 이미 받았어요":"今天的夺冠奖金已经领取"});
+Object.assign(I18N.zht.t,{"오늘 경기 보상은 다 받았어요":"今天的比賽獎勵已全部領取","오늘 우승 보너스 받음":"今日獎金已領取","오늘 우승 보너스는 이미 받았어요":"今天的奪冠獎金已經領取"});
 Object.assign(I18N.en.t,{"한 줄기 조명": "A Single Lamp", "불 꺼진 연습장에 전등 하나가 크게 흔들려요. 그 아래로 걸어 나와 라켓으로 전등을 멈춰 세우는 순간, 벽에 적힌 내 이름이 환해져요. 온라인에서는 상대 화면에도 나와요.": "A lone lamp swings wide through a dark practice hall. You walk in under it and stop it with your racket, and your name on the wall lights up. Online your opponent sees it too.", "선수 통로": "Players' Tunnel", "어두운 통로를 등 뒤에서 따라가다가 환한 경기장으로 한 번에 나가요. 관중 앞에서 라켓을 높이 들고, 내 이름이 큰 화면에 떠요. 온라인에서는 상대 화면에도 나와요.": "The camera follows you down the dark tunnel and out into the bright hall in one shot. You raise your racket to the crowd and your name comes up on the big screen. Online your opponent sees it too.", "빛으로 그린 탁구대": "Table of Light", "어두운 코트로 걸어 들어와 발을 힘껏 굴러요. 바닥에 퍼진 빛이 탁구대를 그려 내고, 그 탁구대가 내 이름과 함께 일어서요. 온라인에서는 상대 화면에도 나와요.": "You walk onto a dark court and stamp hard. The light that spreads draws a table on the floor, and it rises with your name on it. Online your opponent sees it too."});
 if(I18N.en) Object.assign(I18N.en.t,{"보유 연출 랜덤": "Random Owned", "연출 미리보기 재생 중": "Playing cinematic preview", "실제 매치 미리보기 재생 중": "Playing match preview", "소리 켜기": "Sound On", "소리 끄기": "Sound Off", "다른 연출": "Shuffle"});
 if(I18N.ja) Object.assign(I18N.ja.t,{"보유 연출 랜덤": "所持演出ランダム", "연출 미리보기 재생 중": "演出プレビュー再生中", "실제 매치 미리보기 재생 중": "試合プレビュー再生中", "소리 켜기": "音声オン", "소리 끄기": "音声オフ", "다른 연출": "別の演出"});
@@ -29331,7 +29347,7 @@ function tourRender(){ const el=$('tourBody'); if(!el) return; const C=TOUR.cur;
   el.innerHTML=`<div class="hsh"><h3 style="font-size:22px">${trS(T.name)}</h3><small>${tcLine(C.ti)} · ${trS(T.sub)}</small></div>${tcRoute(C.ti)}<div class="tbr">${cols}</div>`+
     (champ?`<div class="tchamp"><b>🏆 ${trS(T.name)} ${trS('우승!')}</b><small>${C.champ===0?trS('오늘 우승 보너스는 이미 받았어요'):'◆ +'+(C.champ||T.champ)}</small></div><div class="tbtns"><button class="go" id="tourBack">${trS('투어 목록으로')}</button></div>`
     :C.out?`<div class="tnext"><div><b>${trS(ROUND_NAME[C.round])} ${trS('탈락')}</b><small>${op[2]} ${tpName(op)} · ${styleNote(tourStyle(op,C.ti))}</small></div><div class="tbtns"><button class="go" id="tourRetry">${tourRetryLabel()}</button>${ADS.can()&&walBal()>=60?`<button class="go ghost" id="tourRetryAd">🎬 ${trS('광고 보고 무료로 다시 도전')}</button>`:''}<button class="go ghost" id="tourGear">${trS('장비 변경')}</button><button class="go ghost" id="tourQuit">${trS('투어 그만두기')}</button></div></div>`
-    :`<div class="tnext"><div><b>${trS(ROUND_NAME[C.round])} · ${op[2]} ${tpName(op)}</b><small class="crl">${cityRuleNote(C.ti)}</small><small>${styleNote(tourStyle(op,C.ti))} · ${T.bo[C.round]>1?trS('3판 2선승'):T.tg[C.round]+trS('점 내기')} · ${trS('이기면')} ◆ ${T.pay[C.round]}</small></div><div class="tbtns"><button class="go" id="tourGo">${trS('경기 시작')}</button><button class="go ghost" id="tourGear">${trS('장비 변경')}</button><button class="go ghost" id="tourEnd">${trS('투어 그만두기')}</button></div></div>`);
+    :`<div class="tnext"><div><b>${trS(ROUND_NAME[C.round])} · ${op[2]} ${tpName(op)}</b><small class="crl">${cityRuleNote(C.ti)}</small><small>${styleNote(tourStyle(op,C.ti))} · ${T.bo[C.round]>1?trS('3판 2선승'):T.tg[C.round]+trS('점 내기')} · ${trS('이기면')} ◆ ${Math.min(T.pay[C.round],dayLeft('match'))}</small></div><div class="tbtns"><button class="go" id="tourGo">${trS('경기 시작')}</button><button class="go ghost" id="tourGear">${trS('장비 변경')}</button><button class="go ghost" id="tourEnd">${trS('투어 그만두기')}</button></div></div>`);
   const g=$('tourGo'), e=$('tourEnd')||$('tourBack')||$('tourQuit'), r=$('tourRetry'), tg=$('tourGear');
   if(g) g.addEventListener('click',()=>tourSceneRun('pre',tourPlay));
   if(tg) tg.addEventListener('click',()=>openGear(false));
@@ -29350,7 +29366,7 @@ function tourMenuSub(){ const el=$('tourSub'); if(!el) return; const C=TOUR.cur;
 // the match is over: move the bracket on, pay, and set up the buttons
 function tourAfter(){ if(!G.tour) return; const C=TOUR.cur; if(!C) return; const T=TOURS[C.ti], R=C.round, won=G.winner===0;
   const al=tourAlive(R), i=al.indexOf(0); if(!C.res[R]) C.res[R]=[];
-  if(won){ C.res[R][Math.floor(i/2)]=0; const pay=T.pay[R]; walInit(); W.bal+=pay; walSave(); wsOp('earn',{p_reason:'tour',p_amt:pay,p_ref:T.id});
+  if(won){ C.res[R][Math.floor(i/2)]=0; const pay=dayTake('match',T.pay[R]); walInit(); W.bal+=pay; walSave(); if(pay) wsOp('earn',{p_reason:'match',p_amt:pay,p_ref:'tour '+T.id});
     if(R===2){ C.done=true; const champ=C.champ=tourPaid(T)?0:T.champ; if(champ){ TOUR.day[T.id]=dayKey(); W.bal+=champ; walSave(); wsOp('earn',{p_reason:'tour',p_amt:champ,p_ref:T.id+' champ'}); } TOUR.won[T.id]=(TOUR.won[T.id]||0)+1; if(TOUR.won[T.id]===1) try{ ADS.happy(); }catch(e){}
       $('menuText').textContent=`🏆 ${trS(T.name)} ${trS('우승!')} ◆ +${pay+champ}`+(C.ti<3&&TOUR.won[T.id]===1?` · ${trS(TOURS[C.ti+1].name)} ${trS('열림')}`:''); $('again').textContent=trS('투어 목록으로'); }
     else { C.round++; tourSim(); $('menuText').textContent=`${trS(ROUND_NAME[R])} ${trS('승리')} ◆ +${pay} · ${trS('다음')}: ${trS(ROUND_NAME[R+1])}`; $('again').textContent=trS('다음 경기'); } }
@@ -30729,7 +30745,7 @@ function previewUnlockAll(){
 
   const SCEN_KEY = 'tt3d-scen';
   const TOWER_KEY = 'tt3d-tower';
-  const TOWER_DAILY_PING_CAP = 350;
+  const TOWER_DAILY_PING_CAP = ECON.tower;
 
   function todayKey(){
     const d = new Date();
