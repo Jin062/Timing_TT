@@ -30,7 +30,7 @@ test('gamepad: from the home screen into a match, pause and back, without a mous
     for (const d of ['down', 'down', 'right', 'down', 'down', 'left', 'down', 'up', 'up']) { if (await on(want)) return true; await tap(d); } return on(want); };
   assert.ok(await go('#train, [data-go="train"]'), 'the highlight reaches practice'); await tap('a'); await wait(); assert.equal(await g.run(() => HOME.screen), 'train', 'A opens it');
   await tap('b'); await wait(); assert.equal(await g.run(() => HOME.screen), 'main', 'B goes back');
-  assert.ok(await go('#versus, [data-go="versus"]')); await tap('a'); await wait(); assert.ok(await go('[data-go="cpu"]', '컴퓨터와 대전')); await tap('a'); await wait(); assert.equal(await g.run(() => HOME.screen), 'cpu');
+  assert.ok(await go('#train, [data-go="train"]')); await tap('a'); await wait(); assert.ok(await go('[data-go="cpu"]', '컴퓨터와 대전')); await tap('a'); await wait(); assert.equal(await g.run(() => HOME.screen), 'cpu');
   assert.ok(await go('.lvcard'), 'the highlight reaches a difficulty'); await tap('a'); await wait();
   assert.deepEqual(await g.run(() => [$('home').hidden, G.mode]), [true, 'cpu'], 'a match started');
   await g.run(() => { __begin({ mode: 'cpu', lv: 1 }); });
