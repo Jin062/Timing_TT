@@ -11,8 +11,7 @@ insert into public.tt_earn_rule(reason, per_call, per_day, calls_per_day) values
   ('scen',     120,  1500,  30),   -- special challenges: first clears and the daily one
   ('mastery', 1290,  2600,  20),   -- gear mastery: up to 430 for each blade or rubber, once
   ('surv',     100,   200,  30),   -- the drills share 200 a day
-  ('blitz',    120,   200,  30),
-  ('sniper',   120,   200,  30)
+  ('blitz',    120,   200,  30)
 on conflict (reason) do update set per_call = excluded.per_call, per_day = excluded.per_day, calls_per_day = excluded.calls_per_day;
 
 -- as in season.sql, plus: story rewards once per account (ref '<stage>:c', ':h' or ':s<stars>'), and one shared limit for the drills
@@ -50,7 +49,7 @@ begin
   end if;
   select count(*), coalesce(sum(amt), 0) into n_today, sum_today
     from tt_ledger where user_id = w.user_id and at >= d0
-     and kind = any(case when p_reason in ('surv', 'blitz', 'sniper') then array['earn:surv', 'earn:blitz', 'earn:sniper'] else array['earn:' || p_reason] end);
+     and kind = any(case when p_reason in ('surv', 'blitz') then array['earn:surv', 'earn:blitz'] else array['earn:' || p_reason] end);
   if n_today >= r.calls_per_day then return _tt_out(w, false, 'limit', 0); end if;
   got := greatest(0, least(amt_max, r.per_call, r.per_day - sum_today));
   if got <= 0 then return _tt_out(w, false, 'limit', 0); end if;
