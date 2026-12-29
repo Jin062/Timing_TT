@@ -10597,7 +10597,7 @@ class Athlete{
       handTarget=this.shR?this.shR.clone().addScaledVector(this.ry(this.r,this.yaw),.19).addScaledVector(this.ry(this.f,this.yaw),.25).addScaledVector(UP,-.28):this.local(.28,.96,.25);
       dirs=this.pen?[this.dirL(.08,.36,.92),this.dirL(-.32,-.78,.54)]:[this.dirL(.14,.28,.95),this.dirL(-.92,-.04,.38)];
     }
-    if(this.attn&&!this.vpose&&!this.react&&this.shR){ handTarget=this.shR.clone().addScaledVector(this.ry(this.r,this.yaw),.035).addScaledVector(this.ry(this.f,this.yaw),.015).addScaledVector(UP,-.56); dirs=[this.dirL(0,-.98,.2),this.dirL(-1,0,0)]; }
+    if(this.attn&&!this.vpose&&!this.react&&this.shR){ handTarget=this.shR.clone().addScaledVector(this.ry(this.r,this.yaw),.035).addScaledVector(this.ry(this.f,this.yaw),.015).addScaledVector(UP,-.56); dirs=[this.dirL(.06,-.62,.78),this.dirL(-1,0,.08)]; }
     if(this._swE&&this._swE.fh&&!this.prep&&!this.swing&&!this.serve){ const k_=smooth(clamp((t-this._swE.t)/.32,0,1)); if(k_<1) handTarget=handTarget.clone().addScaledVector(this.ry(this.f,this.yaw),.2*(1-k_)).addScaledVector(this.ry(this.r,this.yaw),.07*(1-k_)); }   /* (patch_probody) back down out in front */   // ready: forearm level in front, the hand at elbow height
     this._svStyle=null;
     if(this.serve){
@@ -11618,6 +11618,7 @@ class Athlete{
       }else F.idle=this.hand.clone();
       F.shown.copy(this.hand); }
     { const S=this.swing; if(S&&S.meet) this.hand.add(S.meet); }   // what brings the blade onto its way to the ball and through it (bladeTo)
+    if(this.attn&&!this.vpose&&!this.react){ this.hand.copy(sh[1]).addScaledVector(rT,.075).addScaledVector(UP,-.46).addScaledVector(fT,.20); poleR.copy(sh[1]).addScaledVector(rT,.05).addScaledVector(UP,-.6).addScaledVector(fT,-.6); if(this.bends) delete this.bends.R; }   // fitting room: the racket held low beside the leg
     const elR=this.smoothIK('R',sh[1],this.hand,.29,.28,poleR,dt); this.shR=sh[1].clone();
     // cap elbow speed without ever trapping it on the upper hemisphere above the forearm
     const _hiArm=/^(rpend|pend|chopdown|tomahawk|rtomahawk)$/.test(sty)||chiqArm||(this.swing&&!this.swing.serve&&this.swing.kind==='smash')||(this.prep&&this.prep.high);
@@ -11700,7 +11701,7 @@ class Athlete{
         handL=at(hx,hy,hz); }
       const v=handL.clone().sub(sh[0]), L=v.length(); if(L>reachL) handL.copy(sh[0]).addScaledVector(v,reachL/L); }
     this.palm.copy(palm); this.palmHold=null;
-    const PL=this.vpose, relL=v=>sh[0].clone().addScaledVector(rT,v[0]).addScaledVector(UP,v[1]).addScaledVector(fT,v[2]); if(PL) handL=relL(PL.L); else if(this.attn&&!this.react){ handL=sh[0].clone().addScaledVector(rT,-.035).addScaledVector(UP,-.56).addScaledVector(fT,.015); } else if(this.isPreview&&!this.celeO&&!this.swing&&!this.prep&&!(this.serve&&this.serve.kind)){ handL=sh[0].clone().addScaledVector(rT,-.14).addScaledVector(UP,-.35).addScaledVector(fT,.17); } else if((this._rx||0)>.001&&!this.prep&&!this.swing&&!(this.serve&&this.serve.kind)){ const sw=this._wsw||0, rl=sh[0].clone().addScaledVector(rT,-.11).addScaledVector(UP,-.50).addScaledVector(fT,.04-.09*sw); handL=handL.clone().lerp(rl,this._rx); }
+    const PL=this.vpose, relL=v=>sh[0].clone().addScaledVector(rT,v[0]).addScaledVector(UP,v[1]).addScaledVector(fT,v[2]); if(PL) handL=relL(PL.L); else if(this.attn&&!this.react){ handL=sh[0].clone().addScaledVector(rT,-.075).addScaledVector(UP,-.545).addScaledVector(fT,.05); } else if(this.isPreview&&!this.celeO&&!this.swing&&!this.prep&&!(this.serve&&this.serve.kind)){ handL=sh[0].clone().addScaledVector(rT,-.14).addScaledVector(UP,-.35).addScaledVector(fT,.17); } else if((this._rx||0)>.001&&!this.prep&&!this.swing&&!(this.serve&&this.serve.kind)){ const sw=this._wsw||0, rl=sh[0].clone().addScaledVector(rT,-.11).addScaledVector(UP,-.50).addScaledVector(fT,.04-.09*sw); handL=handL.clone().lerp(rl,this._rx); }
     if(this.celeO&&!(this.serve&&this.serve.kind)){
       const ck=this.serve?this.celeO.k*(this._rx||0):this.celeO.k;
       if(this.celeO.L) handL=handL.clone().lerp(this.celeO.L,ck);
@@ -25509,6 +25510,7 @@ function pvFrame(){
   const el=PV.host||$('pv'), w=el.clientWidth, h=el.clientHeight; if(!w||!h) return;
   const sz=PV.r.getSize(new T.Vector2()); if(sz.x!==w||sz.y!==h){ PV.r.setSize(w,h,false); PV.cam.aspect=w/h; PV.cam.updateProjectionMatrix(); }
   const t=performance.now()/1000, dt=Math.min(.05,t-(PV.tPrev||t)); PV.tPrev=t;
+  if(PV.mode==='kit') PV.ath.attn=true;   // stands still and upright; only a pose or a celebration being looked at moves the player
   if(PV.mode==='hfx'&&PV.sw){ hfxShow(PV.sw.id,t,g=>PV.r.render(g.sc,g.cam),w/h); return; }
   if(PV.mode==='trail'&&PV.sw){ trailShow(PV.sw.id,t,g=>PV.r.render(g.sc,g.cam),w/h,g=>{ g.ball.material.map=null; g.ball.material.color.setHex(0xffffff); }); return; }
   if(PV.cele&&PV.mode==='kit'&&(PV.host||gearTab==='pose')&&(!PV.ath.react||t-PV.ath.react.t0>1.85)){ PV.ath.vpose=null; PV.ath.react={kind:'cele',id:PV.cele,t0:t}; }   // celebration preview, on a loop
@@ -25532,17 +25534,17 @@ function pvFrame(){
   if(PV.fin||PV.ath.mc||PV.finW) pvFin(null);
   if(PV.plinth) PV.plinth.visible=PV.mode==='kit';
   if(PV.cele&&PV.mode==='kit'&&!PV.drag){ const tf=Math.PI-.32; PV.th+=(tf-PV.th)*Math.min(1,dt*3.5); }
-  else if(PV.mode!=='banner'&&!PV.drag&&performance.now()-PV.last>3500) PV.th+=dt*.22;            // turns slowly on its own when left alone
+  else if(PV.mode!=='banner'&&PV.mode!=='kit'&&!PV.drag&&performance.now()-PV.last>3500) PV.th+=dt*.22;            // turns slowly on its own when left alone
   // just picked a hair style: close in on the head for a few seconds, then ease back out to the whole player
   PV.fk=(PV.fk||0)+((PV.mode==='kit'&&performance.now()<(PV.headUntil||0)?1:0)-(PV.fk||0))*Math.min(1,dt*5);
   const hw=PV.fk>.001?PV.ath.m.head.getWorldPosition(V()):null;
   const _pvBallBase=(PV.ballFx&&PV.ballFx.fx&&PV.ballFx.fx.tier>=3)?.165:(PV.ballFx&&PV.ballFx.fx&&PV.ballFx.fx.tier>=2)?.148:.13;
-  const tgt=PV.mode==="kit"?V(hw?hw.x*PV.fk:0,.92+(hw?(hw.y-.92)*PV.fk:0),hw?hw.z*PV.fk:0):V(0,0,0), base=PV.mode==="kit"?2.65*(1-.66*PV.fk)*(1+.48*(PV.fitK==null?1:PV.fitK)*(1-PV.fk)):PV.mode==='ball'?_pvBallBase:.48;
+  const tgt=PV.mode==="kit"?V(hw?hw.x*PV.fk:0,.92+(hw?(hw.y-.92)*PV.fk:0),hw?hw.z*PV.fk:0):V(0,0,0), base=PV.mode==="kit"?2.65*(1-.66*PV.fk)*(1+.36*(PV.fitK==null?1:PV.fitK)*(1-PV.fk)):PV.mode==='ball'?_pvBallBase:.48;
   { const F=PV.mode==='kit'&&!hw&&PV.focus, k=Math.min(1,dt*4); PV.fitK=(PV.fitK==null?1:PV.fitK)+((F?0:1)-(PV.fitK==null?1:PV.fitK))*k; PV.fy=(PV.fy==null?.92:PV.fy)+((F?F[0]:.92)-(PV.fy==null?.92:PV.fy))*k; PV.fr=(PV.fr==null?1:PV.fr)+((F?F[1]:1)-(PV.fr==null?1:PV.fr))*k; if(PV.mode==='kit'&&!hw) tgt.y=PV.fy; }   // shop: the fitting room closes in on the item (1.4.102)
   if(PV.mode==='arena'){ tgt.set(0,-.2,0); } const fitW=PV.mode==='arena'?1.8:PV.mode==='banner'?.56:0;
   const r=(fitW?fitW/(Math.tan(PV.cam.fov*Math.PI/360)*Math.min(PV.cam.aspect,1.5)):base)*(PV.zoom||1)*(PV.mode==='kit'?(PV.fr==null?1:PV.fr):1);
   PV.cam.position.set(tgt.x+r*Math.sin(PV.ph)*Math.sin(PV.th),tgt.y+r*Math.cos(PV.ph),tgt.z+r*Math.sin(PV.ph)*Math.cos(PV.th)); PV.cam.lookAt(tgt);
-  if(PV.mode==='kit') PV.ath.paddle.visible=!(PV.ath.attn&&!PV.ath.vpose&&!PV.ath.react);
+  if(PV.mode==='kit') PV.ath.paddle.visible=true;
   if(PV.mode==='kit'){ PV.ath.pos.set(0,0,0); PV.ath.vel.set(0,0,0); if(PV.ath.reach) PV.ath.reach.set(0,0,0); PV.ath.update(t,dt); KFX_T.now=t; KFX_T.value=t%1000; kfxStep(PV.ath,t,dt,0,PV.r.domElement.height*.5,false); }
   else if(PV.ath.fxA) PV.ath.fxA.g.visible=false;
   if(PV.mode==='ball'){
