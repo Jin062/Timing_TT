@@ -105,12 +105,13 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- ---------- going in: by the list (p_id) or by a code. The password is checked here. ----------
+-- By code a silent host is waited for longer: a phone stops the game's page while its owner is in a messenger sending the invite link.
 create or replace function public.tt_room_enter(p_id uuid default null, p_code text default null, p_pw text default null, p_key text default '') returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare r public.tt_rooms; v_who text := coalesce(nullif(_tt_room_ip(), ''), left(coalesce(p_key, ''), 40)); me text := left(coalesce(p_key, ''), 40);
 begin
   select * into r from tt_rooms t where (case when p_id is not null then t.id = p_id else t.code = lower(trim(coalesce(p_code, ''))) end) for update;
-  if not found or not _tt_room_live(r) then return jsonb_build_object('ok', false, 'why', 'none'); end if;
+  if not found or r.beat < now() - (case when p_id is null then interval '10 minutes' else interval '100 seconds' end) then return jsonb_build_object('ok', false, 'why', 'none'); end if;
   if r.busy or (r.hold_to > now() and r.hold_by is distinct from me) then return jsonb_build_object('ok', false, 'why', 'full'); end if;
   if r.pw is not null then
     if nullif(trim(coalesce(p_pw, '')), '') is null then return jsonb_build_object('ok', false, 'why', 'pw'); end if;
