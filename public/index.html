@@ -5594,7 +5594,8 @@ try{ new ResizeObserver(()=>{ STG.w=stage.clientWidth; STG.h=stage.clientHeight;
 // phones (touch screens) on 중간/낮음: no multisampling (on a 3x screen it multiplies the pixel work), a lower pixel-ratio
 // ceiling, cheaper shadow filtering, fewer spectators, no rallies at the other tables. 높음 stays the full picture.
 const LITE=(COARSE||LOW_HW)||SET.quality!=='high';
-const prCap=()=>Math.min(SET.quality==='high'?1.75:SET.quality==='mid'?(COARSE||LOW_HW?1.15:1.35):1,window.devicePixelRatio||1);
+const HQ_ON=()=>SET.quality==='high'&&!COARSE&&!LOW_HW;   // the full picture: supersampling, finer shadows, contact shade and glow (see HQ below)
+const prCap=()=>HQ_ON()?Math.max(1.25,Math.min(2,window.devicePixelRatio||1)):Math.min(SET.quality==='high'?1.75:SET.quality==='mid'?(COARSE||LOW_HW?1.15:1.35):1,window.devicePixelRatio||1);
 const renderer=new T.WebGLRenderer({antialias:!LOW_HW&&SET.quality!=='low',powerPreference:'high-performance'});
 renderer.setPixelRatio(prCap());
 renderer.shadowMap.enabled=SET.quality!=='low'&&!LOW_HW; renderer.shadowMap.type=LITE||SET.quality!=='high'?T.PCFShadowMap:T.PCFSoftShadowMap;
@@ -5608,7 +5609,7 @@ const camera=new T.PerspectiveCamera(40,1,.05,110);
 
 const hemi=new T.HemisphereLight(0xd6dcff,0x221a30,.6); scene.add(hemi);
 const sun=new T.DirectionalLight(0xffffff,.9);
-const _initSh=SET.quality==='high'&&!LITE?1024:512;
+const _initSh=HQ_ON()?2048:SET.quality==='high'&&!LITE?1024:512;
 sun.position.set(1.8,7,2.5); sun.castShadow=SET.quality!=='low'&&!LOW_HW; sun.shadow.mapSize.set(_initSh,_initSh);
 Object.assign(sun.shadow.camera,{left:-4,right:4,top:5,bottom:-5,near:1,far:16}); sun.shadow.bias=-.0004;
 scene.add(sun);
@@ -5755,8 +5756,8 @@ function silCrowd(g,seats,R,opt){
   const parts={}, Z=new T.Matrix4().makeScale(0,0,0);
   for(let v=0;v<4;v++) for(const row of [0,1]){ const m=new T.MeshBasicMaterial({map:tex,alphaTest:.5,side:T.DoubleSide}); m.color.setScalar(dim);
     const im=new T.InstancedMesh(silGeo(v,row),m,n); for(let i=0;i<n;i++){ im.setMatrixAt(i,v===0?mats[i]:Z); im.setColorAt(i,col.setHex(row?skin[i]:shirt[i])); }
-    im.frustumCulled=false; parts[v+'_'+row]=im; g.add(im); }
-  return {parts,mats,seats:seats.map(s=>s.p),phase:seats.map(()=>R()*6.28),amp:seats.map(()=>.5+R()),pose:new Uint8Array(n),plan:new Array(n).fill(null),lastCheer:0,idle:0,react:seats.map(()=>R())};
+    im.frustumCulled=false; parts[v+'_'+row]=im; }   // not drawn: no spectators, the picture is for the players and the table
+  return {unseen:true,parts,mats,seats:seats.map(s=>s.p),phase:seats.map(()=>R()*6.28),amp:seats.map(()=>.5+R()),pose:new Uint8Array(n),plan:new Array(n).fill(null),lastCheer:0,idle:0,react:seats.map(()=>R())};
 }
 // who reacts to a point, how, and for how long: more fans and longer after a long rally or a big point
 function crowdReact(C,t){
@@ -5802,14 +5803,14 @@ function addStands(g,sides,standM,stepM,rows=8,opt={}){
   const chairI=new T.InstancedMesh(F.chair,mat(0xffffff,{vertexColors:true,roughness:.6}),chairs.length);
   const seatCols=opt.seatCols||[0x2453a8];
   chairs.forEach((c,i)=>{ chairI.setMatrixAt(i,M4(c.p.x,c.p.y+.42,c.p.z,c.ry)); chairI.setColorAt(i,col.setHex(seatCols[i%seatCols.length])); });
-  chairI.receiveShadow=true; g.add(chairI);
+  chairI.receiveShadow=true;   // empty seats are not drawn either
   if(!opt.solid) return silCrowd(g,seats,R,opt);
   const parts={}, pal={shirt:FAN_SHIRTS,skin:FAN_SKIN,pants:FAN_PANTS,hair:FAN_HAIR};
-  for(const k of ['shirt','skin','pants','hair']){ parts[k]=new T.InstancedMesh(F[k],mat(0xffffff,{vertexColors:true,roughness:k==='skin'?.6:.85}),seats.length); g.add(parts[k]); }
+  for(const k of ['shirt','skin','pants','hair']){ parts[k]=new T.InstancedMesh(F[k],mat(0xffffff,{vertexColors:true,roughness:k==='skin'?.6:.85}),seats.length); }   // not drawn (see silCrowd)
   const mats=seats.map((s,i)=>{ const m=M4(s.p.x,s.p.y,s.p.z,s.ry+(R()-.5)*.25);
     for(const k in parts){ parts[k].setMatrixAt(i,m); const P=pal[k]; parts[k].setColorAt(i,col.setHex(P[Math.floor(R()*P.length)])); } return m; });
   if(opt.dim) for(const k in parts) parts[k].material.color.setScalar(opt.dim);
-  return {parts,mats,seats:seats.map(s=>s.p),phase:seats.map(()=>R()*6.28),amp:seats.map(()=>.5+R())};
+  return {unseen:true,parts,mats,seats:seats.map(s=>s.p),phase:seats.map(()=>R()*6.28),amp:seats.map(()=>.5+R())};
 }
 function makeScreen(g,x,y,z,w){
   if(!VEN.screen){ const sc=document.createElement('canvas'); sc.width=512; sc.height=192; VEN.screen={c:sc,t:new T.CanvasTexture(sc)}; }
@@ -7389,10 +7390,10 @@ function crowdClap(){ if(!ac||!AU.bus||!crowdLive()) return; const lv=CROWD_LV[V
 function crowdTick(){
   flipTick(); umpireTick(); try{ crowdAudioTick(); }catch(e){}
   const fin=FIN.on&&FIN.kind==='match';   // the end of a match: everybody up and jumping until the card comes
-  if(SET.quality==='low'&&!fin){ const C=VEN.crowds[VEN.cur]; if(C&&C.dirty){ C.dirty=false; if(C.pose){ C.pose.fill(0); C.plan.fill(null); } animCrowd(0); } return; }
+  if(SET.quality==='low'&&!fin){ const C=VEN.crowds[VEN.cur]; if(C&&!C.unseen&&C.dirty){ C.dirty=false; if(C.pose){ C.pose.fill(0); C.plan.fill(null); } animCrowd(0); } return; }
   if(SET.quality!=='low'){ const fa=VANIM[VEN.cur]; if(fa) try{ fa(performance.now()/1000); }catch(e){} }
   if(VEN.cur==='shabby'&&VEN.flick){ const f=VEN.flick, n=performance.now()/1000; if(n>f.next){ f.on=!f.on; f.next=n+(f.on?rand(.8,5):rand(.04,.16)); f.m.color.setHex(f.on?0xf4f7ff:0x55585e); } }
-  const C=VEN.crowds[VEN.cur]; VEN.crowd=C; if(!C) return;
+  const C=VEN.crowds[VEN.cur]; VEN.crowd=C; if(!C||C.unseen) return;
   const nw=performance.now()/1000, a=nw-VEN.cheer, ch=C.pose?crowdPoses(C,nw):false;
   const D=fin?7:2.2; if(a>D){ if(C.dirty||ch){ C.dirty=false; animCrowd(0); } return; }
   C._skip=((C._skip||0)+1)%2; if(C._skip) return;
@@ -9537,6 +9538,31 @@ function skullPt(x,y,z,o){ const sm=(a,b,v)=>{ const t=clamp((v-a)/(b-a),0,1); r
   Y*=1-.07*lo*fr;                                                              // a shorter jaw than the egg
   return (o||new T.Vector3()).set(X,Y,Z); }
 let SKULL_GEO=null;
+// the face: eyes, brows, nose and mouth drawn in comic ink on a patch that lies just over the skull's front
+const FACE_A=[-52,52], FACE_B=[-45,22];   // degrees round (left, right) and up (chin, brow) that the patch covers
+let FACE_GEO=null; const FACE_MAT={};
+function faceGeo(){ if(FACE_GEO) return FACE_GEO; const nx=20, ny=16, P=[], U=[], I=[], v=new T.Vector3(), rad=Math.PI/180;
+  for(let j=0;j<=ny;j++) for(let i=0;i<=nx;i++){ const a=(FACE_A[0]+(FACE_A[1]-FACE_A[0])*i/nx)*rad, b=(FACE_B[0]+(FACE_B[1]-FACE_B[0])*j/ny)*rad;
+    skullPt(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b),v).multiplyScalar(1.012); P.push(v.x,v.y,v.z); U.push(i/nx,j/ny); }
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const a=j*(nx+1)+i, b=a+1, c=a+nx+1, d=c+1; I.push(a,b,c, b,d,c); }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('uv',new T.Float32BufferAttribute(U,2)); g.setIndex(I); g.computeVertexNormals(); return FACE_GEO=g; }
+function faceMat(F){ const key=F?'F':'M'; if(FACE_MAT[key]) return FACE_MAT[key];
+  const W=512, H=384, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  const X=a=>(a-FACE_A[0])/(FACE_A[1]-FACE_A[0])*W, Y=b=>(FACE_B[1]-b)/(FACE_B[1]-FACE_B[0])*H, ink='#1d1210';
+  x.lineCap=x.lineJoin='round';
+  for(const s of [-1,1]){ x.save(); x.translate(X(s*19),Y(-6)); x.scale(s*1.16,1.2);   // drawn for the eye on the right of the picture, mirrored for the other
+    const eye=()=>{ x.beginPath(); x.moveTo(-34,4); x.quadraticCurveTo(-10,F?-27:-21,36,F?-10:-7); x.quadraticCurveTo(14,F?22:18,-18,17); x.closePath(); };
+    eye(); x.fillStyle='#fbf8f4'; x.fill(); x.save(); eye(); x.clip();
+    x.fillStyle='#4a2a1c'; x.beginPath(); x.arc(0,0,F?19:17,0,7); x.fill(); x.fillStyle=ink; x.beginPath(); x.arc(0,0,9,0,7); x.fill(); x.restore();
+    x.fillStyle='#fff'; x.beginPath(); x.arc(-6*s,-7,5,0,7); x.fill();
+    x.strokeStyle=ink; x.lineWidth=F?11:9; x.beginPath(); x.moveTo(-35,4); x.quadraticCurveTo(-10,F?-28:-22,37,F?-11:-7); if(F) x.lineTo(47,-18); x.stroke();
+    x.lineWidth=F?9:15; x.beginPath(); x.moveTo(-34,F?-40:-31); x.quadraticCurveTo(6,F?-58:-44,44,F?-40:-40); x.stroke(); x.restore(); }
+  x.strokeStyle='rgba(120,62,44,.75)'; x.lineWidth=6; x.beginPath(); x.moveTo(X(2),Y(-14)); x.lineTo(X(4.5),Y(-20)); x.lineTo(X(.5),Y(-21)); x.stroke();
+  x.strokeStyle=F?'#a63d46':'#6d2f2a'; x.lineWidth=F?10:8; x.beginPath(); x.moveTo(X(-9),Y(-30.5)); x.quadraticCurveTo(X(1),Y(-33),X(10),Y(-29.5)); x.stroke();
+  if(F){ x.lineWidth=7; x.beginPath(); x.moveTo(X(-4),Y(-34.5)); x.quadraticCurveTo(X(0),Y(-36),X(4),Y(-34.5)); x.stroke();
+    x.fillStyle='rgba(232,92,92,.2)'; for(const s of [-1,1]){ x.beginPath(); x.ellipse(X(s*29),Y(-19),30,17,0,0,7); x.fill(); } }
+  const t=new T.CanvasTexture(c); t.anisotropy=8;
+  return FACE_MAT[key]=new T.MeshStandardMaterial({map:t,transparent:true,alphaTest:.04,depthWrite:false,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}); }
 function skullGeo(){ if(SKULL_GEO) return SKULL_GEO; const g=new T.SphereGeometry(1,28,20), P=g.attributes.position, v=new T.Vector3();
   for(let i=0;i<P.count;i++){ skullPt(P.getX(i),P.getY(i),P.getZ(i),v); P.setXYZ(i,v.x,v.y,v.z); }
   g.computeVertexNormals(); return SKULL_GEO=g; }
@@ -9715,7 +9741,7 @@ const HC={
 const GRIP={on:true,beta:.7,fw:.6,V:[-.019,.092],tp:.013,hx:.0155,hz:.0115,pole:.7,dev:.35,
   SK:{M:{th:[.0395,.0355,.0346,.0338,.0411],ix:[.0326,.0279,.0241,.1174,.0406],md:[.0375,.0301,.0305,.1154,.0151],rg:[.036,.0283,.0291,.1094,-.0124],pk:[.0316,.0274,.0215,.0985,-.0346]},
       F:{th:[.0358,.0356,.0313,.03,.03],ix:[.0317,.0271,.0235,.0888,.0348],md:[.0364,.0293,.0296,.0865,.0093],rg:[.035,.0276,.0283,.0802,-.0151],pk:[.0308,.0266,.0209,.0694,-.0351]}},
-  R:{th:[.0174,.0118,.0104],ix:[.0099,.0091,.0083],md:[.0103,.0094,.0085],rg:[.0098,.0090,.0081],pk:[.0089,.0081,.0074]},
+  R:{th:[.0192,.0134,.0118],ix:[.0116,.0106,.0096],md:[.012,.0109,.0098],rg:[.0114,.0104,.0094],pk:[.0104,.0094,.0086]},
   thRoot:[-.047,.05,.006], thT:[[-.024,.08,.017],[-.004,.091,.021],[.01,.098,.017]], thK:.78,
   ix:{d:[[.95,.2,.26],[.98,.17,.04],[.97,.15,.02]]},palm:[.54,.0152,.68,.0065], wristR:.0240, folMax:.5, preMax:1.15, turnE:4, poleBh:.2,
   free:{curl:.72,j:[.50,.66,.42],palmK:.92},
@@ -10038,7 +10064,8 @@ class Athlete{
       const face=new T.Group(); h.add(face); this.face=face;
       for(const sx of [-1,1]){
         const ear=new T.Mesh(SH.ear,skin); ear.castShadow=false; ear.position.set(sx*.0935,-.016,-.006); ear.scale.set(.0095,.027,.0175); ear.rotation.set(-.1,sx*.28,sx*-.08); face.add(ear);
-        const lobe=new T.Mesh(SH.ear,skin); lobe.castShadow=false; lobe.position.set(-sx*.55,-.25,.25); lobe.scale.setScalar(.55); ear.add(lobe); } }
+        const lobe=new T.Mesh(SH.ear,skin); lobe.castShadow=false; lobe.position.set(-sx*.55,-.25,.25); lobe.scale.setScalar(.55); ear.add(lobe); }
+      this.faceM=faceMat(false); this.faceDecal=new T.Mesh(faceGeo(),this.faceM); this.faceDecal.renderOrder=1; face.add(this.faceDecal); }
     const hair=new T.Mesh(hairGeo('std',false),hairM); hair.castShadow=true; h.add(hair);
     const back=new T.Group(); h.add(back); this.hairBack=back;   // (the old back slab: the shell above covers the back now)
     const bandM=accent.clone(), band=new T.Mesh(bandGeo('shortB',false),bandM); this.bandMat=bandM; bandM.side=T.DoubleSide; h.add(band); this.band=band;   // (patch_head) hugs the hair (see bandGeo)
@@ -10112,7 +10139,7 @@ class Athlete{
   setBody(b){
     const F=b==='F'; this.fem=F; this.m.torso.geometry=F?GEO.torsoF:GEO.torso;
     this.shW=F?.178:.2; this.hpW=F?.124:.12; this.armK=F?.86:1; this.legK=F?.92:1; this.torsoX=F?1.05:1.12;
-    this.m.head.scale.setScalar((F?.96:1)*CEL.headK); this.applyHair();
+    this.m.head.scale.setScalar((F?.96:1)*CEL.headK); this.applyHair(); if(this.faceM) this.faceDecal.material=this.faceM=faceMat(F);
   }
   // the outfit beyond the shirt: collar shape, shoes, socks, headband, wristbands (see OUTFIT); the kit supplies colours
   setOutfit(o,k){
@@ -19692,6 +19719,62 @@ function layout(){
 }
 new ResizeObserver(layout).observe(stage);
 
+// ---------- the full picture (desktop, 높음) ----------
+// The match scene is drawn into a multisampled float buffer, then finished in one pass: a soft contact shade from the
+// depth, a glow round the brightest lights, a roll-off so the table and floor do not burn out, a little more colour and
+// a vignette. Low and middle quality, phones and every other renderer in the game draw exactly as before.
+const HQ={off:false,w:0,h:0};
+const hqActive=()=>!HQ.off&&HQ_ON()&&renderer.capabilities.isWebGL2;
+function hqInit(){
+  const V2=()=>new T.Vector2(), pass=(uniforms,body)=>new T.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,
+    vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader:'varying vec2 vUv;\n'+body});
+  HQ.quad=new T.Mesh(new T.PlaneGeometry(2,2)); HQ.quad.frustumCulled=false; HQ.sc=new T.Scene(); HQ.sc.add(HQ.quad); HQ.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);
+  HQ.ao=pass({tD:{value:null},px:{value:V2()},near:{value:.05},far:{value:110},k:{value:1}},`uniform sampler2D tD; uniform vec2 px; uniform float near,far,k;
+    float Z(vec2 u){ float d=texture2D(tD,u).x; return near*far/(far-d*(far-near)); }
+    void main(){ float c=Z(vUv), o=0., r=clamp(.11*k/c,3.,60.), a=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*3.14159;
+      for(int i=0;i<8;i++){ float t=a+float(i)*.7854*.5, l=r*(.25+.75*fract(float(i)*.618)); vec2 v=vec2(cos(t),sin(t))*l*px;
+        float d=c-.5*(Z(vUv+v)+Z(vUv-v)); o+=smoothstep(.004,.035,d)*(1.-smoothstep(.12,.3,d)); }
+      gl_FragColor=vec4(vec3(1.-o/8.),1.); }`);
+  HQ.bright=pass({tC:{value:null},px:{value:V2()}},`uniform sampler2D tC; uniform vec2 px;
+    void main(){ vec3 s=vec3(0.); for(int i=0;i<4;i++){ vec2 o=vec2(mod(float(i),2.)*2.-1.,floor(float(i)/2.)*2.-1.); vec3 c=min(texture2D(tC,vUv+o*px).rgb,1.);
+        float l=dot(c,vec3(.299,.587,.114)); s+=c*smoothstep(.8,1.,l); } gl_FragColor=vec4(s*.25,1.); }`);
+  HQ.blur=pass({tC:{value:null},d:{value:V2()}},`uniform sampler2D tC; uniform vec2 d;
+    void main(){ vec3 s=texture2D(tC,vUv).rgb*.227; s+=(texture2D(tC,vUv+d*1.385).rgb+texture2D(tC,vUv-d*1.385).rgb)*.316; s+=(texture2D(tC,vUv+d*3.231).rgb+texture2D(tC,vUv-d*3.231).rgb)*.070; gl_FragColor=vec4(s,1.); }`);
+  HQ.out=pass({tC:{value:null},tA:{value:null},tB1:{value:null},tB2:{value:null},tB3:{value:null},px:{value:V2()}},`uniform sampler2D tC,tA,tB1,tB2,tB3; uniform vec2 px;
+    void main(){ vec3 c=min(texture2D(tC,vUv).rgb,1.);   // the screen's own ceiling: the light beams add up far past white
+      float ao=.25*(texture2D(tA,vUv+px*vec2(1.,.5)).r+texture2D(tA,vUv+px*vec2(-.5,1.)).r+texture2D(tA,vUv+px*vec2(-1.,-.5)).r+texture2D(tA,vUv+px*vec2(.5,-1.)).r);
+      c*=mix(1.,ao,.75*(1.-smoothstep(.75,1.1,dot(c,vec3(.299,.587,.114)))));
+      c+=(texture2D(tB1,vUv).rgb*.5+texture2D(tB2,vUv).rgb*.35+texture2D(tB3,vUv).rgb*.25)*.16;
+      vec3 h=max(c-.7,0.); c=min(c,vec3(.7))+h/(1.+h/.3);                        // roll-off above .7: the table and floor keep their colour
+      float l=dot(c,vec3(.299,.587,.114)); c=mix(vec3(l),c,1.1); c=mix(c,c*c*(3.-2.*c),.18);   // a touch more colour and contrast
+      vec2 q=vUv-.5; c*=1.-.3*smoothstep(.18,.55,dot(q,q));
+      c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
+      gl_FragColor=vec4(c,1.); }`);
+}
+function hqSize(w,h){
+  for(const t of [HQ.main,HQ.aoT,...(HQ.bl||[]).flat()]) if(t) t.dispose();
+  HQ.w=w; HQ.h=h;
+  HQ.main=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:4}); HQ.main.depthTexture=new T.DepthTexture(w,h); HQ.main.depthTexture.type=T.UnsignedIntType;
+  const rt=(W,H)=>new T.WebGLRenderTarget(Math.max(1,W|0),Math.max(1,H|0),{type:T.HalfFloatType,depthBuffer:false});
+  HQ.aoT=rt(w/2,h/2); HQ.bl=[4,8,16].map(d=>[rt(w/d,h/d),rt(w/d,h/d)]);
+}
+function hqPass(m,target){ HQ.quad.material=m; renderer.setRenderTarget(target); HQ.base.call(renderer,HQ.sc,HQ.cam); }
+function hqRender(){
+  if(!HQ.quad) hqInit();
+  const s=renderer.getDrawingBufferSize(HQ.s||(HQ.s=new T.Vector2())); if(s.x!==HQ.w||s.y!==HQ.h) hqSize(s.x,s.y);
+  const shadow=renderer.shadowMap.autoUpdate;
+  renderer.setRenderTarget(HQ.main); HQ.base.call(renderer,scene,camera); renderer.shadowMap.autoUpdate=false;
+  let U=HQ.ao.uniforms; U.tD.value=HQ.main.depthTexture; U.px.value.set(1/s.x,1/s.y); U.near.value=camera.near; U.far.value=camera.far; U.k.value=s.y*.5*camera.projectionMatrix.elements[5]; hqPass(HQ.ao,HQ.aoT);
+  U=HQ.bright.uniforms; U.tC.value=HQ.main.texture; U.px.value.set(1/s.x,1/s.y); hqPass(HQ.bright,HQ.bl[0][0]);
+  let src=HQ.bl[0][0].texture;
+  for(const [a,b] of HQ.bl){ U=HQ.blur.uniforms; U.tC.value=src; U.d.value.set(1/a.width,0); hqPass(HQ.blur,b); U.tC.value=b.texture; U.d.value.set(0,1/a.height); hqPass(HQ.blur,a); src=a.texture; }
+  U=HQ.out.uniforms; U.tC.value=HQ.main.texture; U.tA.value=HQ.aoT.texture; U.tB1.value=HQ.bl[0][0].texture; U.tB2.value=HQ.bl[1][0].texture; U.tB3.value=HQ.bl[2][0].texture; U.px.value.set(2/s.x,2/s.y); hqPass(HQ.out,null);
+  renderer.shadowMap.autoUpdate=shadow;
+}
+HQ.base=renderer.render;
+renderer.render=function(sc,cam){
+  if(sc!==scene||cam!==camera||renderer.getRenderTarget()!==null||!hqActive()) return HQ.base.call(renderer,sc,cam);
+  try{ hqRender(); }catch(e){ HQ.off=true; console.warn('[hq] off',e); renderer.setRenderTarget(null); HQ.base.call(renderer,sc,cam); } };
 // ---------- loop ----------
 const proj=new T.Vector3(), camLook=new T.Vector3(); let lastT=now();
 const SPIN_CVD={drive:0xff6a00,cut:0x56b4e9,float:0xffe000,side:0xc04dff,knuckle:0xf4f8ff};   // the five stay at least 25 apart (CIELAB) for red-, green- and blue-blind eyes
@@ -19718,7 +19801,8 @@ function dynRes(){ const n=performance.now(), d=n-(DYN.t||n); DYN.t=n; if(!d||d>
   DYN.acc+=d; DYN.n++; if(DYN.acc<900) return; const avg=DYN.acc/DYN.n; DYN.acc=0; DYN.n=0;
   const cap=prCap(), cur=renderer.getPixelRatio(), minPr=(COARSE||LOW_HW||SET.quality==='low')?.75:.85;
   if(avg>(COARSE||LOW_HW?17.5:18.2)){ DYN.fast=0; if(++DYN.slow>=1){ DYN.slow=0;
-      if(avg>26&&sun.castShadow&&!DYN.shadowOff){ DYN.shadowOff=true; sun.castShadow=false; renderer.shadowMap.enabled=false; console.info('[perf] shadows off (fast), avg',avg.toFixed(1)+'ms'); }
+      if(!HQ.off&&HQ_ON()&&cur<=1.01&&avg>20){ HQ.off=true; console.info('[perf] full picture off, avg',avg.toFixed(1)+'ms'); }
+      else if(avg>26&&sun.castShadow&&!DYN.shadowOff){ DYN.shadowOff=true; sun.castShadow=false; renderer.shadowMap.enabled=false; console.info('[perf] shadows off (fast), avg',avg.toFixed(1)+'ms'); }
       else if(cur>1.01){ renderer.setPixelRatio(Math.max(1,cur-.25)); console.info('[perf] pixel ratio',renderer.getPixelRatio(),'avg',avg.toFixed(1)+'ms'); }
       else if(sun.castShadow&&sun.shadow.mapSize.x>512){ DYN.shCap=512; dynSetShadow(512,false); console.info('[perf] shadow 512 PCF, avg',avg.toFixed(1)+'ms'); }
       else if(cur>minPr+.01){ const np=cur>.86?.85:minPr; renderer.setPixelRatio(np); console.info('[perf] pixel ratio',np,'avg',avg.toFixed(1)+'ms'); }
@@ -28105,7 +28189,7 @@ function applySettings(first){
   const shSoft=SET.quality==='high'&&!COARSE&&!LOW_HW;
   sun.castShadow=SET.quality!=='low'&&!(typeof DYN!=='undefined'&&DYN.shadowOff);
   renderer.shadowMap.enabled=sun.castShadow;
-  const size=(typeof DYN!=='undefined'&&DYN.shCap)?Math.min(DYN.shCap,SET.quality==='high'?1024:512):(SET.quality==='high'?1024:512);
+  const shTop=HQ_ON()?2048:SET.quality==='high'?1024:512, size=(typeof DYN!=='undefined'&&DYN.shCap)?Math.min(DYN.shCap,shTop):shTop;
   if(renderer.shadowMap.type!==(shSoft?T.PCFSoftShadowMap:T.PCFShadowMap)) renderer.shadowMap.type=shSoft?T.PCFSoftShadowMap:T.PCFShadowMap;
   if(sun.shadow.mapSize.x!==size){ sun.shadow.mapSize.set(size,size); if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; } }
   if(!first) layout();
