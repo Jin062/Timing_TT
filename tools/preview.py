@@ -11,7 +11,7 @@ assert not out.exists(), f'{out} is there already'
 subprocess.run([sys.executable, str(ROOT / 'tools/split.py'), str(ROOT / 'public'), str(out)], check=True)
 PACKED = ('icons', 'kits', 'story', 'venue')
 head, blob = {}, b''
-for d in PACKED:
+for d in (d for d in PACKED if (out / d).is_dir()):
     for p in sorted((out / d).rglob('*')):
         if p.is_file():
             b = p.read_bytes()
