@@ -8805,7 +8805,7 @@ function skinReady(id,part){ const k=id+part, on=SECTEX[k]; for(const q in FLAT)
   if(on){ delete SECTEX[k]; const nw=secTex(id,part); SECTEX[k]=on; for(const q of ['map','data']){ on[q].image=nw[q].image; on[q].needsUpdate=true; } }
   const list={ball:BALLS,edge:EDGES,grip:GRIPS}[part], again=(o,q,make)=>{ if(!o[q]) return; const old=o[q]; delete o[q]; const t=make(q); old.image=t.image; old.needsUpdate=true; o[q]=old; };
   for(const x of list) if(x.sec===id){ if(part==='ball') again(ballTexs,x.id,ballTexOf); else if(part==='edge') again(_tape,x.id,tapeTex); else again(_grip,x.id,gripTex); }
-  clearTimeout(skinT); skinT=setTimeout(()=>{ for(const q in CS.thumbs) if(/lx-(pearl|prism|nova)/.test(q)) delete CS.thumbs[q]; if(CS.open) csRender(); },120); }
+  clearTimeout(skinT); skinT=setTimeout(()=>{ for(const q in CS.thumbs) if(/lx-(pearl|prism|nova)/.test(q)) delete CS.thumbs[q]; for(const q in MB_IMG) if(/lx-(pearl|prism|nova)/.test(q)) delete MB_IMG[q]; for(const q in ballPrevs) if(/^lx-(pearl|prism|nova)/.test(q)) delete ballPrevs[q]; if(CS.open) csRender(); },120); }
 const SECTEX={}, SMALL=COARSE||LOW_HW;
 function secTex(id,part){ const k=id+part; if(SECTEX[k]) return SECTEX[k]; K=SMALL?.5:1; const P=DRAW[id][part](), f=c=>{ const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=8; if(part==='edge') t.repeat.set(1/1.6113,1); return t; }; K=1; return SECTEX[k]={map:f(P.c),data:f(P.d)}; }
 // the same surface as a still picture, for shop cards, the tape roll and the ball seen through a player
@@ -8869,7 +8869,7 @@ function step(t){ const dt=clamp(t-last,0,.05); last=t; T_.value=t%1000; const o
   if(G.phase!=='pause') B.hide=false;
   if(boom.visible){ const a=t-B.t0; if(a>1.15||a<0||G.phase==='menu'){ boom.visible=false; return; } boom.material.uniforms.t.value=a*1.9; boom.scale.setScalar(1.05+.3*(1-Math.exp(-a*5))); boom.quaternion.copy(camera.quaternion); } }
 // build the pictures before the first serve, not in the middle of a match
-function warm(){ for(const g of GEAR){ if(!g) continue; const b=BALL_BY[g.ball], e=EDGE_BY[g.edge], h=GRIP_BY[g.grip]; if(b&&b.sec) mat(b.sec,'ball'); if(e&&e.sec) mat(e.sec,'edge'); if(h&&h.sec) mat(h.sec,'grip'); } }
+function warm(){ for(const g of GEAR){ if(!g) continue; const b=BALL_BY[g.ball], e=EDGE_BY[g.edge], h=GRIP_BY[g.grip]; if(b&&b.sec) mat(b.sec,'ball'); if(e&&e.sec) mat(e.sec,'edge'); if(h&&h.sec) mat(h.sec,'grip'); const bk=beastOf(g); if(bk!=null) beastTex(bk); } }
 return {mat,flat,step,warm,burst,T:T_,H:H_,R:R_,BOOM,B,boom};
 })();
 const SEC_FEAT={nova:'바운드마다 플라스마 · 득점하면 초신성 폭발',pearl:'바운드마다 휘감는 흑룡 · 득점하면 승천',prism:'바운드마다 솟는 수정 · 득점하면 수정 폭발'};
@@ -9135,6 +9135,9 @@ BFX.setBall(BALL_BY.orange||BALLS[0]);
 // The black dragon from the side, tail left and head right: a picture of the solid model in tools/secrets. The swing, the ring on the table and the climb all use it
 const DRAGON=(()=>{ let t=null; return ()=>{ if(!t){ const im=new Image(); t=new T.Texture(im); t.anisotropy=8; t.minFilter=T.LinearMipmapLinearFilter; im.onload=()=>{ t.needsUpdate=true; }; im.src='kits/dragon.webp'; } return t; }; })();
 const SIG_LOOK={pearl:{sec:'pearl',a:0xf01440,b:0xfff4f2},prism:{sec:'prism',a:0xb45cff,b:0xffe9ff},nova:{sec:'nova',a:0x9a35ff,b:0xffd9f2}};
+const BEAST={}, BEASTS={'v-fire-aurora':0,'hv-fire-aurora':0,'v-bolt-aurora':1,'hv-bolt-aurora':1,'v-glitch':2,'hv-glitch':2};   // the creature of a trail or hit secret: it comes when its owner wins a point
+function beastTex(k){ if(!BEAST[k]){ const im=new Image(), t=BEAST[k]=new T.Texture(im); t.minFilter=T.LinearMipmapLinearFilter; im.onload=()=>{ t.needsUpdate=true; }; im.src=`kits/beast-${['phoenix','wolf','helm'][k]}.webp`; } return BEAST[k]; }
+const beastOf=g=>g?BEASTS[g.trail]??BEASTS[g.hfx]:undefined;
 function sigSec(k){ if(k==='pearl') DRAGON(); return SIG_LOOK[k]; }   // the picture is on its way before the first swing
 function sigTape(id){ const x=EDGE_BY[id]; if(!x) return null; if(SIG_LOOK[x.sec]) return sigSec(x.sec); const w=x.rar==='leg'?2:x.rar==='epic'?1:0; if(!w) return null;
   if(!x._sig){ const C=new T.Color(), h={}, L=(String(x.css||'').match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g)||['#cfd8e6']).map(q=>{ C.set(q); C.getHSL(h); return {q,s:h.s*(1-Math.abs(2*h.l-1)),l:h.l}; }); const A=[...L].sort((a,b)=>b.s-a.s)[0], B=[...L].sort((a,b)=>b.l-a.l)[0];
@@ -9205,11 +9208,30 @@ function mkSig(sc,K,own){
   function shot(p,dir,look,t,from){ if(!look||!look.sec) return; const h=HT.value; if(look.sec==='pearl'){ d.copy(dir); d.y=0; d.normalize(); const sx=d.z, sz=-d.x, sg=p.x>0?1:-1, P=[]; for(const f of (from||[]).slice(-9)) P.push(f.o.clone()); P.push(p.clone()); const F=d.clone(), len=(1.35+.35*h)*K; for(let i=1;i<=16;i++){ const u=i/16; P.push(new T.Vector3(p.x+F.x*len*1.35*u+sx*sg*.16*K*Math.sin(u*4.6),p.y+(.10*Math.sin(u*5)+.42*u*u)*K,p.z+F.z*len*1.35*u+sz*sg*.16*K*Math.sin(u*4.6))); } fly(P,len,(.30+.08*h)*K,.62,.018*K,t); }
     else if(look.sec==='prism') splinter(p.x,p.y,p.z,14+Math.round(16*h),1.1*Math.sqrt(K),.016*K,dir.x*2.2*Math.sqrt(K),.5*Math.sqrt(K),dir.z*2.2*Math.sqrt(K),.5); }
   // the winning point: the dragon climbs out of the table round the ball / the table breaks open in crystal
+  // --- the creature: a lit cut-out that rises through its own fire, storm or broken screen and falls apart
+  const bz={on:false,t0:0}, bu={tx:{value:null},t:{value:0},H:HT,o:{value:1},k:{value:0}}, bm=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({...blend,uniforms:bu,vertexShader:'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',fragmentShader:'varying vec2 v; uniform float t,H,o; uniform int k; uniform sampler2D tx; '+NOISE+`
+    vec3 au(float q){ q=abs(fract(q*.5)*2.-1.); return q<.5?mix(vec3(.05,.95,.72),vec3(.20,.48,1.),q*2.):mix(vec3(.20,.48,1.),vec3(.88,.24,1.),q*2.-1.); }
+    vec4 cre(vec2 q,float l){ if(q.x<.004||q.y<.004||q.x>.996||q.y>.996) return vec4(0.); vec4 a=textureLod(tx,vec2(q.x*.5,q.y),1.), b=textureLod(tx,vec2(q.x*.5+.5,q.y),1.); return mix(a,b,l); }
+    void main(){ vec2 q=(v-.5)*1.32+.5; float inn=clamp(t/.16,0.,1.), out_=smoothstep(.66,1.,t); vec4 c; vec3 back=vec3(0.); float ba=0.;
+      if(k==0){ float fl=sin(t*19.), up=max(0.,q.y-.36); q.y-=up*fl*.16; q.x+=(q.x-.5)*up*fl*.22+sin(q.y*7.-t*16.)*.012*step(.6,q.x); c=cre(q,.35+.65*pow(.5+.5*sin(t*9.),2.)); vec3 hue=au(q.y*1.3-t*2.); c.rgb=mix(c.rgb,hue*(.35+1.1*dot(c.rgb,vec3(.33))),.34);
+        vec2 p=vec2((v.x-.5)*2.,v.y); float n1=fb(vec2(p.x*4.5,p.y*2.6-t*8.)), n2=fb(vec2(p.x*9.+4.,p.y*5.-t*13.)), top=(.92*exp(-p.x*p.x*3.2))*(.35+1.1*n1)-p.y-n2*.18; ba=smoothstep(.0,.05,top); back=au(p.y*1.1+n1*.5-t); back=mix(back*.8,vec3(.92,1.,1.),smoothstep(.26,.60,top)*.5); ba*=.80*smoothstep(.04,.34,v.y); }
+      else if(k==1){ q.y+=sin(q.x*3.4-t*20.)*.022; float z=step(.5,fract(t*5.3))*step(.35,h(vec2(floor(t*16.),3.))); c=cre(q,.15+.85*z);
+        for(int i=0;i<4;i++){ float fi=float(i), sd=floor(t*15.)+fi*7.; float x=.5+(h(vec2(sd,1.))-.5)*.95+(fb(vec2(v.y*6.+sd,sd))-.5)*.42; float e=abs(v.x-x), on=step(.45,h(vec2(sd,9.))); float b=(smoothstep(.011,.004,e)+.35*exp(-e*34.))*on; back+=mix(au(v.y*1.2+fi*.3),vec3(1.),smoothstep(.009,.002,e))*b; ba+=b; } ba*=smoothstep(0.,.12,v.y)*smoothstep(1.,.85,v.y); back/=max(ba,.001); ba=min(1.,ba); }
+      else { float fr=floor(t*18.), row=floor(v.y*22.), bad=step(.78-.5*out_-.35*(1.-inn),h(vec2(row,fr))), sh=(h(vec2(row,fr+4.))-.5)*.55*bad; q.x+=sh; float sp=.014+.05*bad; vec4 a=cre(q-vec2(sp,0.),.3), b=cre(q,.5), d=cre(q+vec2(sp,0.),.3); c=vec4(b.rgb,b.a); float g=max(a.a,d.a)*(1.-b.a); c.rgb=mix(c.rgb,vec3(1.,.10,.42)*a.a*(1.-d.a)+vec3(.0,.86,1.)*d.a*(1.-a.a)+vec3(.9)*a.a*d.a,step(.01,g)); c.a=max(b.a,g*.8); c.rgb*=.86+.14*step(.5,fract(v.y*70.));
+        vec2 cl=floor(vec2(v.x*15.,v.y*26.)); float bl=step(.90,h(cl+fr))*smoothstep(.62,.25,length(v-.5)); back=mix(vec3(1.,.10,.42),vec3(.0,.86,1.),step(.5,h(cl+3.))); ba=bl*.85; }
+      vec4 far=textureLod(tx,vec2(clamp(q.x,0.,1.)*.5,q.y),5.); float edge=smoothstep(.5,.32,abs(v.x-.5))*smoothstep(.0,.10,v.y)*smoothstep(1.,.90,v.y);
+      float d2=fb(v*7.+t)*.8+v.y*.4, seen=k==2?1.:smoothstep(-.06,.10,inn*1.5-v.y-.25*fb(v*9.))*smoothstep(-.02,.12,d2+.10-out_*1.25); if(k==2) seen=step(out_*1.05,h(floor(vec2(v.x*18.,v.y*22.))))*step(h(floor(vec2(v.x*18.,v.y*22.))+5.),inn*1.05);
+      float lip=k==2?0.:(1.-smoothstep(.0,.55,abs(seen-.45)))*c.a; c.rgb+=au(v.y+t)*lip*1.2; ba*=edge*(1.-out_)*inn; float A=c.a*seen; float gl=far.a*(1.-c.a)*.20*edge*seen; vec3 hc=k==2?vec3(.55,.15,.7):au(v.y-t);
+      float bA=ba*(1.-A); gl_FragColor=vec4(c.rgb*1.12*A+back*bA+hc*gl,A+bA*.8+gl*.5)*o; if(gl_FragColor.a<.004) discard; }`}));
+  bm.visible=false; bm.frustumCulled=false; bm.renderOrder=20; bm.raycast=()=>{}; sc.add(bm);
+  function beast(p,k,t){ bz.on=true; bz.t0=t; bz.x=clamp(p.x,-.6,.6)*.4; bz.z=clamp(p.z,-1.1,1.1)*.35; bu.k.value=k; bu.tx.value=beastTex(k); bounce({x:bz.x,y:TH,z:bz.z},[{a:0x18d8c0,b:0xe8ffff,w:2},{a:0x6a5cff,b:0xffffff,w:2},{a:0xff1f78,b:0x9ff4ff,w:2}][k],t,true); marks[mi].dur=.8; marks[mi].m.scale.multiplyScalar(2.6); }
+  function beastStep(t,cam){ const k=(t-bz.t0)/1.2; if(k<0||k>=1){ bz.on=false; bm.visible=false; return; } const kd=bu.k.value, e=1-Math.pow(1-k,2.6); bu.t.value=k; bm.visible=true; bm.quaternion.copy(cam.quaternion); a.set(1,0,0).applyQuaternion(cam.quaternion);
+    const s=kd===0?1.75+.35*e:kd===1?1.55+.55*e:1.35+.10*e; bm.scale.set(s*1.25,s,1); bm.position.set(bz.x,TH+(kd===0?.38+.55*e:kd===1?.62:.66),bz.z); if(kd===1) bm.position.addScaledVector(a,.75-1.35*e); }
   function win(p,id,t){ if(id==='pearl'){ const cx=clamp(p.x,-.55,.55)*.6, cz=clamp(p.z,-1.0,1.0)*.75, P=[], a0=Math.random()*6.28; for(let i=0;i<=70;i++){ const u=i/70, an=a0+u*10.2, r=.80*(1-.50*u); P.push(new T.Vector3(cx+Math.cos(an)*r,TH+.06+1.75*Math.pow(u,1.25),cz+Math.sin(an)*r)); } fly(P,3.4,.66,1.75,.03,t); bounce({x:cx,y:TH,z:cz},SIG_LOOK.pearl,t,true); marks[mi].dur=1.1; marks[mi].m.scale.multiplyScalar(1.6); }
     else { const cx=clamp(p.x,-.6,.6)*.35, cz=clamp(p.z,-1.1,1.1)*.45; cluster(cx,TH,cz,40,1.02,.62,t,1.05,.16); bounce({x:cx,y:TH,z:cz},{a:0xb45cff,b:0xffffff,w:2},t,true); marks[mi].m.scale.multiplyScalar(2.2); } }
-  function clear(){ drakes.forEach(x=>{ x.on=false; x.m.visible=false; }); arcs.forEach(x=>{ x.P.length=0; x.m.visible=false; }); marks.forEach(x=>{ x.t0=-9; x.m.visible=false; }); C.forEach((o,i)=>{ if(o.l){ o.l=0; cry.setMatrixAt(i,M.makeScale(0,0,0)); } }); S.forEach((o,i)=>{ if(o.l>0){ o.l=0; spl.setMatrixAt(i,M.makeScale(0,0,0)); } }); cl=sl=0; cry.visible=spl.visible=false; }
-  function step(t,dt,cam){ for(const x of drakes) if(x.on) flyStep(x,t,cam); for(const x of arcs) arcStep(x,t); for(const x of marks){ const k=(t-x.t0)/x.dur; if(k<0||k>=1){ x.m.visible=false; continue; } x.m.visible=true; const U=x.m.material.uniforms; U.t.value=k; U.turn.value=(x.turn+k*.85)%1; } cm.uniforms.t.value=t%60; cryStep(t,dt); }
-  return {blade,shot,bounce,win,step,clear,fly,arcs,drakes,marks,C,S,cry,spl,size(k){ K=k; }};
+  function clear(){ bz.on=false; bm.visible=false; drakes.forEach(x=>{ x.on=false; x.m.visible=false; }); arcs.forEach(x=>{ x.P.length=0; x.m.visible=false; }); marks.forEach(x=>{ x.t0=-9; x.m.visible=false; }); C.forEach((o,i)=>{ if(o.l){ o.l=0; cry.setMatrixAt(i,M.makeScale(0,0,0)); } }); S.forEach((o,i)=>{ if(o.l>0){ o.l=0; spl.setMatrixAt(i,M.makeScale(0,0,0)); } }); cl=sl=0; cry.visible=spl.visible=false; }
+  function step(t,dt,cam){ if(bz.on) beastStep(t,cam); for(const x of drakes) if(x.on) flyStep(x,t,cam); for(const x of arcs) arcStep(x,t); for(const x of marks){ const k=(t-x.t0)/x.dur; if(k<0||k>=1){ x.m.visible=false; continue; } x.m.visible=true; const U=x.m.material.uniforms; U.t.value=k; U.turn.value=(x.turn+k*.85)%1; } cm.uniforms.t.value=t%60; cryStep(t,dt); }
+  return {blade,shot,bounce,win,beast,bm,step,clear,fly,arcs,drakes,marks,C,S,cry,spl,size(k){ K=k; }};
 }
 const SIG=mkSig(scene,1,true);
 const auraMat=new T.MeshBasicMaterial({color:0xff7a45,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,side:T.BackSide});   // back faces only: a halo round the ball, the ball itself stays clear
@@ -18114,6 +18136,7 @@ function awardPoint(){
         G.score=[0,0]; G.firstServer=1-G.firstServer; G.phase='pause'; G.pauseUntil=now()+2.2; finStart('game',w); updateBoard(); return; } }
     G.phase='over';G.winner=w;if(!finStart('match',w))showOver();return}
   if(ball.material.__sec in SECX.BOOM&&GEAR[w]&&GEAR[w].ball===ballSkin&&G.mode!=='demo') SECX.burst(ball.position,now(),ball.material.__sec);   // the winner's own star goes off
+  else if(SET.fx!==false&&G.mode!=='demo'&&beastOf(GEAR[w])!=null) SIG.beast(ball.position,beastOf(GEAR[w]),now());
   G.phase='pause'; G.pauseUntil=now()+.72;
 }
 // Opponent skill profile. hit: clean-return chance, read/rcv: reading spin in rallies / on serves, perf: share of perfect hits,
@@ -22692,13 +22715,14 @@ function build(){ if(M||bad) return M; let r; try{ r=new T.WebGLRenderer({antial
  cv.addEventListener('pointermove',e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; drag.m+=Math.abs(dx)+Math.abs(dy); yaw+=dx*.011; vy=dx*.011*60; pit=clamp(pit+dy*.007,.04,1.15); idle=0; });
  const up=e=>{ if(!drag) return; if(e.type==='pointerup'&&drag.m<6) hop=1; drag=null; idle=0; }; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
  cv.addEventListener('keydown',e=>{ const k={ArrowLeft:-.2,ArrowRight:.2}[e.key]; if(!k) return; e.preventDefault(); e.stopPropagation(); yaw+=k; idle=0; });
- return M={r,sc,cam,spin,body,lid,cv,gem,inn,v,size:0}; }
+ ball.quaternion.setFromAxisAngle(new T.Vector3(-.296,0,.955),.5);   // the ball's best side looks up at the viewer
+ return M={r,sc,cam,spin,body,lid,cv,gem,ball,inn,v,size:0}; }
 function pose(){ const d=10.4; M.spin.rotation.y=yaw-.64; const a=.635; M.cam.position.set(Math.sin(a)*Math.cos(pit)*d,Math.sin(pit)*d,Math.cos(a)*Math.cos(pit)*d); M.cam.lookAt(0,-.02,0);
  const h=hop>0?Math.sin(Math.PI*hop)*.34:0; M.lid.position.y=h; M.lid.rotation.z=h*.22; }
 function tick(t){ raf=0; if(!M||!M.cv.isConnected||!CS.open) return; raf=requestAnimationFrame(tick); const dt=Math.max(0,Math.min(.05,(t-last)/1000)); last=t; if(typeof TPBX!=='undefined'&&TPBX.open) return;   // nothing to draw behind the opening
- if(!drag){ yaw+=vy*dt; vy*=Math.exp(-3.4*dt); idle+=dt; if(idle>1.6&&!matchMedia('(prefers-reduced-motion:reduce)').matches) yaw+=.32*Math.min(1,idle-1.6)*dt; } if(hop>0) hop=Math.max(0,hop-dt*2.8);
+ SECX.R.value+=dt*.6; if(!drag){ yaw+=vy*dt; vy*=Math.exp(-3.4*dt); idle+=dt; if(idle>1.6&&!matchMedia('(prefers-reduced-motion:reduce)').matches) yaw+=.32*Math.min(1,idle-1.6)*dt; } if(hop>0) hop=Math.max(0,hop-dt*2.8);
  const w=M.cv.clientWidth; if(w&&w!==M.size){ M.size=w; M.r.setSize(w,w,false); } pose(); M.r.render(M.sc,M.cam); }
-return { mount(){ const h=document.querySelector('#csList .mbcase'); if(!h||!build()) return; { const up=mbKind()==='up', c=mbUp().hex; M.gem.color.setHex(up?c:0xff9a2e); M.gem.emissive.setHex(up?c:0xff7a10); M.gem.emissiveIntensity=up?.06:.35; { const b=up&&mbUp().keys.map(mbOf).find(x=>x.t==='b'), tx=b?ballTexOf(b.id):null; if(M.gem.map!==tx){ M.gem.map=tx; M.gem.needsUpdate=true; } if(tx) M.gem.color.setHex(0xffffff); } M.inn.material.color.setHex(up?c:0xfff0b8); if(up) M.inn.material.color.lerp(new T.Color(0xffffff),.55); M.v.color.setHex(up?c:0x8a5cff); } M.cv.setAttribute('aria-label',trS('미스터리 박스')+' · '+trS('끌어서 돌려 보세요')); h.replaceChildren(M.cv); const s=document.createElement('small'); s.className='mb3hint'; s.textContent=trS('끌어서 돌려 보세요'); h.append(s); M.size=0; last=performance.now(); if(!raf) raf=requestAnimationFrame(tick); },
+return { mount(){ const h=document.querySelector('#csList .mbcase'); if(!h||!build()) return; { const up=mbKind()==='up', c=mbUp().hex; M.gem.color.setHex(up?c:0xff9a2e); M.gem.emissive.setHex(up?c:0xff7a10); M.gem.emissiveIntensity=up?.06:.35; { const b=up&&mbUp().keys.map(mbOf).find(x=>x.t==='b'), sec=b&&BALL_BY[b.id].sec; M.ball.material=sec?SECX.mat(sec,'ball'):M.gem; } M.inn.material.color.setHex(up?c:0xfff0b8); if(up) M.inn.material.color.lerp(new T.Color(0xffffff),.55); M.v.color.setHex(up?c:0x8a5cff); } M.cv.setAttribute('aria-label',trS('미스터리 박스')+' · '+trS('끌어서 돌려 보세요')); h.replaceChildren(M.cv); const s=document.createElement('small'); s.className='mb3hint'; s.textContent=trS('끌어서 돌려 보세요'); h.append(s); M.size=0; last=performance.now(); if(!raf) raf=requestAnimationFrame(tick); },
  // the box and its lid as two pictures, seen from where it was left
  shots(){ if(!M||bad) return null; try{ hop=0; vy=0; pose(); const S=M.r.getPixelRatio(); M.r.setPixelRatio(1); M.r.setSize(640,640,false); const o={}; for(const k of ['body','lid']){ M.body.visible=k==='body'; M.lid.visible=k==='lid'; M.r.render(M.sc,M.cam); o[k]=M.r.domElement.toDataURL('image/webp',.92); } M.body.visible=M.lid.visible=true; M.r.setPixelRatio(S); M.size=0; return o; }catch(e){ return null; } },
  get:()=>({yaw,pit,on:!!(M&&M.cv.isConnected)}) }; })();

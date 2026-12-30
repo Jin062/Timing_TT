@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Paints the skins of the secret balls and tapes: public/kits/skin-<theme>-<ball|edge|grip>.webp and, beside each, ...-d.webp, which tells the
-   game's shader what may shine (SECX in index.html).   python3 tools/secrets/skins.py      needs numpy scipy scikit-image pillow"""
+   game's shader what may shine (SECX in index.html). Then the creatures of a won point.   python3 tools/secrets/skins.py      needs numpy scipy scikit-image pillow"""
 import subprocess, tempfile, sys, numpy as np
 from pathlib import Path
 from PIL import Image
@@ -8,8 +8,9 @@ from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter, map_coordinates
 R = Path(__file__).resolve().parents[2]; D = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(tempfile.mkdtemp()); OUT = R / 'public/kits'
 if not (D / 'wolf.hdr').exists(): subprocess.run([sys.executable, str(R / 'tools/secrets/sculpt.py'), str(D)], check=True)
+BEAST = ('phoenix', 'wolf', 'helm')
 def shot(k, *wh): f = D / f'{k}.png'; return f, subprocess.Popen(['node', str(R / 'tools/secrets/render.mjs'), str(D), k, str(f), *map(str, wh)])
-J = [shot('ballpearl'), shot('ballprism'), shot('goldrun', 1024, 200), shot('goldclimb', 1536, 522)]; [p.wait() for _, p in J]
+J = [shot('ballpearl'), shot('ballprism'), shot('goldrun', 1024, 200), shot('goldclimb', 1536, 522), *[shot(f'cut{b}{l}', 1400, 1000) for b in BEAST for l in (0, 1)]]; [p.wait() for _, p in J]
 rd = lambda k: np.asarray(Image.open(D / f'{k}.png').convert('RGBA')).astype(np.float32) / 255
 def size(a, w, h): return np.stack([np.asarray(Image.fromarray(a[..., i]).resize((w, h), Image.LANCZOS)) for i in range(a.shape[2])], -1).clip(0, 1)
 def wrapped(a):      # cylinder photo (height = y, from 1.32 down to -1.32) to a ball's skin (height = latitude)
@@ -54,3 +55,8 @@ for _ in range(3): d = sp[:, None] - sp[None]; f = d / (np.square(d).sum(-1, kee
 nova('nova-ball', BALL, sp, (np.pi / 512, np.maximum(np.sin(B), .05) * 2 * np.pi / 1024), True)
 def cyl(r, k, n): a, y = g.random(n) * 2 * np.pi, g.random(n) * k * 1.2 - .1 * k; return np.stack([np.cos(a) * r, np.sin(a) * r, y], -1)
 nova('nova-edge', roll(2048, 77, 2.4, .56), cyl(2.4, .56, 95), (.56 / 77, 2.4 * 2 * np.pi / 2048), True); nova('nova-grip', roll(480, 614, .5, 2.6), cyl(.5, 2.6, 60), (2.6 / 614, .5 * 2 * np.pi / 480), True)
+# ---- the creatures that rise when the owner of a trail or hit secret wins a point: public/kits/beast-<name>.webp, plain on the left, lit on the right
+for b in BEAST:
+    a = [Image.open(D / f'cut{b}{l}.png').convert('RGBA') for l in (0, 1)]; x0, y0, x1, y1 = a[0].getchannel('A').point(lambda v: 255 * (v > 20)).getbbox(); f = min(620 / (x1 - x0), 500 / (y1 - y0)); wh = (round((x1 - x0) * f), round((y1 - y0) * f)); o = Image.new('RGBA', (1280, 512))
+    for l in (0, 1): o.paste(a[l].crop((x0, y0, x1, y1)).resize(wh, Image.LANCZOS), (640 * l + (640 - wh[0]) // 2, (512 - wh[1]) // 2))
+    o.save(OUT / f'beast-{b}.webp', quality=88, method=6)
