@@ -1,10 +1,12 @@
-// Draws the big pictures behind the Mystery Box (public/kits/mbox-<theme>.webp) with the game's own dragon and crystals.
+// Draws the big pictures behind the Mystery Box (public/kits/mbox-<theme>.webp) with the dragon of tools/dragon and the game's own crystals.
 //   node tools/mbox_art.mjs [theme ...]      the box stands at 72% of the width, half way down; the left stays dark for the text
-import fs from 'node:fs'; import { start, open } from '../tests/game/harness.mjs';
+import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import { start, open } from '../tests/game/harness.mjs';
 const W = 1800, H = 860, all = ['pearl', 'prism', 'nova', 'firea', 'bolta', 'glitch', 'std'], want = process.argv.slice(2).length ? process.argv.slice(2) : all;
+// the dragon of the pearl theme is a render of the solid model in tools/dragon
+const coil = () => { const d = fs.mkdtempSync('/tmp/dragon-'); execFileSync('python3', ['tools/dragon/sculpt.py', d]); execFileSync('node', ['tools/dragon/render.mjs', d, 'coil', d + '/coil.png', W, H]); const u = 'data:image/png;base64,' + fs.readFileSync(d + '/coil.png', 'base64'); fs.rmSync(d, { recursive: true }); return u; };
 const app = await start(), g = await open(app, { width: 800, height: 600 });
 for (const id of want) {
-  const url = await g.run((id, W, H) => {
+  const url = await g.run(async (id, W, H, coil) => {
     const T = THREE; window.__stop = true;
     const r = window.__mr || (window.__mr = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })); r.setPixelRatio(1); r.setSize(W, H, false); r.outputEncoding = T.LinearEncoding;
     const sc = new T.Scene(), cam = new T.PerspectiveCamera(30, W / H, .1, 50); cam.position.set(0, 0, 4); const hh = Math.tan(15 * Math.PI / 180) * 4, fx = hh * W / H * .44;   // world x of the box
@@ -24,16 +26,14 @@ for (const id of want) {
     const kk = { pearl: 0, prism: 1, nova: 2, firea: 3, bolta: 4, glitch: 5, std: 6 }[id];
     const bg = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { k: { value: kk } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,1.,1.); }', fragmentShader: FR })); bg.frustumCulled = false; bg.renderOrder = -10; sc.add(bg);
     const S = mkSig(sc, 1, false); SECX.H.value = 0; let seed = 7; const rnd = Math.random; Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    if (id === 'pearl') { const N = 400, pos = [], uv = [], ix = [], w = hh * .27, at = u => { const a = -4.55 + u * 7.35, q = hh * (.86 - .10 * (1 - u) + .035 * Math.sin(u * 19)); return new T.Vector3(fx + Math.cos(a) * q * 1.0, Math.sin(a) * q * .93 - hh * .02, .05 + u * .3); };
-      for (let i = 0; i <= N; i++) { const u = i / N, p = at(u), d = at(u + .002).sub(at(u - .002)).normalize(), nx = d.y, ny = -d.x; pos.push(p.x - nx * w, p.y - ny * w, p.z, p.x + nx * w, p.y + ny * w, p.z); uv.push(u, 0, u, 1); if (i < N) { const k = i * 2; ix.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
-      const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); G.setIndex(ix);
-      const mk = (f, o) => { const m = new T.Mesh(G, new T.ShaderMaterial({ transparent: true, depthTest: false, side: T.DoubleSide, uniforms: { tx: { value: DRAGON() } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 v; uniform sampler2D tx; void main(){ ' + f + ' }' })); m.frustumCulled = false; m.renderOrder = o; sc.add(m); };
-      mk('float a=texture2D(tx,v,5.).a*smoothstep(0.,.25,v.y)*smoothstep(1.,.75,v.y); gl_FragColor=vec4(.95,.05,.16,a*.55);', 5); mk('vec4 c=texture2D(tx,v); gl_FragColor=vec4(c.rgb,c.a*smoothstep(0.,.05,v.x));', 6); }
+    if (id === 'pearl') { const im = new Image(); im.src = coil; await im.decode(); const tx = new T.Texture(im); tx.needsUpdate = true;
+      const mk = (f, o) => { const m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ transparent: true, depthTest: false, uniforms: { tx: { value: tx } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'varying vec2 v; uniform sampler2D tx; void main(){ ' + f + ' }' })); m.frustumCulled = false; m.renderOrder = o; sc.add(m); };
+      mk('float a=0.; for(int i=0;i<16;i++){ float t=float(i)*.3927; a+=texture2D(tx,v+vec2(cos(t)*.4778,sin(t))*.045,4.).a; } gl_FragColor=vec4(.85,.04,.12,a/16.*.42);', 5); mk('gl_FragColor=texture2D(tx,v);', 6); }
     if (id === 'prism') { S.bounce({ x: 0, y: -60, z: 0 }, SIG_LOOK.prism, 0, false, -60); const add = (x, y, z, h, w, tilt) => { const o = S.C.find(c => !c.l); Object.assign(o, { x, y, z, h, w, t0: 0, hold: 99, l: 1, q: new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), tilt) }); };
       for (let i = 0; i < 46; i++) { const u = (i + .5) / 46 * 2 - 1, e = Math.abs(u), x = fx + u * hh * 1.02 + (Math.random() - .5) * .08; add(x, -hh * 1.12, -.7 + Math.random() * .6, hh * (.55 + 1.15 * Math.exp(-Math.pow((e - .52) * 3.4, 2)) + .35 * Math.random()), hh * (.13 + .15 * Math.random()), -u * .62 + (Math.random() - .5) * .22); }
       S.C.forEach((c, i) => c.l && 0); for (let i = 0; i < 3; i++) S.step(1 + i * .016, .016, cam); S.cry.material.fragmentShader = S.cry.material.fragmentShader.replace(/}\s*$/, ' gl_FragColor.rgb*=.80; }'); S.cry.material.needsUpdate = true; }
     Math.random = rnd; r.render(sc, cam); return r.domElement.toDataURL('image/webp', .9);
-  }, id, W, H);
+  }, id, W, H, id === 'pearl' ? coil() : null);
   fs.writeFileSync(`public/kits/mbox-${id}.webp`, Buffer.from(url.split(',')[1], 'base64')); console.log(id, fs.statSync(`public/kits/mbox-${id}.webp`).size);
 }
 if (g.errors.length) console.log(g.errors); process.exit();

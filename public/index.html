@@ -9134,47 +9134,14 @@ BFX.setBall(BALL_BY.orange||BALLS[0]);
 // A pattern on a 4 cm ball or a 1 cm tape cannot be seen in a match. So each has a place of its own, apart from the trail (behind the ball)
 // and the hit effect (at the blow): a BALL marks the table where it bounces, a TAPE marks the way of the swing. Epic is a clean stroke,
 // legendary a wide one in two colours, and a secret brings a thing of its own: a dragon that flies with the shot, crystal out of the table.
-const DRAGON=(()=>{ let t=null; const f=()=>{ if(!t){ t=new T.CanvasTexture(dragonArt()); t.anisotropy=8; t.generateMipmaps=true; t.minFilter=T.LinearMipmapLinearFilter; } return t; }; return f; })();
-// the black dragon, drawn once as a strip: tail on the left, head on the right. The swing, the ring on the table and the climb all use it
-function dragonArt(){ const W=2048,H=384,c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.lineJoin='miter'; x.miterLimit=6; x.lineCap='round';
-  const X0=90,X1=1600, INK='#07040a', LIT='#ff8a9c', WH='#fff4f2', mid=t=>H*.54+Math.sin(t*Math.PI*4.2+.5)*30*Math.min(1,t*3)*(1-.5*t), th=t=>8+56*Math.pow(Math.min(1,t*1.4),.8)*(t>.8?1-(t-.8)*.9:1);
-  const at=t=>{ const e=.004, a=[X0+(X1-X0)*t,mid(t)], b=[X0+(X1-X0)*(t+e),mid(t+e)], l=Math.hypot(b[0]-a[0],b[1]-a[1]); return [a,[-(b[1]-a[1])/l,(b[0]-a[0])/l]]; }, pt=(t,k)=>{ const [a,n]=at(t), r=th(t)*k; return [a[0]+n[0]*r,a[1]+n[1]*r]; };
-  const poly=(p,f,s,w)=>{ x.beginPath(); p.forEach((q,i)=>x[i?'lineTo':'moveTo'](...q)); x.closePath(); if(s){ x.strokeStyle=s; x.lineWidth=w; x.stroke(); } if(f){ x.fillStyle=f; x.fill(); } };
-  // a tongue of cold fire from a to the tip b, w wide at the root, curling
-  const fire=(ax,ay,bx,by,w,k,pass)=>{ const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l, m=(s,u,v)=>[ax+dx*u+nx*(w*s*v+k*Math.sin(u*3.14)*l*.22),ay+dy*u+ny*(w*s*v+k*Math.sin(u*3.14)*l*.22)], z=pass===2?.46:1; x.beginPath(); x.moveTo(...m(1,0,.5*z)); x.bezierCurveTo(...m(1,.35,.62*z),...m(1,.62,.30*z),bx+(ax-bx)*(1-z)*.5,by+(ay-by)*(1-z)*.5); x.bezierCurveTo(...m(-1,.62,.16*z),...m(-1,.35,.46*z),...m(-1,0,.5*z)); x.closePath(); if(pass===0){ x.strokeStyle=INK; x.lineWidth=12; x.stroke(); } else { x.fillStyle=pass===1?'#ff1f4b':WH; x.fill(); } };
-  const mane=[]; for(let i=0;i<30;i++){ const t=.04+i/30*.93, h=(.75+.62*((i*7)%5)/4)*(t<.2?.6+2*t:1), a=pt(t+.012,-.78), q=pt(Math.max(0,t-.045),-1-h); mane.push([a[0],a[1],q[0],q[1],40,.5]); }
-  for(const [bx,by,w,k] of [[0,96,40,.7],[24,30,38,.9],[90,60,34,.6],[6,300,38,-.7],[70,352,34,-.9]]) mane.push([128,208,bx,by,w,k]);
-  for(let i=0;i<9;i++){ const t=.16+i*.085, a=pt(t,.9), q=pt(t-.03,1.45+.3*(i%3)); mane.push([a[0],a[1],q[0],q[1],22,-.5]); }
-  for(let p=0;p<3;p++) mane.forEach(m=>fire(...m,p));
-  // claws reach forward
-  const leg=(t,s)=>{ const [px,py]=pt(t,.55); x.save(); x.translate(px,py); x.scale(s,s); poly([[-40,-10],[-26,34],[14,56],[52,50],[40,30],[14,30],[10,-6]],'#1a1420',INK,12);
-    for(const [a,b,c2,d,e,f] of [[44,30,98,26,60,46],[48,42,104,56,54,56],[36,50,78,92,30,62]]) poly([[a,b],[c2,d],[e,f]],WH,INK,8); poly([[-26,2],[-16,28],[16,44],[4,30],[-8,0]],'#5a2338'); x.restore(); };
-  leg(.36,.95); leg(.72,1.05);
-  const N=140, up=[],dn=[]; for(let i=0;i<=N;i++){ up.push(pt(i/N,-1)); dn.push(pt(i/N,1)); } const body=[...up,...dn.slice().reverse()]; poly(body,'#0b0910',INK,14);
-  x.save(); x.beginPath(); body.forEach((q,i)=>x[i?'lineTo':'moveTo'](...q)); x.closePath(); x.clip();
-  // scales: dark plates with one lit edge each, brighter toward the head
-  for(let r=0;r<4;r++) for(let i=0;i<64;i++){ const t=(i+(r&1)*.5)/64, k=-.80+r*.34, a=pt(t-.010,k-.21), b=pt(t+.009,k), d=pt(t-.010,k+.21), e=pt(t-.014,k); poly([a,b,d,e],r===0?'#4a4358':r===1?'#2b2536':'#17131f'); x.strokeStyle=r===0?'#ffd9de':r===1?LIT:'#8f2440'; x.lineWidth=r<2?3.5:2.5; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.lineTo(...d); x.stroke(); }
-  for(let i=1;i<58;i++){ const t=i/58; poly([pt(t-.007,.52),pt(t+.008,.55),pt(t+.004,1.05),pt(t-.010,1.05)],i%2?'#c9b9c4':'#8f7d90'); }
-  x.restore();
-  // head: hard planes, seen from the side, mouth open
-  x.save(); const [hx,hy]=pt(1,0); x.translate(hx-6,hy-2); x.scale(1.5,1.5);
-  const beard=[[-6,-26,-118,-86,34,.5],[-12,-8,-140,-36,34,.4],[-10,12,-130,22,32,-.3],[-2,28,-112,66,32,-.5],[14,36,-62,104,26,-.6],[40,40,-4,96,20,-.6]]; for(let p=0;p<3;p++) beard.forEach(m=>fire(...m,p));
-  for(const o of [0,1]) poly(o?[[2,-50],[-34,-84],[-92,-104],[-46,-108],[-20,-126],[-22,-100],[22,-70],[30,-48]]:[[24,-50],[-2,-84],[-52,-116],[0,-106],[34,-78],[52,-50]],o?WH:'#b9a6ad',INK,9);     // antlers
-  poly([[-4,20],[34,44],[84,58],[128,54],[150,34],[118,40],[84,30],[52,10]],'#1c1523',INK,9);             // lower jaw
-  poly([[30,22],[60,26],[92,38],[126,42],[108,30],[74,14]],'#ff1f4b');                                     // the mouth burns inside
-  poly([[-22,-22],[6,-48],[44,-56],[72,-46],[104,-40],[134,-44],[160,-34],[166,-14],[150,0],[120,2],[92,10],[64,20],[34,26],[2,30],[-20,14]],'#2a2333',INK,11);
-  poly([[6,-48],[44,-56],[72,-46],[104,-40],[134,-44],[160,-34],[136,-32],[104,-28],[70,-34],[40,-42],[14,-36]],'#8d8399');
-  poly([[-20,14],[-22,-22],[6,-20],[20,2],[2,30]],'#17111d'); poly([[34,26],[64,20],[92,10],[120,2],[150,0],[120,-10],[90,-6],[56,6]],'#453a52');
-  poly([[18,-22],[58,-34],[78,-18],[40,-14]],INK); poly([[30,-20],[60,-29],[70,-19],[42,-16]],'#ff2f6a'); poly([[44,-21],[59,-26],[64,-20],[48,-18]],'#fff0f4');                                           // the eye
-  poly([[4,-34],[36,-46],[80,-30],[92,-16],[66,-28],[34,-32]],INK); poly([[142,-28],[156,-26],[150,-16]],INK);
-  for(const q of [[[152,-2],[146,22],[138,0]],[[128,2],[121,20],[114,4]],[[104,7],[98,22],[90,11]],[[82,14],[76,26],[70,18]],[[136,38],[134,20],[122,40]],[[108,40],[104,24],[96,37]]]) poly(q,WH,INK,3.5);
-  for(const [s,w] of [[INK,11],[WH,5]]){ x.strokeStyle=s; x.lineWidth=w; x.beginPath(); x.moveTo(150,-38); x.bezierCurveTo(192,-78,152,-116,92,-92); x.moveTo(146,8); x.bezierCurveTo(196,34,176,92,96,84); x.stroke(); }
-  x.restore(); return c; }
+// The black dragon from the side, tail left and head right: a picture of the solid model in tools/dragon. The swing, the ring on the table and the climb all use it
+const DRAGON=(()=>{ let t=null; return ()=>{ if(!t){ const im=new Image(); t=new T.Texture(im); t.anisotropy=8; t.minFilter=T.LinearMipmapLinearFilter; im.onload=()=>{ t.needsUpdate=true; }; im.src='kits/dragon.webp'; } return t; }; })();
 const SIG_LOOK={pearl:{sec:'pearl',a:0xf01440,b:0xfff4f2},prism:{sec:'prism',a:0xb45cff,b:0xffe9ff},nova:{sec:'nova',a:0x9a35ff,b:0xffd9f2}};
-function sigTape(id){ const x=EDGE_BY[id]; if(!x) return null; if(SIG_LOOK[x.sec]) return SIG_LOOK[x.sec]; const w=x.rar==='leg'?2:x.rar==='epic'?1:0; if(!w) return null;
+function sigSec(k){ if(k==='pearl') DRAGON(); return SIG_LOOK[k]; }   // the picture is on its way before the first swing
+function sigTape(id){ const x=EDGE_BY[id]; if(!x) return null; if(SIG_LOOK[x.sec]) return sigSec(x.sec); const w=x.rar==='leg'?2:x.rar==='epic'?1:0; if(!w) return null;
   if(!x._sig){ const C=new T.Color(), h={}, L=(String(x.css||'').match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g)||['#cfd8e6']).map(q=>{ C.set(q); C.getHSL(h); return {q,s:h.s*(1-Math.abs(2*h.l-1)),l:h.l}; }); const A=[...L].sort((a,b)=>b.s-a.s)[0], B=[...L].sort((a,b)=>b.l-a.l)[0];
     C.set(A.q); C.getHSL(h); C.setHSL(h.h,h.s,clamp(h.l,.42,.66)); const a=C.getHex(); C.set(B.q); C.getHSL(h); C.setHSL(h.h,h.s,Math.max(.84,h.l)); x._sig={a,b:C.getHex(),w}; } return x._sig; }
-function sigBall(id){ const b=BALL_BY[id]; if(!b) return null; if(SIG_LOOK[b.sec]) return SIG_LOOK[b.sec]; const f=ballFxOf(b), w=b.rar==='leg'?2:b.rar==='epic'?1:0; return w?{a:f.rim,b:f.acc,w}:null; }
+function sigBall(id){ const b=BALL_BY[id]; if(!b) return null; if(SIG_LOOK[b.sec]) return sigSec(b.sec); const f=ballFxOf(b), w=b.rar==='leg'?2:b.rar==='epic'?1:0; return w?{a:f.rim,b:f.acc,w}:null; }
 // sc: the scene. K: size (1 on the court, small in the fitting room). own: true where there is a real table to stay on
 function mkSig(sc,K,own){
   const blend={transparent:true,depthWrite:false,fog:false,side:T.DoubleSide,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor}, HT=SECX.H, rnd=()=>Math.random()*2-1, live=[], a=new T.Vector3(), b=new T.Vector3(), d=new T.Vector3(), W3=new T.Vector3(), q=new T.Quaternion(), Y=new T.Vector3(0,1,0), M=new T.Matrix4(), S3=new T.Vector3();
@@ -9187,11 +9154,13 @@ function mkSig(sc,K,own){
     vec3 col=c.rgb*(1.05+.22*H)+vec3(1.,.35,.40)*edge*c.a; float A=c.a*gone*o; vec3 halo=mix(vec3(.80,.03,.16),vec3(1.,.30,.34),H)*gl*(.55+.45*H)*gone*o; gl_FragColor=vec4(col*A+halo,A+gl*${own?'.28':'.0'}*gone*o); }`;
   const drakes=Array.from({length:3},()=>{ const m=ribbon(DRG,{t:{value:0},H:{value:0},o:{value:1},tx:{value:null},from:{value:0}}); m.material.uniforms.H=HT; return {m,on:false}; });
   // one flight along a line P (points): the head runs from s0 to the end, the body follows, then it dissolves from the tail
-  function fly(P,len,wid,dur,wave,t){ const D=drakes.find(x=>!x.on)||drakes[0]; const L=[0]; for(let i=1;i<P.length;i++) L.push(L[i-1]+P[i].distanceTo(P[i-1])); D.on=true; D.P=P; D.L=L; D.len=len; D.wid=wid; D.dur=dur; D.wave=wave; D.t0=t; D.m.material.uniforms.tx.value=DRAGON(); return D; }
+  function fly(P,len,wid,dur,wave,t){ const D=drakes.find(x=>!x.on)||drakes[0]; const L=[0]; for(let i=1;i<P.length;i++) L.push(L[i-1]+P[i].distanceTo(P[i-1])); D.on=true; D.sg=null; D.P=P; D.L=L; D.len=len; D.wid=wid; D.dur=dur; D.wave=wave; D.t0=t; D.m.material.uniforms.tx.value=DRAGON(); return D; }
   const along=(D,s,out)=>{ const L=D.L,P=D.P; s=clamp(s,0,L[L.length-1]); let i=1; while(i<L.length-1&&L[i]<s) i++; return out.copy(P[i-1]).lerp(P[i],(s-L[i-1])/Math.max(1e-6,L[i]-L[i-1])); };
   function flyStep(D,t,cam){ const k=(t-D.t0)/D.dur; if(k<0||k>=1){ D.on=false; D.m.visible=false; return; } const tot=D.L[D.L.length-1], e=1-Math.pow(1-Math.min(1,k/.86),1.9), head=Math.max(.02,tot*e), pos=D.m.userData.pos;
-    for(let i=0;i<RN;i++){ const u=i/(RN-1), s=head-(1-u)*D.len; along(D,s,a); along(D,s+D.len*.02,b); along(D,s-D.len*.02,W3); b.sub(W3); if(b.lengthSq()<1e-10) b.copy(D.P[1]).sub(D.P[0]); b.normalize(); d.copy(cam.position).sub(a).cross(b).normalize(); if(d.y<0) d.negate();
-      a.addScaledVector(d,Math.sin(u*9-t*13)*D.wave*(1-u*.75)); const w=D.wid*.5; pos.set([a.x-d.x*w,a.y-d.y*w,a.z-d.z*w,a.x+d.x*w,a.y+d.y*w,a.z+d.z*w],i*6); }
+    const F=D.F||(D.F=Array.from({length:RN},()=>({p:new T.Vector3(),d:new T.Vector3()}))); let up=0;
+    for(let i=RN-1;i>=0;i--){ const u=i/(RN-1), s=head-(1-u)*D.len; along(D,s,a); along(D,s+D.len*.02,b); along(D,s-D.len*.02,W3); b.sub(W3); if(b.lengthSq()<1e-10) b.copy(D.P[1]).sub(D.P[0]); b.normalize(); d.copy(cam.position).sub(a).cross(b).normalize(); const f=F[i], q0=F[i+1]; if(q0){ if(d.dot(q0.d)<0) d.negate(); d.lerp(q0.d,.72).normalize(); } f.p.copy(a); f.d.copy(d); up+=d.y*(.3+u); }   // from the head back without a break, so the body never folds over
+    if(D.sg==null||Math.abs(up)>8) D.sg=up<0?-1:1;
+    for(let i=0;i<RN;i++){ const u=i/(RN-1), f=F[i], w=D.wid*.5; a.copy(f.p); d.copy(f.d).multiplyScalar(D.sg); a.addScaledVector(d,Math.sin(u*9-t*13)*D.wave*(1-u*.75)); pos.set([a.x-d.x*w,a.y-d.y*w,a.z-d.z*w,a.x+d.x*w,a.y+d.y*w,a.z+d.z*w],i*6); }
     const U=D.m.material.uniforms; U.t.value=t%60; U.from.value=Math.max(clamp(1-head/D.len,0,1)-.02,k>.62?(k-.62)/.38*1.35:0); U.o.value=Math.min(1,k*14); D.m.geometry.attributes.position.needsUpdate=true; D.m.visible=true; }
   const ARC=`uniform vec3 A,B; uniform int k; uniform float die; vec3 iri(float q){ return .5+.5*cos(6.2832*(q+vec3(.0,.36,.62))); } void main(){ float s=v.x, y=v.y, env=smoothstep(0.,.55,s), a=0.; vec3 c=A;
     float lo=mix(.96,.0,pow(s,.55)), aa=fwidth(y)+.004;                                   // a crescent: thin at the tail, the whole blade at the head
@@ -9238,7 +9207,7 @@ function mkSig(sc,K,own){
   function shot(p,dir,look,t,from){ if(!look||!look.sec) return; const h=HT.value; if(look.sec==='pearl'){ d.copy(dir); d.y=0; d.normalize(); const sx=d.z, sz=-d.x, sg=p.x>0?1:-1, P=[]; for(const f of (from||[]).slice(-9)) P.push(f.o.clone()); P.push(p.clone()); const F=d.clone(), len=(1.35+.35*h)*K; for(let i=1;i<=16;i++){ const u=i/16; P.push(new T.Vector3(p.x+F.x*len*1.35*u+sx*sg*.16*K*Math.sin(u*4.6),p.y+(.10*Math.sin(u*5)+.42*u*u)*K,p.z+F.z*len*1.35*u+sz*sg*.16*K*Math.sin(u*4.6))); } fly(P,len,(.30+.08*h)*K,.62,.018*K,t); }
     else if(look.sec==='prism') splinter(p.x,p.y,p.z,14+Math.round(16*h),1.1*Math.sqrt(K),.016*K,dir.x*2.2*Math.sqrt(K),.5*Math.sqrt(K),dir.z*2.2*Math.sqrt(K),.5); }
   // the winning point: the dragon climbs out of the table round the ball / the table breaks open in crystal
-  function win(p,id,t){ if(id==='pearl'){ const cx=clamp(p.x,-.55,.55)*.6, cz=clamp(p.z,-1.0,1.0)*.75, P=[], a0=Math.random()*6.28; for(let i=0;i<=70;i++){ const u=i/70, an=a0+u*10.2, r=.66*(1-.55*u); P.push(new T.Vector3(cx+Math.cos(an)*r,TH+.06+1.75*Math.pow(u,1.25),cz+Math.sin(an)*r)); } fly(P,2.5,.52,1.75,.03,t); bounce({x:cx,y:TH,z:cz},SIG_LOOK.pearl,t,true); marks[mi].dur=1.1; marks[mi].m.scale.multiplyScalar(1.6); }
+  function win(p,id,t){ if(id==='pearl'){ const cx=clamp(p.x,-.55,.55)*.6, cz=clamp(p.z,-1.0,1.0)*.75, P=[], a0=Math.random()*6.28; for(let i=0;i<=70;i++){ const u=i/70, an=a0+u*10.2, r=.80*(1-.50*u); P.push(new T.Vector3(cx+Math.cos(an)*r,TH+.06+1.75*Math.pow(u,1.25),cz+Math.sin(an)*r)); } fly(P,3.4,.66,1.75,.03,t); bounce({x:cx,y:TH,z:cz},SIG_LOOK.pearl,t,true); marks[mi].dur=1.1; marks[mi].m.scale.multiplyScalar(1.6); }
     else { const cx=clamp(p.x,-.6,.6)*.35, cz=clamp(p.z,-1.1,1.1)*.45; cluster(cx,TH,cz,40,1.02,.62,t,1.05,.16); bounce({x:cx,y:TH,z:cz},{a:0xb45cff,b:0xffffff,w:2},t,true); marks[mi].m.scale.multiplyScalar(2.2); } }
   function clear(){ drakes.forEach(x=>{ x.on=false; x.m.visible=false; }); arcs.forEach(x=>{ x.P.length=0; x.m.visible=false; }); marks.forEach(x=>{ x.t0=-9; x.m.visible=false; }); C.forEach((o,i)=>{ if(o.l){ o.l=0; cry.setMatrixAt(i,M.makeScale(0,0,0)); } }); S.forEach((o,i)=>{ if(o.l>0){ o.l=0; spl.setMatrixAt(i,M.makeScale(0,0,0)); } }); cl=sl=0; cry.visible=spl.visible=false; }
   function step(t,dt,cam){ for(const x of drakes) if(x.on) flyStep(x,t,cam); for(const x of arcs) arcStep(x,t); for(const x of marks){ const k=(t-x.t0)/x.dur; if(k<0||k>=1){ x.m.visible=false; continue; } x.m.visible=true; const U=x.m.material.uniforms; U.t.value=k; U.turn.value=(x.turn+k*.85)%1; } cm.uniforms.t.value=t%60; cryStep(t,dt); }
