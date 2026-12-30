@@ -19,7 +19,7 @@ test('only the owner sees it; everyone else keeps the usual scene', async () => 
 });
 
 for (const id of IDS) test(id + ': under 4.5 seconds, the score and the wallet untouched, everything put back', async () => {
-  const r = await g.run(id => { const paid = own => { __own(own, id); __win(); const b = W.bal; let n = 0; while (FIN.on && n++ < 900) { CLOCK += 1 / 60; tick(); } return W.bal - b; };
+  const r = await g.run(id => { const paid = own => { __own(own, id); DAYP.day = ''; /* the day's limit starts over */ __win(); const b = W.bal; let n = 0; while (FIN.on && n++ < 900) { CLOCK += 1 / 60; tick(); } return W.bal - b; };
     const least = own => Math.min(paid(own), paid(own), paid(own));   // a goal of the day (so many wins) pays extra once in a while
     const usual = least(false), bal = least(true) - usual; __own(true, id); const hid = () => { const L = []; VEN.groups[VEN.cur].traverse(o => { if (!o.visible) L.push(o.id); }); return L.length; }; finPieces(); const h0 = hid(), T0 = __win(); let n = 0; while (FIN.on && n++ < 900) { CLOCK += 1 / 60; tick(); }
     return { s: CLOCK - T0, score: G.score.join(), bal, usual, mc: players[0].mc, stage: WC.stage.g.visible, aside: FIN.aside, hid: hid() - h0, rim: CEL_U.olC.value.toArray().map(v => +v.toFixed(3)) }; }, id);
@@ -49,7 +49,7 @@ for (const id of IDS) test(id + ': planted feet stay put and nothing goes throug
 
 test('sold for ping: bought once, worn, and gone from a wallet that does not own it', async () => {
   const r = await g.run(() => { __own(false); delete GEAR[0].fin; W.bal = 20000; const a = ACC_LIST.find(x => x.key === 'fin'), pr = accPrice(a), ok = accBuy(a), again = accBuy(a); GEAR[0].fin = 'flip'; return { price: a.price, paid: 20000 - W.bal === pr, ok, again, on: wcOf(0) }; });
-  assert.deepEqual(r, { price: 5000, paid: true, ok: true, again: false, on: 'flip' });
+  assert.deepEqual(r, { price: 5500, paid: true, ok: true, again: false, on: 'flip' });
   for (const l of ['en', 'ja', 'zh', 'zht']) assert.equal(await g.run(l => ['승리 세리머니', '경기를 이겼을 때', ...Object.values(FIN_SHOP).flatMap(f => [f.name, f.desc])].every(t => I18N[l].t[t]), l), true, l);
   assert.deepEqual(g.errors, []);
 });

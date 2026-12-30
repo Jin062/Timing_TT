@@ -31,7 +31,7 @@ test('the invite link takes a new player straight into the host\'s room', async 
   const host = await player(0, app.url);
   await host.run(() => { showScreen('friend'); });
   assert.equal(await host.page.isVisible('#onInvite'), false);
-  await host.page.click('#onCreate');
+  await host.page.click('#onCreate'); await host.page.click('#frOpen');
   await host.page.waitForSelector('#onInvite', { state: 'visible' });
   await host.page.click('#onInvite');
   const link = await host.page.evaluate(() => navigator.clipboard.readText());
