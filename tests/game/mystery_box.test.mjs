@@ -112,7 +112,7 @@ test('the raised box: only its own secret, at 1%, the missing one first, and for
       return { themes, end: new Date(last.end).toISOString(), odd, rate: sec / n, max, pair: pair.sort(), want: [...U].sort(), zero, third, std, kept, sum: MBOX_ODDS_UP.reduce((a, x) => a + x[1], 0), op: __ops.at(-2)[1].p_reason, merge: walMerge({ ts: 2, bxPity: { m: 3, f: 5 } }, { ts: 1, bxPity: { m: 1, f: 60 } }, {}).bxPity };
     } finally { walSave = save; mbClock = () => MB_T0 + 5 * MB_SPAN + 1000; }
   });
-  assert.deepEqual(r.themes, ['chrono', 'firea', 'abyss', 'bolta', 'glitch', 'nova', 'chrono']); assert.equal(r.end, '2027-01-10T15:00:00.000Z'); assert.deepEqual(r.odd, []);
+  assert.deepEqual(r.themes, ['pearl', 'firea', 'prism', 'bolta', 'glitch', 'nova', 'pearl']); assert.equal(r.end, '2027-01-10T15:00:00.000Z'); assert.deepEqual(r.odd, []);
   assert.ok(Math.abs(r.sum - 1) < 1e-9); assert.ok(r.rate > .0125 && r.rate < .0165, String(r.rate)); /* 1% a box, and the certain one lifts it to 1.43% */ assert.equal(r.max, 120); assert.deepEqual(r.pair, r.want); assert.deepEqual([r.zero, r.third, r.std, r.kept], [0, 2000, 57, 57]); assert.equal(r.op, 'tpbox:up x1'); assert.deepEqual(r.merge, { m: 3, f: 60 });
 });
 
@@ -123,4 +123,16 @@ test('the scoring effect of a uniform is shown standing straight: only the free 
     return { drop: Math.max(...l0.map((v, i) => Math.abs(v - l1[i]))), up: h1 - h0, react, end };
   });
   assert.ok(r.drop < .02, String(r.drop)); assert.ok(r.up > .1, String(r.up)); assert.deepEqual([r.react, r.end], [null, null]);
+});
+
+test('a ball marks the table and a tape marks the swing: more the rarer it is, nothing on plain gear, all gone on the menu', async () => {
+  const r = await g.run(() => {
+    const seen = (b, e) => { SIG.clear(); const B = sigBall(b), E = sigTape(e), t = CLOCK, p = { x: 0, y: TH, z: .5 }; SIG.bounce(p, B, t, false); SIG.shot(new THREE.Vector3(0, 1, 1), { x: 0, y: 0, z: -1 }, E, t);
+      SIG.step(t + .05, .016, camera); return [SIG.marks.filter(m => m.m.visible).length, SIG.drakes.filter(d => d.m.visible).length, SIG.C.some(c => c.l > 0), SIG.S.some(s => s.l > 0)]; };
+    const out = { plain: seen('orange', 'none'), pearl: seen('lx-pearl', 'lx-pearl'), prism: seen('lx-prism', 'lx-prism'), leg: seen('bx-blackhole', 'lx-koi') };
+    const secs = BALLS.filter(b => b.rar === 'sec').map(b => !!(sigBall(b.id) || {}).sec), pale = BALLS.filter(b => b.rar === 'leg').every(b => sigBall(b.id)); SIG.win({ x: 0, y: TH, z: 0 }, 'pearl', CLOCK); SIG.clear();
+    return { ...out, secs, pale, left: [...SIG.marks, ...SIG.drakes, ...SIG.arcs].filter(x => x.m.visible).length + SIG.C.concat(SIG.S).filter(o => o.l > 0).length };
+  });
+  assert.deepEqual(r.plain, [0, 0, false, false]); assert.deepEqual(r.leg, [1, 0, false, false]); assert.equal(r.pearl[0], 1); assert.equal(r.pearl[1], 1); assert.ok(r.prism[2] && r.prism[3]);
+  assert.ok(r.secs.length >= 3 && r.secs.every(Boolean)); assert.ok(r.pale); assert.equal(r.left, 0);
 });
