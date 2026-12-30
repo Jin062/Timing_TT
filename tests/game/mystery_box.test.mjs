@@ -45,6 +45,14 @@ test('tapes seldom take the place of a better prize: no single tape is legendary
   assert.equal(r.single, 0); assert.ok(r.epic > .11 && r.epic < .19, String(r.epic)); assert.ok(r.leg > .03 && r.leg < .085, String(r.leg));
 });
 
+test('the box in the shop turns by hand, and the opening starts from the side it was left on', async () => {
+  await g.run(() => { W.bal = 5000; W.ballBox = 0; W.tpBox = { e: 0, g: 0 }; openShop(); CS.cat = 'mbox'; csRender(); });
+  const p = g.page; await p.waitForSelector('.mb3'); await p.locator('.mb3').scrollIntoViewIfNeeded(); const b = await p.locator('.mb3').boundingBox(), at = () => g.run(() => MB3.get().yaw), y0 = await at(), y = b.y + b.height / 2;
+  await p.mouse.move(b.x + b.width * .3, y); await p.mouse.down(); await p.mouse.move(b.x + b.width * .7, y, { steps: 4 }); const y1 = await at(); await p.mouse.up();
+  const r = await g.run(() => { tpBoxOpenUI(1); const im = ['body', 'lid'].map(k => document.querySelector('.tpbx-' + k).src.slice(0, 11)); tpBoxStageClose(); CS.cat = 'rec'; csRender(); const off = MB3.get().on; closeShop(false); return { im, off }; });
+  assert.ok(y1 - y0 > .6, `${y0} ${y1}`); assert.deepEqual(r, { im: ['data:image/', 'data:image/'], off: false });
+});
+
 test('what the old boxes and the old challenge left behind is kept', async () => {
   const r = await g.run(() => {
     W.ballBox = 1; W.tpBox = { e: 2, g: 3 }; W.bal = 0; W.bxPity = { e: 20, g: 0, b: 10 }; const free = mbFree(), pity = mbPity(), five = mbRoll(5), left = mbFree(), paid = five.paid, next = mbRoll(1).usedFree;
