@@ -80,6 +80,21 @@ test('the way drawn on the serve card is the way the serve goes', async () => {
   assert.deepEqual(r, [[true, true], [true, true], [true, true], [true, true]]);
 });
 
+test('the picture on each serve motion ends where that motion really sends the ball', async () => {
+  const r = await g.run(() => { const out = []; __begin({ mode: 'cpu', lv: 1 }); G.server = 0; G.receiver = 1; G.phase = 'serveWait'; const ways = new Set();
+    for (const kind of SVC_KINDS) for (const m of ['pend', 'rpend', 'bhserve']) { Object.assign(SVC, { kind, aim: 0, dep: 1, roll: null }); svcRoll(); const P = svcPath(m), h = posAt(P, P.tHit), s = svcMotPic(m).svg; ways.add(s); out.push(s.includes('L' + (17 + h.x * 14).toFixed(1) + ' ' + (32 + h.z * 14).toFixed(1))); }
+    return [out.every(Boolean), out.length, ways.size]; });
+  assert.deepEqual(r, [true, 9, 9]);
+});
+
+test('every court skin has its own top, light, bounce mark and floor, in the match and in the fitting room', async () => {
+  const r = await g.run(() => { const ids = Object.keys(ARENA_SKINS).filter(id => id !== 'std'), own = W.own.slice(), was = GEAR[0].arena, bad = []; walInit();
+    for (const id of ids) { if (!COURT.LED[id]) { bad.push(id); continue; } W.own.push('acc:arena:' + id); GEAR[0].arena = id; applyArenaSkin(); if (COURT_FX.id !== id) bad.push(id + ' match'); COURT_FX.hit(.2, .4, true); COURT_FX.win(); COURT_FX.tick(1, .1, true); if (!accThumbOk(id)) bad.push(id + ' picture'); }
+    function accThumbOk(id) { const it = csItem('acc:arena:' + id); return !!it && csThumb(it).length > 1000; }
+    W.own = own; GEAR[0].arena = was; applyArenaSkin(); return [ids.length, bad]; });
+  assert.deepEqual(r, [12, []]);
+});
+
 test('a challenge guide does not stay on the pause card of the next match', async () => {
   const r = await g.run(() => { $('starNote').hidden = false; __begin({ mode: 'cpu', lv: 1 }); showCard('pause', 'x', ''); const o = [$('starNote').hidden, !!document.querySelector('[data-pq-tog]')]; closePause(); return o; });
   assert.deepEqual(r, [true, false]);
