@@ -2100,6 +2100,7 @@ html[lang="en"] #home .mtile.shoptile::after{content:'SALE'}html[lang="ja"] #hom
 #vs.v3 .x3char.l .x3art.px{image-rendering:pixelated;image-rendering:crisp-edges;height:min(70vh,44vw,calc(88vh - var(--pb,24vh)),720px);bottom:var(--pb,24vh);-webkit-mask:linear-gradient(#000 80%,transparent 98%);mask:linear-gradient(#000 80%,transparent 98%);left:0;filter:drop-shadow(-10px 4px 0 color-mix(in srgb,var(--c0) 68%,transparent)) drop-shadow(0 18px 28px rgba(0,0,0,.62))}
 #vs.v3 .x3char.r .x3art:not(.sil){right:max(0px,calc(48% - 40vh));filter:url(#ttPosterInk) contrast(1.06) drop-shadow(10px 4px 0 color-mix(in srgb,var(--c1) 68%,transparent)) drop-shadow(0 18px 28px rgba(0,0,0,.62))}
 #vs.v3 .x3char.r .x3art.px{image-rendering:pixelated;image-rendering:crisp-edges;height:min(70vh,44vw,calc(88vh - var(--pb,24vh)),720px);bottom:var(--pb,24vh);-webkit-mask:linear-gradient(#000 80%,transparent 98%);mask:linear-gradient(#000 80%,transparent 98%);right:0;filter:drop-shadow(10px 4px 0 color-mix(in srgb,var(--c1) 68%,transparent)) drop-shadow(0 18px 28px rgba(0,0,0,.62))}
+#vs.v3 .x3char.r .x3art.px.shade:not(.sil){filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(14px 4px 0 rgba(225,29,72,.95)) drop-shadow(0 0 34px rgba(225,29,72,.42))}
 #vs.v3 .x3char.l .x3art.in{animation:x3CutL .62s .22s cubic-bezier(.16,.9,.24,1) both,x3Breathe 3.6s 1.2s ease-in-out infinite}
 #vs.v3 .x3char.r .x3art.in{animation:x3CutR .62s .3s cubic-bezier(.16,.9,.24,1) both,x3Breathe 3.6s 1.4s ease-in-out infinite}
 @keyframes x3CutL{0%{opacity:0;transform:translateX(-32vw) skewX(-10deg)}60%{opacity:1}100%{opacity:1;transform:none}}
@@ -18838,13 +18839,14 @@ function artPut(img,id,ex,fb){ const u=artSrc(id,ex); img.classList.toggle('sil'
 // a ball with VS on it drops onto the seam, and the names come up on broadcast-style plates. Same element (#vs), same timing
 // and controls as before (closeVS, VS.on, the sound), new markup and look.
 // who stands on the right: the story picture of the one being played (a second player gets the player's own, turned round)
-function vsOpp(){ if(G.mode==='2p') return {id:GEAR[1]&&GEAR[1].body==='F'?'me_f':'me_m',flip:true}; const o=G.scen||G.tower;
+const TW_SHADE='pro1';   // Streak Tower: one and the same outline for every opponent, bosses too
+function vsOpp(){ if(G.mode==='2p') return {id:GEAR[1]&&GEAR[1].body==='F'?'me_f':'me_m',flip:true}; if(G.tower) return {id:TW_SHADE,shade:true}; const o=G.scen;
   return {id:o?o.art||artOf(o.storyIdx):G.face||null}; }
 // the pictures stand on the name plates, so no text lies over a face
 function vsLift(){ const el=$('vs'), H=innerHeight, h=[...el.querySelectorAll('.x3plate')].map(p=>H-p.offsetTop); el.style.setProperty('--pb',Math.round(Math.max(H*.12,Math.max(...h)-H*.05))+'px'); }
 function vs3Set(me,op,c1){ const el=$('vs'); el.style.setProperty('--c1',c1||'#3a9bff');
   requestAnimationFrame(vsLift);
-  [[0,me],[1,op]].forEach(([i,a])=>{ const im=$('vsPic'+i); im.classList.remove('in','on','sil'); im.classList.toggle('flip',!!(a&&a.flip)); im.removeAttribute('src');
+  [[0,me],[1,op]].forEach(([i,a])=>{ const im=$('vsPic'+i); im.classList.remove('in','on','sil'); im.classList.toggle('flip',!!(a&&a.flip)); im.classList.toggle('shade',!!(a&&a.shade)); im.removeAttribute('src');
     if(a&&a.id&&artSrc(a.id,a.ex)) artPut(im,a.id,a.ex); else requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(!VS.on) return; artPut(im,a&&a.id,a&&a.ex,()=>vsPortrait(i)); })); }); }
 
 const STORY_FRESH={i:-1};

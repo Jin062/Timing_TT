@@ -105,6 +105,12 @@ test('the opponent on the VS screen has a drawn picture in every match against t
   assert.deepEqual(r, [[], true]);
 });
 
+test('every Streak Tower opponent stands behind one and the same outline, and nobody else does', async () => {
+  const r = await g.run(() => { G.mode = 'cpu'; const look = () => { const o = vsOpp(); vs3Set({ id: artMe() }, o); return [artSrc(o.id), $('vsPic1').classList.contains('shade'), $('vsPic0').classList.contains('shade')].join(); }, s = new Set();
+    for (const art of ['beg1', 'b3a', 'semi1', 'team7c', 'pro2']) { G.tower = { art, storyIdx: 0, boss: art === 'pro2' }; s.add(look()); } G.tower = null; return [[...s], look()]; });
+  assert.equal(r[0].length, 1, r[0].join(' ')); assert.match(r[0][0], /webp.*,true,false$/); assert.match(r[1], /,false,false$/);
+});
+
 test('no title card and no sign-in offer appears over a story scene', async () => {
   const r = await g.run(async () => { const n = () => document.querySelectorAll('.achtoast').length, a = { id: 'x', name: 'x', title: 'x', rw: ['x'] }; document.body.classList.add('stxon'); achToast(a); const during = n(); document.body.classList.remove('stxon'); await new Promise(r => setTimeout(r, 1100)); return [during, n() > 0]; });
   assert.deepEqual(r, [0, true]);
