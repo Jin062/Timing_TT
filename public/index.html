@@ -12476,7 +12476,7 @@ function armFree(a,key,S0,mid,end,dt){ if(!a._tf) return; const k=a.armK||1;
   const pen=e=>{ let w=0; for(let i=0;i<=4;i++){ const t=.62+.38*i/4; w=Math.max(w,torsoDepth(a,S0.clone().lerp(e,t),.036*k)); } for(let i=0;i<=5;i++){ const t=.82*i/5; w=Math.max(w,torsoDepth(a,e.clone().lerp(end,t),.038*k)); } return w; };
   const u=end.clone().sub(S0); const L=u.length(); if(L<1e-4) return; u.divideScalar(L); const c=S0.clone().addScaledVector(u,mid.clone().sub(S0).dot(u)), v0=mid.clone().sub(c); if(v0.lengthSq()<1e-8) return;
   const at=ph=>c.clone().add(v0.clone().applyAxisAngle(u,ph));
-  a._af=a._af||{}; if(key!=='L'&&a._svh&&a._svh.w>.3){ const c0=a._af[key]=(a._af[key]||0)*Math.exp(-(dt||0)*14); if(Math.abs(c0)>1e-4) mid.copy(at(c0)); return; }   // the filmed arm keeps clear by itself (svHook)
+  a._af=a._af||{}; if(key!=='L'&&a._svh&&a._svh.w>0){ if(a._svh.w>.95) a._af[key]=(a._af[key]||0)*Math.exp(-(dt||0)*14); return; }   // the hook serve's arm keeps clear by itself; svHook sets out from this turn of the elbow
   const cur=a._af[key]||0, pm0=pen(mid), pc=Math.abs(cur)>1e-4?pen(at(cur)):pm0;
   a._afw=a._afw||{}; const pw_=a._afw[key]; let want=0; if(pm0>.002&&pw_!=null&&Math.abs(pw_)>1e-3&&pen(at(pw_))<.006) want=pw_;
   else if(pm0>.006){ let best=cur, bs=1e9, bp=pc; const yRef=(S0.y+end.y)*.5;
@@ -16837,7 +16837,7 @@ function serve(side,kind,aim,depth,power=0,focus='spin'){
   const squat=!(st&&st.sv)&&motion!=='bhserve'&&motion!=='chopdown'&&(motion==='tomahawk'||motion==='rtomahawk'||motion==='hook'||Math.random()<.15);
   const TS={high:[.90,.95,.97],body:[.44,.22],low:[.48,.25]}[st&&st.toss]||(high?[1.08,1.7,.975]:lowT?[.44,.22]:[TOSS_T*((st&&st.tT)||1),TOSS_H*((st&&st.tH)||1)]);
   if(!high&&!lowT&&!(st&&(st.toss||st.tT||st.tH))&&/^(r?tomahawk)$/.test(motion||'')){ TS[0]=.64; TS[1]=.46; }   /* (patch_svbody) up past the raised racket */   // high toss: ~1.7 m up, met low as it drops
-  if(motion==='hook'&&TS[0]<.76){ TS[0]=lowT||(st&&st.toss==='low')?.64:.76; TS[1]=lowT||(st&&st.toss==='low')?.46:.66; }   // as long as the filmed serve takes, so that it plays at its own speed (SVH)
+  if(motion==='hook'){ if(TS[0]<.76){ TS[0]=lowT||(st&&st.toss==='low')?.60:.71; TS[1]=lowT||(st&&st.toss==='low')?.44:.62; } TS[2]=.975; }   // as long as the filmed serve takes, so that it plays at its own speed (SVH)
   const tl0=(high||(st&&st.toss==='high'))?'high':lowT?'low':'mid', mf0=SV_MOT_W[motion||'std']||1;
   let pre=!isCPU(side)&&!isRemote(side)&&G.mode!=='demo'?Math.max(0,.62-(TS[0]*(TS[2]||TOSS_HIT)-SV_TOSS_W[tl0][1]*mf0-.02)):0;
   if(motion==='hook') pre=Math.max(pre,SVH.lead);   // the body starts to turn just before the ball goes up
@@ -16845,9 +16845,9 @@ function serve(side,kind,aim,depth,power=0,focus='spin'){
   let from0=null; const from=(pl.palmBall||pl.palm).clone();   // start toss directly off the rendered palm surface (zero pop)
   if(motion==='bhserve'){ const dr=.14-from.clone().sub(pl.pos).dot(pl.r); if(Math.abs(dr)>.05){ from0=from.clone(); from.addScaledVector(pl.r,dr); if(pre<.4){ pre=.4; pl.serve.t0=t+pre; } } }
   // pro toss angles visibly inward toward the torso/hitting pocket so the ball drops close to the body and the swing expands outward from the body
-  const inK=motion==='bhserve'?.14:motion==='hook'?.72:(st&&st.toss==='body'?.42:.34);
-  const to=from.clone().lerp(pl.pos.clone().setY(from.y),inK).addScaledVector(pl.r,motion==='rpend'?-.04:motion==='hook'?.22:motion==='pend'?.02:0);
-  to.y=Math.max(TH+.05,from.y-(pl.serve.high?.055:.03)-(motion==='hook'?.10:0));
+  const inK=motion==='bhserve'?.14:motion==='hook'?.86:(st&&st.toss==='body'?.42:.34);
+  const to=from.clone().lerp(pl.pos.clone().setY(from.y),inK).addScaledVector(pl.r,motion==='rpend'?-.04:motion==='hook'?.50:motion==='pend'?.02:0);
+  to.y=Math.max(TH+.05,from.y-(pl.serve.high?.055:.03)-(motion==='hook'?.06:0));
   const tl=pl.serve.high?'high':lowT?'low':'mid', TW=SV_TOSS_W[tl], mf=SV_MOT_W[motion||'std']||1;
   { const sp=document.getElementById('svPick'); if(sp) sp.hidden=true; } svSelClose();
   const psSv=side===0&&!isCPU(0)&&pstyleId()==='serve';
@@ -29861,13 +29861,16 @@ const SVH={fps:30,w:26,hit:.817,front:.36,lead:.14,d:'2xI6F/n2Tbxtv0jsA+lM+NgdKv
 function svhAt(s){ const M=SVH; if(!M.f){ const b=atob(M.d), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); M.f=new Int16Array(u.buffer); M.n=M.f.length/M.w; }
   const x=clamp(s*M.fps,0,M.n-1.001), i=Math.floor(x), k=x-i, F=M.f, W=M.w, g=(q,j)=>F[clamp(q,0,M.n-1)*W+j]/8000, o=[];
   for(let j=0;j<W;j++){ const a=g(i-1,j), b=g(i,j), c=g(i+1,j), e=g(i+2,j); o.push(b+.5*k*(c-a+k*(2*a-5*b+4*c-e+k*(3*(b-c)+e-a)))); }
-  // the trunk turns less than half as far as in the film; the arms and the racket turn with it
-  const y=-.72+(o[3]+.72)*.42, d=y-o[3], c=Math.cos(d), n=Math.sin(d); o[3]=y; o[4]=-.95+(o[4]+1.26)*.42;
+  // the trunk turns about a third as far as in the film; the arms and the racket turn with it
+  const y=-.55+(o[3]+.72)*.30, d=y-o[3], c=Math.cos(d), n=Math.sin(d); o[3]=y; o[4]=-.72+(o[4]+1.26)*.30;
   for(const j of [5,8,11,14,17,20]){ const p=o[j], q=o[j+2]; o[j]=p*c-q*n; o[j+2]=p*n+q*c; } return o; }   // a curve through the moments, so the arm does not move in straight pieces
+const SVH_ARM=[[-.80,.13,-.25,-.06,.10,-.18,.20,.15,.50,.85],[-.52,.14,-.23,-.11,.10,-.19,.16,.05,.30,.95],[-.18,.15,-.13,-.21,.08,-.21,.05,-.05,-.12,.98],[-.08,.12,-.20,-.11,.06,-.25,.15,.10,-.22,.96],[0,.05,-.24,.16,.11,-.32,.40,.42,-.08,.90],[.13,.11,-.25,.10,.28,-.36,.29,.74,.18,.62],[.30,.12,-.26,.05,.30,-.32,.25,.62,.32,.70],[1.1,.12,-.26,.05,.30,-.30,.25,.50,.32,.80]];
+function svhArm(u){ const K=SVH_ARM, n=K.length; u=clamp(u,K[0][0],K[n-1][0]); let i=0; while(i<n-2&&u>=K[i+1][0]) i++; const d=(q,j)=>{ const a=K[Math.max(0,q-1)], b=K[Math.min(n-1,q+1)]; return (b[j]-a[j])/(b[0]-a[0]); }, A=K[i], C=K[i+1], h=C[0]-A[0], x=(u-A[0])/h, x2=x*x, x3=x2*x, o=[];
+  for(let j=1;j<10;j++) o.push((2*x3-3*x2+1)*A[j]+(x3-2*x2+x)*h*d(i,j)+(3*x2-2*x3)*C[j]+(x3-x2)*h*d(i+1,j)); return o; }
 function svHook(a,t,dt,B){ const S=a.swing, s=a.serve, M0=a._svh, isH=k=>k==='hook'||k==='shovel'||k==='yg';
   if(a.mc||a.vpose||a.isPreview||a.pen||window.__NOSVH){ a._svh=null; return null; }
   const tt=typeof G!=='undefined'&&G.phase==='toss'&&G.toss&&players[G.toss.side]===a?G.toss:null; let M=M0;
-  if(s&&s.t0&&isH(s.style)&&t>=s.t0-SVH.lead){ const T_=s.T||TOSS_T; if(!M||M.id!==s.t0) M=a._svh={id:s.t0,t0:s.t0-SVH.lead,rel:s.t0,w:0,off:V()}; M.at=s.t0+T_*(tt&&tt.hk||(s.high?.975:TOSS_HIT)); M.c=tt?tossPos(tt,tt.hk||TOSS_HIT):null; }
+  if(s&&s.t0&&isH(s.style)&&t>=s.t0-SVH.lead){ const T_=s.T||TOSS_T; if(!M||M.id!==s.t0) M=a._svh={id:s.t0,t0:s.t0-SVH.lead,rel:s.t0,w:0,off:V()}; M.at=s.t0+T_*(tt&&tt.hk||.975); M.c=tt?tossPos(tt,tt.hk||TOSS_HIT):null; }
   else if(M&&S&&S.serve&&isH(S.kind)&&!M.hit){ M.at=S.t0+(S.tc||SERVE_TC); M.c=S.c.clone(); M.hit=true; }
   if(!M) return null;
   const u=t-M.at; if(u>1||t<M.t0||(!s&&!S&&u<0)||(S&&!S.serve)){ a._svh=null; return null; }
@@ -29876,10 +29879,12 @@ function svHook(a,t,dt,B){ const S=a.swing, s=a.serve, M0=a._svh, isH=k=>k==='ho
   const X=a.r, Z=a.f, v=i=>V().addScaledVector(X,F[i]).addScaledVector(UP,F[i+1]).addScaledVector(Z,F[i+2]).normalize(), dir=(p,q)=>p.clone().sub(q).normalize();
   // one turn of the trunk: the angles are mixed, not the points, so nothing shrinks on the way
   const an=q=>Math.atan2(q.dot(Z),q.dot(X)), mix=(q,to)=>{ let d=to-an(q); d=Math.atan2(Math.sin(d),Math.cos(d)); return an(q)+d*w; }, sd=y=>V().addScaledVector(X,Math.cos(y)).addScaledVector(Z,Math.sin(y)), fr=y=>V().addScaledVector(X,-Math.sin(y)).addScaledVector(Z,Math.cos(y));
-  const yS=mix(B.rT,F[3]), yH=mix(B.rH,F[4]), hipW=B.hips[1].distanceTo(B.hips[0])/2, shW=B.sh[1].distanceTo(B.sh[0])/2, spL=B.C.distanceTo(B.P);
-  const axis=dir(B.C,B.P).lerp(v(0),w).normalize(), turn=(p,q,k)=>{ const h=p.angleTo(q); if(h<1e-4) return q.clone(); const x=p.clone().cross(q); if(x.lengthSq()<1e-6) x.copy(UP); return p.clone().applyAxisAngle(x.normalize(),h*k); }, hold=[B.elL.mid.clone(),B.elL.end.clone()], own=(S0,q)=>{ const d=q.clone().sub(S0); return [d.dot(B.rT),d.y,d.dot(B.fT)]; }, gR=[own(B.sh[1],B.elR.mid),own(B.sh[1],B.elR.end)];
-  // an arm on its way from the game's pose to the filmed one: the hand and the elbow each go straight there, seen from the turning chest
-  const arm=(S0,g,k,i)=>{ const at=q=>S0.clone().addScaledVector(B.rT,q[0]).addScaledVector(UP,q[1]).addScaledVector(B.fT,q[2]), m=S0.clone().addScaledVector(v(i),.29), e=m.clone().addScaledVector(v(i+3),.28); return ik(S0,at(g[1]).lerp(e,k),.29,.28,at(g[0]).lerp(m,k)); };
+  const yF=F[3], yS=mix(B.rT,F[3]), yH=mix(B.rH,F[4]), hipW=B.hips[1].distanceTo(B.hips[0])/2, shW=B.sh[1].distanceTo(B.sh[0])/2, spL=B.C.distanceTo(B.P);
+  const axis=dir(B.C,B.P).lerp(v(0),w).normalize(), turn=(p,q,k)=>{ const h=p.angleTo(q); if(h<1e-4) return q.clone(); const x=p.clone().cross(q); if(x.lengthSq()<1e-6) x.copy(UP); return p.clone().applyAxisAngle(x.normalize(),h*k); }, hold=[B.elL.mid.clone(),B.elL.end.clone()], own=(S0,q)=>{ const d=q.clone().sub(S0); return [d.dot(B.rT),d.y,d.dot(B.fT)]; }; B.sh0=B.sh[1].clone(); armFreeHold(a,'R',B.sh0,B.elR.mid,B.elR.end); const gR=[own(B.sh0,B.elR.mid),own(B.sh0,B.elR.end)];
+  // the racket arm, seen from the turning chest (side, up, ahead of the shoulder): the elbow goes back behind the ribs, then leads
+  // forward to the ball, and only then the forearm swings out; the wrist stays near straight. Moments after the hit; elbow, hand, blade
+  const arm=S0=>{ const g=gR, at=q=>S0.clone().addScaledVector(B.rT,q[0]).addScaledVector(UP,q[1]).addScaledVector(B.fT,q[2]), K=svhArm(u);
+    return ik(S0,at(g[1]).lerp(at(K.slice(3,6)),w),.29,.28,at(g[0]).lerp(at(K.slice(0,3)),w)); };
   // the forehand face: it opens to the net in good time before the hit and stays there after it, it does not roll over
   const face=()=>{ const n=v(20); if(u<=-.32) return n; const H=svhAt(SVH.hit), at=(x,y,z)=>V().addScaledVector(X,x).addScaledVector(UP,y).addScaledVector(Z,z).normalize();
     return n.lerp(at(H[20],H[21],H[22]),sm((u+.32)/.27)).normalize().lerp(at(.34,-.30,.89),sm(u/.3)).normalize(); };
@@ -29887,26 +29892,25 @@ function svHook(a,t,dt,B){ const S=a.swing, s=a.serve, M0=a._svh, isH=k=>k==='ho
   const free=S0=>{ const k=sm((u+.46)/.38), q=(a,b)=>S0.clone().addScaledVector(B.rT,a[0]+(b[0]-a[0])*k).addScaledVector(UP,a[1]+(b[1]-a[1])*k).addScaledVector(B.fT,a[2]+(b[2]-a[2])*k);
     return ik(S0,hold[1].clone().lerp(q([-.06,.04,.40],[-.03,-.31,.25]),wL),.29,.28,hold[0].clone().lerp(q([-.12,-.16,.20],[-.24,-.24,-.02]),wL)); };
   if(a.ballInHand) M.held=[hold[0].clone(),hold[1].clone()]; else if(M.held&&u<.2){ hold[0].copy(M.held[0]); hold[1].copy(M.held[1]); }   // it sets out from where it let the ball go
-  const P0=B.P.clone(), bl=turn(a.headDir,v(17),w), nm=a.normal.clone().multiplyScalar(!a.jp&&(a.faceSide||1)<0?-1:1).lerp(face(),w).normalize();
+  const P0=B.P.clone(); M.top=Math.max(M.top||0,u<0?P0.y:0); if(u>-.6) P0.y+=Math.max(0,M.top+.06-P0.y)*sm((u+.6)/.3)*(1-sm((u-.2)/.3));   // the body does not duck under the ball: the hand meets it at the waist
+  const bl=turn(a.headDir,(q=>sd(yF).multiplyScalar(q[0]).addScaledVector(UP,q[1]).addScaledVector(fr(yF),q[2]).normalize())(svhArm(u).slice(6)),w), nm=a.normal.clone().multiplyScalar(!a.jp&&(a.faceSide||1)<0?-1:1).lerp(face(),w).normalize();
   const put=P=>{ B.P.copy(P); B.C.copy(P).addScaledVector(axis,spL); B.tY.copy(axis); B.rT.copy(sd(yS)); B.fT.copy(fr(yS)); B.rH.copy(sd(yH)); B.fH.copy(fr(yH));
     const c=P.clone().addScaledVector(UP,-.03), tp=B.C.clone().addScaledVector(UP,.08), y=dir(tp,c), x=B.rT.clone().addScaledVector(y,-B.rT.dot(y)).normalize(); c.addScaledVector(y,tp.distanceTo(c)*.82);
     for(let i=0;i<2;i++){ const g=i?1:-1; B.sh[i].copy(c).addScaledVector(x,g*shW); B.hips[i].copy(P).addScaledVector(B.rH,g*hipW).addScaledVector(UP,-.06); } };
   // where the filmed arm would meet the ball, against where the game's ball is met: the body moves over for most of it
   const BL=.115;   // from the wrist to the middle of the blade
   put(P0); if(M.c&&!M.hit){ const H=svhAt(SVH.hit), hv=i=>V().addScaledVector(X,H[i]).addScaledVector(UP,H[i+1]).addScaledVector(Z,H[i+2]).normalize(), hy=H[3];
-    const p=P0.clone().addScaledVector(hv(0),spL*1.02).addScaledVector(sd(hy),shW).addScaledVector(hv(5),.29).addScaledVector(hv(8),.28).addScaledVector(hv(17),BL);
-    // the blade stays in front of the chest: never nearer to the trunk's axis than the shirt and half a racket
-    { const q=p.clone().sub(P0).addScaledVector(hv(0),-Math.max(0,(p.y-P0.y)/Math.max(.3,hv(0).y))), f_=fr(hy), n=q.dot(f_); if(n<SVH.front) p.addScaledVector(f_,SVH.front-n); }
+    const q=svhArm(0), sx=sd(hy), sz=fr(hy), p=P0.clone().addScaledVector(hv(0),spL*1.02).addScaledVector(sx,shW+q[3]+q[6]*BL).addScaledVector(UP,q[4]+q[7]*BL).addScaledVector(sz,q[5]+q[8]*BL);
     const d=M.c.clone().sub(p); M.gap=d.clone(); d.y=clamp(d.y,-.10,.32); { const sx=clamp(d.dot(X),-.30,.30), sz=clamp(d.dot(Z),-.36,.36), y=d.y; d.set(0,y,0).addScaledVector(X,sx).addScaledVector(Z,sz); } M.off.lerp(d,M.set?1-Math.exp(-dt*12):1); M.set=true; }
   const P=P0.clone().addScaledVector(M.off,w).addScaledVector(X,F[23]*w).addScaledVector(UP,F[24]*w).addScaledVector(Z,F[25]*w); put(P);
   for(let n=0;n<3;n++) for(let i=0;i<2;i++){ const d=B.ankles[i].clone().sub(B.hips[i]), e=d.length()-.845; if(e>0){ P.addScaledVector(d.normalize(),e*w); put(P); } }   // the feet stay down
-  const R=arm(B.sh[1],gR,w,5), L=a.ballInHand?ik(B.sh[0],hold[1],.29,.28,hold[0]):free(B.sh[0]);
+  const R=arm(B.sh[1]), L=a.ballInHand?ik(B.sh[0],hold[1],.29,.28,hold[0]):free(B.sh[0]);
   // the depth of the filmed arm is a guess while it hides the body: hand and blade pass in front of the shirt, not through it; and at the
   // hit the blade is on the ball. Settled in three rounds, as the wrist bends only so far
-  const out_=(q,m)=>{ const d=q.clone().sub(B.P), h=clamp(d.y/Math.max(.3,axis.y),0,.5); d.addScaledVector(axis,-h); return Math.max(0,m-d.dot(B.fT))*sm((.36-Math.abs(d.dot(B.rT)))/.16); };
-  const g=M.c?Math.exp(-Math.pow(u/(u<0?.14:.12),2))*w:0, kO=w*sm((u+.26)/.12)*(1-sm((u-.12)/.16)), W0=R.end.clone(), E0=R.mid.clone(), dn=V().addScaledVector(UP,-.16*Math.exp(-Math.pow((u-.03)/.09,2))*w); let bb=bl.clone();
+  const out_=(q,m)=>{ const d=q.clone().sub(B.P), h=clamp(d.y/Math.max(.3,axis.y),0,.5); d.addScaledVector(axis,-h); return Math.max(0,m-d.dot(B.fT))*sm((.24-Math.abs(d.dot(B.rT)))/.08); };
+  const g=M.c?Math.exp(-Math.pow(u/(u<0?.06:.10),2))*w:0, kO=w*sm((u+.26)/.12)*(1-sm((u-.12)/.16)), W0=R.end.clone(), E0=R.mid.clone(); let bb=bl.clone();
   for(let n=0;n<3;n++){ const wr=W0.clone(); wr.addScaledVector(B.fT,Math.max(out_(wr,.25),out_(wr.clone().addScaledVector(bb,BL),SVH.front))*kO); if(M.c) wr.lerp(M.c.clone().addScaledVector(bb,-BL),g);
-    const e=ik(B.sh[1],wr,.29,.28,E0.clone().addScaledVector(wr.clone().sub(W0),.5).add(dn)); R.mid=e.mid; R.end=e.end; bb=bl.clone(); { const fa=dir(R.end,R.mid), an_=bb.angleTo(fa); if(an_>1) bb.applyAxisAngle(bb.clone().cross(fa).normalize(),an_-1); } }
+    const e=ik(B.sh[1],wr,.29,.28,E0.clone().addScaledVector(wr.clone().sub(W0),.5)); R.mid=e.mid; R.end=e.end; bb=bl.clone(); { const fa=dir(R.end,R.mid), an_=bb.angleTo(fa); if(an_>1) bb.applyAxisAngle(bb.clone().cross(fa).normalize(),an_-1); } }
   bl.copy(bb);
   B.elR.mid.copy(R.mid); B.elR.end.copy(R.end); B.elL.mid.copy(L.mid); B.elL.end.copy(L.end);
   for(let i=0;i<2;i++){ const e=ik(B.hips[i],B.ankles[i],.43,.43,B.knees[i].mid.clone()); B.knees[i].mid.copy(e.mid); B.knees[i].end.copy(e.end); }
