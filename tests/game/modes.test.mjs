@@ -104,3 +104,15 @@ test('the opponent on the VS screen has a drawn picture in every match against t
   const r = await g.run(() => { const bad = []; for (let i = 0; i < 40; i++) { __begin({ mode: 'cpu', lv: i % 4 }); if (!artSrc(vsOpp().id)) bad.push(i); } __begin({ mode: '2p', lv: 1 }); return [bad, !!artSrc(vsOpp().id)]; });
   assert.deepEqual(r, [[], true]);
 });
+
+test('no title card and no sign-in offer appears over a story scene', async () => {
+  const r = await g.run(async () => { const n = () => document.querySelectorAll('.achtoast').length, a = { id: 'x', name: 'x', title: 'x', rw: ['x'] }; document.body.classList.add('stxon'); achToast(a); const during = n(); document.body.classList.remove('stxon'); await new Promise(r => setTimeout(r, 1100)); return [during, n() > 0]; });
+  assert.deepEqual(r, [0, true]);
+});
+
+test('the first-person view hardly turns during a rally, and the serve gauge is in the middle', async () => {
+  const r = await g.run(() => { const was = SET.cam, rnd = renderer.render, T0 = tick, D = new T.Vector3(), turn = [], mid = []; let last = null; SET.cam = 'pov'; renderer.render = () => {}; __begin({ mode: 'cpu', lv: 0 }); const t0 = performance.now();
+    tick = function () { T0(); camera.getWorldDirection(D); const y = Math.atan2(D.x, -D.z) * 57.3; if (last !== null) turn.push(Math.abs(y - last) * 60); last = y; if (G.phase === 'toss' && G.toss && !isCPU(G.toss.side) && !$('svMeter').hidden) mid.push(SVM.x / stW()); };
+    __play(40, () => performance.now() - t0 > 12000 || G.phase === 'over'); tick = T0; renderer.render = rnd; SET.cam = was; turn.sort((a, b) => a - b); return { n: turn.length, turn: turn[Math.floor(turn.length * .95)], mid }; });
+  assert.ok(r.n > 300 && r.turn < 12, JSON.stringify([r.n, r.turn])); assert.ok(r.mid.length && r.mid.every(x => Math.abs(x - .5) < .06), JSON.stringify(r.mid.slice(0, 5)));
+});
