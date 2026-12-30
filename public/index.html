@@ -9748,7 +9748,7 @@ function gripLocal(a){ const G=GRIP, k=a.armK||1, sk=gripMake(a).sk, V3=(X,Y,Z)=
   const Kc=V3(G.V[0],G.V[1],-(G.hz+G.tp*.9)).addScaledVector(Q,-(sk.ix[4]-sk.md[4])*k).addScaledVector(P,-(sk.ix[3]-sk.md[3])*k*.6);
   return {Wr:Kc.addScaledVector(P,-sk.md[3]*k),Pd:P.clone().applyAxisAngle(V3(0,0,1),G.dev)}; }
 // the grip's arm solve with the elbow's bend direction turned at a limited rate (1.4.161)
-function gripElbow(a,S0,Ww,lf,pole,upd,simT,simDt){ if(a.mc) return ik(S0,Ww,.29,lf,pole);
+function gripElbow(a,S0,Ww,lf,pole,upd,simT,simDt){ if(a.mc||(a._svh&&a._svh.w>.3)) return ik(S0,Ww,.29,lf,pole);
   const want=ik(S0,Ww,.29,lf,pole), dir=Ww.clone().sub(S0); const L=dir.length(); if(L<1e-6) return want; dir.divideScalar(L);
   const bend=want.mid.clone().sub(S0); bend.addScaledVector(dir,-bend.dot(dir)); if(bend.lengthSq()<1e-10) return want; bend.normalize();
   const sty=(a.swing&&a.swing.kind)||(a.serve&&(a.serve.style||a._svStyle))||'';
@@ -9817,14 +9817,14 @@ function gripHand(a,S0,el,x,y,z,lf0,simT,simDt,rT,fT){ const g=gripMake(a), G=GR
     palm(V3(...H.palm).add(V3(0,H.dy,0)),P,Q,sk.md[3]*k*G.palm[0],(sk.ix[4]-sk.pk[4])/2*k+G.palm[3]); Pd=P; }
   // the arm: shoulder to this hand's wrist (elbow kept near where it was, nudged toward the forearm the grip asks for without ever lifting above the forearm)
   const _styG=(a.swing&&a.swing.kind)||(a.serve&&(a.serve.style||a._svStyle))||'';
-  const _hiArmG=/^(rpend|pend|chopdown|tomahawk|rtomahawk)$/.test(_styG)||(a.swing&&!a.swing.serve&&a.swing.kind==='smash')||(a.prep&&a.prep.high)||!!a.vpose||!!a.mc;
+  const _hiArmG=/^(rpend|pend|chopdown|tomahawk|rtomahawk)$/.test(_styG)||(a.swing&&!a.swing.serve&&a.swing.kind==='smash')||(a.prep&&a.prep.high)||!!a.vpose||!!a.mc||(a._svh&&a._svh.w>.3);
   const Ww=W(Wr), lf=lf0||el.mid.distanceTo(a.joints.haR.position), pd=W(Pd).sub(O).normalize();
   const gPole=Ww.clone().addScaledVector(pd,-lf);
   if(!_hiArmG) gPole.y=Math.min(gPole.y,el.mid.y,(S0.y+Ww.y)*.5-.14);
   const pole=el.mid.clone().lerp(gPole,(tw=>{ if(lf0) return a._pw!=null?a._pw:tw; if(a.serve||(a.swing&&a.swing.serve)||(a._swE&&a._swE.sv&&tn-a._swE.t<.6)){ a._pwt=tn; return a._pw=tw; } const d_=dtS>0?Math.min(dtS,.1):(a._pwt!=null&&tn>a._pwt&&tn-a._pwt<.1?tn-a._pwt:1); a._pwt=tn; a._pw=a._pw==null||d_>=1?tw:a._pw+(tw-a._pw)*(1-Math.exp(-d_*7)); return a._pw; })((a.swing&&!a.swing.serve&&(a.swing.stroke==='bh'||a.swing.kind==='drive'))||(a.prep&&(a.prep.stroke==='bh'||a.prep.stroke==='fh'))||a.serve||(a.swing&&a.swing.serve)?G.poleBh:G.pole*(1-.85*((!a.prep&&!a.swing&&a._rx)||0))));   /* (patch_probody) eased */   /* (patch_btw2) relaxed: the elbow stays where the arm hangs */   /* (patch_svarm) serves too */
   if((a.swing&&!a.swing.serve&&a.swing.stroke==='bh'&&a.swing.kind==='drive')||(!a.swing&&a.prep&&a.prep.stroke==='bh'&&!a.prep.short&&!a.prep.high&&!(a.prep.cutK>.5)&&!a.prep.deep&&!a.prep.chopper)){ const rT=a.ry(a.r,a.yaw), fT=a.ry(a.f,a.yaw), sw=a.swing, kf=sw?smooth(clamp((tn-sw.t0)/((sw.tc||CONTACT_LAG)+.16),0,1)):0, p0=BHD.pole, p1=BHD.poleFin; pole.copy(S0).addScaledVector(rT,p0[0]+(p1[0]-p0[0])*kf).addScaledVector(fT,p0[1]+(p1[1]-p0[1])*kf).addScaledVector(T.Object3D.DEFAULT_UP,p0[2]+(p1[2]-p0[2])*kf); }
   if(!_hiArmG) pole.y=Math.min(pole.y,(S0.y+Ww.y)*.5-.14);
-  if(a.mc) pole.copy(el.mid);
+  if(a.mc||(a._svh&&a._svh.w>.3)) pole.copy(el.mid);
   const e2=gripElbow(a,S0,Ww,lf,pole,!lf0,tn,dtS), m=a.m, aK=a.armK||1; if(!(a.mc&&a.mc.enId)){ if(!lf0) armFree(a,'G',S0,e2.mid,e2.end,dtS>0?dtS:1/60); else armFreeHold(a,'G',S0,e2.mid,e2.end); }   /* (patch_pen2) the wrist-rebuilt arm too; authored entrance motions stay free of armFree twist */   // (patch_armfree)
   // a wrist only bends so far (about 65 deg from its neutral grip angle), and after contact much less: the racket is
   // turned about the wrist toward the forearm, within its own plane only (the face keeps pointing where it points:
@@ -11678,6 +11678,7 @@ class Athlete{
           if(dn.lengthSq()>1e-6){ dn.normalize(); elL.mid.copy(c).addScaledVector(dn,rad); if(this.bends&&this.bends.L) this.bends.L.copy(dn); } }
       }
     }
+    const HV=svHook(this,t,dt,{P,C,rT,fT,rH,fH,tY,hips,sh,knees,ankles,elR,elL});   // the hook serve follows a recorded one (see SVH)
     // ---- meshes ----
     const MC=this.mc; if(MC) mocPose(this,MC,{P,C,rT,fT,rH,fH,tY,hips,sh,knees,ankles,elR,elL});   // a recorded motion takes the whole figure over (see MOC)
     const m=this.m, j=this.joints;
@@ -11895,6 +11896,7 @@ class Athlete{
       [...H.R.thumb,...H.R.idx,...H.R.wrap,...H.L.thumb,...H.L.f.flat()].forEach(o=>{ o.scale.setScalar(1e-5); if(o.userData.ol) o.userData.ol.visible=false; });   /* mittens: no separate fingers */
       if(GRIP.on) gripHand(this,sh[1],elR,x,y,z,0,t,dt,rT,fT);
       if(!this._palmL&&this.gr&&this.gr.palm){ try{ const qi=this.paddle.getWorldQuaternion(new T.Quaternion()).invert(); this._palmL=new T.Vector3(0,0,1).applyQuaternion(this.gr.palm.getWorldQuaternion(new T.Quaternion())).applyQuaternion(qi); }catch(e){} }   /* (patch_roll) the palm's normal in the racket's frame (fixed by the grip) */ } }
+    if(HV){ this.headDir.copy(HV.hd); this.normal.copy(HV.nm); }
     if(MC){ this.paddle.visible=!MC.noRacket; mocPlace(this,MC); } else if(this._mcOn){ this._mcOn=false; this.paddle.visible=true; this.root.position.set(0,0,0); this.root.quaternion.identity(); this.shY=this.zPrev=this.penY=this._qT1=this._qin=null; }
     if(this.smear&&!this._ownSmear) this.smearStep(dt);
   }
@@ -16795,7 +16797,7 @@ function serve(side,kind,aim,depth,power=0,focus='spin'){
   let from0=null; const from=(pl.palmBall||pl.palm).clone();   // start toss directly off the rendered palm surface (zero pop)
   if(motion==='bhserve'){ const dr=.14-from.clone().sub(pl.pos).dot(pl.r); if(Math.abs(dr)>.05){ from0=from.clone(); from.addScaledVector(pl.r,dr); if(pre<.4){ pre=.4; pl.serve.t0=t+pre; } } }
   // pro toss angles visibly inward toward the torso/hitting pocket so the ball drops close to the body and the swing expands outward from the body
-  const inK=motion==='bhserve'?.14:(st&&st.toss==='body'?.42:.34);
+  const inK=motion==='bhserve'?.14:motion==='hook'?.56:(st&&st.toss==='body'?.42:.34);
   const to=from.clone().lerp(pl.pos.clone().setY(from.y),inK).addScaledVector(pl.r,motion==='rpend'?-.04:motion==='pend'?.02:0);
   to.y=Math.max(TH+.05,from.y-(pl.serve.high?.055:.03));
   const tl=pl.serve.high?'high':lowT?'low':'mid', TW=SV_TOSS_W[tl], mf=SV_MOT_W[motion||'std']||1;
@@ -29843,6 +29845,47 @@ function finPose(R,age){ const K=FIN_POSE[R.style]||FIN_POSE.a, at=a=>{ a=Math.m
   const B=at(age+.04), H=at(age+.02), A=at(age), hd=at(age-.02), br=Math.sin(age*6.5)*smooth(clamp((age-.45)/.3,0,1));
   const L=v(A,'Lrel'), Rr=v(A,'Rrel'); L[1]+=.008*br; Rr[1]+=.007*br; const y=m(H,x=>x.yaw)*1.1*(R.dir||1);
   return {Rrel:Rr,pR:v(A,'pR'),Lrel:L,pL:v(A,'pL'),yaw:y,hip:m(B,x=>x.yaw)*1.1*(R.dir||1)*.8,lean:m(H,x=>x.lean)+.008*br,h:m(B,x=>x.h)+.004*br,headP:m(hd,x=>x.headP),headY:y*.32,st:at(age+.06)[1].st,tip:[.12,Math.max(.35,.45+.65*clamp(Rr[1]*1.8,-.7,.9)),.68],face:[-.92,-.04,.38],jump:false}; }
+
+// ---- the hook serve, from a filmed one ----
+// 45 moments at 30 a second of one real hook serve; the ball is met at SVH.hit. Trunk, arms and racket come from it, the feet and
+// the height of the pelvis stay the game's. Each moment, in (racket side, up, to the net): trunk axis, shoulder and hip turn, right
+// upper arm and forearm, left upper arm and forearm, blade direction, forehand face, pelvis. Looks only: the toss, the ball and the
+// judgement do not know about it. window.__NOSVH=true shows the old one.
+const SVH={fps:30,w:26,hit:.817,d:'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'};
+function svhAt(s){ const M=SVH; if(!M.f){ const b=atob(M.d), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); M.f=new Int16Array(u.buffer); M.n=M.f.length/M.w; }
+  const x=clamp(s*M.fps,0,M.n-1.001), i=Math.floor(x), k=x-i, F=M.f, W=M.w, g=(q,j)=>F[clamp(q,0,M.n-1)*W+j]/8000, o=[];
+  for(let j=0;j<W;j++){ const a=g(i-1,j), b=g(i,j), c=g(i+1,j), e=g(i+2,j); o.push(b+.5*k*(c-a+k*(2*a-5*b+4*c-e+k*(3*(b-c)+e-a)))); } return o; }   // a curve through the moments, so the arm does not move in straight pieces
+function svHook(a,t,dt,B){ const S=a.swing, s=a.serve, M0=a._svh, isH=k=>k==='hook'||k==='shovel'||k==='yg';
+  if(a.mc||a.vpose||a.isPreview||a.pen||window.__NOSVH){ a._svh=null; return null; }
+  const tt=typeof G!=='undefined'&&G.phase==='toss'&&G.toss&&players[G.toss.side]===a?G.toss:null; let M=M0;
+  if(s&&s.t0&&isH(s.style)&&t>=s.t0){ const T_=s.T||TOSS_T; if(!M||M.id!==s.t0) M=a._svh={id:s.t0,t0:s.t0,w:0,off:V()}; M.at=s.t0+T_*(tt&&tt.hk||(s.high?.975:TOSS_HIT)); M.c=tt?tossPos(tt,tt.hk||TOSS_HIT):null; }
+  else if(M&&S&&S.serve&&isH(S.kind)&&!M.hit){ M.at=S.t0+(S.tc||SERVE_TC); M.c=S.c.clone(); M.hit=true; }
+  if(!M) return null;
+  const u=t-M.at; if(u>.75||t<M.t0||(!s&&!S&&u<0)||(S&&!S.serve)){ a._svh=null; return null; }
+  const sm=x=>{ x=clamp(x,0,1); return x*x*x*(x*(x*6-15)+10); }, out=1-sm((u-.24)/(a.prep?.26:.46)), w=sm((t-M.t0)/Math.min(.34,(M.at-M.t0)*.68))*out, wL=sm((t-M.t0-.11)/.24)*out; M.w=w; if(w<=0) return null;
+  const lead=M.at-M.t0, F=svhAt(u>-.17?SVH.hit+u:SVH.hit-.17+Math.max(-.62,(u+.17)*Math.min(1.45,.62/Math.max(.05,lead-.17))));
+  const X=a.r, Z=a.f, v=i=>V().addScaledVector(X,F[i]).addScaledVector(UP,F[i+1]).addScaledVector(Z,F[i+2]).normalize(), dir=(p,q)=>p.clone().sub(q).normalize();
+  // one turn of the trunk: the angles are mixed, not the points, so nothing shrinks on the way
+  const an=q=>Math.atan2(q.dot(Z),q.dot(X)), mix=(q,to)=>{ let d=to-an(q); d=Math.atan2(Math.sin(d),Math.cos(d)); return an(q)+d*w; }, sd=y=>V().addScaledVector(X,Math.cos(y)).addScaledVector(Z,Math.sin(y)), fr=y=>V().addScaledVector(X,-Math.sin(y)).addScaledVector(Z,Math.cos(y));
+  const yS=mix(B.rT,F[3]), yH=mix(B.rH,F[4]), hipW=B.hips[1].distanceTo(B.hips[0])/2, shW=B.sh[1].distanceTo(B.sh[0])/2, spL=B.C.distanceTo(B.P);
+  const axis=dir(B.C,B.P).lerp(v(0),w).normalize(), turn=(p,q,k)=>{ const h=p.angleTo(q); if(h<1e-4) return q.clone(); const x=p.clone().cross(q); if(x.lengthSq()<1e-6) x.copy(UP); return p.clone().applyAxisAngle(x.normalize(),h*k); }, own=(S0,q)=>{ const d=q.clone().sub(S0); return [d.dot(B.rT),d.y,d.dot(B.fT)]; }, gR=[own(B.sh[1],B.elR.mid),own(B.sh[1],B.elR.end)], gL=[own(B.sh[0],B.elL.mid),own(B.sh[0],B.elL.end)];
+  // an arm on its way from the game's pose to the filmed one: the hand and the elbow each go straight there, seen from the turning chest
+  const arm=(S0,g,k,i)=>{ const at=q=>S0.clone().addScaledVector(B.rT,q[0]).addScaledVector(UP,q[1]).addScaledVector(B.fT,q[2]), m=S0.clone().addScaledVector(v(i),.29), e=m.clone().addScaledVector(v(i+3),.28); return ik(S0,at(g[1]).lerp(e,k),.29,.28,at(g[0]).lerp(m,k)); };
+  const P0=B.P.clone(), bl=turn(a.headDir,v(17),w), nm=a.normal.clone().multiplyScalar(!a.jp&&(a.faceSide||1)<0?-1:1).lerp(v(20),w).normalize();
+  const put=P=>{ B.P.copy(P); B.C.copy(P).addScaledVector(axis,spL); B.tY.copy(axis); B.rT.copy(sd(yS)); B.fT.copy(fr(yS)); B.rH.copy(sd(yH)); B.fH.copy(fr(yH));
+    const c=P.clone().addScaledVector(UP,-.03), tp=B.C.clone().addScaledVector(UP,.08), y=dir(tp,c), x=B.rT.clone().addScaledVector(y,-B.rT.dot(y)).normalize(); c.addScaledVector(y,tp.distanceTo(c)*.82);
+    for(let i=0;i<2;i++){ const g=i?1:-1; B.sh[i].copy(c).addScaledVector(x,g*shW); B.hips[i].copy(P).addScaledVector(B.rH,g*hipW).addScaledVector(UP,-.06); } };
+  // where the filmed arm would meet the ball, against where the game's ball is met: the body moves over for most of it
+  const BL=.115;   // from the wrist to the middle of the blade
+  put(P0); if(M.c&&!M.hit){ const H=svhAt(SVH.hit), hv=i=>V().addScaledVector(X,H[i]).addScaledVector(UP,H[i+1]).addScaledVector(Z,H[i+2]).normalize(), hy=H[3];
+    const p=P0.clone().addScaledVector(hv(0),spL*1.02).addScaledVector(sd(hy),shW).addScaledVector(hv(5),.29).addScaledVector(hv(8),.28).addScaledVector(hv(17),BL), d=M.c.clone().sub(p); M.gap=d.clone(); d.y=clamp(d.y,-.10,.32); const h=Math.hypot(d.x,d.z), hc=Math.min(h,.32)/Math.max(h,1e-6); d.x*=hc; d.z*=hc; M.off.lerp(d,M.set?1-Math.exp(-dt*12):1); M.set=true; }
+  const P=P0.clone().addScaledVector(M.off,w).addScaledVector(X,F[23]*w).addScaledVector(UP,F[24]*w).addScaledVector(Z,F[25]*w); put(P);
+  for(let n=0;n<3;n++) for(let i=0;i<2;i++){ const d=B.ankles[i].clone().sub(B.hips[i]), e=d.length()-.845; if(e>0){ P.addScaledVector(d.normalize(),e*w); put(P); } }   // the feet stay down
+  const R=arm(B.sh[1],gR,w,5), L=arm(B.sh[0],gL,wL,11);
+  { const wr=R.end.clone(), g=M.c?Math.exp(-Math.pow(u/(u<0?.14:.12),2)):0; if(g>.01) wr.add(M.c.clone().sub(wr.clone().addScaledVector(a.gripY||bl,BL)).multiplyScalar(g*w)); if(g>.01){ const e=ik(B.sh[1],wr,.29,.28,R.mid); R.mid=e.mid; R.end=e.end; } }
+  B.elR.mid.copy(R.mid); B.elR.end.copy(R.end); B.elL.mid.copy(L.mid); B.elL.end.copy(L.end);
+  for(let i=0;i<2;i++){ const e=ik(B.hips[i],B.ankles[i],.43,.43,B.knees[i].mid.clone()); B.knees[i].mid.copy(e.mid); B.knees[i].end.copy(e.end); }
+  const keep={hd:a.headDir.clone(),nm:a.normal.clone()}; a.headDir.copy(bl); a.normal.copy(nm).multiplyScalar(!a.jp&&(a.faceSide||1)<0?-1:1); return keep; }
 
 // ---- bought win celebrations ----
 // A celebration is a recorded human motion (MOC) staged with its own cameras, lights and paper. The figure is posed in the
