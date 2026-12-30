@@ -318,8 +318,8 @@ kbd,.keys kbd{background:var(--k3); background-image:none; color:var(--ki); bord
 .gitem .gt{color:var(--ki)} .gitem .gr{color:var(--kg)} .gitem.done .gbar i{background:var(--kd)} .losstips{color:var(--ks); font-size:13px; line-height:1.6}
 #menu.isover .cardbtns .go:not(#again){font-size:16px; min-height:44px}
 /* the start screen */
-#boot{background:rgb(9,11,18); background-image:none} #boot .wordmark{font-family:var(--hd); font-weight:400; font-style:normal; letter-spacing:0; color:var(--ki); background:none; -webkit-text-fill-color:currentColor; -webkit-text-stroke:0; filter:none; text-shadow:none} #boot .wordmark span{font-family:var(--hd); font-style:normal; font-weight:400; color:var(--kg); background:none; -webkit-text-fill-color:currentColor} #boot .logo{border:1px solid var(--kl); border-radius:12px; background:var(--k1); box-shadow:none; filter:none} #boot .tagline,.bootstep{color:var(--ks)} #boot .tapgo{color:var(--kg); text-shadow:none; background:none; border:0}
-.boottip{background:var(--k1); border:1px solid var(--kl); border-radius:8px; color:var(--ks); box-shadow:none} .boottip>b{background:none; color:var(--kg); border:0; padding:0; letter-spacing:0; font-weight:700}
+#boot .wordmark{font-family:var(--hd); font-weight:400; font-style:normal; letter-spacing:0; color:var(--ki); background:none; -webkit-text-fill-color:currentColor; -webkit-text-stroke:0; filter:none; text-shadow:none} #boot .wordmark span{font-family:var(--hd); font-style:normal; font-weight:400; color:var(--kg); background:none; -webkit-text-fill-color:currentColor} .bootstep{color:var(--ks)} #boot .tapgo{color:var(--kg); text-shadow:none; background:none; border:0}
+.boottip{color:var(--ks)} .boottip>b{background:none; color:var(--kg); border:0; padding:0; letter-spacing:0; font-weight:700}
 
 /* ---------- what the sweep found: older colours, pills and glows ---------- */
 #home:has(>.hpanel){background:none}
