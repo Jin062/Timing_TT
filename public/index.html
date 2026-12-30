@@ -8780,24 +8780,7 @@ function scale(xOf,y){ const r=Math.floor(y); for(let q=r-1;q<=r+1;q++){ const [
 const KOI=[[250,246,238],[226,58,24],[30,26,32]];
 function koiPix(p,sc){ const [d,id,dy]=sc, w=.5*(fb(p[0]*3+2,p[1]*3,p[2]*3,3)-.5), m=fb(p[0]*1.25+5.3,p[1]*1.25+1.1,p[2]*1.25+w,3)+w*.12, k=fb(p[0]*1.9+31,p[1]*1.9+7,p[2]*1.9,2), red=sm(Math.max(0,Math.min(1,(m-.485)*38))), ink=sm(Math.max(0,Math.min(1,(k-.665)*45)));
   const e=sm(Math.max(0,Math.min(1,(d-.80)*6))), sh=1-.20*e-.07*(1-Math.min(1,d)); return [[0,1,2].map(i=>{ let c=KOI[0][i]+(KOI[1][i]-KOI[0][i])*red; c+=(KOI[2][i]-c)*ink; return c*sh; }),[(1-e)*(1-.6*ink),id,e]]; }
-// the star: red = seams between the plates of the crust, green = slow boiling noise, blue = fine sparkle
-const novaAt=k=>(x,y,z)=>{ const w=.5*(fb(x*k+3,y*k,z*k,3)-.5), [e]=cells(x*k+w,y*k+w,z*k+w), n=fb(x*k*1.3+8,y*k*1.3,z*k*1.3,5), b=14+26*n; return [[b,b*.95,b*1.7],[1-Math.min(1,e*2.2),n,h3(Math.floor(x*k*14),Math.floor(y*k*14),Math.floor(z*k*14))>.985?1:0]]; };
-// the dragon's pearl: slow cloud bands under a white skin. red = the light inside, green = where along the band
-const pearlPix=(x,y,z)=>{ const w=fb(x*1.5+4,y*1.5,z*1.5,4), v=fb(x*1.3+w*2.2,y*2.6+w*1.4,z*1.3+7,4), l=1-Math.abs(2*((v*3.1+w*1.2)%1)-1), k=sm(Math.max(0,Math.min(1,(l-.52)*3.2))), b=206+44*w; return [[b,b*(1-.10*k)-4,b*(1-.08*k)-2],[k,(v*2.1+w)%1,h3(Math.floor(x*30),Math.floor(y*30),Math.floor(z*30))>.99?1:0]]; };
-// scales of the dragon for the tape: teal plates with a lit edge
-const scalePix=(sc,p)=>{ const [d,id]=sc, e=sm(Math.max(0,Math.min(1,(d-.66)*5))), n=.55+.45*id; return [[52*n*(1-e)+10,44*n*(1-e)+8,60*n*(1-e)+14],[e,id,0]]; };
-// cut crystal: flat panes, each with its own tilt. red = the edges between them, green = which pane, blue = how far it leans
-const gemAt=k=>(x,y,z)=>{ const [e,id]=cells(x*k,y*k,z*k), g=1-sm(Math.min(1,e*9)), b=70+120*id; return [[b*.72,b*.46,b*1.05+30],[g,id,h3(id*997|0,3,5)]]; };
 const DRAW={
- pearl:{ball(){ const P=secPic(1024,512); perPixel(P,onBall,pearlPix); return P; },
-  edge(){ const P=secPic(2560,96); perPixel(P,(u,v)=>[u,v],(u,v)=>scalePix(scale(()=>[u*72,72],v*2.7+.3))); return P; },
-  grip(){ const P=secPic(600,768); perPixel(P,(u,v)=>[u,v],(u,v)=>scalePix(scale(()=>[u*9,9],v*11.5))); return P; }},
- prism:{ball(){ const P=secPic(1024,512); perPixel(P,onBall,gemAt(2.0)); return P; },
-  edge(){ const P=secPic(2048,77); perPixel(P,(u,v)=>[Math.cos(u*6.2832)*3.1,Math.sin(u*6.2832)*3.1,v*.6],gemAt(2.2)); return P; },
-  grip(){ const P=secPic(480,614); perPixel(P,(u,v)=>[Math.cos(u*6.2832)*.5,v*3,Math.sin(u*6.2832)*.5],gemAt(2.0)); return P; }},
- nova:{ball(){ const P=secPic(1024,512); perPixel(P,onBall,novaAt(2.1)); return P; },
-  edge(){ const P=secPic(2048,77); perPixel(P,(u,v)=>[Math.cos(u*6.2832)*2.2,Math.sin(u*6.2832)*2.2,v*.5],novaAt(2.4)); return P; },
-  grip(){ const P=secPic(480,614); perPixel(P,(u,v)=>[Math.cos(u*6.2832)*.5,v*3,Math.sin(u*6.2832)*.5],novaAt(1.9)); return P; }},
  najeon:{ball(){ const P=secPic(2048,1024),R=secRnd(11),W=2048; lacquer(P);
    for(const y of [150,874]){ gold(P,0,y-30,W,6); gold(P,0,y+24,W,6); } hexes(P,R,18,150,W,152,24,false); hexes(P,R,18,874,W,876,24,false);
    for(const y of [66,958]) for(let i=0;i<16;i++) shell(P,R,petal(i*W/16+20,y,y<500?Math.PI/2:-Math.PI/2,-34,44,30));
@@ -8812,6 +8795,17 @@ const DRAW={
  koi:{ball(){ const P=secPic(1024,512), R=15; perPixel(P,(u,v)=>[u,v],(u,v)=>{ const y=v*R; return koiPix(onBall(u,v),scale(q=>{ const n=Math.max(3,Math.round(2*R*Math.sin(Math.PI*Math.max(.03,Math.min(.97,q/R))))); return [u*n,n]; },y)); }); return P; },
   edge(){ const P=secPic(2560,96); perPixel(P,(u,v)=>[u,v],(u,v)=>koiPix([Math.cos(u*6.2832)*3.4+.6,Math.sin(u*6.2832)*3.4,v*.5],scale(()=>[u*64,64],v*2.4+.3))); return P; },
   grip(){ const P=secPic(600,768); perPixel(P,(u,v)=>[u,v],(u,v)=>koiPix([Math.cos(u*6.2832)*.55,v*2.6,Math.sin(u*6.2832)*.55],scale(()=>[u*9,9],v*11.5))); return P; }}};
+// 여의주, 수정궁, 초신성 are photographs of solid models (tools/secrets/skins.py). They stand in a plain colour until the files are here
+const SKIN={}, PLAIN={pearl:'#5a0a14',prism:'#3a1c86',nova:'#241640'}, PART={ball:[1024,512],edge:[2048,77],grip:[480,614]};
+function skin(id,part){ const k=id+part; if(SKIN[k]) return SKIN[k]; const S=SKIN[k]={ok:false,c:new Image(),d:new Image()}; let n=2; for(const [im,e] of [[S.c,''],[S.d,'-d']]){ im.onload=()=>{ if(--n) return; S.ok=true; skinReady(id,part); }; im.src=`kits/skin-${id}-${part}${e}.webp`; } return S; }
+function photo(id,part){ const S=skin(id,part), P=secPic(...PART[part]); if(S.ok){ P.x.drawImage(S.c,0,0,P.W,P.H); P.y.drawImage(S.d,0,0,P.W,P.H); } else { P.x.fillStyle=PLAIN[id]; P.x.fillRect(0,0,P.W,P.H); } return P; }
+for(const id in PLAIN) DRAW[id]={ball:()=>photo(id,'ball'),edge:()=>photo(id,'edge'),grip:()=>photo(id,'grip')};
+let skinT=0;
+function skinReady(id,part){ const k=id+part, on=SECTEX[k]; for(const q in FLAT) if(q.startsWith(k)) delete FLAT[q];
+  if(on){ delete SECTEX[k]; const nw=secTex(id,part); SECTEX[k]=on; for(const q of ['map','data']){ on[q].image=nw[q].image; on[q].needsUpdate=true; } }
+  const list={ball:BALLS,edge:EDGES,grip:GRIPS}[part], again=(o,q,make)=>{ if(!o[q]) return; const old=o[q]; delete o[q]; const t=make(q); old.image=t.image; old.needsUpdate=true; o[q]=old; };
+  for(const x of list) if(x.sec===id){ if(part==='ball') again(ballTexs,x.id,ballTexOf); else if(part==='edge') again(_tape,x.id,tapeTex); else again(_grip,x.id,gripTex); }
+  clearTimeout(skinT); skinT=setTimeout(()=>{ for(const q in CS.thumbs) if(/lx-(pearl|prism|nova)/.test(q)) delete CS.thumbs[q]; if(CS.open) csRender(); },120); }
 const SECTEX={}, SMALL=COARSE||LOW_HW;
 function secTex(id,part){ const k=id+part; if(SECTEX[k]) return SECTEX[k]; K=SMALL?.5:1; const P=DRAW[id][part](), f=c=>{ const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=8; if(part==='edge') t.repeat.set(1/1.6113,1); return t; }; K=1; return SECTEX[k]={map:f(P.c),data:f(P.d)}; }
 // the same surface as a still picture, for shop cards, the tape roll and the ball seen through a player
@@ -8821,9 +8815,9 @@ function flat(id,part,k){ const key=id+part+k; if(FLAT[key]) return FLAT[key]; K
   for(let o=0;o<a.length;o+=4){ const r=d[o]/255, g=d[o+1]/255;
     if(id==='najeon') mixIn(o,pal(g*.34+.35).map((v,i)=>[.80,.95,.90][i]*.4+v*.6),r);
     else if(id==='opal') mixIn(o,pal(g*.55+.45).map((v,i)=>[.62,.80,.98][i]*.28+v*.72),r*Math.pow(.5+.5*Math.cos(6.2832*g*3),1.6)*.92);
-    else if(id==='nova'){ const e=sst(.10,.62,r+.16*g), t=sst(0,1,r); mixIn(o,[[.70,.14,1],[1,.24,.68],[.86,.93,1]].reduce((c,q,i)=>c.map((v,n)=>v+q[n]*[Math.max(0,1-2*t),1-Math.abs(2*t-1),Math.max(0,2*t-1)][i]),[0,0,0]),e); }
-    else if(id==='pearl'){ if(part==='ball') mixIn(o,[.92,.10,.26],r*.62); else mixIn(o,[1,.22,.34],r*.85); }
-    else if(id==='prism'){ const f=d[o+2]/255; mixIn(o,pal(g*.8+f*.4).map((v,i)=>[.70,.42,1][i]*.45+v*.55),.80); mixIn(o,[1,1,1],Math.max(r*.85,f>.82?.55:0)); } }
+    else if(id==='nova'){ const e=sst(.25,.75,r), t=sst(0,1,r); mixIn(o,[[.70,.14,1],[1,.24,.68],[.86,.93,1]].reduce((c,q,i)=>c.map((v,n)=>v+q[n]*[Math.max(0,1-2*t),1-Math.abs(2*t-1),Math.max(0,2*t-1)][i]),[0,0,0]),e); }
+    else if(id==='pearl') mixIn(o,[1,.30,.26],r*.45);
+    else if(id==='prism') mixIn(o,[1,.95,1],Math.max(r*.45,d[o+2]/255*.8)); }
   P.x.putImageData(A,0,0); return FLAT[key]=P.c; }
 const SEC_GLSL=`uniform sampler2D uSD; uniform float uST,uSH,uSR; uniform int uSK,uSP;
  vec3 iri(float h){ return .5+.5*cos(6.2832*(h+vec3(0.,.33,.67))); }
@@ -8834,13 +8828,17 @@ const SEC_GLSL=`uniform sampler2D uSD; uniform float uST,uSH,uSR; uniform int uS
   if(uSK==0){ float a=dot(N,vec3(1.1,.8,.2)), h=d.g*.34+a*1.1; vec3 p=mix(vec3(.80,.95,.90),iri(h),.60)*(.80+.55*pow(.5+.5*cos(6.2832*(d.g*2.+a*1.6)),3.)); c=mix(base*(.5+.8*key)+vec3(.9,.8,.75)*(soft*.75+rim*.16),p*(.45+.72*key)+soft*.35,d.r); }
   else if(uSK==1){ float a=dot(N,vec3(1.5,1.1,.3)); float f=pow(.5+.5*cos(6.2832*(d.g*3.+a)),1.6); vec3 q=iri(d.g*.55+a*.42+.45); q=mix(vec3(.62,.80,.98),q,.72); q=mix(q,vec3(1.,.55,.38),step(.9,d.g)*.6); vec3 body=base*(.66+.36*key)+vec3(.10,.06,.16)*rim; c=mix(body,q*(.78+.35*key),d.r*f*.92)+soft*.42; }
   else if(uSK==3){ float H=uSH; if(uSP==1) H=smoothstep(0.,.05,H*1.06-(1.-abs(uv.x-.5)*2.))*(.35+.65*uSH);
-    float boil=.5+.5*sin(d.g*22.-uST*(1.5+4.*H)), open=smoothstep(.95-1.55*H,1.02-.90*H,d.r+.22*boil*H); vec3 hot=heat(H), core=mix(hot,mix(vec3(1.,.30,.78),vec3(.35,.62,1.),boil),smoothstep(.75,1.,H)*smoothstep(.75,.0,d.r)*.75); core=mix(core,vec3(1.),smoothstep(.45,1.,H)*(.12+.45*boil)*smoothstep(.0,.7,d.r));
-    vec3 shell=base*(.7+.9*key)+vec3(.35,.40,.9)*(soft*.5+rim*.55)+d.b*vec3(.6,.7,1.)*(1.-H); c=mix(shell,core*(.85+.45*boil*H),open)+hot*rim*(.3+1.1*H); }
-  else if(uSK==4){ float H=uSH;
-    if(uSP==0){ float fl=.5+.5*sin(6.2832*(d.g*1.6-uSR*.22)), on=d.r*(.35+.65*fl); vec3 skin=mix(base,vec3(1.,.97,.96),.45)*(.52+.55*key), in_=mix(vec3(.92,.05,.22),vec3(1.,.52,.50),fl*.6+.4*H); c=mix(skin,in_*(.75+.65*H),on*(.55+.35*H))+vec3(1.,.42,.46)*rim*(.45+1.1*H)+soft*.7+d.b*vec3(1.,.85,.85)*.6*H; }
-    else { float x=uSP==1?uv.x*3.:uv.y*1.6, run=pow(fract(x-uSR*.30),mix(8.,2.,H)); c=base*(.6+.9*key)+mix(vec3(.95,.08,.24),vec3(1.,.70,.68),H)*d.r*(.55+.6*H+1.3*run)+vec3(.62,.03,.14)*run*(.35+.6*H)+rim*vec3(.9,.2,.3)*(.3+.7*H); } }
-  else if(uSK==5){ float H=uSH; vec3 L=normalize(vec3(d.b*2.-1.,d.g*2.-1.,.55)); float a=dot(N,vec3(1.1,.9,.4))+d.g*2.3, fl=pow(max(0.,sin(a*5.+uSR*1.1+d.b*6.2832)),6.), sh=.45+.75*max(0.,dot(normalize(N+L*.55),normalize(vec3(-.35,.55,.75))));
-    vec3 q=mix(vec3(.60,.26,1.),iri(d.g*.8+a*.35+uSR*.05),.60); c=q*sh*(.85+.5*H)+vec3(1.,.95,1.)*(fl*(.55+.6*H)+d.r*(.45+.55*H)+soft*.55)+mix(vec3(.6,.2,1.),vec3(1.,.75,1.),H)*rim*(.4+.9*H); }
+    float boil=.5+.5*sin(d.g*22.-uST*(1.5+4.*H)), k=d.r*(.78+.22*boil), open=smoothstep(.72-.50*H,1.-.18*H,k); vec3 hot=heat(.30+.40*H);   // violet at the lip, magenta, then white-blue in the deep
+    vec3 core=mix(mix(vec3(.34,.06,.95),vec3(1.,.13,.62),smoothstep(.35,.70,k)),vec3(.86,.95,1.),smoothstep(.98-.16*H,1.08-.14*H,k+.10*boil));
+    vec3 shell=base*(.7+.9*key)+vec3(.35,.40,.9)*(soft*.28+rim*.45)+d.b*vec3(.6,.7,1.)*(1.-H); c=mix(shell,core*(.85+.35*boil*H),open)+mix(hot,vec3(1.,.25,.75),H*.6)*rim*(.3+.35*H); }
+  // the pearl: fire inside dark red glass (r, g = its phase), a gold dragon laid round it (b)
+  else if(uSK==4){ float H=uSH, x=uSP==2?uv.y*1.4:uv.x*(uSP==1?5.:1.), fl=.5+.5*sin(6.2832*(d.g*6.-uSR*.24)), run=pow(.5+.5*cos(6.2832*(x-uSR*.16)),mix(26.,10.,H)), au=smoothstep(.35,.7,d.b);
+    vec3 glass=base*(.55+.8*key)+mix(vec3(.95,.08,.12),vec3(1.,.55,.40),fl*.7+.3*H)*d.r*(.20+.75*fl)*(.7+.6*H)+vec3(.55,.02,.08)*H*.35+soft*.55;
+    float a=dot(N,vec3(1.3,1.7,.4)), gl=pow(.5+.5*cos(6.2832*(a*1.1+x*.5-uSR*.10)),10.); vec3 g=base*vec3(1.02,.90,.66)*(.42+.80*key)+vec3(1.,.80,.42)*(gl*.28+run*(.40+.8*H))*(.15+base.g)+vec3(1.,.80,.45)*soft*.35;
+    c=mix(glass,g,au)+vec3(1.,.20,.26)*rim*(.45+.6*H); }
+  // the crystal palace: light climbs the towers (r = where glass catches it), the sky drifts (g), stars twinkle (b)
+  else if(uSK==5){ float H=uSH, x=uSP==2?uv.y:uv.x*(uSP==1?4.:1.), sw=pow(.5+.5*cos(6.2832*(x-uSR*.09)),24.), a=dot(N,vec3(1.1,.9,.4)); vec3 q=iri(d.g*2.3+a*.45+uSR*.05);
+    c=base*(.62+.62*key)*(1.+.18*H)+mix(q,vec3(1.),.45)*d.r*(.22+.18*H+1.3*sw)+q*base.b*(.12+.40*sw+.1*H)+vec3(1.)*d.b*(.35+.65*sin(uST*3.+d.g*100.))*1.2+soft*.6+mix(vec3(.45,.35,1.),vec3(.85,.55,1.),H)*rim*(.6+.4*H); }
   else { float a=dot(N,vec3(1.2,1.5,.3)), g=pow(.5+.5*cos(6.2832*(d.g*.30+a*.9)),7.), pearl=pow(.5+.5*cos(6.2832*(d.g+a*.6)),2.); vec3 body=base*(.60+.46*key)*mix(vec3(1.),vec3(1.03,.97,1.02),pearl); c=body+vec3(1.,.74,.26)*g*d.r*.62+vec3(.95,.72,.35)*rim*.35+soft*.22; }
   return c; }
 `;
