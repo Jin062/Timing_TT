@@ -240,6 +240,11 @@ kbd,.keys kbd{background:var(--k3); background-image:none; color:var(--ki); bord
 .mbodds{gap:8px} .mbodds li{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; min-height:86px; padding:8px 4px; border:1px solid var(--kl); border-radius:8px; overflow:hidden; background:var(--k3)} .mbodds li>:not(.tfx):not(.tfs){position:relative; z-index:1} .mbodds b{font-size:21px; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .mbpity{background:none; border:0; padding:0; font-size:13.5px; color:var(--ks)} .mbpity i{background:var(--k0); border-radius:3px; overflow:hidden} .mbpity i b{background:var(--kg)}
 .mbact .csbuy{min-height:58px; border-radius:8px} .mbact .mb5:not(:disabled){background:var(--k3); color:var(--kg); border:1px solid var(--kg)}
+.mbend{display:flex; flex-wrap:wrap; gap:4px 10px} .mbend b{color:var(--kg); font-weight:700}
+.mbfeat{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 10px} .mbfeat button{display:flex; align-items:center; gap:12px; min-width:0; padding:8px 12px; background:var(--k3); border:1px solid var(--uc); border-radius:8px; color:var(--ki); text-align:left; cursor:pointer; font-family:inherit} .mbfeat button[aria-pressed=true]{border-color:var(--kg)} .mbfeat img{flex:none; width:76px; height:76px; object-fit:contain; border-radius:6px} .mbfeat img.rnd{border-radius:50%} .mbfeat span{min-width:0} .mbfeat b{display:block; font-size:15.5px; line-height:1.3; word-break:keep-all} .mbfeat small{display:block; margin-top:2px; font-size:13px; color:var(--ks)}
+.mbpity small{margin-left:8px; font-size:12.5px; color:var(--ks)} .mbinfo .mbpity small{color:var(--ks)} .bxshelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){ .mbfeat button{flex-direction:column; gap:6px; padding:8px; text-align:center} .bxshelf small{display:none} }
+.mbswap{background:var(--k2); border:1px solid var(--kl); border-radius:8px} .mbswap h3{font-family:var(--hd); font-weight:400; color:var(--ki)} .mbswap p{color:var(--ks)}
 .limc .csimg .mbq{background:none; color:#ffd3f2; font-size:52px}
 .tpbx-hcard .csrar{position:static} .tpbx-hcard{overflow:hidden} .tpbx-hcard>:not(.tfx):not(.tfs):not(.tpbx-sheen){position:relative; z-index:2} .tpbx-hcard .tfx{opacity:.8}
 .mbodds .csrar{position:static}
@@ -330,7 +335,7 @@ kbd,.keys kbd{background:var(--k3); background-image:none; color:var(--ki); bord
 .rkst,.up,.dn,.srpro,.condchip,#spinTag,#flowBadge,.rarb,.p3sw,.td-live,.aftitle,.afkick,#vsTip{border-radius:6px; box-shadow:none; background-image:none}
 .rkst,.srpro,.condchip,#spinTag,.p3sw,.td-live{background:rgba(9,11,18,.85); border:1px solid var(--kl); color:var(--ki)} .rkst.on{background:var(--kg); border-color:var(--kg); color:var(--kgi)}
 .aftitle,.afkick{background:none; border:1px solid var(--kg); color:var(--kg)} .rarb{background:none; border:1px solid var(--kl); color:var(--ks)}
-.afrays{display:none} .afitem,.td-prev,.gdclip,.csmitem,.cstime,.pfph,.wkpv,.mbpity,.vs-char-img{background:var(--k2); background-image:none; border:1px solid var(--kl); border-radius:8px; box-shadow:none}
+.afrays{display:none} .afitem,.td-prev,.gdclip,.csmitem,.cstime,.pfph,.wkpv,.vs-char-img{background:var(--k2); background-image:none; border:1px solid var(--kl); border-radius:8px; box-shadow:none}
 .afbadge{box-shadow:none} .afbtns{background:none}
 .td-box{background:var(--k1); background-image:none; border:1px solid var(--kl2); border-radius:10px; box-shadow:0 18px 60px rgba(0,0,0,.55); color:var(--ki)} .td-box h3{font-family:var(--hd); font-weight:400; font-size:22px}
 #trailDlg .td-go,.td-box button.pri,.td-acts button:last-child,.csmbox .csmok,#csMok,.csmbtns button:first-child{background:var(--kg); border-color:var(--kg); color:var(--kgi); font-family:var(--hd); font-weight:400; font-size:16px; min-height:42px}

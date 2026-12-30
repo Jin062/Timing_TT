@@ -64,7 +64,7 @@ test('a court skin dresses the table, answers a bounce, and comes off again', as
 });
 
 test('what the Mystery Box gives is listed in the exchange and nowhere else in the shop', async () => {
-  const r = await g.run(() => { openShop(); const n = {}; for (const c of CS_CATS.map(x => x[0]).concat('mbox', 'swap')) { if (c === 'box') continue; CS.cat = c; csRender(); n[c] = $('csList').querySelectorAll('[data-mb]').length; } closeShop(); return n; });
+  const r = await g.run(() => { openShop(); const n = {}; for (const c of CS_CATS.map(x => x[0]).concat('mbox', 'swap')) { if (c === 'box') continue; CS.cat = c; CS.bk = 'std'; csRender(); n[c] = $('csList').querySelectorAll('[data-mb]').length; } CS.cat = 'mbox'; CS.bk = 'up'; csRender(); const K = [...$('csList').querySelectorAll('[data-mb]')], up = K.map(e => e.dataset.mb).join() === mbUp().keys.join(); K[0].click(); n.up = up && CS.cat === 'swap' && CS.sel === 'mb:' + mbUp().keys[0] ? 0 : 1; /* the raised box names its two secrets, and they open in the fitting room */ closeShop(); return n; });
   assert.ok(r.swap > 50); for (const c in r) if (c !== 'swap') assert.equal(r[c], 0, c);
 });
 
