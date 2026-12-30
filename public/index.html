@@ -13236,7 +13236,7 @@ function rubberLivery(x,S,r,col){ // authentic topsheet stamp near handle: brand
 const TYPE_EN={tensor:'HIGH TENSION',tacky:'TACKY',hybrid:'HYBRID',classic:'CLASSIC',lp:'LONG PIPS',mp:'MEDIUM PIPS',sp:'SHORT PIPS',anti:'ANTI-SPIN'};
 // brand edge tapes: black, the brand lockup repeating (one per tile of the tape texture)
 const TAPE_BRANDS=['ARDEN','VELTRA','OBLIQ','TORQUE','KAZEN','BASTION'];
-TAPE_BRANDS.forEach(br=>{ const e={id:'bt-'+br.toLowerCase(),brand:br,rar:'leg',css:`radial-gradient(circle,${BRAND_COL[br]} 0 2.5px,#121318 3px)`};
+TAPE_BRANDS.forEach(br=>{ const e={id:'bt-'+br.toLowerCase(),brand:br,rar:'epic',css:`radial-gradient(circle,${BRAND_COL[br]} 0 2.5px,#121318 3px)`};
   Object.defineProperty(e,'name',{get(){ return `<img class="bwm3 blk" src="${brandLockUrl(br)}" style="--k:${brandLockK(br)}" alt="${br}">`; }}); EDGES.push(e); EDGE_BY[e.id]=e; });
 function brandTapeTex(id){ const br=EDGE_BY[id].brand, c=document.createElement('canvas'); c.width=512; c.height=128; const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,0,128); g.addColorStop(0,'#2a2c33'); g.addColorStop(.18,'#131418'); g.addColorStop(.8,'#0d0e11'); g.addColorStop(1,'#1d1f25'); x.fillStyle=g; x.fillRect(0,0,512,128);
@@ -21929,9 +21929,10 @@ const MBOX_ODDS=[['common',.47,'일반','#9fb0cf'],['rare',.34,'레어','#5ba4ff
 const MB_TIER={common:'common',rare:'rare',epic:'epic',leg:'legend',sec:'sec'};   // the box's rarities, named as the shop's tiers
 const TP_BOX_RAR_INFO=Object.fromEntries(MBOX_ODDS.map(([k,p,l,c])=>[k,{p,l,c}]));
 const BX_DUP={common:25,rare:60,epic:150,leg:400,sec:2000};      // shards for a repeat
-const BX_SWAP={common:90,rare:220,epic:550,leg:1400,sec:8000};   // shards for the item you choose
+const BX_SWAP={common:90,rare:220,epic:550,leg:700,sec:8000};   // shards for the item you choose
 const BX_PITY_EPIC=10, BX_PITY_LEG=40;                           // an epic or better, a legendary or better, for certain at this many boxes
 const MB_KIND={b:.34,e:.14,g:.10,s:.08,trail:.17,hfx:.17};       // how often each kind comes, within one rarity
+const MB_KIND_HI={epic:{e:.036,g:.024},leg:{s:.04}};      // tapes show less than balls and trails, so the high rarities seldom give one: 15% of epics, 6% of legendaries
 // Only major milestone achievements (plus the 2 tape weekly challenges) grant free Mystery Box tickets
 const ACH_BOX_REWARD={
   amateur:{e:1,g:1}, first_nat:{e:1}, nat_8:{g:1}, nat_12:{e:1,g:1,b:1}, chall_done:{e:2,g:2,b:2},
@@ -22521,7 +22522,7 @@ function mbAdd(it){ if(it.t==='b'){ (W.ballOwn=Array.isArray(W.ballOwn)?W.ballOw
   if(it.t==='e'||it.t==='g'){ const q=mbKey(it); W.tp=W.tp||{}; W.tp[q]=(+W.tp[q]||0)+1; if(!(W.tpSeen=W.tpSeen||[]).includes(q)) W.tpSeen.push(q); return; }
   (W.limOwn=Array.isArray(W.limOwn)?W.limOwn:[]).push(...(it.t==='s'?['e:'+it.id,'g:'+it.id]:[mbKey(it)])); }
 function mbDraw(rar){ const L=mbPool().filter(x=>x.rar===rar), n={}; L.forEach(x=>n[x.t]=(n[x.t]||0)+(mbSeen(x)?1:2.5));   // what is not in the collection yet is 2.5 times as likely within its kind
-  const w=L.map(x=>MB_KIND[x.t]*(mbSeen(x)?1:2.5)/n[x.t]); let u=Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<L.length;i++){ u-=w[i]; if(u<=0) return L[i]; } return L[L.length-1]; }
+  const w=L.map(x=>((MB_KIND_HI[rar]||{})[x.t]||MB_KIND[x.t])*(mbSeen(x)?1:2.5)/n[x.t]); let u=Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<L.length;i++){ u-=w[i]; if(u<=0) return L[i]; } return L[L.length-1]; }
 // every result is saved before it is shown, so closing the page cannot undo one
 function mbRoll(count){ tpSync(); const n=count===5?5:1, free=mbFree(); let paid=0;
   if(free>=n) mbUseFree(n); else { paid=n===5?MBOX_PRICE5:MBOX_PRICE; if(W.bal<paid) return null; W.bal-=paid; }

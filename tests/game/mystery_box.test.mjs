@@ -37,6 +37,14 @@ test('odds are the ones on show, and a legendary or better always comes by the 4
   assert.ok(Math.abs(r.sum - 1) < 1e-9); assert.ok(r.sec > .0018 && r.sec < .0042, String(r.sec)); assert.ok(r.every > 19.5 && r.every < 24, String(r.every)); assert.equal(r.max, 40); assert.ok(r.eMax <= 19, String(r.eMax));
 });
 
+test('tapes seldom take the place of a better prize: no single tape is legendary, and few epics are tapes', async () => {
+  const r = await g.run(() => {
+    W.ballOwn = []; W.limOwn = []; W.tp = {}; W.tpSeen = []; const share = rar => { let n = 0; for (let i = 0; i < 6000; i++) if ('egs'.includes(mbDraw(rar).t)) n++; return n / 6000; };
+    return { single: mbPool().filter(x => x.rar === 'leg' && (x.t === 'e' || x.t === 'g')).length, epic: share('epic'), leg: share('leg') };
+  });
+  assert.equal(r.single, 0); assert.ok(r.epic > .11 && r.epic < .19, String(r.epic)); assert.ok(r.leg > .03 && r.leg < .085, String(r.leg));
+});
+
 test('what the old boxes and the old challenge left behind is kept', async () => {
   const r = await g.run(() => {
     W.ballBox = 1; W.tpBox = { e: 2, g: 3 }; W.bal = 0; W.bxPity = { e: 20, g: 0, b: 10 }; const free = mbFree(), pity = mbPity(), five = mbRoll(5), left = mbFree(), paid = five.paid, next = mbRoll(1).usedFree;
@@ -83,5 +91,5 @@ test('one tab: open, exchange and wear; the reel shows what was already saved', 
     const got = [W.limOwn.slice(), W.scrap]; tpBoxStageClose(); CS.cat = 'hfx'; csRender(); const colors = document.querySelectorAll('[data-mb]').length; tpBoxSfx = sfx; closeShop(false);
     return { gone: ['lim', 'ball', 'tape'].some(k => tabs.includes(k)), views, saved, win, worn, all: all === mbPool().length, trails, dear, got, colors, ticks: heard.includes('tick') };
   });
-  assert.deepEqual(r, { gone: false, views: ['mbox', 'swap'], saved: ['lx-nova'], win: '???', worn: 'lx-nova', all: true, trails: 10, dear: true, got: [['trail:v-fire-black'], 100], colors: 0, ticks: true }); assert.deepEqual(g.errors, []);
+  assert.deepEqual(r, { gone: false, views: ['mbox', 'swap'], saved: ['lx-nova'], win: '???', worn: 'lx-nova', all: true, trails: 10, dear: true, got: [['trail:v-fire-black'], 800], colors: 0, ticks: true }); assert.deepEqual(g.errors, []);
 });
