@@ -1,0 +1,3684 @@
+{
+  "schemaVersion": "1.0.0",
+  "exportedAt": "2026-12-28T16:05:22.036Z",
+  "source": "public/index.html",
+  "physics": {
+    "tableLengthM": 2.74,
+    "tableWidthM": 1.525,
+    "tableHeightM": 0.76,
+    "netHeightM": 0.1525,
+    "netTopY": 0.9125,
+    "ballRadiusM": 0.02,
+    "gravityMps2": 9.81,
+    "misreadPerfectScale": 0.45,
+    "windowPerfectMultiplier": 1.68,
+    "windowOkMultiplier": 2.05,
+    "paceScale": 0.78,
+    "gameSpeedScale": 1.18,
+    "cpuForwardSwingSec": 0.12,
+    "serveForwardSwingSec": 0.17,
+    "tossDurationSec": 0.54,
+    "tossHeightM": 0.32,
+    "timingWindowsSec": {
+      "drive": {
+        "drive": [
+          0.028,
+          0.09
+        ],
+        "cut": [
+          0.038,
+          0.13
+        ]
+      },
+      "cut": {
+        "drive": [
+          0.034,
+          0.11
+        ],
+        "cut": [
+          0.042,
+          0.14
+        ]
+      },
+      "float": {
+        "drive": [
+          0.05,
+          0.15
+        ],
+        "cut": [
+          0.055,
+          0.16
+        ]
+      },
+      "side": {
+        "drive": [
+          0.026,
+          0.1
+        ],
+        "cut": [
+          0.036,
+          0.13
+        ]
+      },
+      "knuckle": {
+        "drive": [
+          0.036,
+          0.12
+        ],
+        "cut": [
+          0.034,
+          0.13
+        ]
+      }
+    }
+  },
+  "counts": {
+    "blades": 28,
+    "rubbers": 23,
+    "balls": 50,
+    "trails": 24,
+    "cpuPresets": 6,
+    "drills": 8,
+    "arcadeModes": 4,
+    "tours": 4,
+    "tourCities": 4,
+    "challenges": 12,
+    "towerBossGimmicks": 5,
+    "storyStages": 18
+  },
+  "equipment": {
+    "blades": [
+      {
+        "id": "blade_0_arden_pine_5",
+        "brand": "ARDEN",
+        "name": "Pine 5",
+        "material": "wood",
+        "speed": 5.2,
+        "control": 9.4,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {}
+      },
+      {
+        "id": "blade_1_arden_dawn",
+        "brand": "ARDEN",
+        "name": "Dawn",
+        "material": "wood",
+        "speed": 6.4,
+        "control": 9,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {}
+      },
+      {
+        "id": "blade_2_arden_oak_7",
+        "brand": "ARDEN",
+        "name": "Oak 7",
+        "material": "wood",
+        "speed": 7,
+        "control": 8.4,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {}
+      },
+      {
+        "id": "blade_3_arden_balsa_air",
+        "brand": "ARDEN",
+        "name": "Balsa Air",
+        "material": "carbon",
+        "speed": 7.4,
+        "control": 8.7,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {}
+      },
+      {
+        "id": "blade_4_kazen_sora",
+        "brand": "KAZEN",
+        "name": "Sora",
+        "material": "wood",
+        "speed": 7.6,
+        "control": 7.8,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {}
+      },
+      {
+        "id": "blade_5_bastion_wall_def",
+        "brand": "BASTION",
+        "name": "Wall DEF",
+        "material": "wood",
+        "speed": 4.6,
+        "control": 9.7,
+        "rarity": "g",
+        "note": "",
+        "shape": "def",
+        "extra": {
+          "shape": "def"
+        }
+      },
+      {
+        "id": "blade_6_bastion_aegis_def_",
+        "brand": "BASTION",
+        "name": "Aegis DEF+",
+        "material": "inner",
+        "speed": 5.8,
+        "control": 9.3,
+        "rarity": "g",
+        "note": "",
+        "shape": "def",
+        "extra": {
+          "shape": "def"
+        }
+      },
+      {
+        "id": "blade_7_veltra_spark",
+        "brand": "VELTRA",
+        "name": "Spark",
+        "material": "carbon",
+        "speed": 7.8,
+        "control": 7.6,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {}
+      },
+      {
+        "id": "blade_8_obliq_fjord_inner",
+        "brand": "OBLIQ",
+        "name": "Fjord Inner",
+        "material": "inner",
+        "speed": 7,
+        "control": 8.3,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {}
+      },
+      {
+        "id": "blade_9_veltra_pulse_alc",
+        "brand": "VELTRA",
+        "name": "Pulse ALC",
+        "material": "carbon",
+        "speed": 8.5,
+        "control": 7,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {}
+      },
+      {
+        "id": "blade_10_torque_long_bow",
+        "brand": "TORQUE",
+        "name": "Long Bow",
+        "material": "inner",
+        "speed": 8.4,
+        "control": 7.4,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {}
+      },
+      {
+        "id": "blade_11_obliq_aurora_inner",
+        "brand": "OBLIQ",
+        "name": "Aurora Inner",
+        "material": "inner",
+        "speed": 7.7,
+        "control": 7.9,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {}
+      },
+      {
+        "id": "blade_12_obliq_hexa_carbon",
+        "brand": "OBLIQ",
+        "name": "Hexa Carbon",
+        "material": "carbon",
+        "speed": 8.6,
+        "control": 7.3,
+        "rarity": "g",
+        "note": "",
+        "shape": "hex",
+        "extra": {
+          "shape": "hex"
+        }
+      },
+      {
+        "id": "blade_13_veltra_zero_zlc",
+        "brand": "VELTRA",
+        "name": "Zero ZLC",
+        "material": "carbon",
+        "speed": 9.4,
+        "control": 6.5,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {}
+      },
+      {
+        "id": "blade_14_arden_pine_cs",
+        "brand": "ARDEN",
+        "name": "Pine CS",
+        "material": "wood",
+        "speed": 6,
+        "control": 9,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {
+          "g": "cs"
+        }
+      },
+      {
+        "id": "blade_15_obliq_fjord_cs",
+        "brand": "OBLIQ",
+        "name": "Fjord CS",
+        "material": "inner",
+        "speed": 7,
+        "control": 8.1,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {
+          "g": "cs"
+        }
+      },
+      {
+        "id": "blade_16_veltra_pulse_cs",
+        "brand": "VELTRA",
+        "name": "Pulse CS",
+        "material": "carbon",
+        "speed": 8.5,
+        "control": 6.8,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {
+          "g": "cs"
+        }
+      },
+      {
+        "id": "blade_17_torque_long_bow_cs",
+        "brand": "TORQUE",
+        "name": "Long Bow CS",
+        "material": "inner",
+        "speed": 8.5,
+        "control": 7.1,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {
+          "g": "cs"
+        }
+      },
+      {
+        "id": "blade_18_kazen_hinoki_cs",
+        "brand": "KAZEN",
+        "name": "Hinoki CS",
+        "material": "wood",
+        "speed": 8.5,
+        "control": 7.1,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {
+          "g": "cs"
+        }
+      },
+      {
+        "id": "blade_19_arden_pine_jp",
+        "brand": "ARDEN",
+        "name": "Pine JP",
+        "material": "wood",
+        "speed": 6.4,
+        "control": 8.2,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {
+          "g": "jp",
+          "h": 0.161,
+          "w": 0.141,
+          "rc": 0.058,
+          "th": 0.0071
+        }
+      },
+      {
+        "id": "blade_20_kazen_kaku_7",
+        "brand": "KAZEN",
+        "name": "Kaku 7",
+        "material": "wood",
+        "speed": 7.8,
+        "control": 7.3,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {
+          "g": "jp",
+          "h": 0.163,
+          "w": 0.135,
+          "rc": 0.03,
+          "th": 0.0071
+        }
+      },
+      {
+        "id": "blade_21_kazen_hinoki_8",
+        "brand": "KAZEN",
+        "name": "Hinoki 8",
+        "material": "wood",
+        "speed": 8.6,
+        "control": 6.9,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {
+          "g": "jp",
+          "h": 0.143,
+          "w": 0.137,
+          "rc": 0.06,
+          "th": 0.0088
+        }
+      },
+      {
+        "id": "blade_22_kazen_hinoki_10",
+        "brand": "KAZEN",
+        "name": "Hinoki 10",
+        "material": "wood",
+        "speed": 9.7,
+        "control": 5.8,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {
+          "g": "jp",
+          "h": 0.163,
+          "w": 0.135,
+          "rc": 0.03,
+          "th": 0.01
+        }
+      },
+      {
+        "id": "blade_23_kazen_hayabusa_jp",
+        "brand": "KAZEN",
+        "name": "Hayabusa JP",
+        "material": "inner",
+        "speed": 8.1,
+        "control": 7.6,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {
+          "g": "jp",
+          "h": 0.16,
+          "w": 0.138,
+          "rc": 0.042,
+          "th": 0.0076
+        }
+      },
+      {
+        "id": "blade_24_veltra_flash_jp",
+        "brand": "VELTRA",
+        "name": "Flash JP",
+        "material": "carbon",
+        "speed": 9,
+        "control": 6.7,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {
+          "g": "jp",
+          "h": 0.158,
+          "w": 0.136,
+          "rc": 0.04,
+          "th": 0.0078
+        }
+      },
+      {
+        "id": "blade_25_obliq_hexa_cs",
+        "brand": "OBLIQ",
+        "name": "Hexa CS",
+        "material": "carbon",
+        "speed": 8.6,
+        "control": 7.1,
+        "rarity": "g",
+        "note": "",
+        "shape": "hex",
+        "extra": {
+          "g": "cs",
+          "shape": "hex"
+        }
+      },
+      {
+        "id": "blade_26_veltra_zero_cs",
+        "brand": "VELTRA",
+        "name": "Zero CS",
+        "material": "carbon",
+        "speed": 9.4,
+        "control": 6.3,
+        "rarity": "g",
+        "note": "",
+        "shape": "standard",
+        "extra": {
+          "g": "cs"
+        }
+      },
+      {
+        "id": "blade_27_bastion_wall_cs",
+        "brand": "BASTION",
+        "name": "Wall CS",
+        "material": "wood",
+        "speed": 4.8,
+        "control": 9.5,
+        "rarity": "g",
+        "note": "",
+        "shape": "def",
+        "extra": {
+          "g": "cs",
+          "shape": "def"
+        }
+      }
+    ],
+    "rubbers": [
+      {
+        "id": "rubber_0_arden_soft",
+        "brand": "ARDEN",
+        "name": "Soft",
+        "type": "classic",
+        "speed": 6.6,
+        "spin": 7,
+        "control": 9.2,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_1_arden_classic_40",
+        "brand": "ARDEN",
+        "name": "Classic 40",
+        "type": "classic",
+        "speed": 7.4,
+        "spin": 7.8,
+        "control": 8.6,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_2_obliq_easy",
+        "brand": "OBLIQ",
+        "name": "Easy",
+        "type": "tensor",
+        "speed": 7.8,
+        "spin": 8,
+        "control": 8.6,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_3_torque_coil_3",
+        "brand": "TORQUE",
+        "name": "Coil 3",
+        "type": "tacky",
+        "speed": 6.8,
+        "spin": 9.5,
+        "control": 7.8,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_4_veltra_bolt_47",
+        "brand": "VELTRA",
+        "name": "Bolt 47",
+        "type": "tensor",
+        "speed": 8.5,
+        "spin": 8.1,
+        "control": 7.8,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_5_bastion_long_pips",
+        "brand": "BASTION",
+        "name": "Long Pips",
+        "type": "lp",
+        "speed": 3,
+        "spin": 3,
+        "control": 8.2,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_6_bastion_long_pips_ox",
+        "brand": "BASTION",
+        "name": "Long Pips OX",
+        "type": "lp",
+        "speed": 2.4,
+        "spin": 2.4,
+        "control": 8.8,
+        "rarity": "g",
+        "note": "",
+        "isOx": true,
+        "extra": {
+          "ox": true
+        }
+      },
+      {
+        "id": "rubber_7_bastion_medium_pips",
+        "brand": "BASTION",
+        "name": "Medium Pips",
+        "type": "mp",
+        "speed": 7.2,
+        "spin": 5,
+        "control": 7.9,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_8_bastion_short_pips",
+        "brand": "BASTION",
+        "name": "Short Pips",
+        "type": "sp",
+        "speed": 8.2,
+        "spin": 4,
+        "control": 7.6,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_9_bastion_mirror_anti",
+        "brand": "BASTION",
+        "name": "Mirror Anti",
+        "type": "anti",
+        "speed": 4.2,
+        "spin": 2,
+        "control": 9,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_10_veltra_short_pips_pro",
+        "brand": "VELTRA",
+        "name": "Short Pips Pro",
+        "type": "sp",
+        "speed": 8.8,
+        "spin": 6.2,
+        "control": 7.4,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_11_torque_coil_3_neo",
+        "brand": "TORQUE",
+        "name": "Coil 3 Neo",
+        "type": "tacky",
+        "speed": 7.4,
+        "spin": 9.8,
+        "control": 7.4,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_12_obliq_grip",
+        "brand": "OBLIQ",
+        "name": "Grip",
+        "type": "tensor",
+        "speed": 8.4,
+        "spin": 9.2,
+        "control": 7.8,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_13_veltra_bolt_50",
+        "brand": "VELTRA",
+        "name": "Bolt 50",
+        "type": "tensor",
+        "speed": 8.9,
+        "spin": 8.6,
+        "control": 7.3,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_14_kazen_hayate",
+        "brand": "KAZEN",
+        "name": "Hayate",
+        "type": "hybrid",
+        "speed": 8.4,
+        "spin": 9.3,
+        "control": 7.5,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_15_torque_coil_blue",
+        "brand": "TORQUE",
+        "name": "Coil Blue",
+        "type": "tacky",
+        "speed": 8.3,
+        "spin": 9.9,
+        "control": 6.9,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_16_obliq_grip_pro",
+        "brand": "OBLIQ",
+        "name": "Grip Pro",
+        "type": "tensor",
+        "speed": 8.6,
+        "spin": 9.8,
+        "control": 7.3,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_17_veltra_bolt_x",
+        "brand": "VELTRA",
+        "name": "Bolt X",
+        "type": "tensor",
+        "speed": 9.4,
+        "spin": 8.9,
+        "control": 6.6,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_18_kazen_shiden",
+        "brand": "KAZEN",
+        "name": "Shiden",
+        "type": "hybrid",
+        "speed": 9,
+        "spin": 9.5,
+        "control": 6.8,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_19_bastion_long_pips_pro",
+        "brand": "BASTION",
+        "name": "Long Pips Pro",
+        "type": "lp",
+        "speed": 3.6,
+        "spin": 3.4,
+        "control": 8.5,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_20_bastion_long_ox_pro",
+        "brand": "BASTION",
+        "name": "Long OX Pro",
+        "type": "lp",
+        "speed": 2.9,
+        "spin": 2.7,
+        "control": 9.1,
+        "rarity": "g",
+        "note": "",
+        "isOx": true,
+        "extra": {
+          "ox": true
+        }
+      },
+      {
+        "id": "rubber_21_bastion_medium_pro",
+        "brand": "BASTION",
+        "name": "Medium Pro",
+        "type": "mp",
+        "speed": 7.8,
+        "spin": 5.6,
+        "control": 8,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      },
+      {
+        "id": "rubber_22_bastion_mirror_pro",
+        "brand": "BASTION",
+        "name": "Mirror Pro",
+        "type": "anti",
+        "speed": 4.8,
+        "spin": 2.2,
+        "control": 9.2,
+        "rarity": "g",
+        "note": "",
+        "isOx": false,
+        "extra": {}
+      }
+    ],
+    "balls": [
+      {
+        "id": "orange",
+        "name": "주황",
+        "desc": "실제 경기용 오렌지 ABS 40+ 공. 미세한 무광 질감과 정밀 패드 인쇄 스탬프가 특징이에요.",
+        "style": "ttball",
+        "base": "#ff841a",
+        "seam": "rgba(140,56,4,.18)",
+        "ink": "#fff4e2",
+        "ink2": "#6b2904",
+        "brand": "PRO",
+        "tag": "40+",
+        "stars": 3,
+        "sub": "ABS · MATCH",
+        "em": 4135680,
+        "rgh": 0.36,
+        "met": 0
+      },
+      {
+        "id": "white",
+        "name": "화이트",
+        "desc": "공식 투어 시합구와 동일한 아이보리 화이트 ABS 40+. 심플한 블랙·레드 스탬프.",
+        "style": "ttball",
+        "base": "#f7f5f0",
+        "seam": "rgba(120,115,105,.15)",
+        "ink": "#1a1e26",
+        "ink2": "#c82828",
+        "brand": "TOUR",
+        "tag": "40+",
+        "stars": 3,
+        "sub": "ABS · 3-STAR",
+        "em": 1776152,
+        "rgh": 0.34,
+        "met": 0
+      },
+      {
+        "id": "twotone",
+        "box": 1,
+        "rar": "common",
+        "name": "투톤",
+        "desc": "실제 회전 훈련구와 동일한 오렌지·화이트 하프컷. 미세한 이음선으로 회전축이 또렷해요.",
+        "style": "twotone",
+        "base": "#ff841a",
+        "base2": "#f7f5f0",
+        "seam": "rgba(90,62,40,.22)",
+        "ink": "#ffffff",
+        "ink2": "#1d2433",
+        "em": 2889476,
+        "rgh": 0.34,
+        "met": 0
+      },
+      {
+        "id": "star",
+        "box": 1,
+        "rar": "common",
+        "name": "별",
+        "desc": "클래식 3성 시합구. 아이보리 쉘 위에 선명한 진홍 별 세 개가 각인되어 있어요.",
+        "style": "ttball",
+        "base": "#f6f4ee",
+        "seam": "rgba(118,112,100,.14)",
+        "ink": "#c82424",
+        "ink2": "#1b2336",
+        "brand": "CHAMPION",
+        "tag": "40+",
+        "stars": 3,
+        "sub": "SELECTED",
+        "em": 1776151,
+        "rgh": 0.34,
+        "met": 0
+      },
+      {
+        "id": "pink",
+        "box": 1,
+        "rar": "common",
+        "name": "핑크",
+        "desc": "매트 로즈 파스텔 쉘에 미니멀 화이트 40+ 각인을 올린 부티크 에디션.",
+        "style": "ttball",
+        "base": "#f28eb2",
+        "seam": "rgba(140,42,82,.16)",
+        "ink": "#ffffff",
+        "ink2": "#6c163a",
+        "brand": "ROSE",
+        "tag": "40+",
+        "stars": 1,
+        "sub": "MATTE ABS",
+        "em": 3149341,
+        "rgh": 0.38,
+        "met": 0
+      },
+      {
+        "id": "retro",
+        "box": 1,
+        "rar": "common",
+        "name": "레트로",
+        "desc": "1970년대 셀룰로이드 크림빛 쉘과 클래식 버건디 아치 잉크 스탬프.",
+        "style": "retro",
+        "base": "#eee0bc",
+        "seam": "rgba(115,92,52,.20)",
+        "ink": "#881d1d",
+        "ink2": "#5a3c1a",
+        "brand": "CLASSIC",
+        "tag": "38",
+        "stars": 3,
+        "sub": "CELLULOID 1971",
+        "em": 2366477,
+        "rgh": 0.42,
+        "met": 0
+      },
+      {
+        "id": "training",
+        "story": 1,
+        "at": "beg1",
+        "name": "연습구",
+        "desc": "동네 탁구장 바구니의 초크빛 무광 연습구. 투박한 스탬프 질감이 살아 있어요.",
+        "style": "ttball",
+        "base": "#e8e1d2",
+        "seam": "rgba(96,92,82,.16)",
+        "ink": "#5c6472",
+        "ink2": "#78808e",
+        "brand": "PRACTICE",
+        "tag": "40+",
+        "stars": 0,
+        "sub": "TRAINING",
+        "em": 1644307,
+        "rgh": 0.52,
+        "met": 0
+      },
+      {
+        "id": "club1",
+        "box": 1,
+        "rar": "common",
+        "name": "동호회 1성구",
+        "desc": "동호회 공식 1성 시합구. 코발트 블루 잉크로 간결하게 각인된 화이트 쉘.",
+        "style": "ttball",
+        "base": "#f4f3ee",
+        "seam": "rgba(110,115,126,.14)",
+        "ink": "#1e54b5",
+        "ink2": "#263452",
+        "brand": "CLUB",
+        "tag": "40+",
+        "stars": 1,
+        "sub": "1-STAR MATCH",
+        "em": 1711137,
+        "rgh": 0.36,
+        "met": 0
+      },
+      {
+        "id": "club3",
+        "box": 1,
+        "rar": "rare",
+        "name": "3성 시합구",
+        "desc": "전국 대회용 3성 공인구. 딥크림슨 원형 엠블럼과 깨끗한 화이트 쉘.",
+        "style": "ttball",
+        "base": "#f8f6f2",
+        "seam": "rgba(118,112,108,.13)",
+        "ink": "#bf1f24",
+        "ink2": "#192133",
+        "brand": "MATCH",
+        "tag": "40+",
+        "stars": 3,
+        "sub": "TOURNAMENT",
+        "em": 1842206,
+        "rgh": 0.32,
+        "met": 0
+      },
+      {
+        "id": "pro40",
+        "box": 1,
+        "rar": "epic",
+        "name": "프로 시합구",
+        "desc": "프로 리그 정밀 40+ 공인구. 흑백·레드 배색의 깔끔한 공식 마킹.",
+        "style": "ttball",
+        "base": "#f9f8f5",
+        "seam": "rgba(110,112,118,.12)",
+        "ink": "#12161f",
+        "ink2": "#d1262c",
+        "brand": "PRO",
+        "tag": "40+ S",
+        "stars": 3,
+        "sub": "SEAMLESS ABS",
+        "em": 1842205,
+        "rgh": 0.29,
+        "met": 0
+      },
+      {
+        "id": "world",
+        "box": 1,
+        "rar": "leg",
+        "name": "국제대회 공인구",
+        "desc": "세계선수권 전용 공인구. 퓨어 화이트 쉘 위의 로열 네이비·골드 실링 마크.",
+        "style": "world",
+        "base": "#faf9f5",
+        "seam": "rgba(110,114,124,.10)",
+        "ink": "#142554",
+        "ink2": "#c2942c",
+        "brand": "WORLD",
+        "tag": "40+",
+        "stars": 3,
+        "sub": "CHAMPIONSHIP",
+        "em": 1777188,
+        "rgh": 0.27,
+        "met": 0.02
+      },
+      {
+        "id": "final",
+        "story": 1,
+        "at": "team1",
+        "name": "결승 공인구",
+        "desc": "결승 무대 전용 화이트·골드 엠블럼 공인구. 섬세한 매트 골드 씰 마킹.",
+        "style": "final",
+        "base": "#fcfbf6",
+        "seam": "rgba(148,128,84,.12)",
+        "ink": "#171614",
+        "ink2": "#c89624",
+        "brand": "FINAL",
+        "tag": "40+",
+        "stars": 3,
+        "sub": "GRAND FINAL",
+        "em": 2236184,
+        "rgh": 0.25,
+        "met": 0.05
+      },
+      {
+        "id": "r-fire",
+        "box": 1,
+        "rar": "epic",
+        "name": "불꽃 공",
+        "desc": "검게 식은 현무암 지각 사이로 가느다란 용암 균열이 은은하게 빛나요.",
+        "style": "magma",
+        "em": 5772800,
+        "rgh": 0.54,
+        "met": 0.08
+      },
+      {
+        "id": "w-sakura",
+        "box": 1,
+        "rar": "epic",
+        "name": "벚꽃 공",
+        "desc": "연분홍 도자 유약 위에 수묵 벚가지와 흩날리는 꽃잎을 절제해 담았어요.",
+        "style": "sakura",
+        "em": 2756376,
+        "rgh": 0.22,
+        "met": 0.02
+      },
+      {
+        "id": "w-ocean",
+        "box": 1,
+        "rar": "epic",
+        "name": "파도 공",
+        "desc": "인디고 청자 유약 위로 흰 파도 물결이 정갈하게 겹치는 에디션.",
+        "style": "wave",
+        "em": 532022,
+        "rgh": 0.2,
+        "met": 0.04
+      },
+      {
+        "id": "w-candy",
+        "box": 1,
+        "rar": "rare",
+        "name": "사탕 공",
+        "desc": "크림·스트로베리·소다가 매끄럽게 감기는 글로시 에나멜 스월.",
+        "style": "candy",
+        "em": 2231324,
+        "rgh": 0.14,
+        "met": 0.04
+      },
+      {
+        "id": "w-moon",
+        "box": 1,
+        "rar": "epic",
+        "name": "달빛 공",
+        "desc": "실제 달의 바다와 크레이터 입체 음영을 구현한 세밀한 루나 글로브.",
+        "style": "moon",
+        "em": 1579812,
+        "rgh": 0.72,
+        "met": 0
+      },
+      {
+        "id": "r-neon",
+        "box": 1,
+        "rar": "epic",
+        "name": "네온 공",
+        "desc": "매트 카본 블랙 쉘에 얇은 에메랄드 회로 라인이 정밀하게 각인돼 있어요.",
+        "style": "neon",
+        "em": 402452,
+        "rgh": 0.36,
+        "met": 0.18
+      },
+      {
+        "id": "r-galaxy",
+        "box": 1,
+        "rar": "leg",
+        "name": "은하 공",
+        "desc": "깊은 심우주 성운과 수많은 별빛 먼지가 자연스럽게 번지는 코스믹 쉘.",
+        "style": "galaxy",
+        "em": 1576250,
+        "rgh": 0.22,
+        "met": 0.12
+      },
+      {
+        "id": "r-gold",
+        "reward": "chall_done",
+        "name": "황금 공",
+        "desc": "24K 브러시드 불리온 골드 질감에 미세한 월계 엠블럼이 각인된 우승구.",
+        "style": "gold",
+        "em": 4862468,
+        "rgh": 0.24,
+        "met": 0.88
+      },
+      {
+        "id": "r-banana",
+        "box": 1,
+        "rar": "common",
+        "name": "바나나 공",
+        "desc": "매트 옐로우 껍질 질감과 양극 꼭지, 미세한 숙성 반점이 살아 있어요.",
+        "style": "banana",
+        "em": 3286016,
+        "rgh": 0.48,
+        "met": 0
+      },
+      {
+        "id": "r-honey",
+        "box": 1,
+        "rar": "rare",
+        "name": "꿀단지 공",
+        "desc": "호박빛 유리 쉘 속 은은한 벌집 결과 진한 꿀 글레이즈.",
+        "style": "honey",
+        "em": 4333568,
+        "rgh": 0.16,
+        "met": 0.06
+      },
+      {
+        "id": "r-pixel",
+        "box": 1,
+        "rar": "rare",
+        "name": "8비트 공",
+        "desc": "딥네이비 매트 쉘을 감싸는 깔끔한 레트로 아케이드 마이크로 도트.",
+        "style": "pixel",
+        "em": 1054254,
+        "rgh": 0.38,
+        "met": 0.04
+      },
+      {
+        "id": "r-zombie",
+        "box": 1,
+        "rar": "rare",
+        "name": "좀비 공",
+        "desc": "올리브 세이지 가죽 패치워크를 거칠게 꿰맨 빈티지 스티치 에디션.",
+        "style": "zombie",
+        "em": 1449994,
+        "rgh": 0.58,
+        "met": 0
+      },
+      {
+        "id": "r-ice",
+        "box": 1,
+        "rar": "epic",
+        "name": "얼음 공",
+        "desc": "서리 낀 빙하 결정과 미세한 균열광이 비치는 글래셜 프로스트.",
+        "style": "ice",
+        "em": 1323082,
+        "rgh": 0.18,
+        "met": 0.16
+      },
+      {
+        "id": "lv-mint",
+        "box": 1,
+        "rar": "common",
+        "name": "민트",
+        "desc": "비드 블라스트 애노다이즈드 민트 알루미늄 마감.",
+        "style": "anod",
+        "c1": "#4dd4b8",
+        "c2": "#19645a",
+        "acc": "#e6fff9",
+        "lbl": "05",
+        "em": 535076,
+        "rgh": 0.32,
+        "met": 0.52
+      },
+      {
+        "id": "lv-sky",
+        "box": 1,
+        "rar": "common",
+        "name": "하늘",
+        "desc": "애노다이즈드 스카이 블루 메탈릭과 헤어라인 각인.",
+        "style": "anod",
+        "c1": "#62b0f6",
+        "c2": "#1c4478",
+        "acc": "#edf6ff",
+        "lbl": "10",
+        "em": 663354,
+        "rgh": 0.32,
+        "met": 0.52
+      },
+      {
+        "id": "lv-violet",
+        "box": 1,
+        "rar": "rare",
+        "name": "바이올렛",
+        "desc": "딥바이올렛 애노다이즈드 알루미늄과 실버 헤어라인.",
+        "style": "anod",
+        "c1": "#9a78f2",
+        "c2": "#361f70",
+        "acc": "#f3edff",
+        "lbl": "20",
+        "em": 1838904,
+        "rgh": 0.3,
+        "met": 0.56
+      },
+      {
+        "id": "r-edge",
+        "box": 1,
+        "rar": "epic",
+        "name": "결전의 공",
+        "desc": "매트 옵시디언 쉘에 단 하나의 예리한 크림슨 아크와 스텐실.",
+        "style": "edge",
+        "em": 2623496,
+        "rgh": 0.34,
+        "met": 0.22
+      },
+      {
+        "id": "r-globe",
+        "box": 1,
+        "rar": "epic",
+        "name": "지구 공",
+        "desc": "심해 그라데이션과 자연스러운 대륙 음영, 구름결이 어우러진 미니 지구본.",
+        "style": "globe",
+        "em": 532538,
+        "rgh": 0.32,
+        "met": 0.05
+      },
+      {
+        "id": "bx-billiard",
+        "box": 1,
+        "rar": "common",
+        "name": "8볼",
+        "desc": "페놀릭 수지 광택의 블랙 8볼. 깨끗한 화이트 서클과 볼드 8 각인.",
+        "style": "billiard",
+        "em": 855828,
+        "rgh": 0.1,
+        "met": 0.04
+      },
+      {
+        "id": "bx-carbon",
+        "box": 1,
+        "rar": "common",
+        "name": "포지드 카본",
+        "desc": "2×2 능직 카본 파이버 직조와 티타늄 헤어라인 적도 링.",
+        "style": "carbon",
+        "em": 1053466,
+        "rgh": 0.32,
+        "met": 0.45
+      },
+      {
+        "id": "bx-tennis",
+        "box": 1,
+        "rar": "common",
+        "name": "테니스 코트",
+        "desc": "울 펠트 미세 섬유 질감과 3D 곡률로 정확히 감긴 화이트 심.",
+        "style": "tennis",
+        "em": 2501380,
+        "rgh": 0.84,
+        "met": 0
+      },
+      {
+        "id": "bx-soccer",
+        "box": 1,
+        "rar": "common",
+        "name": "매치볼",
+        "desc": "정확한 3D 12-오각 패널 배치의 클래식 가죽 매치볼.",
+        "style": "soccer",
+        "em": 1579552,
+        "rgh": 0.42,
+        "met": 0
+      },
+      {
+        "id": "bx-baseball",
+        "box": 1,
+        "rar": "common",
+        "name": "야구공",
+        "desc": "천연 소가죽 미세 결과 3D 8자 곡선 위의 붉은 실밥 스티치.",
+        "style": "baseball",
+        "em": 2235413,
+        "rgh": 0.5,
+        "met": 0
+      },
+      {
+        "id": "bx-marble",
+        "box": 1,
+        "rar": "rare",
+        "name": "카라라 마블",
+        "desc": "이탈리아 순백 대리석 3D 결 사이로 가느다란 24K 금맥이 흘러요.",
+        "style": "marble",
+        "em": 2104342,
+        "rgh": 0.14,
+        "met": 0.12
+      },
+      {
+        "id": "bx-porcelain",
+        "box": 1,
+        "rar": "rare",
+        "name": "청화백자",
+        "desc": "상아빛 백자 유약 위 섬세한 코발트 블루 당초·구름 문양.",
+        "style": "porcelain",
+        "em": 1187384,
+        "rgh": 0.1,
+        "met": 0.04
+      },
+      {
+        "id": "bx-hazard",
+        "box": 1,
+        "rar": "rare",
+        "name": "해저드 40",
+        "desc": "매트 건메탈 쉘과 정밀 인더스트리얼 옐로우 미세 밴드.",
+        "style": "hazard",
+        "em": 1840904,
+        "rgh": 0.38,
+        "met": 0.48
+      },
+      {
+        "id": "bx-aurora",
+        "box": 1,
+        "rar": "rare",
+        "name": "오로라",
+        "desc": "밤하늘 유리구 속 은은하게 번지는 에메랄드·시안·바이올렛 빛.",
+        "style": "aurora",
+        "em": 533038,
+        "rgh": 0.18,
+        "met": 0.16
+      },
+      {
+        "id": "bx-eyeball",
+        "box": 1,
+        "rar": "rare",
+        "name": "올씨어",
+        "desc": "섬세한 홍채 결이 살아 있는 유리 공예 옵틱 아이리스.",
+        "style": "eyeball",
+        "em": 1578012,
+        "rgh": 0.1,
+        "met": 0.04
+      },
+      {
+        "id": "bx-cyber",
+        "box": 1,
+        "rar": "epic",
+        "name": "네온 그리드",
+        "desc": "딥바이올렛 새틴 쉘 위의 깔끔한 신스웨이브 선셋과 원근 그리드.",
+        "style": "cyber",
+        "em": 2361910,
+        "rgh": 0.22,
+        "met": 0.34
+      },
+      {
+        "id": "bx-dragon",
+        "box": 1,
+        "rar": "epic",
+        "name": "청룡 비늘",
+        "desc": "딥에메랄드 클루아조네 법랑 비늘과 얇은 금빛 테두리.",
+        "style": "dragon",
+        "em": 402972,
+        "rgh": 0.22,
+        "met": 0.52
+      },
+      {
+        "id": "bx-mecha",
+        "box": 1,
+        "rar": "epic",
+        "name": "메카 01",
+        "desc": "펄 화이트 정밀 장갑 패널 라인, 티타늄 벤트와 미니 스텐실.",
+        "style": "mecha",
+        "em": 1449256,
+        "rgh": 0.3,
+        "met": 0.34
+      },
+      {
+        "id": "bx-thunder",
+        "box": 1,
+        "rar": "epic",
+        "name": "뇌전구",
+        "desc": "짙은 폭풍 유리구 속을 가늘고 날카롭게 갈라지는 백청 방전.",
+        "style": "thunder",
+        "em": 795720,
+        "rgh": 0.18,
+        "met": 0.24
+      },
+      {
+        "id": "bx-blackhole",
+        "box": 1,
+        "rar": "leg",
+        "name": "사건의 지평선",
+        "desc": "칠흑의 특이점을 감싸는 정밀 이중 광자 고리와 앰버 강착 원반.",
+        "style": "blackhole",
+        "em": 4333060,
+        "rgh": 0.14,
+        "met": 0.45
+      },
+      {
+        "id": "bx-imperial",
+        "box": 1,
+        "rar": "leg",
+        "name": "크라운 로열",
+        "desc": "새틴 옵시디언 에나멜 위 정밀 기요셰 골드와 루비·에메랄드 인레이.",
+        "style": "imperial",
+        "em": 4336904,
+        "rgh": 0.16,
+        "met": 0.78
+      },
+      {
+        "id": "bx-najeon",
+        "box": 1,
+        "rar": "leg",
+        "sec": "najeon",
+        "name": "나전칠기",
+        "desc": "검은 옻칠에 자개 꽃을 박아 넣었어요. 돌면 자개 색이 바뀌어요.",
+        "rgh": 0.18,
+        "met": 0
+      },
+      {
+        "id": "bx-opal",
+        "box": 1,
+        "rar": "leg",
+        "sec": "opal",
+        "name": "화이트 오팔",
+        "desc": "우윳빛 속에서 색 조각이 켜졌다 꺼지는 보석이에요.",
+        "rgh": 0.22,
+        "met": 0
+      },
+      {
+        "id": "bx-koi",
+        "box": 1,
+        "rar": "leg",
+        "sec": "koi",
+        "name": "비단잉어",
+        "desc": "진줏빛 비늘에 주홍 무늬, 금빛이 비늘을 타고 흘러요.",
+        "rgh": 0.25,
+        "met": 0
+      },
+      {
+        "id": "lx-nova",
+        "box": 1,
+        "lim": 1,
+        "rar": "sec",
+        "sec": "nova",
+        "name": "초신성",
+        "desc": "랠리가 이어질수록 하얗게 달아오르고, 득점하면 터지는 별이에요.",
+        "rgh": 0.4,
+        "met": 0
+      }
+    ],
+    "trails": [
+      {
+        "id": "basic",
+        "name": "기본",
+        "desc": "작은 구슬이 이어지는 꼬리예요.",
+        "pvp": 15133170,
+        "css": "#e6e9f2"
+      },
+      {
+        "id": "ghost",
+        "name": "잔상",
+        "desc": "공 모양 잔상이 띄엄띄엄 남아요.",
+        "pvp": 15922431,
+        "css": "#f2f4ff"
+      },
+      {
+        "id": "r-stardust",
+        "reward": "first_win",
+        "name": "별가루",
+        "desc": "반짝이는 별빛 가루가 흩날려요.",
+        "pvp": 16774064,
+        "css": "#fff3b0"
+      },
+      {
+        "id": "r-sparks",
+        "price": 4500,
+        "rar": "legend",
+        "name": "불꽃 꼬리",
+        "desc": "타오르는 불길이 찢겨 나가며 불티를 날려요.",
+        "pvp": 16747069,
+        "css": "#ff8a3d"
+      },
+      {
+        "id": "r-comet",
+        "price": 3000,
+        "rar": "epic",
+        "name": "혜성",
+        "desc": "하얀 빛줄기 둘레로 얼음 별가루가 쏟아져요.",
+        "pvp": 10475775,
+        "css": "#9fd8ff"
+      },
+      {
+        "id": "r-helix",
+        "price": 3000,
+        "rar": "epic",
+        "name": "나선",
+        "desc": "두 줄기 빛이 앞뒤로 엇갈리며 꼬여요.",
+        "pvp": 12946431,
+        "css": "#c58bff"
+      },
+      {
+        "id": "r-lightning",
+        "price": 4500,
+        "rar": "legend",
+        "name": "번개",
+        "desc": "번개가 순간마다 다른 모양으로 갈라져 내리쳐요.",
+        "pvp": 16773994,
+        "css": "#fff36a"
+      },
+      {
+        "id": "r-tornado",
+        "price": 1800,
+        "rar": "rare",
+        "name": "회오리",
+        "desc": "바람 띠가 깔때기 모양으로 감기며 넓어져요.",
+        "pvp": 8384736,
+        "css": "#7ff0e0"
+      },
+      {
+        "id": "r-leaf",
+        "reward": "wood_nat",
+        "name": "나뭇잎",
+        "desc": "초록 잎사귀가 팔랑이며 떨어져요.",
+        "pvp": 7328618,
+        "css": "#6fd36a"
+      },
+      {
+        "id": "r-bubble",
+        "reward": "long_game",
+        "name": "비눗방울",
+        "desc": "동글동글한 비눗방울이 떠올라요.",
+        "pvp": 11065599,
+        "css": "#a8d8ff"
+      },
+      {
+        "id": "r-pulse",
+        "price": 1800,
+        "rar": "rare",
+        "name": "맥박",
+        "desc": "심전도 선이 뛸 때마다 고리와 하트가 퍼져요.",
+        "pvp": 16734826,
+        "css": "#ff5a6a"
+      },
+      {
+        "id": "r-meteor",
+        "price": 3000,
+        "rar": "epic",
+        "name": "유성우",
+        "desc": "여러 갈래 별똥별이 나란히 날고 별이 떨어져요.",
+        "pvp": 16771496,
+        "css": "#ffe9a8"
+      },
+      {
+        "id": "r-confetti",
+        "reward": "tour_all",
+        "name": "색종이",
+        "desc": "우승 파티처럼 색종이가 흩날려요.",
+        "pvp": 16747224,
+        "css": "#ff8ad8"
+      },
+      {
+        "id": "r-ink",
+        "price": 1800,
+        "rar": "rare",
+        "name": "먹물",
+        "desc": "붓으로 한 번에 그은 획이 갈라지고 먹이 튀어요.",
+        "pvp": 10133684,
+        "css": "#9aa0b4"
+      },
+      {
+        "id": "v-fire-blue",
+        "lim": 1,
+        "rar": "rare",
+        "name": "청염",
+        "desc": "푸른 불길 한 줄기만 남아요.",
+        "pvp": 3116543,
+        "css": "#2f8dff"
+      },
+      {
+        "id": "v-fire-green",
+        "lim": 1,
+        "rar": "rare",
+        "name": "도깨비불",
+        "desc": "초록 도깨비불이 꼬리를 물어요.",
+        "pvp": 2279269,
+        "css": "#22c765"
+      },
+      {
+        "id": "v-fire-violet",
+        "lim": 1,
+        "rar": "epic",
+        "name": "자염",
+        "desc": "보랏빛 불길이 타올라요.",
+        "pvp": 11555071,
+        "css": "#b050ff"
+      },
+      {
+        "id": "v-fire-black",
+        "lim": 1,
+        "rar": "legend",
+        "name": "흑염",
+        "desc": "검은 불길 끝이 붉게 타요.",
+        "pvp": 12588076,
+        "css": "#c0142c"
+      },
+      {
+        "id": "v-fire-aurora",
+        "lim": 1,
+        "rar": "sec",
+        "name": "오로라 불꽃",
+        "desc": "색이 불길을 따라 흘러요.",
+        "pvp": 9075967,
+        "css": "#8a7cff"
+      },
+      {
+        "id": "v-bolt-blue",
+        "lim": 1,
+        "rar": "rare",
+        "name": "청뢰",
+        "desc": "푸른 번개 한 줄기만 남아요.",
+        "pvp": 3116543,
+        "css": "#2f8dff"
+      },
+      {
+        "id": "v-bolt-green",
+        "lim": 1,
+        "rar": "rare",
+        "name": "녹뢰",
+        "desc": "초록 번개가 갈라져요.",
+        "pvp": 2279269,
+        "css": "#22c765"
+      },
+      {
+        "id": "v-bolt-violet",
+        "lim": 1,
+        "rar": "epic",
+        "name": "자뢰",
+        "desc": "보랏빛 번개가 내리쳐요.",
+        "pvp": 11555071,
+        "css": "#b050ff"
+      },
+      {
+        "id": "v-bolt-black",
+        "lim": 1,
+        "rar": "legend",
+        "name": "흑뢰",
+        "desc": "검은 번개 속이 붉게 빛나요.",
+        "pvp": 12588076,
+        "css": "#c0142c"
+      },
+      {
+        "id": "v-bolt-aurora",
+        "lim": 1,
+        "rar": "sec",
+        "name": "오로라 번개",
+        "desc": "색이 번개를 따라 흘러요.",
+        "pvp": 9075967,
+        "css": "#8a7cff"
+      }
+    ]
+  },
+  "ai": {
+    "cpuPresets": {
+      "looper": {
+        "name": "양핸드 루퍼",
+        "setup": [
+          "OBLIQ Hexa Carbon",
+          "TORQUE Coil 3 Neo",
+          "KAZEN Shiden"
+        ],
+        "st": {
+          "sv": {
+            "pend": 3,
+            "rpend": 2
+          },
+          "flick": 0.28
+        },
+        "ai": {
+          "spin": 1.14,
+          "side": 0.32,
+          "power": 0.38,
+          "sShort": 0.48
+        }
+      },
+      "chopper": {
+        "name": "롱핌플 수비",
+        "setup": [
+          "BASTION Aegis DEF+",
+          "TORQUE Coil 3",
+          "BASTION Long Pips OX"
+        ],
+        "st": {
+          "sv": {
+            "chopdown": 3,
+            "pend": 2
+          }
+        },
+        "ai": {
+          "style": "chop",
+          "spin": 1.12,
+          "cutShort": 0.55,
+          "sShort": 0.4,
+          "serve": [
+            1,
+            3,
+            1,
+            1.2
+          ]
+        }
+      },
+      "pips": {
+        "name": "숏핌플 속공",
+        "setup": [
+          "VELTRA Pulse CS",
+          "VELTRA Short Pips Pro",
+          "OBLIQ Grip"
+        ],
+        "st": {
+          "pen": 1,
+          "stepIn": 1,
+          "pace": 0.95,
+          "bh": -0.12,
+          "sv": {
+            "pend": 3,
+            "bhserve": 2
+          }
+        },
+        "ai": {
+          "pace": 0.95,
+          "power": 0.35,
+          "corner": 0.45,
+          "serve": [
+            2.2,
+            1.5,
+            1,
+            2
+          ]
+        }
+      },
+      "tricky": {
+        "name": "변칙·안티",
+        "setup": [
+          "ARDEN Balsa Air",
+          "BASTION Medium Pips",
+          "BASTION Mirror Anti"
+        ],
+        "st": {
+          "stepIn": 1,
+          "chopBlock": 0.32,
+          "sv": {
+            "chopdown": 2,
+            "bhserve": 3
+          }
+        },
+        "ai": {
+          "style": "chop",
+          "pace": 1.02,
+          "cutShort": 0.6,
+          "corner": 0.45,
+          "serve": [
+            1.5,
+            2,
+            1.2,
+            3
+          ]
+        }
+      },
+      "jpen": {
+        "name": "일펜 포핸드",
+        "setup": [
+          "KAZEN Hinoki 10",
+          "VELTRA Bolt X",
+          "VELTRA Bolt X"
+        ],
+        "st": {
+          "bh": -0.62,
+          "sv": {
+            "pend": 4,
+            "chopdown": 1
+          }
+        },
+        "ai": {
+          "power": 0.48,
+          "spin": 1.08,
+          "corner": 0.35,
+          "serve": [
+            2,
+            2.5,
+            2,
+            1
+          ]
+        }
+      },
+      "server": {
+        "name": "서브·3구 마술사",
+        "setup": [
+          "TORQUE Long Bow",
+          "TORQUE Coil Blue",
+          "OBLIQ Grip Pro"
+        ],
+        "st": {
+          "sv": {
+            "pend": 3,
+            "rpend": 2.5,
+            "hook": 2.5,
+            "tomahawk": 1.5
+          },
+          "flick": 0.38,
+          "chopBlock": 0.18
+        },
+        "ai": {
+          "svTrick": true,
+          "sShort": 0.62,
+          "serve": [
+            1,
+            2.5,
+            3.5,
+            2.5
+          ],
+          "power": 0.42
+        }
+      }
+    }
+  },
+  "modes": {
+    "drills": [
+      {
+        "k": "drive",
+        "robot": 1,
+        "title": "드라이브 연속",
+        "text": "탑스핀 공이 좌우로 계속 와요. 드라이브로 끊기지 않게 넘겨 보세요.",
+        "keys": [
+          "drive",
+          "aim"
+        ],
+        "no": "탑스핀 공은 드라이브로 받아요"
+      },
+      {
+        "k": "cut",
+        "robot": 1,
+        "title": "커트 받기",
+        "text": "백스핀 공이 길고 짧게 와요. 커트로 낮게 넘겨 보세요.",
+        "keys": [
+          "cut",
+          "depth"
+        ],
+        "no": "백스핀 공은 커트로 받아요"
+      },
+      {
+        "k": "mix",
+        "robot": 1,
+        "title": "회전 섞기",
+        "text": "탑스핀(주황)과 백스핀(파랑)이 무작위로 섞여 와요. 원 색을 보고 골라 치세요.",
+        "keys": [
+          "drive",
+          "cut"
+        ]
+      },
+      {
+        "k": "target",
+        "robot": 1,
+        "target": 1,
+        "title": "목표 코스 맞히기",
+        "text": "상대 테이블에 빛나는 목표 구역으로 공을 보내세요. 방향키로 좌우와 길게·짧게를 정한 채 치면 돼요.",
+        "textT": "상대 테이블에 빛나는 목표 구역으로 공을 보내세요. 비스듬히 밀면 좌우, 길게 밀면 긴 공, 짧게 튕기면 짧은 공이에요.",
+        "keys": [
+          "aim",
+          "depth",
+          "drive"
+        ]
+      },
+      {
+        "k": "smash",
+        "robot": 1,
+        "title": "찬스볼 스매시",
+        "text": "높게 뜬 공이 계속 와요. 튄 뒤에 드라이브로 내리꽂으세요.",
+        "keys": [
+          "drive",
+          "aim"
+        ],
+        "no": "뜬 공은 드라이브로 치면 스매시가 돼요"
+      },
+      {
+        "k": "flick",
+        "robot": 1,
+        "title": "치키타 (바나나 플릭)",
+        "text": "백핸드 쪽 짧은 백스핀을 드라이브(A)로 감아 올리세요. 타이밍은 좁지만 성공 시 강한 회전·스피드로 선제공격합니다.",
+        "keys": [
+          "drive",
+          "aim"
+        ],
+        "no": "짧은 백스핀을 백핸드 드라이브(A)로 정확한 타이밍에 감아 올려 치키타를 성공시키세요"
+      },
+      {
+        "k": "rally",
+        "title": "랠리 이어가기",
+        "text": "코치가 받아 넘겨 줘요. 실수 없이 랠리를 최대한 길게 이어 가세요.",
+        "keys": [
+          "drive",
+          "cut",
+          "aim"
+        ],
+        "rally": true
+      },
+      {
+        "k": "serve",
+        "title": "서브 연습",
+        "text": "아래 카드에서 구질·코스를 고르고 Space로 토스 후 초록 칸에서 타구하세요.",
+        "textT": "아래 카드에서 구질·코스를 탭하고 서브 버튼으로 토스 후 초록 칸에서 타구하세요.",
+        "keys": [
+          "aim",
+          "svopen",
+          "svfire"
+        ],
+        "serve": true
+      }
+    ],
+    "arcadeModes": [
+      {
+        "id": "surv",
+        "name": "랠리 버티기",
+        "category": "arcade",
+        "description": "연속 랠리 생존 기록 도전"
+      },
+      {
+        "id": "bsurv",
+        "name": "테이블 서바이벌",
+        "category": "arcade",
+        "description": "끝없이 날아오는 공을 쳐내는 아케이드 생존전"
+      },
+      {
+        "id": "blitz",
+        "name": "타깃 블리츠",
+        "category": "arcade",
+        "description": "30초 제한 시간 내 표적 연속 타격"
+      },
+      {
+        "id": "sniper",
+        "name": "서브 스나이퍼",
+        "category": "arcade",
+        "description": "정밀 표적 서브 10구 챌린지"
+      }
+    ],
+    "tours": [
+      {
+        "id": "city",
+        "name": "시티 오픈",
+        "sub": "쉬움 · 8강·4강 7점, 결승 11점",
+        "lv": 0,
+        "tg": [
+          7,
+          7,
+          11
+        ],
+        "bo": [
+          1,
+          1,
+          1
+        ],
+        "pay": [
+          40,
+          60,
+          90
+        ],
+        "champ": 150,
+        "c": "#36d1c4"
+      },
+      {
+        "id": "nation",
+        "name": "내셔널 컵",
+        "sub": "보통 · 8강·4강 7점, 결승 11점",
+        "lv": 1,
+        "tg": [
+          7,
+          7,
+          11
+        ],
+        "bo": [
+          1,
+          1,
+          1
+        ],
+        "pay": [
+          60,
+          90,
+          130
+        ],
+        "champ": 300,
+        "c": "#4fb3ff"
+      },
+      {
+        "id": "asia",
+        "name": "아시아 챔피언십",
+        "sub": "어려움 · 모두 11점",
+        "lv": 2,
+        "tg": [
+          11,
+          11,
+          11
+        ],
+        "bo": [
+          1,
+          1,
+          1
+        ],
+        "pay": [
+          90,
+          130,
+          180
+        ],
+        "champ": 500,
+        "c": "#c58bff"
+      },
+      {
+        "id": "world",
+        "name": "월드 파이널",
+        "sub": "프로 · 11점, 결승 3판 2선승",
+        "lv": 3,
+        "tg": [
+          11,
+          11,
+          11
+        ],
+        "bo": [
+          1,
+          1,
+          3
+        ],
+        "pay": [
+          130,
+          180,
+          260
+        ],
+        "champ": 800,
+        "c": "#ffb43a"
+      }
+    ],
+    "tourCities": [
+      {
+        "city": [
+          "서울",
+          "Seoul"
+        ],
+        "flag": "🇰🇷",
+        "venue": "roof",
+        "tag": [
+          "한강 너머로 불빛이 번지는 밤, 옥상 위의 작은 대회",
+          "A small open on a rooftop, with the river lights spreading beyond it"
+        ],
+        "rival": [
+          "백세훈",
+          "Baek Se-hun",
+          "🇰🇷",
+          {
+            "L": 0,
+            "pen": 0,
+            "bh": 0.22
+          }
+        ],
+        "arr": [
+          [
+            "n",
+            "퇴근길 인파가 빠져나갈 즈음, 빌딩 옥상에 조명이 하나씩 켜졌다.",
+            "As the commuter rush thinned out, floodlights came on one by one across the rooftop."
+          ],
+          [
+            "n",
+            "시티 오픈. 상금은 크지 않지만, 여기서 이기면 다음 도시로 가는 초청장이 나온다.",
+            "The City Open. The prize is small, but the winner gets an invitation to the next city."
+          ],
+          [
+            "o",
+            "신입이라고요? 결승까지 올라오면 그때 인사하죠.",
+            "You're the new one? Make the final and we'll talk."
+          ],
+          [
+            "m",
+            "일단 첫 경기부터.",
+            "First match first."
+          ]
+        ],
+        "r": [
+          [
+            [
+              "n",
+              "난간 너머로 한강 바람이 올라온다. 공을 던지는 손끝이 조금 시리다.",
+              "The river wind climbs over the railing. My fingertips are cold as I toss the ball."
+            ],
+            [
+              "o",
+              "잘 부탁드립니다. 옥상은 처음이죠? 바람 조심해요.",
+              "Good luck. First time on a rooftop? Watch the wind."
+            ]
+          ],
+          [
+            [
+              "n",
+              "어느새 난간에 기대어 구경하는 사람들이 늘었다.",
+              "People have started leaning on the railing to watch."
+            ],
+            [
+              "o",
+              "첫 판 깔끔하게 이겼다는 소문 들었어요.",
+              "I heard you won your first match clean."
+            ]
+          ],
+          [
+            [
+              "n",
+              "결승. 반대편 대진을 쓸고 올라온 사람은 예상대로였다.",
+              "The final. The one who swept the other half of the draw was who everyone expected."
+            ],
+            [
+              "o",
+              "왔네요. 오늘은 봐주는 거 없습니다.",
+              "You made it. No favors today."
+            ],
+            [
+              "m",
+              "저도요.",
+              "Same here."
+            ],
+            [
+              "n",
+              "심판이 공을 건넸다. 옥상의 조명이 한 번 깜박였다.",
+              "The umpire handed me the ball. The rooftop lights flickered once."
+            ]
+          ]
+        ],
+        "lose": [
+          [
+            "o",
+            "나쁘지 않았어요. 한 번 더 하면 더 재밌겠는데.",
+            "Not bad. It would be more fun a second time."
+          ],
+          [
+            "n",
+            "난간에 기대 숨을 골랐다. 아직 끝난 게 아니다.",
+            "I leaned on the railing and caught my breath. It isn't over."
+          ]
+        ],
+        "cer": [
+          [
+            "n",
+            "트로피를 들어 올리자 발밑으로 서울의 야경이 펼쳐졌다.",
+            "I lifted the trophy and the city's night lights spread out beneath my feet."
+          ],
+          [
+            "o",
+            "다음은 부산이에요. 바다에서는 바람이 더 셉니다.",
+            "Busan is next. The wind is stronger by the sea."
+          ],
+          [
+            "n",
+            "초청장 봉투에는 '내셔널 컵'이라고 적혀 있었다.",
+            "The invitation read 'National Cup'."
+          ]
+        ]
+      },
+      {
+        "city": [
+          "부산",
+          "Busan"
+        ],
+        "flag": "🇰🇷",
+        "venue": "busan",
+        "tag": [
+          "노을이 지는 해변, 전국에서 모인 선수들",
+          "A sunset beach, with players from all over the country"
+        ],
+        "rival": [
+          "오세찬",
+          "Oh Se-chan",
+          "🇰🇷",
+          {
+            "L": 0,
+            "pen": 1,
+            "bh": 0
+          }
+        ],
+        "arr": [
+          [
+            "n",
+            "기차에서 내리자 짠 바람이 먼저 왔다. 해변에 탁구대 여덟 대가 줄지어 서 있었다.",
+            "The salty wind met me before the station did. Eight tables stood in a row on the beach."
+          ],
+          [
+            "n",
+            "내셔널 컵. 전국 지역 대회 우승자들만 나올 수 있는 자리다.",
+            "The National Cup. Only regional champions get a seat here."
+          ],
+          [
+            "o",
+            "서울에서 온 신입이죠? 모래 위 발놀림은 다르니까 각오해요.",
+            "The rookie from Seoul? Footwork on sand is different. Be ready."
+          ],
+          [
+            "m",
+            "발부터 적응해야겠네요.",
+            "Feet first, then."
+          ]
+        ],
+        "r": [
+          [
+            [
+              "n",
+              "모래가 낀 신발 밑창이 미끄럽다. 한 걸음마다 몸이 느려지는 기분이다.",
+              "Sand clings to my soles. Every step feels slower."
+            ],
+            [
+              "o",
+              "먼저 시작하세요. 해 지기 전에 끝냅시다.",
+              "After you. Let's finish before the sun sets."
+            ]
+          ],
+          [
+            [
+              "n",
+              "해가 수평선에 걸렸다. 공이 주황색으로 보인다.",
+              "The sun sits on the horizon. The ball looks orange."
+            ],
+            [
+              "o",
+              "이 시간대가 제일 힘들어요. 눈이 부시니까.",
+              "This hour is the hardest. The glare."
+            ]
+          ],
+          [
+            [
+              "n",
+              "결승. 반대편에서 올라온 사람은 펜을 쥐고 있었다.",
+              "The final. The one from the other side held a penhold."
+            ],
+            [
+              "o",
+              "오세찬입니다. 이 해변에서 제가 제일 오래 쳤어요.",
+              "Oh Se-chan. I've played on this beach the longest."
+            ],
+            [
+              "m",
+              "그럼 많이 배우겠습니다.",
+              "Then I'll learn a lot."
+            ],
+            [
+              "n",
+              "파도 소리 위로 첫 서브가 올라갔다.",
+              "The first serve rose above the sound of the waves."
+            ]
+          ]
+        ],
+        "lose": [
+          [
+            "o",
+            "바다에서는 지는 날도 있는 거죠. 다시 해요.",
+            "You lose some days by the sea. Try again."
+          ],
+          [
+            "n",
+            "젖은 모래를 털고 일어났다.",
+            "I brushed off the wet sand and stood up."
+          ]
+        ],
+        "cer": [
+          [
+            "n",
+            "해가 완전히 진 뒤에야 트로피를 받았다. 바다가 붉게 식어 가고 있었다.",
+            "I received the trophy only after the sun had set. The sea was cooling from red."
+          ],
+          [
+            "o",
+            "다음은 상하이예요. 거기는 바람 대신 소리가 셉니다.",
+            "Next is Shanghai. There it's the noise, not the wind."
+          ],
+          [
+            "n",
+            "아시아 챔피언십. 이번에는 국경을 넘는다.",
+            "The Asian Championship. This time we cross a border."
+          ]
+        ]
+      },
+      {
+        "city": [
+          "상하이",
+          "Shanghai"
+        ],
+        "flag": "🇨🇳",
+        "venue": "shanghai",
+        "tag": [
+          "열두 나라의 국기가 걸린 체육관",
+          "A hall hung with twelve national flags"
+        ],
+        "rival": [
+          "저우쓰한",
+          "Zhou Sihan",
+          "🇨🇳",
+          {
+            "L": 1,
+            "pen": 0,
+            "bh": 0
+          }
+        ],
+        "arr": [
+          [
+            "n",
+            "공항에서 체육관으로 가는 길에 통역이 이름표를 건넸다. 아시아 챔피언십, 열두 나라.",
+            "On the way from the airport, the interpreter handed me a badge. Asian Championship, twelve nations."
+          ],
+          [
+            "n",
+            "체육관에 들어서자 응원 소리가 천장에서 되돌아왔다.",
+            "Inside the hall, the cheering rolled back from the ceiling."
+          ],
+          [
+            "o",
+            "한국에서 왔다고요? 부산 소식은 여기까지 왔어요.",
+            "From Korea? News from Busan reached us here."
+          ],
+          [
+            "m",
+            "벌써요?",
+            "Already?"
+          ]
+        ],
+        "r": [
+          [
+            [
+              "n",
+              "시차 때문에 몸이 아직 한 박자 늦다. 물을 한 모금 마시고 라켓을 쥐었다.",
+              "Jet lag leaves my body a beat behind. I drank some water and gripped the racket."
+            ],
+            [
+              "o",
+              "잘 부탁합니다. 서로 좋은 경기 합시다.",
+              "Good luck. Let's have a good match."
+            ]
+          ],
+          [
+            [
+              "n",
+              "관중석 한쪽에서 처음 보는 깃발이 흔들린다. 나를 응원하는 건 아니겠지만.",
+              "A flag I've never seen waves in one stand. Surely not for me."
+            ],
+            [
+              "o",
+              "4강부터는 다들 한 번쯤 떨어요. 긴장하지 마세요.",
+              "From the semifinals everyone shakes a little. Don't be nervous."
+            ]
+          ],
+          [
+            [
+              "n",
+              "결승. 조명이 한 단계 더 밝아졌다.",
+              "The final. The lights step up one more level."
+            ],
+            [
+              "o",
+              "저우쓰한입니다. 결승에서 만나서 반갑네요.",
+              "Zhou Sihan. Good to meet you in the final."
+            ],
+            [
+              "m",
+              "저야말로요. 오래 기다렸어요.",
+              "Likewise. I've waited a long time."
+            ],
+            [
+              "n",
+              "열두 나라의 국기 아래에서 첫 서브가 올라갔다.",
+              "Under twelve national flags, the first serve went up."
+            ]
+          ]
+        ],
+        "lose": [
+          [
+            "o",
+            "좋은 경기였어요. 이 정도면 내년에 또 볼 수 있겠네요.",
+            "Good match. I think I'll see you again next year."
+          ],
+          [
+            "n",
+            "통역이 말없이 물병을 건네주었다.",
+            "The interpreter handed me a water bottle without a word."
+          ]
+        ],
+        "cer": [
+          [
+            "n",
+            "국기들이 천장에서 내려다보는 가운데 트로피가 내 손에 올라왔다.",
+            "Under the flags looking down from the ceiling, the trophy landed in my hands."
+          ],
+          [
+            "o",
+            "파리에서 봐요. 거기는 우리 같은 사람들만 부르는 곳이에요.",
+            "See you in Paris. They only invite people like us."
+          ],
+          [
+            "n",
+            "월드 파이널. 마지막 도시의 초청장이 도착했다.",
+            "The World Final. The invitation to the last city had arrived."
+          ]
+        ]
+      },
+      {
+        "city": [
+          "파리",
+          "Paris"
+        ],
+        "flag": "🇫🇷",
+        "venue": "paris",
+        "tag": [
+          "세계 상위 선수만 오르는 마지막 무대",
+          "The last stage, only for the world's best"
+        ],
+        "rival": [
+          "엘리오 마르탱",
+          "Hélio Martin",
+          "🇫🇷",
+          {
+            "L": 1,
+            "pen": 0,
+            "bh": 0.2
+          }
+        ],
+        "arr": [
+          [
+            "n",
+            "새벽 비행기로 도착한 도시는 비에 젖어 있었다.",
+            "I landed on an early flight in a city wet with rain."
+          ],
+          [
+            "n",
+            "월드 파이널. 지난 세 도시의 우승자들이 한자리에 모인다.",
+            "The World Final. The champions of the last three cities gather in one hall."
+          ],
+          [
+            "n",
+            "경기장 로비에는 역대 우승자들의 이름이 새겨져 있었다. 마지막 칸이 아직 비어 있다.",
+            "In the lobby, past champions' names are engraved. The last slot is still empty."
+          ],
+          [
+            "o",
+            "소문의 신입이군요. 로비의 이름 봤죠? 저 벽에 제 이름이 두 번 있어요.",
+            "The rookie everyone talks about. You saw the names in the lobby? Mine is on that wall twice."
+          ],
+          [
+            "m",
+            "그 옆에 제 이름 자리도 남겨 주세요.",
+            "Leave room next to it for mine."
+          ]
+        ],
+        "r": [
+          [
+            [
+              "n",
+              "천장이 높아서 공이 올라갈 때마다 한참 뒤에 내려오는 것 같다.",
+              "The ceiling is so high the ball seems to hang up there forever."
+            ],
+            [
+              "o",
+              "첫 경기부터 만났네요. 좋은 경기 합시다.",
+              "We meet in the first match. Let's play well."
+            ]
+          ],
+          [
+            [
+              "n",
+              "객석이 가득 찼다. 점수가 날 때마다 박수가 다른 방향에서 터진다.",
+              "Every seat is full. With every point the applause breaks from a different side."
+            ],
+            [
+              "o",
+              "여기까지 오면 누가 이겨도 이상하지 않아요.",
+              "Get this far and anyone can win."
+            ]
+          ],
+          [
+            [
+              "n",
+              "결승. 코트로 올라가는 통로의 불이 꺼지고 이름이 불린다.",
+              "The final. The tunnel lights go dark and the names are called."
+            ],
+            [
+              "o",
+              "엘리오 마르탱. 로비의 그 이름이에요.",
+              "Hélio Martin. That name in the lobby."
+            ],
+            [
+              "m",
+              "오늘 하나 더 새겨질 거예요.",
+              "Today one more gets engraved."
+            ],
+            [
+              "n",
+              "이긴 사람의 이름만 벽에 남는다. 코트 위에서 서로 고개를 숙였다.",
+              "Only the winner's name stays on the wall. We bowed to each other on court."
+            ]
+          ]
+        ],
+        "lose": [
+          [
+            "o",
+            "여기서 지는 건 부끄러운 일이 아니에요. 또 와요.",
+            "Losing here is nothing to be ashamed of. Come back."
+          ],
+          [
+            "n",
+            "로비의 빈 칸은 아직 비어 있다.",
+            "The empty slot in the lobby is still empty."
+          ]
+        ],
+        "cer": [
+          [
+            "n",
+            "이름이 불렸고, 로비의 벽에 한 줄이 더 새겨졌다.",
+            "My name was called, and one more line was engraved on the lobby wall."
+          ],
+          [
+            "o",
+            "이제 당신도 이 벽의 사람이에요.",
+            "Now you're someone on this wall too."
+          ],
+          [
+            "n",
+            "네 도시를 돌아, 처음 서울 옥상의 바람을 떠올렸다. 그때처럼 손끝이 시렸다.",
+            "After four cities, I remembered the wind on that Seoul rooftop. My fingertips were cold, just as they were then."
+          ]
+        ]
+      }
+    ],
+    "challengeCategories": [
+      {
+        "id": "all",
+        "name": "전체",
+        "col": "#f8fafc"
+      },
+      {
+        "id": "rule",
+        "name": "룰 브레이커",
+        "col": "#fb923c"
+      },
+      {
+        "id": "pattern",
+        "name": "극한 패턴",
+        "col": "#38bdf8"
+      },
+      {
+        "id": "mastery",
+        "name": "장비 마스터리",
+        "col": "#34d399"
+      }
+    ],
+    "challenges": [
+      {
+        "id": "rb_blind",
+        "cat": "rule",
+        "diff": 2,
+        "title": "암흑 스핀",
+        "storyId": "b5b",
+        "ruleTag": "블라인드 스핀",
+        "short": "회전 표시·꼬리 숨김 · 5점 선취",
+        "twist": "회전 안내 태그와 공 꼬리 회전 색상이 완전히 숨겨집니다.",
+        "hint": "상대 라켓 스윙 방향과 바운드 직후 꺾임을 보고 판단하세요.",
+        "score": [
+          0,
+          0
+        ],
+        "target": 5,
+        "noDeuce": true,
+        "srv": 1,
+        "venue": "shanghai",
+        "condIds": [],
+        "rules": {
+          "blindSpin": true
+        },
+        "goal": {
+          "type": "win",
+          "maxMiss": 2,
+          "label": "5점 선취 (회전 미스 2회 이하)"
+        },
+        "star2": {
+          "type": "miss0",
+          "label": "회전 미스 0회"
+        },
+        "star3": {
+          "type": "lossLe",
+          "n": 2,
+          "label": "상대 2점 이하"
+        },
+        "ping": 70,
+        "scrap": 24
+      },
+      {
+        "id": "rb_ban_drive",
+        "cat": "rule",
+        "diff": 2,
+        "title": "드라이브 봉인전",
+        "storyId": "b6a",
+        "ruleTag": "커트 · 찹 한정",
+        "short": "드라이브 봉인 · 커트만 사용 · 4점",
+        "twist": "드라이브와 횡드라이브가 봉인됩니다. 커트와 찹 블록만으로 이기세요.",
+        "hint": "상대 탑스핀을 탁구대 가까이서 커트(S)하면 찹 블록이 발동합니다.",
+        "score": [
+          0,
+          0
+        ],
+        "target": 4,
+        "noDeuce": true,
+        "srv": 1,
+        "venue": "hall",
+        "condIds": [],
+        "rules": {
+          "banKinds": [
+            "drive",
+            "side"
+          ],
+          "banLabel": "드라이브 봉인! 커트만 가능"
+        },
+        "aiMod": {
+          "cutBias": 0,
+          "power": 0.45,
+          "hit": 0.8
+        },
+        "goal": {
+          "type": "win",
+          "label": "드라이브 없이 4점 선취"
+        },
+        "star2": {
+          "type": "perf1",
+          "n": 3,
+          "label": "퍼펙트 3회+"
+        },
+        "star3": {
+          "type": "lossLe",
+          "n": 1,
+          "label": "상대 1점 이하"
+        },
+        "ping": 75,
+        "scrap": 26
+      },
+      {
+        "id": "rb_accel",
+        "cat": "rule",
+        "diff": 3,
+        "title": "광속 가속 랠리",
+        "storyId": "b2b",
+        "ruleTag": "타구마다 가속",
+        "short": "타구마다 속도 폭주 · 5점 선취",
+        "twist": "공이 한 번 오갈 때마다 속도가 폭주합니다.",
+        "hint": "초반 3구 안에 코스를 찔러 속도가 폭주하기 전에 끝내세요.",
+        "score": [
+          0,
+          0
+        ],
+        "target": 5,
+        "noDeuce": true,
+        "srv": 0,
+        "venue": "esports",
+        "condIds": [],
+        "rules": {
+          "accel": 0.065,
+          "minSpeed": 0.42
+        },
+        "goal": {
+          "type": "win",
+          "label": "가속전 5점 선취"
+        },
+        "star2": {
+          "type": "rallyPeak",
+          "n": 6,
+          "label": "6구+ 랠리 1회"
+        },
+        "star3": {
+          "type": "perfRate",
+          "n": 40,
+          "label": "퍼펙트 40%+"
+        },
+        "ping": 85,
+        "scrap": 30
+      },
+      {
+        "id": "rb_perf_only",
+        "cat": "rule",
+        "diff": 4,
+        "title": "퍼펙트 온리",
+        "storyId": "pro1",
+        "ruleTag": "칼타이밍 즉사",
+        "short": "퍼펙트 외 즉시 실점 · 3점 선취",
+        "twist": "퍼펙트가 아닌 모든 타구가 즉시 실점 처리됩니다.",
+        "hint": "파워 차지 없이 일반 타구로 링이 겹치는 순간에만 집중하세요.",
+        "score": [
+          0,
+          0
+        ],
+        "target": 3,
+        "noDeuce": true,
+        "srv": 0,
+        "venue": "champ",
+        "condIds": [],
+        "rules": {
+          "perfOnly": true,
+          "noClutch": true
+        },
+        "goal": {
+          "type": "win",
+          "label": "올 퍼펙트 3점 선취"
+        },
+        "star2": {
+          "type": "lossLe",
+          "n": 1,
+          "label": "상대 1점 이하"
+        },
+        "star3": {
+          "type": "noLoss",
+          "label": "무실점"
+        },
+        "ping": 110,
+        "scrap": 40
+      },
+      {
+        "id": "pt_side_maze",
+        "cat": "pattern",
+        "diff": 2,
+        "title": "마구 횡회전 리시브",
+        "storyId": "b6b",
+        "ruleTag": "고정 서브 패턴",
+        "short": "극한 횡회전 서브 해독 · 4득점",
+        "twist": "매 포인트 역펜듈럼·훅·토마호크 횡회전 서브가 쏟아집니다.",
+        "hint": "휘는 반대 방향(←/→)으로 코스 보정해 옆 아웃을 막으세요.",
+        "score": [
+          0,
+          0
+        ],
+        "target": 4,
+        "noDeuce": true,
+        "srv": 1,
+        "venue": "arena",
+        "condIds": [],
+        "rules": {
+          "forceSrv": 1,
+          "spinMul": 1.26,
+          "hideServe": 0.54,
+          "pattern": "sideMaze"
+        },
+        "goal": {
+          "type": "win",
+          "maxMiss": 1,
+          "label": "4득점 (회전 미스 1회 이하)"
+        },
+        "star2": {
+          "type": "miss0",
+          "label": "회전 미스 0회"
+        },
+        "star3": {
+          "type": "noLoss",
+          "label": "무실점"
+        },
+        "ping": 75,
+        "scrap": 26
+      },
+      {
+        "id": "pt_3rd_bomb",
+        "cat": "pattern",
+        "diff": 3,
+        "title": "3구 코너 폭격 돌파",
+        "storyId": "b3a",
+        "ruleTag": "3구 강타 패턴",
+        "short": "3구 코너 강타 돌파 · 4구+ 3회",
+        "twist": "짧은 서브 직후 3구에 풀파워 코너 강타가 고정으로 날아옵니다.",
+        "hint": "2구를 짧게(↓) 커트해 각도를 줄인 뒤 4구 이후 역습하세요.",
+        "score": [
+          0,
+          0
+        ],
+        "target": 11,
+        "noDeuce": true,
+        "srv": 1,
+        "venue": "hall",
+        "condIds": [],
+        "rules": {
+          "forceSrv": 1,
+          "pattern": "thirdBomb"
+        },
+        "goal": {
+          "type": "rally4",
+          "n": 3,
+          "maxLoss": 3,
+          "label": "4구+ 득점 3회 (실점 3회 이하)"
+        },
+        "star2": {
+          "type": "lossLe",
+          "n": 1,
+          "label": "실점 1회 이하"
+        },
+        "star3": {
+          "type": "noLoss",
+          "label": "무실점"
+        },
+        "ping": 85,
+        "scrap": 30
+      },
+      {
+        "id": "pt_chop_wall",
+        "cat": "pattern",
+        "diff": 3,
+        "title": "무한 촙 벽 해체",
+        "storyId": "b1b",
+        "ruleTag": "극한 촙+드롭",
+        "short": "극한 촙+드롭 · 숏/롱 득점 3회",
+        "twist": "묵직한 백스핀 촙 사이에 기습 짧은 드롭이 섞입니다.",
+        "hint": "긴 드라이브(↑)로 밀어낸 직후 짧은 커트(↓)로 끌어내세요.",
+        "score": [
+          0,
+          0
+        ],
+        "target": 11,
+        "noDeuce": true,
+        "srv": 0,
+        "venue": "palace",
+        "condIds": [],
+        "rules": {
+          "forceSrv": 0,
+          "spinMul": 1.22,
+          "pattern": "chopWall"
+        },
+        "goal": {
+          "type": "depthMix",
+          "n": 3,
+          "maxLoss": 3,
+          "label": "숏/롱 변화 득점 3회 (실점 3회 이하)"
+        },
+        "star2": {
+          "type": "lossLe",
+          "n": 1,
+          "label": "실점 1회 이하"
+        },
+        "star3": {
+          "type": "perfRate",
+          "n": 35,
+          "label": "퍼펙트 35%+"
+        },
+        "ping": 85,
+        "scrap": 30
+      },
+      {
+        "id": "pt_same_motion",
+        "cat": "pattern",
+        "diff": 4,
+        "title": "동일 모션 페이크",
+        "storyId": "pro2",
+        "ruleTag": "3종 페이크",
+        "short": "동일 동작 3종 서브 해독 · 4득점",
+        "twist": "똑같은 펜듈럼 동작으로 짧은 커트·롱 탑스핀·너클을 숨깁니다.",
+        "hint": "스윙 대신 바운드 직전 궤적 높이와 회전 표시를 끝까지 보세요.",
+        "score": [
+          0,
+          0
+        ],
+        "target": 4,
+        "noDeuce": true,
+        "srv": 1,
+        "venue": "champ",
+        "condIds": [],
+        "rules": {
+          "forceSrv": 1,
+          "hideServe": 0.6,
+          "pattern": "sameMotion"
+        },
+        "goal": {
+          "type": "win",
+          "maxMiss": 1,
+          "label": "4득점 (회전 미스 1회 이하)"
+        },
+        "star2": {
+          "type": "miss0",
+          "label": "회전 미스 0회"
+        },
+        "star3": {
+          "type": "lossLe",
+          "n": 1,
+          "label": "상대 1점 이하"
+        },
+        "ping": 105,
+        "scrap": 38
+      },
+      {
+        "id": "eq_lp_ox",
+        "cat": "mastery",
+        "diff": 2,
+        "title": "롱핌플 OX 수비 면허",
+        "storyId": "b3b",
+        "ruleTag": "지급 장비",
+        "short": "Long Pips OX · 반전 3회+ · 4점",
+        "twist": "스펀지 없는 롱핌플 OX로 강탑스핀을 그대로 반전시키세요.",
+        "hint": "상대 루프를 백핸드 커트(S)로 받으면 무거운 백스핀으로 반전됩니다.",
+        "score": [
+          0,
+          0
+        ],
+        "target": 4,
+        "noDeuce": true,
+        "srv": 1,
+        "venue": "hall",
+        "condIds": [],
+        "loanGear": {
+          "blade": "BASTION Wall DEF",
+          "fh": "OBLIQ Grip",
+          "bh": "BASTION Long Pips OX",
+          "fhCol": "red",
+          "bhCol": "black"
+        },
+        "rules": {},
+        "goal": {
+          "type": "win",
+          "reqTech": {
+            "key": "lpRev",
+            "n": 3,
+            "label": "반전"
+          },
+          "label": "롱핌플 반전 3회+ 포함 4점 선취"
+        },
+        "star2": {
+          "type": "tech",
+          "key": "lpRev",
+          "n": 5,
+          "label": "반전 5회+"
+        },
+        "star3": {
+          "type": "lossLe",
+          "n": 1,
+          "label": "상대 1점 이하"
+        },
+        "ping": 80,
+        "scrap": 28
+      },
+      {
+        "id": "eq_sp_rush",
+        "cat": "mastery",
+        "diff": 3,
+        "title": "숏핌플 속공 면허",
+        "storyId": "b1a",
+        "ruleTag": "지급 장비",
+        "short": "Short Pips · 속공 4회+ · 5점",
+        "twist": "발사 카본 + 양면 숏핌플로 빠른 라이징 속공을 몰아붙이세요.",
+        "hint": "정점 전 이른 타이밍(라이징)이나 스피드 모드(V)로 때리세요.",
+        "score": [
+          0,
+          0
+        ],
+        "target": 5,
+        "noDeuce": true,
+        "srv": 0,
+        "venue": "arena",
+        "condIds": [],
+        "loanGear": {
+          "blade": "ARDEN Balsa Air",
+          "fh": "VELTRA Short Pips Pro",
+          "bh": "BASTION Short Pips",
+          "fhCol": "red",
+          "bhCol": "black"
+        },
+        "rules": {},
+        "goal": {
+          "type": "win",
+          "reqTech": {
+            "key": "spFast",
+            "n": 4,
+            "label": "속공"
+          },
+          "label": "숏핌플 속공 4회+ 포함 5점 선취"
+        },
+        "star2": {
+          "type": "tech",
+          "key": "spFast",
+          "n": 7,
+          "label": "속공 7회+"
+        },
+        "star3": {
+          "type": "lossLe",
+          "n": 2,
+          "label": "상대 2점 이하"
+        },
+        "ping": 85,
+        "scrap": 30
+      },
+      {
+        "id": "eq_anti_mirror",
+        "cat": "mastery",
+        "diff": 3,
+        "title": "안티스핀 흡수 면허",
+        "storyId": "b5b",
+        "ruleTag": "지급 장비",
+        "short": "Mirror Pro · 흡수 3회+ · 4점",
+        "twist": "안티스핀으로 강한 회전을 흡수하고 포핸드로 마무리하세요.",
+        "hint": "강한 회전 공을 백핸드 커트·블록으로 죽인 뒤 포핸드로 결정지으세요.",
+        "score": [
+          0,
+          0
+        ],
+        "target": 4,
+        "noDeuce": true,
+        "srv": 1,
+        "venue": "shanghai",
+        "condIds": [],
+        "loanGear": {
+          "blade": "BASTION Aegis DEF+",
+          "fh": "KAZEN Hayate",
+          "bh": "BASTION Mirror Pro",
+          "fhCol": "red",
+          "bhCol": "black"
+        },
+        "rules": {},
+        "goal": {
+          "type": "win",
+          "reqTech": {
+            "key": "antiAbsorb",
+            "n": 3,
+            "label": "흡수"
+          },
+          "label": "안티스핀 흡수 3회+ 포함 4점 선취"
+        },
+        "star2": {
+          "type": "miss0",
+          "label": "회전 미스 0회"
+        },
+        "star3": {
+          "type": "lossLe",
+          "n": 1,
+          "label": "상대 1점 이하"
+        },
+        "ping": 90,
+        "scrap": 32
+      },
+      {
+        "id": "eq_jpen_fh",
+        "cat": "mastery",
+        "diff": 4,
+        "title": "일펜 포핸드 올인 면허",
+        "storyId": "semi2",
+        "ruleTag": "지급 장비",
+        "short": "Hinoki 10 (일펜) · 포핸드 득점 3회+",
+        "twist": "10mm 히노키 단판 일본식 펜홀더! 압도적 포핸드로 지배하세요.",
+        "hint": "백핸드 판정이 좁은 대신 포핸드 위력이 최강입니다. 포핸드로 끝내세요.",
+        "score": [
+          0,
+          0
+        ],
+        "target": 5,
+        "noDeuce": true,
+        "srv": 0,
+        "venue": "champ",
+        "condIds": [],
+        "loanGear": {
+          "blade": "KAZEN Hinoki 10",
+          "fh": "VELTRA Bolt X",
+          "bh": "VELTRA Bolt X",
+          "fhCol": "red",
+          "bhCol": "black"
+        },
+        "rules": {},
+        "goal": {
+          "type": "win",
+          "reqTech": {
+            "key": "fhWin",
+            "n": 3,
+            "label": "FH득점"
+          },
+          "label": "포핸드 득점 3회+ 포함 5점 선취"
+        },
+        "star2": {
+          "type": "perf1",
+          "n": 4,
+          "label": "퍼펙트 4회+"
+        },
+        "star3": {
+          "type": "lossLe",
+          "n": 2,
+          "label": "상대 2점 이하"
+        },
+        "ping": 105,
+        "scrap": 38
+      }
+    ],
+    "towerBossGimmicks": {
+      "accel": {
+        "id": "accel",
+        "tag": "보스 기믹 · 광속 가속",
+        "hud": "광속 가속",
+        "short": "타구마다 공 속도 폭주",
+        "rules": {
+          "accel": 0.055,
+          "minSpeed": 0.46
+        }
+      },
+      "thirdBomb": {
+        "id": "thirdBomb",
+        "tag": "보스 기믹 · 3구 폭격",
+        "hud": "3구 폭격",
+        "short": "짧은 서브 뒤 3구 코너 강타",
+        "rules": {
+          "pattern": "thirdBomb"
+        }
+      },
+      "sameMotion": {
+        "id": "sameMotion",
+        "tag": "보스 기믹 · 페이크 서브",
+        "hud": "페이크 서브",
+        "short": "동일 모션 커트·롱·너클 서브",
+        "rules": {
+          "hideServe": 0.55,
+          "pattern": "sameMotion"
+        }
+      },
+      "heavySpin": {
+        "id": "heavySpin",
+        "tag": "보스 기믹 · 마구 회전",
+        "hud": "마구 회전",
+        "short": "강화된 극한 횡·하회전 서브",
+        "rules": {
+          "spinMul": 1.22,
+          "hideServe": 0.45,
+          "pattern": "sideMaze"
+        }
+      },
+      "blindSpin": {
+        "id": "blindSpin",
+        "tag": "보스 기믹 · 암흑 스핀",
+        "hud": "블라인드",
+        "short": "회전 표시·꼬리 색 숨김",
+        "rules": {
+          "blindSpin": true
+        }
+      }
+    },
+    "storyStages": [
+      {
+        "id": "beg1",
+        "ch": "왕초보",
+        "title": "탁구장 첫날",
+        "opp": "동네 탁구장 아저씨",
+        "body": "M",
+        "kit": "c-tee-gray",
+        "look": {
+          "hairCol": "#2b2725",
+          "band": false,
+          "belly": 0.6,
+          "skin": "#d39a74",
+          "face": "warm",
+          "stache": true
+        },
+        "target": 7,
+        "venue": "shabby",
+        "ai": {
+          "tier": "amateur",
+          "pace": 1.14,
+          "spin": 0.85,
+          "hit": 0.7,
+          "read": 0.4,
+          "rcv": 0.33,
+          "perf": 0.08,
+          "kill": 0.32,
+          "def": 0.62,
+          "side": 0.03,
+          "corner": 0,
+          "depthVar": 0.1,
+          "cutShort": 0.2,
+          "press": 0.14,
+          "fade": 0.14,
+          "drivePen": 0.08,
+          "serve": [
+            3,
+            1,
+            0,
+            0
+          ],
+          "sShort": 0.05
+        },
+        "tip": "서브는 길고 단순하게만 넣어요. 회전을 자주 잘못 읽어서 찬스볼을 많이 줘요."
+      },
+      {
+        "id": "beg2",
+        "ch": "왕초보",
+        "title": "공원 탁구장 터줏대감",
+        "opp": "공원 탁구장 할머니",
+        "body": "F",
+        "kit": "c-floral",
+        "look": {
+          "hair": "perm",
+          "hairCol": "#bdb9b4",
+          "band": false,
+          "visor": "#f49ac0",
+          "pants": "#3a3f55",
+          "belly": 0.35,
+          "skin": "#d6a07a",
+          "face": "warm",
+          "elder": true
+        },
+        "target": 7,
+        "venue": "outdoor",
+        "setup": [
+          "ARDEN Pine 5",
+          "ARDEN Classic 40",
+          "ARDEN Classic 40"
+        ],
+        "st": {
+          "sv": {
+            "chopdown": 3,
+            "pend": 1
+          },
+          "low": 0.005
+        },
+        "ai": {
+          "level": 1,
+          "pace": 1.15,
+          "spin": 0.8,
+          "cutBias": 0.7,
+          "kill": 0.45,
+          "serve": [
+            1,
+            4,
+            0,
+            0
+          ],
+          "sShort": 0.15,
+          "side": 0,
+          "corner": 0,
+          "depthVar": 0.1,
+          "cutShort": 0.65,
+          "fade": 0.06
+        },
+        "tip": "무엇이든 커트로 낮게 깎아 넘겨요. 실수는 적지만 먼저 공격하지 않으니, 커트 대결에서 먼저 드라이브를 거세요."
+      },
+      {
+        "id": "b6a",
+        "ch": "아마추어 6부",
+        "title": "퇴근길 동호인",
+        "opp": "퇴근길 직장인",
+        "body": "M",
+        "kit": "c-shirt",
+        "look": {
+          "hairCol": "#141210",
+          "band": false,
+          "glasses": "#1d1d1f",
+          "pants": "#23262e",
+          "face": "cool"
+        },
+        "venue": "hall",
+        "ai": {
+          "level": 2,
+          "power": 0.55,
+          "drivePen": 0.05,
+          "fade": 0.15,
+          "serve": [
+            3,
+            2,
+            0.5,
+            0
+          ]
+        },
+        "tip": "드라이브를 있는 힘껏 휘둘러요. 들어오면 빠르고 묵직하지만, 절반은 끝줄을 넘어가요."
+      },
+      {
+        "id": "b6b",
+        "ch": "아마추어 6부",
+        "title": "서브만 300시간",
+        "opp": "유튜브로 배운 대학생",
+        "body": "M",
+        "kit": "c-tee-black",
+        "look": {
+          "hairCol": "#5a3a22",
+          "band": false,
+          "cap": {
+            "col": "#c62f3a",
+            "back": true
+          },
+          "face": "youth"
+        },
+        "venue": "hall",
+        "st": {
+          "sv": {
+            "tomahawk": 2,
+            "rtomahawk": 2,
+            "hook": 2,
+            "pend": 2,
+            "bhserve": 1.5,
+            "chopdown": 1
+          },
+          "toss": "high"
+        },
+        "ai": {
+          "level": 3,
+          "hit": 0.735,
+          "serve": [
+            1,
+            2,
+            4,
+            1.5
+          ],
+          "sShort": 0.55,
+          "spin": 1.05,
+          "fade": 0.2
+        },
+        "tip": "서브 동작이 매번 달라요. 서브만큼은 상급자지만, 랠리가 세 번만 넘어가도 흔들려요."
+      },
+      {
+        "id": "b5a",
+        "ch": "아마추어 5부",
+        "title": "동호회 총무님",
+        "opp": "펜홀더 총무님",
+        "body": "F",
+        "kit": "c-polo-teal",
+        "look": {
+          "hair": "bob",
+          "hairCol": "#1d1714",
+          "band": false,
+          "glasses": "#7a4b2a",
+          "face": "warm"
+        },
+        "venue": "hall",
+        "setup": [
+          "ARDEN Pine CS",
+          "BASTION Short Pips",
+          "OBLIQ Easy"
+        ],
+        "st": {
+          "pen": 1,
+          "bh": -0.15,
+          "pace": 0.96
+        },
+        "ai": {
+          "level": 4,
+          "pace": 0.98,
+          "spin": 0.85,
+          "depthVar": 0.25,
+          "corner": 0.35
+        },
+        "tip": "중국식 펜홀더에 앞면은 숏핌플이에요. 탁구대에 바짝 붙어 회전 없이 납작하고 빠르게 때려요."
+      },
+      {
+        "id": "b5b",
+        "ch": "아마추어 5부",
+        "title": "왼손 횡회전 마술사",
+        "opp": "왼손잡이 사장님",
+        "body": "M",
+        "kit": "c-polo-wine",
+        "look": {
+          "hairCol": "#151312",
+          "band": false,
+          "belly": 0.75,
+          "skin": "#c88e66",
+          "face": "sharp",
+          "stache": true
+        },
+        "venue": "hall",
+        "st": {
+          "L": 1,
+          "sv": {
+            "pend": 4,
+            "rpend": 1.5
+          }
+        },
+        "ai": {
+          "level": 5,
+          "side": 0.4,
+          "serve": [
+            1,
+            2,
+            4,
+            1
+          ],
+          "corner": 0.45
+        },
+        "tip": "왼손잡이라 공이 반대로 휘어 와요. 횡회전 서브와 옆으로 휘는 드라이브가 특기예요."
+      },
+      {
+        "id": "b4a",
+        "ch": "아마추어 4부",
+        "title": "수비의 달인",
+        "opp": "롱핌플 수비 사장님",
+        "body": "M",
+        "kit": "c-polo-green",
+        "look": {
+          "hairCol": "#6a6662",
+          "band": false,
+          "glasses": "#2a2a2a",
+          "belly": 0.45,
+          "face": "cool"
+        },
+        "venue": "hall",
+        "style": "chop",
+        "setup": [
+          "ARDEN Oak 7",
+          "ARDEN Classic 40",
+          "BASTION Long Pips"
+        ],
+        "ai": {
+          "tier": "amateur",
+          "pace": 1.08,
+          "spin": 1.15,
+          "hit": 0.79,
+          "read": 0.66,
+          "rcv": 0.62,
+          "perf": 0.32,
+          "kill": 0.78,
+          "def": 0.66,
+          "side": 0.05,
+          "corner": 0.2,
+          "depthVar": 0.35,
+          "cutShort": 0.45,
+          "press": 0.11,
+          "fade": 0.08,
+          "drivePen": 0.04,
+          "serve": [
+            1,
+            3,
+            1,
+            1
+          ],
+          "sShort": 0.4,
+          "style": "chop"
+        },
+        "tip": "백핸드 롱핌플로 모든 공을 커트로 깎아 넘겨요. 무회전 공에 주의하세요."
+      },
+      {
+        "id": "b4b",
+        "ch": "아마추어 4부",
+        "title": "일본식 펜홀더 원로",
+        "opp": "펜홀더 고수 할아버지",
+        "body": "M",
+        "kit": "c-track-old",
+        "look": {
+          "hair": "bald",
+          "hairCol": "#e6e3dc",
+          "band": false,
+          "glasses": "#9a9a9a",
+          "pants": "#2b2622",
+          "skin": "#d29b72",
+          "face": "warm",
+          "elder": true,
+          "stache": true
+        },
+        "venue": "hall",
+        "setup": [
+          "KAZEN Kaku 7",
+          "ARDEN Classic 40",
+          "ARDEN Classic 40"
+        ],
+        "st": {
+          "bh": -0.8,
+          "low": 0.01
+        },
+        "ai": {
+          "level": 7,
+          "power": 0.5,
+          "kill": 0.92,
+          "pace": 1.03,
+          "corner": 0.2
+        },
+        "tip": "백핸드는 거의 안 쓰고 어떤 공이든 몸을 돌려 포핸드로 때려요. 백핸드 쪽 깊숙이 찌른 뒤 포핸드 쪽으로 빼세요."
+      },
+      {
+        "id": "b3a",
+        "ch": "아마추어 3부",
+        "title": "구청장배 우승자",
+        "opp": "구청장배 우승자",
+        "body": "M",
+        "kit": "club-orange",
+        "look": {
+          "hair": "buzz",
+          "face": "sharp"
+        },
+        "venue": "hall",
+        "ai": {
+          "level": 8,
+          "serve": [
+            1,
+            3,
+            1,
+            2.5
+          ],
+          "sShort": 0.6,
+          "kill": 0.92,
+          "power": 0.35
+        },
+        "tip": "서브 뒤 3구째에 온 힘을 쏟아요. 처음 몇 번만 안전하게 넘기세요. 랠리가 길어지면 지쳐서 실수해요."
+      },
+      {
+        "id": "b3b",
+        "ch": "아마추어 3부",
+        "title": "회전 장인",
+        "opp": "루프 드라이브 장인",
+        "body": "F",
+        "kit": "club-purple",
+        "look": {
+          "face": "cool"
+        },
+        "venue": "hall",
+        "ai": {
+          "level": 9,
+          "spin": 1.28,
+          "pace": 1.05,
+          "power": 0.35,
+          "side": 0.25
+        },
+        "tip": "느리지만 회전이 잔뜩 걸린 드라이브를 걸어요. 판정이 좁아지니 타이밍을 더 정확히 맞추세요."
+      },
+      {
+        "id": "b2a",
+        "ch": "아마추어 2부",
+        "title": "선수 출신 코치",
+        "opp": "선수 출신 코치님",
+        "body": "M",
+        "kit": "c-track-coach",
+        "look": {
+          "hairCol": "#3a3836",
+          "band": false,
+          "pants": "#1b2238",
+          "cap": {
+            "col": "#1b2a4e"
+          },
+          "face": "cool"
+        },
+        "venue": "hall",
+        "ai": {
+          "level": 10,
+          "corner": 0.7,
+          "depthVar": 0.65,
+          "cutShort": 0.65
+        },
+        "tip": "코스와 길이를 정교하게 바꿔요. 한 자리에서 기다리면 안 돼요."
+      },
+      {
+        "id": "b2b",
+        "ch": "아마추어 2부",
+        "title": "속공 유망주",
+        "opp": "체고 탁구부 에이스",
+        "body": "F",
+        "kit": "school-red",
+        "look": {
+          "hair": "bob",
+          "face": "sharp"
+        },
+        "venue": "hall",
+        "st": {
+          "pace": 0.93,
+          "stepIn": 1,
+          "flick": 0.3,
+          "bh": 0.08
+        },
+        "ai": {
+          "level": 11,
+          "pace": 0.93,
+          "perf": 0.55
+        },
+        "tip": "공이 튀어 오르자마자 쳐서 템포가 아주 빨라요. 짧은 공은 치키타로 먼저 공격해요."
+      },
+      {
+        "id": "b1a",
+        "ch": "아마추어 1부",
+        "title": "오픈 대회 단골",
+        "opp": "오픈 대회 단골 강자",
+        "body": "M",
+        "kit": "pattern-bg",
+        "look": {
+          "hair": "buzz",
+          "face": "sharp",
+          "shades": {
+            "lens": "#9a3b14",
+            "frame": "#1b1e28"
+          }
+        },
+        "venue": "hall",
+        "ai": {
+          "level": 12
+        },
+        "tip": "생활체육 최강자예요. 약점이 거의 없고 회전 읽기가 정확해요."
+      },
+      {
+        "id": "b1b",
+        "ch": "아마추어 1부",
+        "title": "현대식 수비수",
+        "opp": "커트 수비 1부",
+        "body": "M",
+        "kit": "cobalt",
+        "look": {
+          "band": false,
+          "glasses": "#222",
+          "face": "cool"
+        },
+        "venue": "hall",
+        "style": "chop",
+        "setup": [
+          "BASTION Aegis DEF+",
+          "OBLIQ Grip",
+          "TORQUE Coil 3 Neo"
+        ],
+        "ai": {
+          "level": 13,
+          "style": "chop",
+          "spin": 1.18,
+          "kill": 0.97,
+          "power": 0.4,
+          "def": 0.92,
+          "pace": 1.02
+        },
+        "tip": "멀리 물러나 드라이브를 끝없이 깎아 넘겨요. 세게만 치지 말고 짧은 공을 섞어 앞으로 끌어내세요."
+      },
+      {
+        "id": "semi1",
+        "ch": "세미프로",
+        "title": "실업팀 유망주",
+        "opp": "실업팀 2군 유망주",
+        "body": "M",
+        "kit": "corp-navy",
+        "look": {
+          "face": "youth"
+        },
+        "venue": "arena",
+        "ai": {
+          "level": 14
+        },
+        "tip": "선수 레벨의 첫 관문이에요. 실수가 확 줄어요."
+      },
+      {
+        "id": "semi2",
+        "ch": "세미프로",
+        "title": "백핸드 장인",
+        "opp": "대학 선발 에이스",
+        "body": "M",
+        "kit": "univ-crimson",
+        "look": {
+          "hair": "buzz",
+          "face": "sharp"
+        },
+        "venue": "arena",
+        "st": {
+          "bh": 0.85,
+          "flick": 0.4
+        },
+        "ai": {
+          "level": 15
+        },
+        "tip": "백핸드로 탁구대 거의 전부를 막아요. 대신 포핸드가 약해요. 내가 볼 때 왼쪽 끝으로 보내세요."
+      },
+      {
+        "id": "pro1",
+        "ch": "프로",
+        "title": "프로리그 주전",
+        "opp": "프로리그 주전 선수",
+        "body": "M",
+        "kit": "river",
+        "look": {
+          "face": "sharp"
+        },
+        "venue": "champ",
+        "ai": {
+          "level": 16
+        },
+        "tip": "코너와 길이를 집요하게 찔러요."
+      },
+      {
+        "id": "pro2",
+        "ch": "프로",
+        "title": "변칙 에이스",
+        "opp": "프로리그 득점왕",
+        "body": "M",
+        "kit": "navy-lines",
+        "look": {
+          "band": false,
+          "face": "cool",
+          "shades": {
+            "lens": "#1b3f82",
+            "frame": "#141824"
+          }
+        },
+        "venue": "champ",
+        "st": {
+          "chopBlock": 0.22,
+          "half": 0.4,
+          "sv": {
+            "pend": 2,
+            "rpend": 2,
+            "hook": 1.5,
+            "tomahawk": 1
+          }
+        },
+        "ai": {
+          "level": 17,
+          "depthVar": 0.65
+        },
+        "tip": "하프롱 서브와 찹 블록으로 박자를 빼앗아요. 프로 무대의 마지막 상대예요."
+      }
+    ]
+  }
+}

@@ -25,7 +25,7 @@ test('shards buy any item in the box, once, and never on credit', async () => {
     const kinds = [...new Set(mbPool().map(x => x.t))].sort(), loop = Object.keys(BX_DUP).some(k => BX_DUP[k] >= BX_SWAP[k]);
     return { bad, kinds, loop, tape: [tpTake('e', 'lx-nova'), tpHave('e', 'lx-nova')], used: (tpTake('e', mbPool().find(x => x.t === 'e').id), mbOwned(mbPool().find(x => x.t === 'e'))), shop: ACC_LIST.some(a => /^h?v-/.test(a.id)) };
   });
-  assert.deepEqual(r, { bad: [], kinds: ['b', 'e', 'g', 'hfx', 's', 'trail'], loop: false, tape: [true, 1], used: false, shop: false });
+  assert.deepEqual(r, { bad: [], kinds: ['b', 'e', 'g', 's', 'trail'], loop: false, tape: [true, 1], used: false, shop: false });
 });
 
 test('odds are the ones on show, and a legendary or better always comes by the 40th', async () => {
@@ -75,10 +75,10 @@ test('gear that is not owned comes off, and merging two saves keeps the winnings
 test('a secret stays ??? in the shop and in the reel until it is won', async () => {
   const r = await g.run(async () => {
     W.bal = 5000; mbClock = () => MB_T0 + 4 * MB_SPAN; W.ballOwn = []; W.limOwn = []; W.scrap = 9000; W.bxPity = { m: 0 }; W.ballBox = 0; W.tpBox = { e: 0, g: 0 }; GEAR[0].ball = 'orange'; openShop(); const names = mbPool().filter(x => x.rar === 'sec' && !mbIsUp(x)).map(mbName), shown = () => names.filter(n => document.getElementById('csList').textContent.includes(n) || document.getElementById('csDetail').textContent.includes(n));
-    const out = {}; for (const c of ['rec', 'mbox', 'swap', 'trail', 'hfx']) { CS.cat = c; csRender(); const e = document.querySelector('[data-mb="b:lx-nova"]'); if (e) e.click(); out[c] = shown().length; } const worn = GEAR[0].ball; CS.cat = 'mbox';
+    const out = {}; for (const c of ['rec', 'mbox', 'swap', 'trail']) { CS.cat = c; csRender(); const e = document.querySelector('[data-mb="b:lx-nova"]'); if (e) e.click(); out[c] = shown().length; } const worn = GEAR[0].ball; CS.cat = 'mbox';
     __luck(.0001, () => tpBoxOpenUI(1)); await new Promise(z => setTimeout(z, 1500)); const reel = document.querySelector('.tpbx-rcard.win .tpbx-rnm').textContent; tpBoxStageClose(); CS.cat = 'swap'; csRender(); const after = shown(); closeShop(false); mbClock = () => MB_T0 + 5 * MB_SPAN + 1000; return { out, worn, reel, after };
   });
-  assert.deepEqual(r, { out: { rec: 0, mbox: 0, swap: 0, trail: 0, hfx: 0 }, worn: 'orange', reel: '???', after: ['초신성'] });
+  assert.deepEqual(r, { out: { rec: 0, mbox: 0, swap: 0, trail: 0 }, worn: 'orange', reel: '???', after: ['초신성'] });
 });
 
 test('five boxes run the reel too, and it stops on the best of the five', async () => {
@@ -96,10 +96,10 @@ test('one tab: open, exchange and wear; the reel shows what was already saved', 
     const tabs = CS_CATS.map(c => c[0]); CS.bk = undefined; CS.box = 'mbox'; q('[data-cat=box]').click(); const views = [...document.querySelectorAll('.bxshelf [data-boxview]')].map(b => b.dataset.boxview);
     __luck(.0001, () => q('[data-boxopen][data-n="1"]').click()); const saved = JSON.parse(localStorage.getItem('tt3d-ping')).ballOwn; await new Promise(z => setTimeout(z, 1500)); const win = q('.tpbx-rcard.win .tpbx-rnm')?.textContent; q('#tpbxSkip').click(); q('[data-bx^="wear:"]').click(); const worn = CS.orig.ball; q('[data-bx=close]').click();
     q('.bxshelf [data-boxview=swap]').click(); const all = document.querySelectorAll('[data-mb]').length; q('[data-mbf=trail]').click(); const trails = document.querySelectorAll('[data-mb]').length; q('[data-mb="trail:v-fire-aurora"]').click(); const dear = q('[data-mbswap]').disabled; q('[data-mb="trail:v-fire-black"]').click(); q('[data-mbswap]').click(); q('[data-m^="mbswap:"]').click();
-    const got = [W.limOwn.slice(), W.scrap]; tpBoxStageClose(); CS.cat = 'hfx'; csRender(); const colors = document.querySelectorAll('[data-mb]').length; tpBoxSfx = sfx; closeShop(false);
-    return { gone: ['lim', 'ball', 'tape'].some(k => tabs.includes(k)), views, saved, win, worn, all: all === mbPool().length, trails, dear, got, colors, ticks: heard.includes('tick') };
+    const got = [W.limOwn.slice(), W.scrap]; tpBoxStageClose(); CS.cat = 'trail'; csRender(); const hasHfxTab = tabs.includes('hfx'); tpBoxSfx = sfx; closeShop(false);
+    return { gone: ['lim', 'ball', 'tape', 'hfx'].some(k => tabs.includes(k)), views, saved, win, worn, all: all === mbPool().length, trails, dear, got, hasHfxTab, ticks: heard.includes('tick') };
   });
-  assert.deepEqual(r, { gone: false, views: ['up', 'mbox', 'swap'], saved: ['lx-nova'], win: '???', worn: 'lx-nova', all: true, trails: 11, dear: true, got: [['trail:v-fire-black'], 800], colors: 0, ticks: true }); assert.deepEqual(g.errors, []);
+  assert.deepEqual(r, { gone: false, views: ['up', 'mbox', 'swap'], saved: ['lx-nova'], win: '???', worn: 'lx-nova', all: true, trails: 11, dear: true, got: [['trail:v-fire-black'], 800], hasHfxTab: false, ticks: true }); assert.deepEqual(g.errors, []);
 });
 
 test('the raised box: only its own secret, at 1%, the missing one first, and for certain at the 120th', async () => {

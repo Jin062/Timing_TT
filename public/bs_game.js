@@ -6,6 +6,133 @@
   const TARGET_TIME = 300; // 5:00 final boss victory clear!
   const WORLD_TILE = 960;  // Seamless court marking cadence
 
+  const BS_EN = {
+    '강태오': 'Taeo Kang',
+    '포핸드 드라이브': 'Forehand Loop',
+    '강력한 탑스핀 드라이브 시작 · 모든 피해 +12%': 'Starts with heavy topspin loop · All DMG +12%',
+    '윤서연': 'Seoyeon Yoon',
+    '커스텀 러버 공학': 'Custom Rubber Tech',
+    '회전 라켓 보호막 시작 · 자석 범위 +40% · EXP +15%': 'Starts with orbiting rackets · Magnet +40% · EXP +15%',
+    '한지우': 'Jiwoo Han',
+    '풋워크 백핸드': 'Footwork Backhand',
+    '넓은 백핸드 참격 시작 · 이동속도 +18% · HP +20': 'Starts with wide backhand slash · Move Speed +18% · HP +20',
+    '스매시 드라이브': 'Smash Drive',
+    '하이퍼 캐논': 'Hyper Cannon',
+    '가장 가까운 적에게 회전 공을 고속 발사합니다.': 'Fires high-speed spin balls at the nearest enemy.',
+    '3연발 관통 화염 드라이브를 난사합니다!': 'Rapid-fires 3 piercing flame drives!',
+    '오비탈 라켓': 'Orbital Rackets',
+    '블레이드 스톰': 'Blade Storm',
+    '주변을 도는 라켓이 접근한 적을 밀쳐 베어냅니다.': 'Orbiting rackets slice and knock back nearby bots.',
+    '5개의 대형 황금 라켓이 초고속 회전합니다!': '5 giant golden rackets spin at hyper speed!',
+    '백핸드 슬래시': 'Backhand Slash',
+    '아크 사이클론': 'Arc Cyclone',
+    '진행 방향으로 넓은 라켓 검기를 휘둘러 쓸어버립니다.': 'Sweeps a wide energy arc in your movement direction.',
+    '양방향 초대형 치명타 충격파를 연속 방출합니다!': 'Unleashes massive dual-direction critical shockwaves!',
+    '체크 네트': 'Check Net',
+    '테슬라 배리어': 'Tesla Barrier',
+    '주기적으로 전기 네트 링을 펼쳐 적을 밀어냅니다.': 'Periodically pulses an electric net ring to push bots back.',
+    '고속 전기 충격파가 사방을 휩씁니다!': 'Rapid electric shockwaves sweep all directions!',
+    '멀티볼 바운스': 'Multiball Bounce',
+    '핀볼 노바': 'Pinball Nova',
+    '적 사이를 튕겨 다니는 공을 발사합니다.': 'Launches balls that ricochet between enemies.',
+    '거대한 황금 공이 폭발하며 고속 도탄됩니다!': 'Giant golden balls ricochet explosively at high speed!',
+    '스핀 드론': 'Spin Drone',
+    '타이탄 로봇': 'Titan Bot',
+    '자동 볼서버 드론이 강한 적을 연사합니다.': 'Auto ball-server drone fires bursts at nearby bots.',
+    '쌍둥이 드론이 고속 에너지 볼을 퍼붓습니다!': 'Twin drones rain high-speed energy balls!',
+    '파워 그립': 'Power Grip',
+    '모든 무기 피해량 +18%': 'All weapon DMG +18%',
+    '터보 코어': 'Turbo Core',
+    '모든 무기 쿨타임 -10%': 'All weapon cooldown -10%',
+    '와이드 러버': 'Wide Rubber',
+    '공격 범위·크기 +16%': 'Attack area & size +16%',
+    '스피드 슈즈': 'Speed Shoes',
+    '이동 속도 +11%': 'Move speed +11%',
+    '자석 스트랩': 'Magnet Strap',
+    '자석 범위 +42% · EXP +10%': 'Magnet range +42% · EXP +10%',
+    '철벽 밴드': 'Iron Band',
+    '최대 HP +25 · 피해 -10% · 즉시 회복': 'Max HP +25 · Damage taken -10% · Instant heal',
+    '처치': 'Kills',
+    '목표': 'Goal',
+    '보스': 'Boss',
+    '결전': 'FINAL',
+    '일시정지': 'Pause',
+    '나가기': 'Exit',
+    '챔피언 메카': 'Champion Mecha',
+    '서브 로봇 대장': 'Serve-Bot Captain',
+    '마스터 오토마톤': 'Master Automaton',
+    '이동 WASD / 방향키 · 자동 공격 · 일시정지 Esc': 'Move WASD / Arrows · Auto-Attack · Pause Esc',
+    '5분 생존 후 마스터 오토마톤을 제압하세요!': 'Survive 5 minutes and defeat the Master Automaton!',
+    '박쥐 공 편대 급습!': 'Swarm Ball Ambush!',
+    '서브 로봇 대장 제압! 황금 상자 드랍!': 'Captain defeated! Golden Chest dropped!',
+    '⚠ 서브 로봇 대장 출현! (처치 시 황금 상자)': '⚠ Serve-Bot Captain appeared! (Drops Golden Chest)',
+    '👑 최종 보스 마스터 오토마톤 강림!': '👑 Final Boss Master Automaton has arrived!',
+    '자석 코어 발동! 전체 보석 흡수!': 'Magnet Core! Absorbing all gems!',
+    '레벨 업!': 'LEVEL UP!',
+    '카드 클릭 또는 1 · 2 · 3': 'Click a card or press 1 · 2 · 3',
+    '★ 진화 가능': '★ EVOLUTION READY',
+    '새 무기': 'NEW WEAPON',
+    '무기': 'WEAPON',
+    '진화 짝': 'Evo Pair',
+    '새 특성': 'NEW PASSIVE',
+    '특성': 'PASSIVE',
+    '보급': 'SUPPLY',
+    '이온 음료': 'Sports Drink',
+    '보너스 메달': 'Bonus Medal',
+    '체력을 40 회복합니다.': 'Restores 40 HP.',
+    '보너스 +20 핑을 챙깁니다.': 'Grants +20 bonus Ping.',
+    '진화 완료!': 'Evolved!',
+    '황금 보물 상자!': 'Golden Treasure Chest!',
+    '무기가 최종 진화했습니다! 보너스 +30 핑 획득': 'Weapon evolved to final form! +30 bonus Ping',
+    '무기 즉시 강화 + 체력 +30 회복 + 25 핑': 'Instant weapon upgrade + 30 HP + 25 Ping',
+    '보물 보급품!': 'Treasure Supply!',
+    '체력 전부 회복 + 보너스 +40 핑': 'Full HP restored + 40 bonus Ping',
+    '계속 싸우기': 'Keep Fighting',
+    '탁구 아레나 · 뱀파이어 서바이벌 모드': 'TABLE ARENA · HORDE SURVIVAL MODE',
+    '테이블 서바이벌': 'Table Survival',
+    '몰려드는 탁구 로봇을 자동 무기로 쓸어버리고 보석을 모아 무기를 진화시키세요. 5분 뒤 출현하는 최종 보스를 처치하면 클리어합니다.': 'Sweep waves of ping-pong bots with auto-weapons, collect gems to evolve gear, and defeat the 5-minute final boss.',
+    '최고': 'Best',
+    '최다': 'Most',
+    '클리어': 'Clears',
+    '시작 무기': 'Start Weapon',
+    'WASD / 방향키 · 모바일 터치 조이스틱 · 레벨업 1/2/3': 'WASD / Arrows · Mobile Touch Stick · Level Up 1/2/3',
+    '닫기': 'Close',
+    '출격하기': 'Deploy',
+    '계속하기': 'Resume',
+    '다시 시작': 'Restart',
+    '아레나 클리어!': 'Arena Cleared!',
+    '쓰러졌습니다': 'Defeated',
+    '생존 시간': 'Survival Time',
+    '달성 레벨': 'Level Reached',
+    '처치 수': 'Bots Defeated',
+    '누적 피해': 'Total Damage',
+    '핑 획득': 'Ping Earned',
+    '다시 출격': 'Play Again',
+    '캐릭터 선택': 'Select Character',
+    '첫 도전': 'First Run',
+    '진행 시간': 'Time',
+    '핑': 'Ping'
+  };
+
+  function bsLang() {
+    try {
+      if (typeof LANG !== 'undefined' && LANG) return LANG;
+      return localStorage.getItem('tt3d-lang') || 'ko';
+    } catch (e) { return 'ko'; }
+  }
+  function T(ko) {
+    if (bsLang() === 'ko') return ko;
+    if (BS_EN[ko]) return BS_EN[ko];
+    if (typeof window.trS === 'function') {
+      const tr = window.trS(ko);
+      if (tr && tr !== ko) return tr;
+    }
+    return ko;
+  }
+  function fmtKills(n) { return bsLang() === 'ko' ? `${n}처치` : `${n} kills`; }
+  function fmtWins(n) { return bsLang() === 'ko' ? `${n}회` : `${n}`; }
+  function fmtUnits(n) { return bsLang() === 'ko' ? `${n}기` : `${n}`; }
+
   // ---- Playable Characters (crisp transparent 16-bit RPG pixel-art sprites) ----
   const CHARS = [
     {
@@ -260,22 +387,22 @@
           <span class="vs-sep">·</span>
           <span class="vs-meta" id="vsLv">Lv <b>1</b></span>
           <span class="vs-sep">·</span>
-          <span class="vs-meta" id="vsKills">처치 <b>0</b></span>
+          <span class="vs-meta" id="vsKills">${T('처치')} <b>0</b></span>
           <span class="vs-sep">·</span>
-          <span class="vs-meta gold" id="vsGoal">목표 <b>05:00</b></span>
+          <span class="vs-meta gold" id="vsGoal">${T('목표')} <b>05:00</b></span>
         </div>
         <div class="vs-hud-actions">
-          <button type="button" class="vs-btn-sm" id="vsPauseBtn">일시정지</button>
-          <button type="button" class="vs-btn-sm exit" id="vsQuitBtn">나가기</button>
+          <button type="button" class="vs-btn-sm" id="vsPauseBtn">${T('일시정지')}</button>
+          <button type="button" class="vs-btn-sm exit" id="vsQuitBtn">${T('나가기')}</button>
         </div>
       </header>
       <div class="vs-boss-bar" id="vsBossBar" hidden>
-        <div class="vs-boss-head"><span id="vsBossName">챔피언 메카</span><span id="vsBossHp">100%</span></div>
+        <div class="vs-boss-head"><span id="vsBossName">${T('챔피언 메카')}</span><span id="vsBossHp">100%</span></div>
         <div class="vs-boss-track"><div class="vs-boss-fill" id="vsBossFill"></div></div>
       </div>
       <div class="vs-banner" id="vsBanner"></div>
       <div class="vs-loadout" id="vsLoadout"></div>
-      <div class="vs-hint">이동 WASD / 방향키 · 자동 공격 · 일시정지 Esc</div>
+      <div class="vs-hint" id="vsHint">${T('이동 WASD / 방향키 · 자동 공격 · 일시정지 Esc')}</div>
       <div class="vs-joy" id="vsJoy" hidden><div class="vs-joy-knob" id="vsJoyKnob"></div></div>
       <div class="vs-modal" id="vsLobby"></div>
       <div class="vs-modal" id="vsLvlModal" hidden></div>
@@ -366,7 +493,7 @@
     $('vsBossBar').hidden = true;
     renderHUD();
     renderLoadout();
-    showBanner('5분 생존 후 마스터 오토마톤을 제압하세요!');
+    showBanner(T('5분 생존 후 마스터 오토마톤을 제압하세요!'));
     sfx('shoot');
   }
 
@@ -385,8 +512,8 @@
     if (kind === 'dart')   def = { r: 12, hp: 11 * hpScale, spd: 148 + m * 12, dmg: 8 + m * 2,   xp: 2, col: '#fb923c' };
     if (kind === 'bumper') def = { r: 22, hp: 58 * hpScale, spd: 62 + m * 6,  dmg: 15 + m * 3.5, xp: 5, col: '#dc2626' };
     if (kind === 'swarm')  def = { r: 11, hp: 10 * hpScale, spd: 205,         dmg: 8 + m * 2,    xp: 2, col: '#f43f5e' };
-    if (kind === 'elite')  def = { r: 30, hp: 380 * hpScale, spd: 96 + m * 6, dmg: 20 + m * 4,   xp: 24, col: '#f59e0b', boss: true, name: '서브 로봇 대장' };
-    if (kind === 'final')  def = { r: 42, hp: 2200,          spd: 108,        dmg: 28,           xp: 60, col: '#fbbf24', boss: true, final: true, name: '마스터 오토마톤' };
+    if (kind === 'elite')  def = { r: 30, hp: 380 * hpScale, spd: 96 + m * 6, dmg: 20 + m * 4,   xp: 24, col: '#f59e0b', boss: true, name: T('서브 로봇 대장') };
+    if (kind === 'final')  def = { r: 42, hp: 2200,          spd: 108,        dmg: 28,           xp: 60, col: '#fbbf24', boss: true, final: true, name: T('마스터 오토마톤') };
 
     const e = {
       id: Math.random(), kind, x, y, r: def.r,
@@ -415,7 +542,7 @@
     for (let i = -3; i <= 3; i++) {
       spawnEnemy('swarm', 0, cx + px * i * 28, cy + py * i * 28);
     }
-    showBanner('박쥐 공 편대 급습!', 'bad');
+    showBanner(T('박쥐 공 편대 급습!'), 'bad');
   }
 
   function spawnCrate() {
@@ -472,7 +599,7 @@
         if (e.final) {
           finishMatch(true);
         } else {
-          showBanner('서브 로봇 대장 제압! 황금 상자 드랍!', 'ok');
+          showBanner(T('서브 로봇 대장 제압! 황금 상자 드랍!'), 'ok');
         }
       } else if (Math.random() < 0.012) {
         S.pickups.push({ x: e.x, y: e.y, kind: Math.random() < 0.65 ? 'drink' : 'magnet', r: 14, bob: 0 });
@@ -717,43 +844,43 @@
     m.innerHTML = `
       <div class="vs-lvl-box">
         <div class="vs-lvl-head">
-          <h3>레벨 업! Lv ${S.lvl}</h3>
-          <span>카드 클릭 또는 1 · 2 · 3</span>
+          <h3>${T('레벨 업!')} Lv ${S.lvl}</h3>
+          <span>${T('카드 클릭 또는 1 · 2 · 3')}</span>
         </div>
         <div class="vs-card-grid">
           ${S.levelChoices.map((c, idx) => {
             if (c.type === 'evo') {
               const w = WEAPONS[c.id];
               return `<button type="button" class="vs-up-card evo" data-ui="${idx}">
-                <div class="vs-up-top"><div class="vs-up-ic"><img src="${w.img}" alt="${w.evoName}"></div><span class="vs-up-key">${idx + 1}</span></div>
-                <div class="vs-up-kind">★ 진화 가능</div>
-                <div class="vs-up-name">${w.evoName}</div>
-                <div class="vs-up-desc">${w.evoDesc}</div>
+                <div class="vs-up-top"><div class="vs-up-ic"><img src="${w.img}" alt="${T(w.evoName)}"></div><span class="vs-up-key">${idx + 1}</span></div>
+                <div class="vs-up-kind">${T('★ 진화 가능')}</div>
+                <div class="vs-up-name">${T(w.evoName)}</div>
+                <div class="vs-up-desc">${T(w.evoDesc)}</div>
               </button>`;
             }
             if (c.type === 'w_new' || c.type === 'w_up') {
               const w = WEAPONS[c.id];
               return `<button type="button" class="vs-up-card" data-ui="${idx}">
-                <div class="vs-up-top"><div class="vs-up-ic"><img src="${w.img}" alt="${w.name}"></div><span class="vs-up-key">${idx + 1}</span></div>
-                <div class="vs-up-kind">${c.type === 'w_new' ? '새 무기' : `무기 · Lv ${c.lv - 1} → ${c.lv}`}</div>
-                <div class="vs-up-name">${w.name}</div>
-                <div class="vs-up-desc">${w.desc}<br>진화 짝: ${PASSIVES[w.pair].name}</div>
+                <div class="vs-up-top"><div class="vs-up-ic"><img src="${w.img}" alt="${T(w.name)}"></div><span class="vs-up-key">${idx + 1}</span></div>
+                <div class="vs-up-kind">${c.type === 'w_new' ? T('새 무기') : `${T('무기')} · Lv ${c.lv - 1} → ${c.lv}`}</div>
+                <div class="vs-up-name">${T(w.name)}</div>
+                <div class="vs-up-desc">${T(w.desc)}<br>${T('진화 짝')}: ${T(PASSIVES[w.pair].name)}</div>
               </button>`;
             }
             if (c.type === 'p_new' || c.type === 'p_up') {
               const p = PASSIVES[c.id];
               return `<button type="button" class="vs-up-card" data-ui="${idx}">
                 <div class="vs-up-top"><div class="vs-up-ic">${p.svg}</div><span class="vs-up-key">${idx + 1}</span></div>
-                <div class="vs-up-kind pass">${c.type === 'p_new' ? '새 특성' : `특성 · Lv ${c.lv - 1} → ${c.lv}`}</div>
-                <div class="vs-up-name">${p.name}</div>
-                <div class="vs-up-desc">${p.desc}</div>
+                <div class="vs-up-kind pass">${c.type === 'p_new' ? T('새 특성') : `${T('특성')} · Lv ${c.lv - 1} → ${c.lv}`}</div>
+                <div class="vs-up-name">${T(p.name)}</div>
+                <div class="vs-up-desc">${T(p.desc)}</div>
               </button>`;
             }
             return `<button type="button" class="vs-up-card" data-ui="${idx}">
               <div class="vs-up-top"><div class="vs-up-ic">${c.id === 'heal' ? PASSIVE_SVG.heal : PASSIVE_SVG.ping}</div><span class="vs-up-key">${idx + 1}</span></div>
-              <div class="vs-up-kind pass">보급</div>
-              <div class="vs-up-name">${c.id === 'heal' ? '이온 음료' : '보너스 메달'}</div>
-              <div class="vs-up-desc">${c.id === 'heal' ? '체력을 40 회복합니다.' : '보너스 +20 핑을 챙깁니다.'}</div>
+              <div class="vs-up-kind pass">${T('보급')}</div>
+              <div class="vs-up-name">${T(c.id === 'heal' ? '이온 음료' : '보너스 메달')}</div>
+              <div class="vs-up-desc">${T(c.id === 'heal' ? '체력을 40 회복합니다.' : '보너스 +20 핑을 챙깁니다.')}</div>
             </button>`;
           }).join('')}
         </div>
@@ -769,7 +896,7 @@
       S.weapons[c.id].evo = true;
       S.weapons[c.id].cd = 0.05;
       sfx('evo');
-      showBanner(`★ ${WEAPONS[c.id].evoName} 진화 완료!`, 'ok');
+      showBanner(`★ ${T(WEAPONS[c.id].evoName)} ${T('진화 완료!')}`, 'ok');
     } else if (c.type === 'w_new') {
       S.weapons[c.id] = { lv: 1, evo: false, cd: 0.08 };
     } else if (c.type === 'w_up') {
@@ -796,22 +923,22 @@
     sfx('evo');
     // Check for ready evolution first!
     const evoId = WEAPON_KEYS.find(id => S.weapons[id] && S.weapons[id].lv >= 5 && !S.weapons[id].evo && (S.passives[WEAPONS[id].pair] || 0) >= 1);
-    let title = '황금 보물 상자!';
+    let title = T('황금 보물 상자!');
     let sub = '';
     if (evoId) {
       S.weapons[evoId].evo = true;
-      title = `★ ${WEAPONS[evoId].evoName}`;
-      sub = '무기가 최종 진화했습니다! 보너스 +30 핑 획득';
+      title = `★ ${T(WEAPONS[evoId].evoName)}`;
+      sub = T('무기가 최종 진화했습니다! 보너스 +30 핑 획득');
       S.bonusPing += 30;
     } else {
       const upId = Object.keys(S.weapons).find(id => S.weapons[id].lv < 5);
       if (upId) {
         S.weapons[upId].lv = Math.min(5, S.weapons[upId].lv + 1);
-        title = `${WEAPONS[upId].name} Lv ${S.weapons[upId].lv}`;
-        sub = '무기 즉시 강화 + 체력 +30 회복 + 25 핑';
+        title = `${T(WEAPONS[upId].name)} Lv ${S.weapons[upId].lv}`;
+        sub = T('무기 즉시 강화 + 체력 +30 회복 + 25 핑');
       } else {
-        title = '보물 보급품!';
-        sub = '체력 전부 회복 + 보너스 +40 핑';
+        title = T('보물 보급품!');
+        sub = T('체력 전부 회복 + 보너스 +40 핑');
       }
       S.p.hp = Math.min(S.p.maxHp, S.p.hp + (upId ? 30 : S.p.maxHp));
       S.bonusPing += upId ? 25 : 40;
@@ -825,7 +952,7 @@
         <h3>${title}</h3>
         <p class="vs-sum-sub">${sub}</p>
         <div class="vs-sum-acts">
-          <button type="button" class="vs-cta" id="vsChestOk">계속 싸우기</button>
+          <button type="button" class="vs-cta" id="vsChestOk">${T('계속 싸우기')}</button>
         </div>
       </div>
     `;
@@ -889,14 +1016,14 @@
       S.eliteStage++;
       spawnEnemy('elite');
       sfx('boss');
-      showBanner(`⚠ 서브 로봇 대장 출현! (처치 시 황금 상자)`, 'bad');
+      showBanner(T('⚠ 서브 로봇 대장 출현! (처치 시 황금 상자)'), 'bad');
     }
     // Final boss at 5:00
     if (!S.finalSpawned && S.time >= TARGET_TIME) {
       S.finalSpawned = true;
       spawnEnemy('final');
       sfx('boss');
-      showBanner('👑 최종 보스 마스터 오토마톤 강림!', 'bad');
+      showBanner(T('👑 최종 보스 마스터 오토마톤 강림!'), 'bad');
     }
 
     // Weapons
@@ -1037,11 +1164,11 @@
           sfx('heal');
         } else if (pk.kind === 'magnet') {
           S.gems.forEach(g => { g.mag = true; });
-          showBanner('자석 코어 발동! 전체 보석 흡수!', 'ok');
+          showBanner(T('자석 코어 발동! 전체 보석 흡수!'), 'ok');
           sfx('magnet');
         } else if (pk.kind === 'coin') {
           S.bonusPing += 8;
-          addFloat(S.p.x, S.p.y - 28, '+8 핑', '#fbbf24', true);
+          addFloat(S.p.x, S.p.y - 28, `+8 ${T('핑')}`, '#fbbf24', true);
           sfx('gem');
         } else if (pk.kind === 'chest') {
           openChest();
@@ -1514,32 +1641,40 @@
   }
 
   // ---- HUD & Modals ----
+  function syncStaticLabels() {
+    if ($('vsPauseBtn')) $('vsPauseBtn').textContent = T('일시정지');
+    if ($('vsQuitBtn')) $('vsQuitBtn').textContent = T('나가기');
+    if ($('vsHint')) $('vsHint').textContent = T('이동 WASD / 방향키 · 자동 공격 · 일시정지 Esc');
+  }
   function renderHUD() {
     if (!$('vsTime')) return;
     $('vsTime').textContent = fmtTime(S.time);
     $('vsLv').innerHTML = `Lv <b>${S.lvl}</b>`;
-    $('vsKills').innerHTML = `처치 <b>${S.kills}</b>`;
+    $('vsKills').innerHTML = `${T('처치')} <b>${S.kills}</b>`;
     const pct = Math.min(100, (S.xp / S.xpNext) * 100);
     $('vsExpFill').style.width = pct + '%';
     const rem = Math.max(0, TARGET_TIME - S.time);
-    $('vsGoal').innerHTML = S.finalSpawned ? `보스 <b>결전</b>` : `목표 <b>${fmtTime(rem)}</b>`;
+    $('vsGoal').innerHTML = S.finalSpawned ? `${T('보스')} <b>${T('결전')}</b>` : `${T('목표')} <b>${fmtTime(rem)}</b>`;
   }
 
   function renderLoadout() {
     const el = $('vsLoadout'); if (!el) return;
     const wHtml = Object.keys(S.weapons).map(id => {
       const w = S.weapons[id], def = WEAPONS[id];
-      return `<div class="vs-slot${w.evo ? ' evo' : ''}" title="${w.evo ? def.evoName : def.name}"><img src="${def.img}" alt="${def.name}"><small>${w.evo ? '★' : w.lv}</small></div>`;
+      const lbl = T(w.evo ? def.evoName : def.name);
+      return `<div class="vs-slot${w.evo ? ' evo' : ''}" title="${lbl}"><img src="${def.img}" alt="${lbl}"><small>${w.evo ? '★' : w.lv}</small></div>`;
     }).join('');
     const pHtml = Object.keys(S.passives).map(id => {
       const def = PASSIVES[id];
-      return `<div class="vs-slot pass" title="${def.name}">${def.svg}<small>${S.passives[id]}</small></div>`;
+      return `<div class="vs-slot pass" title="${T(def.name)}">${def.svg}<small>${S.passives[id]}</small></div>`;
     }).join('');
     el.innerHTML = `<div class="vs-slot-row">${wHtml}</div>${pHtml ? `<div class="vs-slot-row">${pHtml}</div>` : ''}`;
   }
 
   function openLobby() {
     S.phase = 'lobby';
+    syncStaticLabels();
+    renderHUD();
     $('vsLvlModal').hidden = true;
     $('vsSubModal').hidden = true;
     $('vsBossBar').hidden = true;
@@ -1552,33 +1687,33 @@
         <div class="vs-lobby-in">
           <div class="vs-lobby-head">
             <div>
-              <div class="vs-lobby-kicker">탁구 아레나 · 뱀파이어 서바이벌 모드</div>
-              <h2>테이블 서바이벌</h2>
-              <p>몰려드는 탁구 로봇을 자동 무기로 쓸어버리고 보석을 모아 무기를 진화시키세요. 5분 뒤 출현하는 최종 보스를 처치하면 클리어합니다.</p>
+              <div class="vs-lobby-kicker">${T('탁구 아레나 · 뱀파이어 서바이벌 모드')}</div>
+              <h2>${T('테이블 서바이벌')}</h2>
+              <p>${T('몰려드는 탁구 로봇을 자동 무기로 쓸어버리고 보석을 모아 무기를 진화시키세요. 5분 뒤 출현하는 최종 보스를 처치하면 클리어합니다.')}</p>
             </div>
-            <div class="vs-record-line">최고 <b>${REC.games ? fmtTime(REC.bestTime) : '--:--'}</b> · 최다 <b>${REC.bestKills}처치</b> · 클리어 <b>${REC.wins}회</b></div>
+            <div class="vs-record-line">${T('최고')} <b>${REC.games ? fmtTime(REC.bestTime) : '--:--'}</b> · ${T('최다')} <b>${fmtKills(REC.bestKills)}</b> · ${T('클리어')} <b>${fmtWins(REC.wins)}</b></div>
           </div>
           <div class="vs-char-grid">
             ${CHARS.map(c => `
               <button type="button" class="vs-char-card${c.id === S.selChar ? ' sel' : ''}" data-c="${c.id}">
                 <div class="vs-char-img vs-px-stage" style="background:${c.cardBg}">
                   <div class="vs-px-floor"></div>
-                  <img class="vs-px-spr" src="${c.img}" alt="${c.name}">
+                  <img class="vs-px-spr" src="${c.img}" alt="${T(c.name)}">
                 </div>
                 <div class="vs-char-body">
-                  <div class="vs-char-name">${c.name}</div>
-                  <div class="vs-char-sub">${c.role}</div>
-                  <div class="vs-char-desc">${c.desc}</div>
-                  <div class="vs-char-wbar"><img src="${WEAPONS[c.startW].img}" alt="${WEAPONS[c.startW].name}"><span>시작 무기 · ${WEAPONS[c.startW].name}</span></div>
+                  <div class="vs-char-name">${T(c.name)}</div>
+                  <div class="vs-char-sub">${T(c.role)}</div>
+                  <div class="vs-char-desc">${T(c.desc)}</div>
+                  <div class="vs-char-wbar"><img src="${WEAPONS[c.startW].img}" alt="${T(WEAPONS[c.startW].name)}"><span>${T('시작 무기')} · ${T(WEAPONS[c.startW].name)}</span></div>
                 </div>
               </button>
             `).join('')}
           </div>
           <div class="vs-lobby-foot">
-            <div class="vs-record-line">WASD / 방향키 · 모바일 터치 조이스틱 · 레벨업 1/2/3</div>
+            <div class="vs-record-line">${T('WASD / 방향키 · 모바일 터치 조이스틱 · 레벨업 1/2/3')}</div>
             <div class="vs-btn-row">
-              <button type="button" class="vs-btn-ghost" id="vsLobbyQuit">닫기</button>
-              <button type="button" class="vs-cta" id="vsStartBtn">출격하기</button>
+              <button type="button" class="vs-btn-ghost" id="vsLobbyQuit">${T('닫기')}</button>
+              <button type="button" class="vs-cta" id="vsStartBtn">${T('출격하기')}</button>
             </div>
           </div>
         </div>
@@ -1600,12 +1735,12 @@
       m.innerHTML = `
         <div class="vs-sum-box">
           <div class="vs-sum-kicker">PAUSED</div>
-          <h3>일시정지</h3>
-          <p class="vs-sum-sub">진행 시간 ${fmtTime(S.time)} · Lv ${S.lvl} · 처치 ${S.kills}기</p>
+          <h3>${T('일시정지')}</h3>
+          <p class="vs-sum-sub">${T('진행 시간')} ${fmtTime(S.time)} · Lv ${S.lvl} · ${T('처치')} ${fmtUnits(S.kills)}</p>
           <div class="vs-sum-acts">
-            <button type="button" class="vs-cta" id="vsResumeBtn">계속하기</button>
-            <button type="button" class="vs-btn-ghost" id="vsRestartBtn">다시 시작</button>
-            <button type="button" class="vs-btn-ghost" id="vsExitPause">나가기</button>
+            <button type="button" class="vs-cta" id="vsResumeBtn">${T('계속하기')}</button>
+            <button type="button" class="vs-btn-ghost" id="vsRestartBtn">${T('다시 시작')}</button>
+            <button type="button" class="vs-btn-ghost" id="vsExitPause">${T('나가기')}</button>
           </div>
         </div>
       `;
@@ -1648,18 +1783,18 @@
     m.innerHTML = `
       <div class="vs-sum-box${win ? ' win' : ''}">
         <div class="vs-sum-kicker">${win ? 'ARENA CLEARED' : 'GAME OVER'}</div>
-        <h3>${win ? '아레나 클리어!' : '쓰러졌습니다'}</h3>
+        <h3>${T(win ? '아레나 클리어!' : '쓰러졌습니다')}</h3>
         <div class="vs-stats-grid">
-          <div class="vs-stat"><span>생존 시간</span><b>${fmtTime(S.time)}</b></div>
-          <div class="vs-stat"><span>달성 레벨</span><b>Lv ${S.lvl}</b></div>
-          <div class="vs-stat"><span>처치 수</span><b>${S.kills}기</b></div>
-          <div class="vs-stat"><span>누적 피해</span><b>${S.dmgDealt.toLocaleString()}</b></div>
+          <div class="vs-stat"><span>${T('생존 시간')}</span><b>${fmtTime(S.time)}</b></div>
+          <div class="vs-stat"><span>${T('달성 레벨')}</span><b>Lv ${S.lvl}</b></div>
+          <div class="vs-stat"><span>${T('처치 수')}</span><b>${fmtUnits(S.kills)}</b></div>
+          <div class="vs-stat"><span>${T('누적 피해')}</span><b>${S.dmgDealt.toLocaleString()}</b></div>
         </div>
-        ${pay > 0 ? `<div class="vs-pay">+${pay} 핑 획득</div>` : ''}
+        ${pay > 0 ? `<div class="vs-pay">+${pay} ${T('핑 획득')}</div>` : ''}
         <div class="vs-sum-acts">
-          <button type="button" class="vs-cta" id="vsRetryBtn">다시 출격</button>
-          <button type="button" class="vs-btn-ghost" id="vsLobbyBackBtn">캐릭터 선택</button>
-          <button type="button" class="vs-btn-ghost" id="vsExitEndBtn">나가기</button>
+          <button type="button" class="vs-cta" id="vsRetryBtn">${T('다시 출격')}</button>
+          <button type="button" class="vs-btn-ghost" id="vsLobbyBackBtn">${T('캐릭터 선택')}</button>
+          <button type="button" class="vs-btn-ghost" id="vsExitEndBtn">${T('나가기')}</button>
         </div>
       </div>
     `;
@@ -1739,6 +1874,8 @@
 
   function open() {
     ensureDOM();
+    if (typeof window.__dismissOverlays === 'function') try { window.__dismissOverlays(); } catch (e) {}
+    if (typeof abortVS === 'function') try { abortVS(); } catch (e) {}
     if (typeof pauseClock === 'function') try { pauseClock(); } catch (e) {}
     S.open = true;
     root.hidden = false;
@@ -1763,7 +1900,7 @@
     close,
     phase: () => (S.open && S.phase !== 'lobby' ? S.phase : ''),   // for the music in index.html
     run: () => S.runNo || 0,
-    best: () => (REC.games ? `최고 ${fmtTime(REC.bestTime)} · ${REC.bestKills}처치` : '첫 도전'),
+    best: () => (REC.games ? `${T('최고')} ${fmtTime(REC.bestTime)} · ${fmtKills(REC.bestKills)}` : T('첫 도전')),
     stats: () => ({ ...REC })
   };
 })();
