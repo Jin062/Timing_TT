@@ -23,3 +23,24 @@ test('the creature rises for the owner of the trail, and is gone soon', async ()
   });
   assert.deepEqual(r, { mine: [true, false], theirs: [false, false], plain: [false, false] });
 });
+
+test('trails, hit effects and tapes are listed by tier, the dearest first', async () => {
+  const r = await g.run(() => {
+    walInit(); const own = trailOwn, have = tpHave; window.trailOwn = trailOwn = () => true; tpHave = () => 2;
+    const order = el => [...el.querySelectorAll('.ball-rar-hd')].map(x => x.className.match(/ r-(\w+)/)[1]);
+    try { openGear('main'); gearTab = 'ball'; renderGear(); const heads = [...document.querySelectorAll('#gear .itemhead')], tr = heads.find(x => x.textContent === '꼬리 효과'); const trail = []; for (let e = tr.nextElementSibling; e && !e.matches('.itemhead,.typenote'); e = e.nextElementSibling) if (e.matches('.ball-rar-hd')) trail.push(e.className.match(/ r-(\w+)/)[1]);
+      gearTab = 'deco'; tpUi.tab = 'edge'; tpUi.filt = 'all'; renderGear(); const row = document.querySelector('#edgeRow'), bad = [...row.querySelectorAll('.chip.deco')].filter(c => c.dataset.v !== 'none' && !c.querySelector('.tlab')).length; return { trail, tape: order(row), bad };
+    } finally { trailOwn = own; tpHave = have; closeGear(); }
+  });
+  const rank = ['sec', 'myth', 'legend', 'epic', 'rare', 'common'], sorted = a => a.length > 1 && a.every((x, i) => !i || rank.indexOf(x) > rank.indexOf(a[i - 1]));
+  assert.ok(sorted(r.trail), r.trail.join()); assert.ok(sorted(r.tape), r.tape.join()); assert.equal(r.bad, 0);
+});
+
+test('the glitch hit tears the picture for a moment and lets go; a tape keeps quiet beside a trail', async () => {
+  const r = await g.run(() => {
+    __begin({ mode: 'cpu', lv: 0 }); SIG.clear(); hfxSpray(new THREE.Vector3(0, 1, .5), 2, 'hv-glitch'); const t = TEAR.st.t0; TEAR.draw(camera, t + .05); const during = TEAR.st.on; TEAR.draw(camera, t + 1); const after = TEAR.st.on;
+    const p = new THREE.Vector3(0, 1, 1), d = new THREE.Vector3(0, 0, -1), look = sigTape('lx-pearl'); SIG.shot(p, d, look, now(), [], false); const quiet = SIG.drakes.some(x => x.on); SIG.shot(p, d, look, now(), [], true); const alone = SIG.drakes.some(x => x.on); SIG.clear(); return { during, after, quiet, alone };
+  });
+  assert.deepEqual(r, { during: true, after: false, quiet: false, alone: true });
+  assert.deepEqual(g.errors, []);
+});

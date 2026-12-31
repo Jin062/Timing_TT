@@ -284,7 +284,7 @@ test('hit-effect preview runs a valid real-match 3D rally with net clearance, dr
   }
 
   const stageMatch = html.match(/function hfxStage\(\)\{[\s\S]*?return HST=[\s\S]*?\n\}/);
-  const showMatch = html.match(/function hfxShow\(id,t,draw,asp\)\{[\s\S]*?draw\(g\);\n\}/);
+  const showMatch = html.match(/function hfxShow\(id,t,draw,asp\)\{[\s\S]*?draw\(g\);[^\n]*\n\}/);
   assert.ok(stageMatch && showMatch, 'hfxStage and hfxShow must exist');
   assert.ok(stageMatch[0].includes('new Athlete(0,') && stageMatch[0].includes('new Athlete(1,'), 'hfxStage must create two live Athlete players');
   assert.ok(showMatch[0].includes("fireHit('h1',1,C1)") && showMatch[0].includes("fireHit('h2',2,C2)"), 'hfxShow must fire both drive lv=1 and smash lv=2 hit effects');
