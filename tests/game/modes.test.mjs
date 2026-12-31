@@ -64,7 +64,7 @@ test('a court skin dresses the table, answers a bounce, and comes off again', as
 });
 
 test('what the Mystery Box gives is listed in the exchange and nowhere else in the shop', async () => {
-  const r = await g.run(() => { openShop(); const n = {}; for (const c of CS_CATS.map(x => x[0]).concat('mbox', 'swap')) { if (c === 'box') continue; CS.cat = c; csRender(); n[c] = $('csList').querySelectorAll('[data-mb]').length; } closeShop(); return n; });
+  const r = await g.run(() => { openShop(); const n = {}; for (const c of CS_CATS.map(x => x[0]).concat('mbox', 'swap')) { if (c === 'box') continue; CS.cat = c; CS.bk = 'std'; csRender(); n[c] = $('csList').querySelectorAll('[data-mb]').length; } CS.cat = 'mbox'; CS.bk = 'up'; csRender(); const K = [...$('csList').querySelectorAll('[data-mb]')], up = K.map(e => e.dataset.mb).join() === mbUp().keys.join(); K[0].click(); n.up = up && CS.cat === 'swap' && CS.sel === 'mb:' + mbUp().keys[0] ? 0 : 1; /* the raised box names its two secrets, and they open in the fitting room */ closeShop(); return n; });
   assert.ok(r.swap > 50); for (const c in r) if (c !== 'swap') assert.equal(r[c], 0, c);
 });
 
@@ -103,6 +103,12 @@ test('a challenge guide does not stay on the pause card of the next match', asyn
 test('the opponent on the VS screen has a drawn picture in every match against the computer', async () => {
   const r = await g.run(() => { const bad = []; for (let i = 0; i < 40; i++) { __begin({ mode: 'cpu', lv: i % 4 }); if (!artSrc(vsOpp().id)) bad.push(i); } __begin({ mode: '2p', lv: 1 }); return [bad, !!artSrc(vsOpp().id)]; });
   assert.deepEqual(r, [[], true]);
+});
+
+test('every Streak Tower opponent stands behind one and the same outline, and nobody else does', async () => {
+  const r = await g.run(() => { G.mode = 'cpu'; const look = () => { const o = vsOpp(); vs3Set({ id: artMe() }, o); return [artSrc(o.id), $('vsPic1').classList.contains('shade'), $('vsPic0').classList.contains('shade')].join(); }, s = new Set();
+    for (const art of ['beg1', 'b3a', 'semi1', 'team7c', 'pro2']) { G.tower = { art, storyIdx: 0, boss: art === 'pro2' }; s.add(look()); } G.tower = null; return [[...s], look()]; });
+  assert.equal(r[0].length, 1, r[0].join(' ')); assert.match(r[0][0], /webp.*,true,false$/); assert.match(r[1], /,false,false$/);
 });
 
 test('no title card and no sign-in offer appears over a story scene', async () => {
