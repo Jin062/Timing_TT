@@ -34538,6 +34538,8 @@ html:root body #menu.isover.plain.more #menuText{display:none!important}   /* th
 /* phones: the timing bar, the shot reading and the FLOW badge keep off the table and off each other */
 @media (pointer:coarse) and (orientation:portrait){
   html body:has(#tactHud:not([hidden])) #tmBar{top:calc(var(--hudTop,120px) + 80px)}
+  html body #tmBar{top:calc(var(--hudTop,120px) + 42px)}
+  html body .flowb{top:calc(var(--hudTop,120px) + 104px)}
   html body:has(#tactHud:not([hidden])) .flowb{top:calc(var(--hudTop,120px) + 140px)}
   html body .shotmeter{bottom:calc(var(--hudBot,0px) + 46px)}
 }

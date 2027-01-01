@@ -82,7 +82,9 @@ test('signing in from the offer puts the record in the account and says so; a wi
 });
 
 const wallet = (o = {}) => ({ 'tt3d-ping': JSON.stringify({ bal: 5000, own: [], ballOwn: ['world'], limOwn: [], tp: {}, scrap: 70, ts: 1000, ...o }) });
-const login = async g => { await Promise.all([g.page.waitForEvent('framenavigated'), g.run(() => { accSignIn(); })]); await wait(3000); await g.ready(); await wait(1000); };
+const login = async g => { await Promise.all([g.page.waitForEvent('framenavigated'), g.run(() => { accSignIn(); })]);
+  // a sign-in that brings a save back loads the page once more: wait for the page after that, however slow the machine is
+  await g.page.waitForFunction(() => window.__ev?.("!!ACC.user&&(ACC.read===ACC.user.id||!!ACC.err)&&sessionStorage.getItem('tt3d-acc-push')!=='1'"), null, { timeout: 60000 }); await g.ready(); await wait(1000); };
 
 test('a guest with a new item signs in to an account with a save: the item joins it, Ping stays the account\'s', async () => {
   const g = await visit({ save: wallet() }); const key = await g.box('sec'); await login(g);

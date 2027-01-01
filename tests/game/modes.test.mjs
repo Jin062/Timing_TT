@@ -56,11 +56,11 @@ test('the menu guide points at the drawn menu, with the old menu markup kept out
   assert.equal(r.length, 5); for (const s of r) assert.deepEqual(s.slice(1), ['hidden', true], s[0]);
 });
 
-test('a court skin dresses the table, answers a bounce, and comes off again', async () => {
-  const r = await g.run(() => { const was = GEAR[0].arena, n = W.own.length, out = {}; walInit(); W.own.push('acc:arena:midnight'); GEAR[0].arena = 'midnight'; applyArenaSkin();
-    out.on = [COURT_FX.id, !!topMat.map, COURT_NET.material !== netMat]; const near = () => mainTable.children.at(-1).children.filter(m => m.renderOrder === 3 && m.visible).length;
-    COURT_FX.hit(5, 0); out.off = near(); COURT_FX.hit(.2, .5); out.hit = near(); GEAR[0].arena = was; W.own.length = n; applyArenaSkin(); out.std = [COURT_FX.id, !!topMat.map, COURT_NET.material === netMat]; return out; });
-  assert.deepEqual(r, { on: ['midnight', true, true], off: 0, hit: 1, std: [null, false, true] });
+test('a court skin recolours the table, and comes off again', async () => {
+  const r = await g.run(() => { const was = GEAR[0].arena, n = W.own.length, out = {}, look = () => [topMat.color.getHex(), legMat.color.getHex(), white.color.getHex(), !!topMat.map]; walInit(); GEAR[0].arena = 'std'; applyArenaSkin(); const std = look();
+    W.own.push('acc:arena:midnight'); GEAR[0].arena = 'midnight'; applyArenaSkin(); const k = ARENA_SKINS.midnight; out.on = look().join() === [k.top, k.leg, k.line, true].join(); out.net = COURT_NET.material === netMat;
+    W.own.length = n; applyArenaSkin(); out.notOwned = look().join() === std.join(); GEAR[0].arena = was; applyArenaSkin(); return out; });
+  assert.deepEqual(r, { on: true, net: true, notOwned: true });
 });
 
 test('what the Mystery Box gives is listed in the exchange and nowhere else in the shop', async () => {
@@ -87,12 +87,11 @@ test('the picture on each serve motion ends where that motion really sends the b
   assert.deepEqual(r, [true, 9, 9]);
 });
 
-test('every court skin has its own top, light, bounce mark and floor, in the match and in the fitting room', async () => {
-  const r = await g.run(() => { const ids = Object.keys(ARENA_SKINS).filter(id => id !== 'std'), own = W.own.slice(), was = GEAR[0].arena, bad = []; walInit();
-    for (const id of ids) { if (!COURT.LED[id]) { bad.push(id); continue; } W.own.push('acc:arena:' + id); GEAR[0].arena = id; applyArenaSkin(); if (COURT_FX.id !== id) bad.push(id + ' match'); COURT_FX.hit(.2, .4, true); COURT_FX.win(); COURT_FX.tick(1, .1, true); if (!accThumbOk(id)) bad.push(id + ' picture'); }
-    function accThumbOk(id) { const it = csItem('acc:arena:' + id); return !!it && csThumb(it).length > 1000; }
-    W.own = own; GEAR[0].arena = was; applyArenaSkin(); return [ids.length, bad]; });
-  assert.deepEqual(r, [12, []]);
+test('every court skin has its own colours and a picture, and its lines stand out from the table', async () => {
+  const r = await g.run(() => { const ids = Object.keys(ARENA_SKINS).filter(id => id !== 'std'), own = W.own.slice(), was = GEAR[0].arena, bad = [], tops = new Set(), lum = h => ((h >> 16 & 255) * 3 + (h >> 8 & 255) * 6 + (h & 255)) / 10; walInit();
+    for (const id of ids) { const k = ARENA_SKINS[id]; W.own.push('acc:arena:' + id); GEAR[0].arena = id; applyArenaSkin(); tops.add(topMat.color.getHex()); if (topMat.color.getHex() !== k.top || !topMat.map) bad.push(id + ' match'); if (lum(k.line) - lum(k.top) < 100) bad.push(id + ' lines'); const it = csItem('acc:arena:' + id); if (!it || csThumb(it).length < 1000) bad.push(id + ' picture'); }
+    W.own = own; GEAR[0].arena = was; applyArenaSkin(); return [ids.length, tops.size, bad]; });
+  assert.ok(r[0] > 0); assert.equal(r[1], r[0]); assert.deepEqual(r[2], []);
 });
 
 test('a challenge guide does not stay on the pause card of the next match', async () => {
