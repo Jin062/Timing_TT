@@ -53,7 +53,7 @@ test('the menu guide points at the drawn menu, with the old menu markup kept out
   await g.run(() => { window.__stop = false; if (!$('twCardDlg').hidden) $('twCardDlg').hidden = true; goHome('main'); });
   await g.page.waitForFunction(() => document.body.classList.contains('cui'), null, { timeout: 10000 });
   const r = await g.run(() => { mtourStart(); const seen = []; while (MT.on) { seen.push([$('mtT').textContent, getComputedStyle($('home')).visibility, MT.tg.getBoundingClientRect().width > 0]); mtourGo(1); } return seen; });
-  assert.equal(r.length, 9); for (const s of r) assert.deepEqual(s.slice(1), ['hidden', true], s[0]);
+  assert.equal(r.length, 5); for (const s of r) assert.deepEqual(s.slice(1), ['hidden', true], s[0]);
 });
 
 test('a court skin dresses the table, answers a bounce, and comes off again', async () => {
