@@ -28,7 +28,7 @@ for (const [w, h] of [[667, 375], [844, 390], [390, 844]])
       const net = { l: px[0][0], b: px[0][1], r: px[1][0], t: px[1][1] }, o = [];
       for (const id of ['tmBar', 'shotMeter']) { const e = document.getElementById(id), a = box(e); if (!e.offsetWidth) { o.push(id + ' not shown'); continue; } if (a.l < 0 || a.r > innerWidth || a.b > innerHeight) o.push(id + ' outside');
         if (hit(a, net)) o.push(id + ' on the net');
-        for (const x of document.querySelectorAll('#tactHud,#swipeHint,#flowBadge,#board,#pads .pad')) if (x.offsetWidth && hit(a, box(x))) o.push(id + ' on ' + (x.id || x.className)); }
+        for (const x of document.querySelectorAll('#tactHud,#swipeHint,#flowBadge,#board,#cueBar,#pads .pad')) if (x.offsetWidth && hit(a, box(x))) o.push(id + ' on ' + (x.id || x.className)); }
       return o;
     });
     assert.deepEqual(r, []); assert.deepEqual(g.errors, []);
