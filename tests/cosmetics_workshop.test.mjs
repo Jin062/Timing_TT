@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const rawHtml = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const endgameCss = fs.readFileSync(new URL('../public/css/endgame.css', import.meta.url), 'utf8');
+const uiKitCss = fs.readFileSync(new URL('../public/css/uikit.css', import.meta.url), 'utf8');
+const html = `${rawHtml}\n${endgameCss}\n${uiKitCss}`;
 const hasRe = (str, re, msg) => assert.ok(re.test(str), msg);
 
 test('all inline <script> blocks in public/index.html parse cleanly', () => {
@@ -299,9 +302,13 @@ test('male vs female athlete silhouettes, proportions, and tailored athletic sho
 
 test('MacBook Retina graphics optimization and 60 FPS hysteresis governor protect sharpness', () => {
   hasRe(html, /var HQ=\{off:false,w:0,h:0\};/, 'HQ must be hoisted with var so prCap() never hits TDZ at boot');
-  hasRe(html, /if\(HQ_ON\(\)\) return \(HQ&&HQ\.off\)\?Math\.min\(2,dpr\):Math\.max\(1\.25,Math\.min\(1\.65,dpr\)\);/, 'prCap must cap HQ Retina fill rate to 1.65 while allowing 2.0 when HQ is off');
-  hasRe(html, /const msaa=\(w\*h>2400000\)\?2:4;/, 'hqSize must adapt MSAA samples on high-DPI Retina canvases');
-  hasRe(html, /HQ\.aoT=rt\(Math\.max\(1,w>>1\),Math\.max\(1,h>>1\)\);/, 'hqSize must render SSAO at half resolution');
+  hasRe(html, /if\(HQ_ON\(\)\) return Math\.min\(1\.65,dpr\);/, 'prCap must cap HQ DPR at 1.65 without forcing 1.25x on 1x monitors or jumping to 2.0 after HQ.off');
+  hasRe(html, /const msaa=2;/, 'hqSize must unify MSAA at 2x to cut float buffer bandwidth');
+  hasRe(html, /for\(int i=0;i<5;i\+\+\)/, 'HQ.ao must use halved 5-iteration (10 depth fetch) SSAO');
+  hasRe(html, /HQ\.aoT=rt\(Math\.max\(1,w>>1\),Math\.max\(1,h>>1\)\); HQ\.bl=\[4,8\]\.map/, 'hqSize must render SSAO at half resolution and bloom with 2 pyramid levels');
+  hasRe(html, /renderer\.shadowMap\.type=T\.PCFShadowMap;/, 'renderer must use lighter PCFShadowMap filter');
+  hasRe(html, /const shSoft=false;/, 'applySettings must keep PCFShadowMap instead of PCFSoftShadowMap');
+  hasRe(html, /function ambEnsure\(name\)\{\s*return;/, 'ambEnsure must skip background NPC rallies to free CPU/GPU budget');
   hasRe(html, /sun\.shadow\.bias=-\.0003; sun\.shadow\.normalBias=\.02;/, 'Sun shadows must use crisp normalBias');
   hasRe(html, /if\(DYN\.acc<1200\) return;[\s\S]*?if\(\+\+DYN\.slow>=2\)\{[\s\S]*?if\(!HQ\.off&&HQ_ON\(\)\)\{ HQ\.off=true;/, 'dynRes must enforce 2-window hysteresis and disable HQ post-FX before reducing Retina resolution');
 });
@@ -416,22 +423,6 @@ test('Round 4: Guide i18n, Match HUD Display button, tactical tour dismissal, an
   hasRe(html, /@media \(max-width:760px\)\{\s*:is\(#_#_#_#_#_#_#_#_#_,html\) \.limban\{gap:10px!important;[\s\S]*?\.limban \.limup\{position:static!important;/, 'Narrow Ping Shop Pickup banner must use non-overlapping static flex placement for the box thumbnail');
 });
 
-test('Round 4: Guide i18n, Match HUD Display button, tactical tour dismissal, and Portrait Shop polish', () => {
-  const bsJs = fs.readFileSync(new URL('../public/bs_game.js', import.meta.url), 'utf8');
-  hasRe(html, /"표시":"Display","표시 옵션 · 도구":"Display options & tools"/, '#cbMore Display label and tooltip must have English translations');
-  hasRe(html, /if\(\$\('cbMoreTxt'\)\) \$\('cbMoreTxt'\)\.textContent=trS\('표시'\);/, 'cueDraw must keep #cbMoreTxt localized');
-  hasRe(html, /function abortTour\(\)\{[\s\S]*?document\.body\.classList\.remove\('mtour'\);/, 'abortTour helper must dismiss active tour overlays cleanly without side effects');
-  hasRe(html, /window\.__dismissOverlays=\(\)=>\{ try\{ abortVS\(\); \}catch\(e\)\{\} try\{ abortTour\(\); \}catch\(e\)\{\} if\(\$\('welcome'\)\) \$\('welcome'\)\.hidden=true; \};/, 'window.__dismissOverlays must expose overlay cleanup for external modules like bs_game.js');
-  hasRe(html, /function closeHome\(\)\{[^}]*if\(\$\('welcome'\)\) \$\('welcome'\)\.hidden=true;/, 'closeHome must hide any open Welcome tutorial modal before entering a match');
-  hasRe(bsJs, /if \(typeof window\.__dismissOverlays === 'function'\) try \{ window\.__dismissOverlays\(\); \} catch \(e\) \{\}/, 'bs_game.js open() must dismiss VS and tour overlays before showing Table Survival');
-  hasRe(html, /<b>Balance Gauge &amp; Guard Break \(BREAK!\)<\/b>/, 'Guide tactics Guard Break block must have English HTML translation');
-  hasRe(html, /<b>3D Winning Course Target Zone \(Course Hit!\)<\/b>/, 'Guide tactics Winning Course block must have English HTML translation');
-  hasRe(html, /<b>Overdrive \(OD\) &amp; Clutch Save<\/b>/, 'Guide tactics Overdrive block must have English HTML translation');
-  hasRe(html, /<b>Sidespin from motions<\/b>/, 'Guide serve motions block must have English HTML translation');
-  hasRe(html, /#csPv:not\(\.pvexp\)>\.p3sw\{top:auto!important;bottom:5px!important;left:50%!important;/, 'Portrait Ping Shop 3D preview must dock Case/Racket toggle at bottom so it never overlaps expand button');
-  hasRe(html, /@media \(max-width:760px\)\{\s*:is\(#_#_#_#_#_#_#_#_#_,html\) \.limban\{gap:10px!important;[\s\S]*?\.limban \.limup\{position:static!important;/, 'Narrow Ping Shop Pickup banner must use non-overlapping static flex placement for the box thumbnail');
-});
-
 test('Round 5: Deep audit fixes Opponent Scout, Glueing Workshop, Streak Tower cards/bosses, Special Challenges, Story/Ranked & Shop dynamic i18n', () => {
   hasRe(html, /function oppScoutData\(\)\{[\s\S]*?const fhTL=trS\(fhT\), bhTL=trS\(bhT\);[\s\S]*?rkFmt\('\{w\} 안티스핀은 강한 회전과 구속을/, 'Opponent Scout must localize short tags, rubber types, and tactical tips');
   hasRe(html, /function gfDetailText\(\)\{[\s\S]*?trS\('기존 러버 모서리 벗기기'\)[\s\S]*?rkFmt\('★ S등급 완벽 정렬 \(\{a\}mm\)'/, 'Glueing Workshop status bar gfDetailText must localize every stage message');
@@ -446,3 +437,217 @@ test('Round 5: Deep audit fixes Opponent Scout, Glueing Workshop, Streak Tower c
   hasRe(html, /rkFmt\('\{a\}점 · \{b\}승 \{c\}패'/, 'Account/ranked rating summary must use localized W/L format');
   hasRe(html, /\$\('gBo'\)\.textContent=rkFmt\('\{a\}전 \{b\}선승'/, 'Scoreboard Best-of indicator must use localized format');
 });
+
+test('Architecture polish: extracted fonts/CSS, zero active backdrop-filter blurs, and ID-keyed trId i18n layer', () => {
+  for (const rel of ['fonts/maple-tt.css', 'fonts/brand-fonts.css', 'css/endgame.css', 'css/uikit.css']) {
+    assert.ok(fs.existsSync(new URL(`../public/${rel}`, import.meta.url)), `public/${rel} must exist`);
+    assert.ok(rawHtml.includes(`href="${rel}?`), `index.html must link ${rel}`);
+  }
+  assert.ok(!/backdrop-filter\s*:\s*blur\(/i.test(rawHtml), 'index.html must have zero backdrop-filter: blur rules');
+  assert.ok(!/backdrop-filter\s*:\s*blur\(/i.test(endgameCss), 'endgame.css must have zero backdrop-filter: blur rules');
+  assert.ok(!/backdrop-filter\s*:\s*blur\(/i.test(uiKitCss), 'uikit.css must have zero backdrop-filter: blur rules');
+
+  const idMatch = rawHtml.match(/const I18N_IDS=\{[\s\S]*?\n\};/);
+  const fnMatch = rawHtml.match(/function trId\(id,fb,vars\)\{[\s\S]*?\n\}/);
+  assert.ok(idMatch && fnMatch, 'I18N_IDS and trId must exist in index.html');
+  for (const lang of ['ko', 'en', 'ja', 'zh', 'zht']) {
+    const sb = { LANG: lang, trS: (s) => s, Object, String };
+    vm.runInNewContext(`${idMatch[0]}\n${fnMatch[0]}\nthis.out=trId('match.bestOf',null,{a:5,b:3});`, sb);
+    assert.ok(sb.out.includes('5') && sb.out.includes('3'), `trId('match.bestOf') failed for ${lang}: ${sb.out}`);
+  }
+  assert.ok(rawHtml.includes("SUPA={url:'https://ooekmmxsdmofkupmrgyr.supabase.co'"), 'Supabase config must remain untouched');
+});
+
+test('Gameplay upgrades: split WebRTC channels (#2), adaptive AI bench cues (#5), and progressive onboarding (#6)', () => {
+  // #2: WebRTC channel split & RTT smoothing
+  const netSendMatch = rawHtml.match(/const NET_FAST_TYPES=new Set\(\['spos','ping','pong'\]\);/);
+  assert.ok(netSendMatch, 'NET_FAST_TYPES must split spos/ping/pong onto fast channel');
+  const netBlock = rawHtml.match(/function netSend\(data\)\{[\s\S]*?\n\}/);
+  assert.ok(netBlock, 'netSend must exist');
+  const sent = [];
+  const rtcSb = {
+    NET_FAST_TYPES: new Set(['spos', 'ping', 'pong']),
+    RTC: {
+      open: true,
+      seq: 0,
+      fast: { readyState: 'open', send: (j) => sent.push(['fast', JSON.parse(j)]) },
+      dc: { readyState: 'open', send: (j) => sent.push(['dc', JSON.parse(j)]) },
+    },
+    netSendRelay: (m) => sent.push(['relay', m]),
+  };
+  vm.runInNewContext(`${netBlock[0]}\nthis.netSend=netSend;`, rtcSb);
+  rtcSb.netSend({ t: 'spos', v: 1 });
+  rtcSb.netSend({ t: 'ping', ts: 10 });
+  rtcSb.netSend({ t: 'shot', segs: [] });
+  assert.equal(sent.length, 3, 'Each message must be sent exactly once (no duplicate dual-channel sends)');
+  assert.equal(sent[0][0], 'fast');
+  assert.equal(sent[0][1].u, 1);
+  assert.equal(sent[1][0], 'fast');
+  assert.equal(sent[2][0], 'dc');
+  assert.equal(sent[2][1].q, 1);
+
+  // Fast-path rtcRecv bypasses ordered sequence gap blocking
+  const recvMatch = rawHtml.match(/function rtcRecv\(q,m,unord\)\{[\s\S]*?\n\}/);
+  assert.ok(recvMatch, 'rtcRecv must accept unord flag for non-blocking fast-path delivery');
+  hasRe(rawHtml, /function netOneWayMs\(\)\{/, 'netOneWayMs latency helper must exist');
+  hasRe(rawHtml, /const preRaw=clamp\(num\(m\.pre,0\),0,1\), preLead=Math\.min\(preRaw,netOneWayMs\(\)\/1000\)/, 'Remote toss must smooth pre delay with one-way latency');
+
+  // #5: Adaptive AI & 5-language bench coaching cues
+  const idMatch = rawHtml.match(/const I18N_IDS=\{[\s\S]*?\n\};/);
+  const fnMatch = rawHtml.match(/function trId\(id,fb,vars\)\{[\s\S]*?\n\}/);
+  assert.ok(idMatch && fnMatch, 'I18N_IDS and trId must exist');
+  for (const key of ['ai.targetBh', 'ai.targetFh', 'ai.readServe', 'ai.useCut', 'ai.useDrive', 'hud.moreOpts', 'hud.lessOpts']) {
+    for (const lang of ['ko', 'en', 'ja', 'zh', 'zht']) {
+      const sb = { LANG: lang, trS: (s) => s, Object, String };
+      vm.runInNewContext(`${idMatch[0]}\n${fnMatch[0]}\nthis.out=trId('${key}');`, sb);
+      assert.ok(sb.out && sb.out !== key, `Missing ${lang} translation for ${key}`);
+    }
+  }
+  const mindRecMatch = rawHtml.match(/function mindRecordServe\(kind,depth,aim\)\{[\s\S]*?\n\}/);
+  assert.ok(mindRecMatch, 'mindRecordServe must exist');
+  const mSb = { MIND: { adapt: { svSeq: [], svRepeat: 0 } }, mindNewAdapt: () => ({ svSeq: [], svRepeat: 0 }) };
+  vm.runInNewContext(`${mindRecMatch[0]}\nthis.rec=mindRecordServe;`, mSb);
+  mSb.rec('cut', 'short', 0);
+  mSb.rec('cut', 'short', 0);
+  mSb.rec('cut', 'short', 0);
+  assert.equal(mSb.MIND.adapt.svRepeat, 3, 'Three identical serves must set svRepeat to 3');
+  mSb.rec('drive', 'long', 1);
+  assert.equal(mSb.MIND.adapt.svRepeat, 1, 'Changing serve must reset svRepeat to 1');
+  hasRe(rawHtml, /id="benchCue"/, '#benchCue 1-line coaching strip must exist');
+  hasRe(rawHtml, /rSign=Math\.sign\(\(players\[0\]&&players\[0\]\.r&&players\[0\]\.r\.x\)\|\|1\);/, 'Weak-wing targeting must match strokeFor coordinate sign');
+
+  // #6: Progressive onboarding disclosure
+  const onbMatch = rawHtml.match(/function isNewPlayer\(\)\{[\s\S]*?\n\}/);
+  assert.ok(onbMatch, 'isNewPlayer helper must exist');
+  const testNew = (ONB, G, REC, SP) => {
+    const sb = { ONB, G, REC, SP };
+    vm.runInNewContext(`${onbMatch[0]}\nthis.v=isNewPlayer();`, sb);
+    return sb.v;
+  };
+  assert.equal(testNew({ expanded: false }, { mode: 'cpu' }, { games: 0 }, { cleared: -1 }), true, 'Fresh player in casual CPU match should see simplified controls');
+  assert.equal(testNew({ expanded: false }, { mode: 'cpu' }, { games: 2 }, { cleared: -1 }), false, 'Player with 2+ matches sees full controls');
+  assert.equal(testNew({ expanded: false }, { mode: 'cpu' }, { games: 0 }, { cleared: 2 }), false, 'Player with 2+ story clears sees full controls');
+  assert.equal(testNew({ expanded: true }, { mode: 'cpu' }, { games: 0 }, { cleared: -1 }), false, 'Expanded toggle unlocks full controls immediately');
+  assert.equal(testNew({ expanded: false }, { mode: 'online' }, { games: 0 }, { cleared: -1 }), false, 'Online matches always show full controls');
+  assert.equal(testNew({ expanded: false }, { mode: 'cpu', tower: {} }, { games: 0 }, { cleared: -1 }), false, 'Tower matches always show full controls');
+  hasRe(rawHtml, /id="cbOnbMore"/, '#cbOnbMore expand button must exist inside #cueBar');
+  hasRe(rawHtml, /data-onbexpand="1"/, 'Simplified #svCard must provide one-click expand button');
+
+  // First-time player flow polish
+  assert.ok(!rawHtml.includes('"최고": "Great"'), 'Feedback dictionary must not overwrite scoreboard Best with Great');
+  assert.ok(rawHtml.includes('"최고": "Best"') && rawHtml.includes('"최고": "ベスト"') && rawHtml.includes('"최고": "最佳"'), 'I18N must preserve Best/ベスト/最佳 for scoreboard best rally');
+  hasRe(rawHtml, /function welcomeClose\(start\)\{[\s\S]*?if\(start\)\{ tutFirst\(\); return; \} restoreFocus\(\); \}/, 'welcomeClose(false) must not force a blocking mtour right after clicking Maybe later');
+  hasRe(rawHtml, /if\(!hasFocus&&!hasAim&&!scShow&&!moreShow&&!stShow&&!newP\) bar\.hidden=true;/, 'cueDraw must hide #cueBar when no child controls are visible (prevents empty sliver in Tutorial)');
+});
+
+test('Full 7-area polish pass: tempo, challenge i18n, arcade purity, shop textures/prices, practice drills, story jump, home rail, bs_game CJK/cap, and zero duplicate U() keys', () => {
+  const bsJs = fs.readFileSync(new URL('../public/bs_game.js', import.meta.url), 'utf8');
+
+  // Challenge multi-lang & Tempo
+  hasRe(rawHtml, /trS\(rt\.label\)/, 'egTick popup must translate rt.label via trS');
+  assert.ok(!rawHtml.includes('lblEn'), 'dailyScen dead lblEn field must be removed');
+  hasRe(rawHtml, /rkFmt\('\{a\} \{n\}회\+ · 4점',\{a:trS\(lp\.req\.label\)/, 'dailyScen pillar 2 must use rkFmt + trS');
+  assert.ok(!rawHtml.includes("LANG==='en'?' (J-Pen)':' (일펜)'"), 'J-Pen label must not hardcode only en/ko');
+  hasRe(rawHtml, /pauseUntil=now\(\)\+1\.65/, 'Bo3 inter-game pauseUntil must be tightened to 1.65s');
+  hasRe(rawHtml, /FIN\.clip=null;/, 'finStart must disable unexciting auto slow-mo ball replay');
+
+  // Shop footer, textures, banner plates, and price sync
+  assert.ok(rawHtml.includes('타깃 블리츠, 테이블 서바이벌, 특수 챌린지, 연승 타워'), 'Shop footer must list all Ping earning modes');
+  hasRe(rawHtml, /function courtSkinTex\(id,sk\)/, 'applyArenaSkin must use cached procedural matte court texture helper');
+  hasRe(rawHtml, /topMat\.map!==tex/, 'applyArenaSkin must bind procedural texture to topMat');
+  hasRe(rawHtml, /hi:'rgba\(255,241,196,\.26\)'/, 'BANNERS gold must define broadcast highlight rim');
+  hasRe(rawHtml, /id:'r-comet',price:3500,rar:'epic'/, 'TRAILS epic base price must match LOOK_PRICE (3500)');
+  hasRe(rawHtml, /id:'r-sparks',price:6500,rar:'legend'/, 'TRAILS legend base price must match LOOK_PRICE (6500)');
+  assert.ok(!rawHtml.includes('--kfin:url(kits/'), 'Kit card --kfin custom property must not use relative kits/ path (404s from /css/uikit.css)');
+  assert.ok(rawHtml.includes('--kfin:url(/kits/fx-'), 'Kit card --kfin must use root-relative /kits/ path');
+
+  // Arcade survRender purity
+  const srMatch = rawHtml.match(/function survRender\(fb,good\)\{[\s\S]*?\nfunction /);
+  assert.ok(srMatch && !srMatch[0].includes('survOver()'), 'survRender must be pure and not trigger survOver()');
+  hasRe(rawHtml, /function pracBad\(\)\{[\s\S]*?if\(SURV\.lives<=0\) survOver\(\);/, 'pracBad must trigger survOver() when lives hit 0');
+
+  // Practice drill upgrades & Story loss jump
+  hasRe(rawHtml, /k:'rcv',robot:1,real:1,tag:'실전'/, 'Practice must include rcv drill');
+  hasRe(rawHtml, /k:'fhflick',robot:1,real:1,tag:'실전'/, 'Practice must include fhflick drill');
+  hasRe(rawHtml, /shotPath\(1,from,f\.kind,sp,\{aim:f\.aim\|\|0,depth:f\.depth\|\|'long',spin:f\.spin\|\|1,curlDir:f\.curlDir\|\|0\}\)/, 'robotFire must forward spin and curlDir');
+  hasRe(rawHtml, /class="prtag\$\{d\.real\?' real':''\}"/, 'pracList must render 실전/기본 tags');
+  hasRe(rawHtml, /function storyDrill\(st\)/, 'Story loss tips must map opponent archetype via storyDrill');
+  hasRe(rawHtml, /class="lt-jump"/, 'showLossTips must include direct practice jump button');
+
+  // Home 3-zone simplification & collapsible right rail
+  hasRe(rawHtml, /localStorage\.getItem\('tt3d-hsfold'\)/, 'CUI right rail fold state must persist in tt3d-hsfold');
+  hasRe(rawHtml, /function sideHead\(y,w\)/, 'CUI must render collapsible sideHead progress strip');
+  hasRe(rawHtml, /miniCard\(go\('arena'\)/, 'CUI modes must render compact 3-col strip for arena/arcade/train');
+  hasRe(rawHtml, /small=\[\$\('guideOpen'\),\$\('fbOpen'\)/, 'CUI tools footer must expose guideOpen directly');
+  hasRe(rawHtml, /b=hsFold\?\[tools,sideHead\]:\[tools\]/, 'Short landscape CUI must not duplicate season card when expanded');
+
+  // bs_game.js CJK localization & shared daily cap
+  assert.ok(bsJs.includes('const BS_JA = {') && bsJs.includes('const BS_ZH = {') && bsJs.includes('const BS_ZHT = {'), 'bs_game.js must provide JA/ZH/ZHT tables');
+  hasRe(bsJs, /typeof dayTake === 'function' \? dayTake\('mode', capped\)/, 'bs_game.js must route payout through shared daily mode cap');
+  hasRe(bsJs, /p_reason: 'bsrv'/, 'bs_game.js must preserve p_reason bsrv');
+
+  // Zero duplicate object keys in U(...) kit definitions
+  const dupLines = [];
+  for (const [idx, line] of rawHtml.split('\n').entries()) {
+    if (!/^\s*U\('.*\{.*aiKit:/.test(line)) continue;
+    const inner = line.slice(line.indexOf('{') + 1, line.lastIndexOf('}'));
+    const keys = [...inner.matchAll(/(?:^|,)\s*([a-zA-Z0-9_]+)\s*:/g)].map(m => m[1]);
+    if (new Set(keys).size !== keys.length) dupLines.push(idx + 1);
+  }
+  assert.deepEqual(dupLines, [], `U() kit definitions must have zero duplicate keys (found at lines: ${dupLines.join(', ')})`);
+});
+
+test('Launch hardening: gzip/health/security headers, bsrv/mastery/scen SQL dedup, dark boot, diagnostics, and lazy Table Survival', () => {
+  const srv = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+  const sql = fs.readFileSync(new URL('../supabase/launch_hardening.sql', import.meta.url), 'utf8');
+
+  // Server hardening
+  hasRe(srv, /app\.disable\('x-powered-by'\)/, 'server.js must disable x-powered-by');
+  hasRe(srv, /X-Content-Type-Options', 'nosniff'/, 'server.js must set X-Content-Type-Options: nosniff');
+  hasRe(srv, /app\.get\('\/api\/health'/, 'server.js must expose /api/health');
+  hasRe(srv, /zlib\.gzipSync/, 'server.js must gzip compressible assets');
+  hasRe(srv, /Content-Encoding', 'gzip'/, 'server.js must set Content-Encoding: gzip');
+  hasRe(srv, /Vary', 'Accept-Encoding'/, 'server.js must set Vary: Accept-Encoding');
+  hasRe(srv, /public, max-age=31536000, immutable/, 'server.js must cache vendor assets immutably');
+
+  // Supabase SQL hardening
+  hasRe(sql, /\('bsrv',\s*200,\s*200,\s*20\)/, 'launch_hardening.sql must add bsrv earn rule');
+  hasRe(sql, /array\['earn:surv', 'earn:blitz', 'earn:bsrv'\]/, 'bsrv must share 200/day arcade cap with surv and blitz');
+  hasRe(sql, /delete from public\.tt_earn_rule where reason = 'endgame'/, 'launch_hardening.sql must delete legacy endgame rule');
+  hasRe(sql, /if amt_max <= 0 then[\s\S]*?'amount'/, 'launch_hardening.sql must reject non-positive amounts');
+  hasRe(sql, /kind = 'earn:mastery' and ref = left\(p_ref, 64\)/, 'launch_hardening.sql must deduplicate mastery refs');
+  hasRe(sql, /kind = 'earn:scen' and ref = left\(p_ref, 64\)/, 'launch_hardening.sql must deduplicate scen refs');
+
+  // Client boot, diagnostics, lazy loader, and dedup refs
+  assert.ok(!rawHtml.includes('background:#fff;color:#000'), 'index.html body fallback must not flash white on boot');
+  hasRe(rawHtml, /color-scheme:dark[\s\S]*?background:#0b1020;color:#f4f6fb/, 'index.html must use dark boot fallback');
+  assert.ok(!rawHtml.includes('<link rel="stylesheet" href="bs_game.css'), 'bs_game.css must not block critical boot path');
+  assert.ok(!rawHtml.includes('<script src="bs_game.js'), 'bs_game.js must be lazy-loaded on open()');
+  hasRe(rawHtml, /window\.__TT_DIAG=\{track:track,err:recErr/, 'index.html must install zero-UI __TT_DIAG error/funnel buffer');
+  hasRe(rawHtml, /window\.__TT_DIAG\?\.track\('boot_ok'\)/, 'boot ready must track boot_ok');
+  hasRe(rawHtml, /window\.__TT_DIAG\?\.track\('shop_open'\)/, 'openShop must track shop_open');
+  hasRe(rawHtml, /window\.__TT_DIAG\?\.track\('bs_open'\)/, 'lazy bsGame.open must track bs_open');
+  hasRe(rawHtml, /awards\.push\(\{ping:t\.ping,ref:'m:'\+id\+':'\+t\.lv\}\)/, 'mastAward must emit per-tier mastery p_ref');
+  hasRe(rawHtml, /for\(const a of awards\) wsOp\('earn',\{p_reason:'mastery',p_amt:a\.ping,p_ref:a\.ref\}\)/, 'mastAward must send each tier award with p_ref');
+  assert.ok(!rawHtml.includes("reason||'endgame'"), 'grantWallet must not fall back to removed endgame reason');
+  hasRe(rawHtml, /grantWallet\(addPing, addScrap, addBoxes, 'scen', sc\.isDaily \? \('daily:' \+ sc\.day\) : \('s:' \+ sc\.id\)\)/, 'scenAfter must pass daily/stage p_ref');
+});
+
+test('Supabase telemetry: tt_diag_log RPC security/allowlist/flood guard and client funnel wiring', () => {
+  const tSql = fs.readFileSync(new URL('../supabase/telemetry.sql', import.meta.url), 'utf8');
+  hasRe(tSql, /create table if not exists public\.tt_diag_events/, 'telemetry.sql must create tt_diag_events');
+  hasRe(tSql, /alter table public\.tt_diag_events enable row level security/, 'telemetry.sql must enable RLS');
+  hasRe(tSql, /revoke all on table public\.tt_diag_events from public, anon, authenticated/, 'telemetry.sql must block direct table reads/writes');
+  hasRe(tSql, /'boot_ok', 'match_start', 'first_rally', 'match_end', 'shop_open', 'bs_open'/, 'telemetry.sql must allowlist funnel events');
+  hasRe(tSql, /if v_recent >= 60 then/, 'telemetry.sql must enforce per-session flood cap');
+  hasRe(tSql, /grant execute on function public\.tt_diag_log\(.*\) to anon, authenticated/, 'telemetry.sql must grant RPC execution for guest and signed-in telemetry');
+  assert.ok(!/create policy[\s\S]*on public\.tt_diag_events/i.test(tSql), 'telemetry.sql must not expose SELECT policy to public/anon');
+
+  hasRe(rawHtml, /SUPA\.url\+'\/rest\/v1\/rpc\/tt_diag_log'/, 'client __TT_DIAG must post to Supabase tt_diag_log RPC');
+  hasRe(rawHtml, /h==='timing-tabletennis\.pages\.dev'/, 'client __TT_DIAG must gate live Supabase writes to production host');
+  hasRe(rawHtml, /ONCE_EV=\{boot_ok:1,first_rally:1\}/, 'client __TT_DIAG must dedupe boot_ok and first_rally once per session');
+  hasRe(rawHtml, /window\.__TT_DIAG\?\.track\('match_start'/, 'startGame must track match_start');
+  hasRe(rawHtml, /window\.__TT_DIAG\?\.track\('first_rally'/, 'rally hit handler must track first_rally');
+  hasRe(rawHtml, /window\.__TT_DIAG\?\.track\('match_end'/, 'showOver must track match_end');
+});
+
